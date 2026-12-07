@@ -1,0 +1,297 @@
+erDiagram
+  acao_corretiva {
+    uuid id PK
+    uuid ciclo_tratamento_id
+    uuid executada_por_id
+    text descricao
+    timestamptz iniciada_em
+    timestamptz concluida_em
+  }
+  agendamento_ordem_servico {
+    uuid id PK
+    uuid equipamento_id
+    uuid frente_trabalho_id
+    uuid responsavel_id
+    timestamptz inicio_previsto
+    timestamptz fim_previsto
+    varchar situacao
+    uuid ordem_servico_id
+    text motivo_cancelamento
+    int8 versao
+  }
+  auditoria {
+    uuid id PK
+    uuid ator_id
+    uuid ordem_servico_id
+    varchar acao
+    int8 versao_agregado
+    timestamptz ocorrido_em
+  }
+  categoria_equipamento {
+    uuid id PK
+    varchar nome
+  }
+  ciclo_tratamento {
+    uuid id PK
+    uuid nao_conformidade_id
+    int4 numero
+    timestamptz iniciado_em
+    timestamptz submetido_em
+    timestamptz encerrado_em
+  }
+  componente {
+    uuid id PK
+    varchar nome
+  }
+  confirmacao_manifesto {
+    uuid id PK
+    uuid revisao_id
+    uuid signatario_id
+    bpchar hash_conteudo
+    text intencao
+    timestamptz recebida_em
+  }
+  dispositivo {
+    uuid id PK
+    uuid usuario_id
+    varchar descricao
+    timestamptz revogado_em
+  }
+  equipamento {
+    uuid id PK
+    uuid modelo_id
+    varchar frota
+    bool ativo
+  }
+  evento_processado {
+    varchar consumidor
+    uuid evento_id
+    timestamptz processado_em
+  }
+  evento_saida {
+    uuid id PK
+    varchar tipo_evento
+    int4 versao_esquema
+    uuid agregado_id
+    int8 versao_agregado
+    jsonb conteudo
+    timestamptz criado_em
+    timestamptz publicado_em
+    int4 tentativas
+  }
+  evidencia_resposta {
+    uuid id PK
+    uuid resposta_id
+    varchar nome_original
+    varchar tipo_conteudo
+    bpchar sha256
+    bytea conteudo
+    timestamptz criada_em
+  }
+  fabricante {
+    uuid id PK
+    varchar nome
+  }
+  frente_trabalho {
+    uuid id PK
+    varchar codigo
+    varchar nome
+  }
+  grupo_checklist {
+    uuid id PK
+    uuid versao_id
+    varchar titulo
+    int4 ordem
+  }
+  historico_nao_conformidade {
+    uuid id PK
+    uuid nao_conformidade_id
+    uuid ator_id
+    varchar acao
+    text observacao
+    timestamptz ocorrido_em
+  }
+  item_checklist {
+    uuid id PK
+    uuid grupo_id
+    varchar codigo
+    text descricao
+    int4 ordem
+    bool obrigatorio
+    bool permite_nao_aplicavel
+    bool exige_observacao_nao_conformidade
+    bool exige_evidencia_nao_conformidade
+  }
+  lotacao_equipamento {
+    uuid id PK
+    uuid equipamento_id
+    uuid frente_trabalho_id
+    timestamptz inicio
+    timestamptz fim
+  }
+  modelo_checklist {
+    uuid id PK
+    varchar nome
+    uuid categoria_id
+  }
+  modelo_equipamento {
+    uuid id PK
+    uuid fabricante_id
+    uuid categoria_id
+    varchar nome
+  }
+  nao_conformidade {
+    uuid id PK
+    uuid resposta_origem_id
+    uuid componente_id
+    uuid tipo_defeito_id
+    text descricao
+    varchar criticidade
+    varchar situacao
+    uuid responsavel_id
+    timestamptz prazo_conclusao_em
+    timestamptz aberta_em
+    timestamptz concluida_em
+    int8 versao
+  }
+  nao_conformidade_revisao {
+    uuid nao_conformidade_id
+    uuid resposta_id
+  }
+  notificacao {
+    uuid id PK
+    uuid evento_id
+    uuid destinatario_id
+    uuid ordem_servico_id
+    varchar tipo
+    timestamptz criada_em
+    timestamptz lida_em
+  }
+  operacao_sincronizacao {
+    uuid dispositivo_id
+    uuid id
+    varchar tipo
+    bpchar hash_conteudo
+    varchar situacao
+    text resultado
+    timestamptz recebida_em
+  }
+  ordem_servico {
+    uuid id PK
+    uuid equipamento_id
+    uuid frente_trabalho_id
+    uuid criada_por_id
+    timestamptz aberta_em
+    varchar situacao
+    int8 versao
+    text motivo_cancelamento
+    timestamptz cancelada_em
+  }
+  relatorio_ordem_servico {
+    uuid id PK
+    uuid revisao_id
+    varchar versao_template
+    bpchar sha256
+    bytea conteudo
+    timestamptz gerado_em
+  }
+  resposta_ordem_servico {
+    uuid id PK
+    uuid revisao_id
+    uuid item_id
+    varchar condicao
+    text observacao
+    timestamptz respondida_em
+  }
+  revisao_ordem_servico {
+    uuid id PK
+    uuid ordem_servico_id
+    uuid versao_checklist_id
+    int4 numero
+    varchar situacao
+    int8 versao
+    uuid criada_por_id
+    timestamptz criada_em
+    timestamptz selada_em
+    text manifesto
+    bpchar sha256
+    uuid revisao_origem_id
+    text motivo_retificacao
+    uuid selada_por_id
+  }
+  tipo_defeito {
+    uuid id PK
+    varchar nome
+  }
+  usuario {
+    uuid id PK
+    varchar identidade_externa
+    varchar nome
+    bool ativo
+  }
+  usuario_frente {
+    uuid usuario_id
+    uuid frente_trabalho_id
+  }
+  validacao_correcao {
+    uuid id PK
+    uuid ciclo_tratamento_id
+    uuid validador_id
+    varchar resultado
+    text observacao
+    timestamptz validada_em
+  }
+  versao_checklist {
+    uuid id PK
+    uuid modelo_checklist_id
+    int4 numero
+    varchar situacao
+  }
+  ciclo_tratamento ||--o{ acao_corretiva : "ciclo_tratamento_id"
+  usuario ||--o{ acao_corretiva : "executada_por_id"
+  equipamento ||--o{ agendamento_ordem_servico : "equipamento_id"
+  frente_trabalho ||--o{ agendamento_ordem_servico : "frente_trabalho_id"
+  ordem_servico |o--o{ agendamento_ordem_servico : "ordem_servico_id"
+  usuario ||--o{ agendamento_ordem_servico : "responsavel_id"
+  ordem_servico ||--o{ auditoria : "ordem_servico_id"
+  usuario ||--o{ auditoria : "ator_id"
+  nao_conformidade ||--o{ ciclo_tratamento : "nao_conformidade_id"
+  revisao_ordem_servico ||--o{ confirmacao_manifesto : "revisao_id"
+  usuario ||--o{ confirmacao_manifesto : "signatario_id"
+  usuario ||--o{ dispositivo : "usuario_id"
+  modelo_equipamento ||--o{ equipamento : "modelo_id"
+  resposta_ordem_servico ||--o{ evidencia_resposta : "resposta_id"
+  versao_checklist ||--o{ grupo_checklist : "versao_id"
+  nao_conformidade ||--o{ historico_nao_conformidade : "nao_conformidade_id"
+  usuario ||--o{ historico_nao_conformidade : "ator_id"
+  grupo_checklist ||--o{ item_checklist : "grupo_id"
+  equipamento ||--o{ lotacao_equipamento : "equipamento_id"
+  frente_trabalho ||--o{ lotacao_equipamento : "frente_trabalho_id"
+  categoria_equipamento ||--o{ modelo_checklist : "categoria_id"
+  categoria_equipamento ||--o{ modelo_equipamento : "categoria_id"
+  fabricante ||--o{ modelo_equipamento : "fabricante_id"
+  componente ||--o{ nao_conformidade : "componente_id"
+  resposta_ordem_servico ||--o{ nao_conformidade : "resposta_origem_id"
+  tipo_defeito ||--o{ nao_conformidade : "tipo_defeito_id"
+  usuario |o--o{ nao_conformidade : "responsavel_id"
+  nao_conformidade ||--o{ nao_conformidade_revisao : "nao_conformidade_id"
+  resposta_ordem_servico ||--o{ nao_conformidade_revisao : "resposta_id"
+  ordem_servico ||--o{ notificacao : "ordem_servico_id"
+  usuario ||--o{ notificacao : "destinatario_id"
+  dispositivo ||--o{ operacao_sincronizacao : "dispositivo_id"
+  equipamento ||--o{ ordem_servico : "equipamento_id"
+  frente_trabalho ||--o{ ordem_servico : "frente_trabalho_id"
+  usuario ||--o{ ordem_servico : "criada_por_id"
+  revisao_ordem_servico ||--o{ relatorio_ordem_servico : "revisao_id"
+  item_checklist ||--o{ resposta_ordem_servico : "item_id"
+  revisao_ordem_servico ||--o{ resposta_ordem_servico : "revisao_id"
+  ordem_servico ||--o{ revisao_ordem_servico : "ordem_servico_id"
+  revisao_ordem_servico |o--o{ revisao_ordem_servico : "revisao_origem_id"
+  usuario ||--o{ revisao_ordem_servico : "criada_por_id"
+  usuario |o--o{ revisao_ordem_servico : "selada_por_id"
+  versao_checklist ||--o{ revisao_ordem_servico : "versao_checklist_id"
+  frente_trabalho ||--o{ usuario_frente : "frente_trabalho_id"
+  usuario ||--o{ usuario_frente : "usuario_id"
+  ciclo_tratamento ||--o{ validacao_correcao : "ciclo_tratamento_id"
+  usuario ||--o{ validacao_correcao : "validador_id"
+  modelo_checklist ||--o{ versao_checklist : "modelo_checklist_id"

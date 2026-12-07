@@ -1,0 +1,752 @@
+Project FLAPA {
+  database_type: 'PostgreSQL'
+  Note: 'Modelo alvo. Consulte docs/banco-de-dados.md. Nao representa migrations aplicadas.'
+}
+
+Enum status_checklist {
+  RASCUNHO
+  PUBLICADA
+  ARQUIVADA
+}
+
+Enum status_programacao {
+  PENDENTE
+  ATENDIDA
+  CANCELADA
+}
+
+Enum status_revisao {
+  RASCUNHO
+  SELADA
+  CANCELADA
+}
+
+Enum condicao_resposta {
+  CONFORME
+  NAO_CONFORME
+  NAO_APLICAVEL
+}
+
+Enum criticidade {
+  BAIXA
+  MEDIA
+  ALTA
+  CRITICA
+}
+
+Enum situacao_nao_conformidade {
+  ABERTA
+  ATRIBUIDA
+  EM_TRATAMENTO
+  AGUARDANDO_VERIFICACAO
+  CONCLUIDA
+  CANCELADA
+}
+
+Enum resultado_validacao {
+  APROVADA
+  REPROVADA
+}
+
+Enum status_arquivo {
+  PENDENTE
+  RECEBIDO
+  VERIFICADO
+  REJEITADO
+}
+
+Enum metodo_assinatura {
+  CONFIRMACAO_ELETRONICA
+  DESENHO
+  CERTIFICADO
+}
+
+Enum alvo_assinatura {
+  MANIFESTO
+  PDF
+}
+
+Enum resultado_assinatura {
+  PENDENTE
+  VALIDA
+  INVALIDA
+  INCONCLUSIVA
+}
+
+Enum situacao_sincronizacao {
+  RECEBIDA
+  APLICADA
+  CONFLITO
+  REJEITADA
+}
+
+Table usuario {
+  id uuid [pk, not null]
+  email varchar(254) [not null, unique]
+  nome varchar(160) [not null]
+  senha_hash varchar(255) [not null]
+  ativo boolean [not null]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table perfil {
+  id uuid [pk, not null]
+  nome varchar(80) [not null, unique]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table permissao {
+  id uuid [pk, not null]
+  codigo varchar(100) [not null, unique]
+  descricao text [not null]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table usuario_perfil {
+  id uuid [pk, not null]
+  usuario_id uuid [not null]
+  perfil_id uuid [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (usuario_id, perfil_id) [unique]
+    usuario_id
+    perfil_id
+  }
+}
+
+Table perfil_permissao {
+  id uuid [pk, not null]
+  perfil_id uuid [not null]
+  permissao_id uuid [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (perfil_id, permissao_id) [unique]
+    perfil_id
+    permissao_id
+  }
+}
+
+Table frente_trabalho {
+  id uuid [pk, not null]
+  codigo varchar(40) [not null, unique]
+  nome varchar(160) [not null]
+  ativo boolean [not null]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table usuario_frente {
+  id uuid [pk, not null]
+  usuario_id uuid [not null]
+  frente_trabalho_id uuid [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (usuario_id, frente_trabalho_id) [unique]
+    usuario_id
+    frente_trabalho_id
+  }
+}
+
+Table categoria_equipamento {
+  id uuid [pk, not null]
+  nome varchar(120) [not null, unique]
+  usa_horimetro boolean [not null]
+  usa_quilometragem boolean [not null]
+  ativo boolean [not null]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table fabricante {
+  id uuid [pk, not null]
+  nome varchar(120) [not null, unique]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table modelo_equipamento {
+  id uuid [pk, not null]
+  fabricante_id uuid [not null]
+  categoria_id uuid [not null]
+  nome varchar(120) [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (fabricante_id, nome) [unique]
+    fabricante_id
+    categoria_id
+  }
+}
+
+Table equipamento {
+  id uuid [pk, not null]
+  modelo_id uuid [not null]
+  frota varchar(50) [not null, unique]
+  patrimonio varchar(60) [unique]
+  placa varchar(10) [unique]
+  identificador_qr_code uuid [not null, unique]
+  numero_serie varchar(100)
+  ativo boolean [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    modelo_id
+  }
+}
+
+Table lotacao_equipamento {
+  id uuid [pk, not null]
+  equipamento_id uuid [not null]
+  frente_trabalho_id uuid [not null]
+  inicio timestamptz [not null]
+  fim timestamptz
+  registrado_por_id uuid [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    equipamento_id
+    frente_trabalho_id
+    registrado_por_id
+  }
+}
+
+Table tipo_ordem_servico {
+  id uuid [pk, not null]
+  nome varchar(100) [not null, unique]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table modelo_checklist {
+  id uuid [pk, not null]
+  nome varchar(160) [not null]
+  tipo_id uuid [not null]
+  ativo boolean [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    tipo_id
+  }
+}
+
+Table checklist_categoria {
+  id uuid [pk, not null]
+  modelo_checklist_id uuid [not null]
+  categoria_id uuid [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (modelo_checklist_id, categoria_id) [unique]
+    modelo_checklist_id
+    categoria_id
+  }
+}
+
+Table versao_checklist {
+  id uuid [pk, not null]
+  modelo_checklist_id uuid [not null]
+  numero integer [not null]
+  situacao status_checklist [not null]
+  publicada_em timestamptz
+  criada_por_id uuid [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (modelo_checklist_id, numero) [unique]
+    modelo_checklist_id
+    criada_por_id
+  }
+}
+
+Table grupo_checklist {
+  id uuid [pk, not null]
+  versao_id uuid [not null]
+  titulo varchar(160) [not null]
+  ordem integer [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (versao_id, ordem) [unique]
+    versao_id
+    (id, versao_id) [unique]
+  }
+}
+
+Table item_checklist {
+  id uuid [pk, not null]
+  grupo_id uuid [not null]
+  codigo varchar(40) [not null]
+  descricao text [not null]
+  instrucao text
+  ordem integer [not null]
+  obrigatorio boolean [not null]
+  permite_nao_aplicavel boolean [not null]
+  exige_observacao_nao_conformidade boolean [not null]
+  exige_evidencia_nao_conformidade boolean [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    grupo_id
+  }
+}
+
+Table agendamento_ordem_servico {
+  id uuid [pk, not null]
+  equipamento_id uuid [not null]
+  versao_checklist_id uuid [not null]
+  responsavel_id uuid
+  inicio_previsto_em timestamptz [not null]
+  fim_previsto_em timestamptz [not null]
+  prazo_conclusao_em timestamptz [not null]
+  situacao status_programacao [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    equipamento_id
+    versao_checklist_id
+    responsavel_id
+  }
+}
+
+Table ordem_servico {
+  id uuid [pk, not null]
+  equipamento_id uuid [not null]
+  agendamento_id uuid [unique]
+  criada_por_id uuid [not null]
+  codigo varchar(60) [not null, unique]
+  cancelada_em timestamptz
+  motivo_cancelamento text
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (equipamento_id, criado_em)
+    equipamento_id
+    criada_por_id
+  }
+}
+
+Table revisao_ordem_servico {
+  revisao_origem_id uuid [ref: > revisao_ordem_servico.id]
+  motivo_retificacao text
+  id uuid [pk, not null]
+  ordem_servico_id uuid [not null]
+  numero integer [not null]
+  versao_checklist_id uuid [not null]
+  tecnico_responsavel_id uuid [not null]
+  frente_trabalho_id uuid
+  situacao status_revisao [not null]
+  iniciada_em_dispositivo timestamptz [not null]
+  finalizada_em_dispositivo timestamptz
+  recebida_em timestamptz
+  selada_em timestamptz
+  horimetro numeric(14,2)
+  quilometragem numeric(14,2)
+  local_descricao text
+  observacao text
+  snapshot_cadastro jsonb [not null]
+  conteudo_canonico text
+  sha256 char(64)
+  versao_lock integer [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (ordem_servico_id, numero) [unique]
+    (tecnico_responsavel_id, iniciada_em_dispositivo)
+    (frente_trabalho_id, iniciada_em_dispositivo)
+    ordem_servico_id
+    versao_checklist_id
+    tecnico_responsavel_id
+    frente_trabalho_id
+    (id, versao_checklist_id) [unique]
+  }
+}
+
+Table resposta_ordem_servico {
+  id uuid [pk, not null]
+  revisao_id uuid [not null]
+  item_id uuid [not null]
+  condicao condicao_resposta [not null]
+  observacao text
+  respondida_em timestamptz [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (revisao_id, item_id) [unique]
+    revisao_id
+    item_id
+  }
+}
+
+Table componente {
+  id uuid [pk, not null]
+  nome varchar(120) [not null, unique]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table tipo_defeito {
+  id uuid [pk, not null]
+  nome varchar(120) [not null, unique]
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table nao_conformidade {
+  anomalia_origem_id uuid [unique, ref: > anomalia_rascunho.id]
+  id uuid [pk, not null]
+  resposta_origem_id uuid [not null]
+  componente_id uuid [not null]
+  tipo_defeito_id uuid [not null]
+  descricao text [not null]
+  criticidade criticidade [not null]
+  situacao situacao_nao_conformidade [not null]
+  responsavel_id uuid
+  prazo_conclusao_em timestamptz
+  possivel_impedimento boolean [not null]
+  exige_manutencao boolean [not null]
+  aberta_em timestamptz [not null]
+  concluida_em timestamptz
+  versao_lock integer [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (situacao, criticidade, prazo_conclusao_em)
+    (responsavel_id, situacao)
+    (componente_id, tipo_defeito_id, aberta_em)
+    resposta_origem_id
+    componente_id
+    tipo_defeito_id
+    responsavel_id
+  }
+}
+
+Table historico_nao_conformidade {
+  id uuid [pk, not null]
+  nao_conformidade_id uuid [not null]
+  ator_id uuid [not null]
+  acao varchar(80) [not null]
+  estado_anterior situacao_nao_conformidade
+  estado_novo situacao_nao_conformidade
+  responsavel_anterior_id uuid
+  responsavel_novo_id uuid
+  observacao text [not null]
+  ocorrido_em timestamptz [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (nao_conformidade_id, ocorrido_em)
+    nao_conformidade_id
+    ator_id
+    responsavel_anterior_id
+    responsavel_novo_id
+  }
+}
+
+Table acao_corretiva {
+  id uuid [pk, not null]
+  ciclo_tratamento_id uuid [not null]
+  executada_por_id uuid [not null]
+  descricao text [not null]
+  iniciada_em timestamptz [not null]
+  concluida_em timestamptz
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    ciclo_tratamento_id
+    executada_por_id
+  }
+}
+
+Table validacao_correcao {
+  id uuid [pk, not null]
+  ciclo_tratamento_id uuid [not null, unique]
+  validador_id uuid [not null]
+  resultado resultado_validacao [not null]
+  observacao text [not null]
+  validada_em timestamptz [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    ciclo_tratamento_id
+    validador_id
+  }
+}
+
+Table arquivo {
+  id uuid [pk, not null]
+  enviado_por_id uuid [not null]
+  chave_objeto text [not null, unique]
+  nome_original text [not null]
+  mime_type varchar(120) [not null]
+  tamanho_bytes bigint [not null]
+  sha256 char(64) [not null]
+  situacao status_arquivo [not null]
+  recebido_em timestamptz
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    enviado_por_id
+  }
+}
+
+Table evidencia {
+  id uuid [pk, not null]
+  arquivo_id uuid [not null, unique]
+  resposta_id uuid
+  nao_conformidade_id uuid
+  acao_corretiva_id uuid
+  legenda text
+  capturada_em_dispositivo timestamptz [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    resposta_id
+    nao_conformidade_id
+    acao_corretiva_id
+  }
+}
+
+Table validacao_ordem_servico {
+  id uuid [pk, not null]
+  revisao_id uuid [not null]
+  validador_id uuid [not null]
+  resultado resultado_validacao [not null]
+  observacao text [not null]
+  validada_em timestamptz [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    revisao_id
+    validador_id
+  }
+}
+
+Table relatorio_ordem_servico {
+  id uuid [pk, not null]
+  revisao_id uuid [not null]
+  arquivo_id uuid [not null, unique]
+  versao_template varchar(40) [not null]
+  gerado_em timestamptz [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    revisao_id
+    (id, revisao_id) [unique]
+  }
+}
+
+Table assinatura {
+  id uuid [pk, not null]
+  relatorio_id uuid [not null]
+  signatario_id uuid [not null]
+  hash_conteudo char(64) [not null]
+  recebida_em timestamptz [not null]
+}
+Table confirmacao_manifesto {
+  id uuid [pk, not null]
+  revisao_id uuid [not null, ref: > revisao_ordem_servico.id]
+  signatario_id uuid [not null, ref: > usuario.id]
+  hash_conteudo char(64) [not null]
+  intencao text [not null]
+  recebida_em timestamptz [not null]
+}
+
+Table verificacao_assinatura {
+  id uuid [pk, not null]
+  assinatura_id uuid [not null]
+  resultado resultado_assinatura [not null]
+  verificada_em timestamptz [not null]
+  verificador varchar(160) [not null]
+  detalhes jsonb [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    assinatura_id
+  }
+}
+
+Table dispositivo {
+  usuario_id uuid [not null, ref: > usuario.id]
+  id uuid [pk, not null]
+  identificador uuid [not null, unique]
+  descricao varchar(160) [not null]
+  plataforma varchar(40) [not null]
+  revogado_em timestamptz
+  criado_em timestamptz [not null, default: `now()`]
+}
+
+Table operacao_sincronizacao {
+  id uuid [pk, not null]
+  dispositivo_id uuid [not null]
+  usuario_id uuid [not null]
+  chave_operacao uuid [not null]
+  tipo_entidade varchar(80) [not null]
+  entidade_id uuid [not null]
+  versao_base integer [not null]
+  payload jsonb [not null]
+  payload_sha256 char(64) [not null]
+  situacao situacao_sincronizacao [not null]
+  recebida_em timestamptz [not null]
+  processada_em timestamptz
+  resultado jsonb
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (dispositivo_id, chave_operacao) [unique]
+    (situacao, recebida_em)
+    dispositivo_id
+    usuario_id
+  }
+}
+
+Table conflito_sincronizacao {
+  id uuid [pk, not null]
+  operacao_id uuid [not null, unique]
+  versao_servidor integer [not null]
+  snapshot_servidor jsonb [not null]
+  resolvido_por_id uuid
+  resolvido_em timestamptz
+  decisao text
+  operacao_resolucao_id uuid
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    resolvido_por_id
+    operacao_resolucao_id
+  }
+}
+
+Table auditoria {
+  id uuid [pk, not null]
+  ator_id uuid
+  tipo_entidade varchar(80) [not null]
+  entidade_id uuid [not null]
+  acao varchar(100) [not null]
+  correlacao_id uuid [not null]
+  ocorrido_em timestamptz [not null]
+  dados jsonb [not null]
+  criado_em timestamptz [not null, default: `now()`]
+  indexes {
+    (tipo_entidade, entidade_id, ocorrido_em)
+    ator_id
+  }
+}
+
+Ref: usuario_perfil.usuario_id > usuario.id [delete: restrict, update: no action]
+Ref: usuario_perfil.perfil_id > perfil.id [delete: restrict, update: no action]
+Ref: perfil_permissao.perfil_id > perfil.id [delete: restrict, update: no action]
+Ref: perfil_permissao.permissao_id > permissao.id [delete: restrict, update: no action]
+Ref: usuario_frente.usuario_id > usuario.id [delete: restrict, update: no action]
+Ref: usuario_frente.frente_trabalho_id > frente_trabalho.id [delete: restrict, update: no action]
+Ref: modelo_equipamento.fabricante_id > fabricante.id [delete: restrict, update: no action]
+Ref: modelo_equipamento.categoria_id > categoria_equipamento.id [delete: restrict, update: no action]
+Ref: equipamento.modelo_id > modelo_equipamento.id [delete: restrict, update: no action]
+Ref: lotacao_equipamento.equipamento_id > equipamento.id [delete: restrict, update: no action]
+Ref: lotacao_equipamento.frente_trabalho_id > frente_trabalho.id [delete: restrict, update: no action]
+Ref: lotacao_equipamento.registrado_por_id > usuario.id [delete: restrict, update: no action]
+Ref: modelo_checklist.tipo_id > tipo_ordem_servico.id [delete: restrict, update: no action]
+Ref: checklist_categoria.modelo_checklist_id > modelo_checklist.id [delete: restrict, update: no action]
+Ref: checklist_categoria.categoria_id > categoria_equipamento.id [delete: restrict, update: no action]
+Ref: versao_checklist.modelo_checklist_id > modelo_checklist.id [delete: restrict, update: no action]
+Ref: versao_checklist.criada_por_id > usuario.id [delete: restrict, update: no action]
+Ref: grupo_checklist.versao_id > versao_checklist.id [delete: restrict, update: no action]
+Ref: item_checklist.grupo_id > grupo_checklist.id [delete: restrict, update: no action]
+Ref: agendamento_ordem_servico.equipamento_id > equipamento.id [delete: restrict, update: no action]
+Ref: agendamento_ordem_servico.versao_checklist_id > versao_checklist.id [delete: restrict, update: no action]
+Ref: agendamento_ordem_servico.responsavel_id > usuario.id [delete: restrict, update: no action]
+Ref: ordem_servico.equipamento_id > equipamento.id [delete: restrict, update: no action]
+Ref: ordem_servico.agendamento_id > agendamento_ordem_servico.id [delete: restrict, update: no action]
+Ref: ordem_servico.criada_por_id > usuario.id [delete: restrict, update: no action]
+Ref: revisao_ordem_servico.ordem_servico_id > ordem_servico.id [delete: restrict, update: no action]
+Ref: revisao_ordem_servico.versao_checklist_id > versao_checklist.id [delete: restrict, update: no action]
+Ref: revisao_ordem_servico.tecnico_responsavel_id > usuario.id [delete: restrict, update: no action]
+Ref: revisao_ordem_servico.frente_trabalho_id > frente_trabalho.id [delete: restrict, update: no action]
+Ref: resposta_ordem_servico.revisao_id > revisao_ordem_servico.id [delete: restrict, update: no action]
+Ref: resposta_ordem_servico.item_id > item_checklist.id [delete: restrict, update: no action]
+Ref: nao_conformidade.resposta_origem_id > resposta_ordem_servico.id [delete: restrict, update: no action]
+Ref: nao_conformidade.componente_id > componente.id [delete: restrict, update: no action]
+Ref: nao_conformidade.tipo_defeito_id > tipo_defeito.id [delete: restrict, update: no action]
+Ref: nao_conformidade.responsavel_id > usuario.id [delete: restrict, update: no action]
+Ref: historico_nao_conformidade.nao_conformidade_id > nao_conformidade.id [delete: restrict, update: no action]
+Ref: historico_nao_conformidade.ator_id > usuario.id [delete: restrict, update: no action]
+Ref: historico_nao_conformidade.responsavel_anterior_id > usuario.id [delete: restrict, update: no action]
+Ref: historico_nao_conformidade.responsavel_novo_id > usuario.id [delete: restrict, update: no action]
+Ref: acao_corretiva.ciclo_tratamento_id > ciclo_tratamento.id [delete: restrict, update: no action]
+Ref: acao_corretiva.executada_por_id > usuario.id [delete: restrict, update: no action]
+Ref: validacao_correcao.ciclo_tratamento_id > ciclo_tratamento.id [delete: restrict, update: no action]
+Ref: validacao_correcao.validador_id > usuario.id [delete: restrict, update: no action]
+Ref: arquivo.enviado_por_id > usuario.id [delete: restrict, update: no action]
+Ref: evidencia.arquivo_id > arquivo.id [delete: restrict, update: no action]
+Ref: evidencia.resposta_id > resposta_ordem_servico.id [delete: restrict, update: no action]
+Ref: evidencia.nao_conformidade_id > nao_conformidade.id [delete: restrict, update: no action]
+Ref: evidencia.acao_corretiva_id > acao_corretiva.id [delete: restrict, update: no action]
+Ref: validacao_ordem_servico.revisao_id > revisao_ordem_servico.id [delete: restrict, update: no action]
+Ref: validacao_ordem_servico.validador_id > usuario.id [delete: restrict, update: no action]
+Ref: relatorio_ordem_servico.revisao_id > revisao_ordem_servico.id [delete: restrict, update: no action]
+Ref: relatorio_ordem_servico.arquivo_id > arquivo.id [delete: restrict, update: no action]
+Ref: assinatura.signatario_id > usuario.id [delete: restrict, update: no action]
+Ref: assinatura.relatorio_id > relatorio_ordem_servico.id [delete: restrict, update: no action]
+Ref: verificacao_assinatura.assinatura_id > assinatura.id [delete: restrict, update: no action]
+Ref: operacao_sincronizacao.dispositivo_id > dispositivo.id [delete: restrict, update: no action]
+Ref: operacao_sincronizacao.usuario_id > usuario.id [delete: restrict, update: no action]
+Ref: conflito_sincronizacao.operacao_id > operacao_sincronizacao.id [delete: restrict, update: no action]
+Ref: conflito_sincronizacao.resolvido_por_id > usuario.id [delete: restrict, update: no action]
+Ref: conflito_sincronizacao.operacao_resolucao_id > operacao_sincronizacao.id [delete: restrict, update: no action]
+Ref: auditoria.ator_id > usuario.id [delete: restrict, update: no action]
+
+Table evento_saida {
+  id uuid [pk]
+  tipo_evento varchar(100) [not null]
+  versao_esquema integer [not null]
+  agregado_id uuid [not null]
+  versao_agregado integer [not null]
+  conteudo jsonb [not null]
+  criado_em timestamptz [not null]
+  publicado_em timestamptz
+}
+Table evento_processado {
+  consumidor varchar(100) [not null]
+  evento_id uuid [not null]
+  processado_em timestamptz [not null]
+  indexes {
+    (consumidor, evento_id) [pk]
+  }
+}
+Table notificacao {
+  id uuid [pk]
+  evento_id uuid [not null]
+  destinatario_id uuid [not null, ref: > usuario.id]
+  mensagem text [not null]
+  criada_em timestamptz [not null]
+  lida_em timestamptz
+  indexes {
+    (evento_id, destinatario_id) [unique]
+  }
+}
+Table entrega_notificacao {
+  id uuid [pk]
+  notificacao_id uuid [not null, ref: > notificacao.id]
+  canal varchar(30) [not null]
+  situacao varchar(30) [not null]
+  tentativas integer [not null]
+  proxima_tentativa_em timestamptz
+  indexes {
+    (notificacao_id, canal) [unique]
+  }
+}
+Table ocorrencia_por_revisao {
+  nao_conformidade_id uuid [not null, ref: > nao_conformidade.id]
+  resposta_id uuid [not null, ref: > resposta_ordem_servico.id]
+  indexes {
+    (nao_conformidade_id, resposta_id) [pk]
+  }
+}
+Table ciclo_tratamento {
+  id uuid [pk]
+  nao_conformidade_id uuid [not null, ref: > nao_conformidade.id]
+  numero integer [not null]
+  iniciado_em timestamptz [not null]
+  submetido_em timestamptz
+  encerrado_em timestamptz
+  indexes {
+    (nao_conformidade_id, numero) [unique]
+  }
+}
+Table falha_equipamento {
+  id uuid [pk]
+  equipamento_id uuid [not null, ref: > equipamento.id]
+  iniciada_em timestamptz [not null]
+  restabelecida_em timestamptz
+}
+Table intervalo_operacao {
+  id uuid [pk]
+  equipamento_id uuid [not null, ref: > equipamento.id]
+  inicio timestamptz [not null]
+  fim timestamptz [not null]
+}
+Table intervalo_reparo {
+  id uuid [pk]
+  falha_id uuid [not null, ref: > falha_equipamento.id]
+  inicio timestamptz [not null]
+  fim timestamptz [not null]
+}
+Table anomalia_rascunho {
+  id uuid [pk]
+  resposta_id uuid [not null, ref: > resposta_ordem_servico.id]
+  componente_id uuid [not null, ref: > componente.id]
+  tipo_defeito_id uuid [not null, ref: > tipo_defeito.id]
+  descricao text [not null]
+  criticidade criticidade [not null]
+  nao_conformidade_existente_id uuid [ref: > nao_conformidade.id]
+}
