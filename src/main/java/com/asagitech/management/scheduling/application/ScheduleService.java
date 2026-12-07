@@ -24,57 +24,66 @@ public class ScheduleService {
       String subject, UUID id, UUID equipment, UUID responsible, Instant start, Instant end) {
     if (!start.isBefore(end))
       throw new IllegalArgumentException("Fim deve ser posterior ao início.");
-    return transactions.execute(() -> {
-      UUID front = repository.lockEquipmentFront(equipment);
-      access.requireWorkFront(access.actor(subject), front);
-      access.requireWorkFront(responsible, front);
-      var previous = repository.find(id, false);
-      if (previous.isPresent()) {
-        var row = previous.get();
-        if (!row.equipmentId().equals(equipment)
-            || !row.responsibleId().equals(responsible)
-            || !row.startsAt().equals(start)
-            || !row.endsAt().equals(end))
-          throw new BusinessException(CONFLICT, "IDEMPOTENCY_CONFLICT", "Reserva já utilizada.");
-        return row;
-      }
-      var row =
-          new Reservation(id, equipment, front, responsible, start, end, "RESERVED", null, null, 1);
-      repository.insert(row);
-      return row;
-    });
+    return transactions.execute(
+        () -> {
+          UUID front = repository.lockEquipmentFront(equipment);
+          access.requireWorkFront(access.actor(subject), front);
+          access.requireWorkFront(responsible, front);
+          var previous = repository.find(id, false);
+          if (previous.isPresent()) {
+            var row = previous.get();
+            if (!row.equipmentId().equals(equipment)
+                || !row.responsibleId().equals(responsible)
+                || !row.startsAt().equals(start)
+                || !row.endsAt().equals(end))
+              throw new BusinessException(
+                  CONFLICT, "IDEMPOTENCY_CONFLICT", "Reserva já utilizada.");
+            return row;
+          }
+          var row =
+              new Reservation(
+                  id, equipment, front, responsible, start, end, "RESERVED", null, null, 1);
+          row.toDomain();
+          repository.insert(row);
+          return row;
+        });
   }
 
   public Reservation fulfill(String subject, UUID id, long version, UUID orderId) {
-    return transactions.execute(() -> {
-      var row = lock(subject, id, version);
-      if (!row.status().equals("RESERVED"))
-        throw new BusinessException(CONFLICT, "SCHEDULE_CLOSED", "Reserva já encerrada.");
-      repository.fulfill(id, orderId);
-      return repository.find(id, false).orElseThrow();
-    });
+    return transactions.execute(
+        () -> {
+          var row = lock(subject, id);
+          row.toDomain().requireVersion(version);
+          var fulfilled = row.toDomain().fulfill();
+          repository.fulfill(fulfilled, orderId);
+          return repository.find(id, false).orElseThrow();
+        });
   }
 
   public Reservation cancel(String subject, UUID id, long version, String reason) {
     if (reason == null || reason.isBlank()) throw new IllegalArgumentException("Informe o motivo.");
-    return transactions.execute(() -> {
-      var row = lock(subject, id, version);
-      if (!row.status().equals("RESERVED"))
-        throw new BusinessException(CONFLICT, "SCHEDULE_CLOSED", "Reserva já encerrada.");
-      repository.cancel(id, reason.strip());
-      return repository.find(id, false).orElseThrow();
-    });
+    return transactions.execute(
+        () -> {
+          var row = lock(subject, id);
+          if (row.status().equals("CANCELLED")
+              && row.version() == version + 1
+              && reason.strip().equals(row.cancellationReason())) return row;
+          row.toDomain().requireVersion(version);
+          var cancelled = row.toDomain().cancel(reason);
+          repository.cancel(cancelled, reason.strip());
+          return repository.find(id, false).orElseThrow();
+        });
   }
 
-  private Reservation lock(String subject, UUID id, long version) {
+  private Reservation lock(String subject, UUID id) {
     var row =
         repository
             .find(id, true)
-            .orElseThrow(() ->
-                new BusinessException(NOT_FOUND, "SCHEDULE_NOT_FOUND", "Reserva não encontrada."));
+            .orElseThrow(
+                () ->
+                    new BusinessException(
+                        NOT_FOUND, "SCHEDULE_NOT_FOUND", "Reserva não encontrada."));
     access.requireWorkFront(access.actor(subject), row.workFrontId());
-    if (row.version() != version)
-      throw new BusinessException(CONFLICT, "VERSION_CONFLICT", "Reserva alterada.");
     return row;
   }
 
