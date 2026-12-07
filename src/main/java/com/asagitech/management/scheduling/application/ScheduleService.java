@@ -12,12 +12,17 @@ public class ScheduleService {
   private final ScheduleRepository repository;
   private final AccessPolicy access;
   private final TransactionRunner transactions;
+  private final com.asagitech.management.serviceorders.api.OrderScheduling orders;
 
   public ScheduleService(
-      ScheduleRepository repository, AccessPolicy access, TransactionRunner transactions) {
+      ScheduleRepository repository,
+      AccessPolicy access,
+      TransactionRunner transactions,
+      com.asagitech.management.serviceorders.api.OrderScheduling orders) {
     this.repository = repository;
     this.access = access;
     this.transactions = transactions;
+    this.orders = orders;
   }
 
   public Reservation reserve(
@@ -55,6 +60,7 @@ public class ScheduleService {
           var row = lock(subject, id);
           row.toDomain().requireVersion(version);
           var fulfilled = row.toDomain().fulfill();
+          orders.requireExecuted(orderId, row.equipmentId(), row.workFrontId());
           repository.fulfill(fulfilled, orderId);
           return repository.find(id, false).orElseThrow();
         });

@@ -12,31 +12,17 @@ import org.springframework.stereotype.Repository;
 @Profile("!base")
 public class JdbcReportRepository implements ReportRepository {
   private final JdbcClient jdbc;
+  private final com.asagitech.management.serviceorders.api.DocumentSource sources;
 
-  public JdbcReportRepository(JdbcClient jdbc) {
+  public JdbcReportRepository(
+      JdbcClient jdbc, com.asagitech.management.serviceorders.api.DocumentSource sources) {
     this.jdbc = jdbc;
+    this.sources = sources;
   }
 
   @Override
-  public Source source(UUID id) {
-    return jdbc.sql(
-            """
-            select r.*,o.frente_trabalho_id,exists(select 1 from confirmacao_manifesto c where c.revisao_id=r.id) as confirmado
-            from revisao_ordem_servico r join ordem_servico o on o.id=r.ordem_servico_id where r.id=? and r.situacao='SEALED'
-            """)
-        .param(id)
-        .query((row, index) ->
-            new Source(
-                id,
-                row.getObject("frente_trabalho_id", UUID.class),
-                new CanonicalManifest(row.getString("manifesto"), row.getString("sha256")),
-                row.getBoolean("confirmado")))
-        .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                BusinessException.Kind.NOT_FOUND,
-                "SEALED_REVISION_NOT_FOUND",
-                "Revisão selada não encontrada."));
+  public com.asagitech.management.serviceorders.api.DocumentSource.Snapshot source(UUID id) {
+    return sources.source(id);
   }
 
   @Override
@@ -54,9 +40,12 @@ public class JdbcReportRepository implements ReportRepository {
         .param(id)
         .query(this::map)
         .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                BusinessException.Kind.NOT_FOUND, "REPORT_NOT_FOUND", "Relatório não encontrado."));
+        .orElseThrow(
+            () ->
+                new BusinessException(
+                    BusinessException.Kind.NOT_FOUND,
+                    "REPORT_NOT_FOUND",
+                    "Relatório não encontrado."));
   }
 
   @Override

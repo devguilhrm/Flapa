@@ -95,6 +95,164 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void syncPersistsRejectionAndRefusesDependencyThatWasNotApplied() throws Exception {
+    UUID device = UUID.randomUUID(), operation = UUID.randomUUID();
+    var writer =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_orders:write"));
+    http.perform(
+            post("/api/v1/sync/devices")
+                .with(writer)
+                .contentType("application/json")
+                .content("{\"id\":\"" + device + "\",\"description\":\"Tablet\"}"))
+        .andExpect(status().isOk());
+    String rejected =
+        "{\"deviceId\":\""
+            + device
+            + "\",\"operationId\":\""
+            + operation
+            + "\",\"type\":\"OPEN_ORDER\",\"payload\":{\"id\":\""
+            + UUID.randomUUID()
+            + "\",\"equipmentId\":\""
+            + UUID.randomUUID()
+            + "\"}}";
+    for (int retry = 0; retry < 2; retry++)
+      http.perform(
+              post("/api/v1/sync/operations")
+                  .with(writer)
+                  .contentType("application/json")
+                  .content(rejected))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.state").value("REJECTED"));
+    String dependent =
+        "{\"deviceId\":\""
+            + device
+            + "\",\"operationId\":\""
+            + UUID.randomUUID()
+            + "\",\"dependsOn\":\""
+            + operation
+            + "\",\"type\":\"OPEN_ORDER\",\"payload\":{\"id\":\""
+            + UUID.randomUUID()
+            + "\",\"equipmentId\":\""
+            + equipment
+            + "\"}}";
+    http.perform(
+            post("/api/v1/sync/operations")
+                .with(writer)
+                .contentType("application/json")
+                .content(dependent))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("DEPENDENCY_PENDING"));
+    assertEquals(
+        1L, jdbc.sql("select count(*) from operacao_sincronizacao").query(Long.class).single());
+    assertEquals(0L, jdbc.sql("select count(*) from ordem_servico").query(Long.class).single());
+  }
+
+  @Test
+  void failedBrokerDeliveryPreservesDurableOutboxForRetry() throws Exception {
+    create(UUID.randomUUID());
+    @SuppressWarnings("unchecked")
+    org.springframework.kafka.core.KafkaTemplate<String, String> unavailable =
+        org.mockito.Mockito.mock(org.springframework.kafka.core.KafkaTemplate.class);
+    org.mockito.Mockito.when(
+            unavailable.send(
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString()))
+        .thenReturn(
+            java.util.concurrent.CompletableFuture.failedFuture(
+                new IllegalStateException("Broker indisponível")));
+    new com.asagitech.management.notifications.adapters.out.kafka.NotificationPublisher(
+            jdbc, transactions, unavailable, "flapa.notifications.v1")
+        .publishPending();
+    assertEquals(
+        1L,
+        jdbc.sql("select count(*) from evento_saida where publicado_em is null and tentativas=1")
+            .query(Long.class)
+            .single());
+    assertEquals(1L, jdbc.sql("select count(*) from ordem_servico").query(Long.class).single());
+  }
+
+  @Autowired com.asagitech.management.platform.api.TransactionRunner transactions;
+
+  @Test
+  void equipmentCreationValidatesFleetAndFrontWithoutPartialAllocation() throws Exception {
+    UUID model =
+        jdbc.sql("select modelo_id from equipamento where id=?")
+            .param(equipment)
+            .query(UUID.class)
+            .single();
+    var admin =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_catalog:write"));
+    String body =
+        "{\"id\":\""
+            + UUID.randomUUID()
+            + "\",\"modelId\":\""
+            + model
+            + "\",\"workFrontId\":\""
+            + front
+            + "\",\"fleetNumber\":\"fl-001\"}";
+    http.perform(
+            post("/api/v1/catalog/equipment")
+                .with(admin)
+                .contentType("application/json")
+                .content(body))
+        .andExpect(status().isConflict());
+    http.perform(
+            post("/api/v1/catalog/equipment")
+                .with(admin)
+                .contentType("application/json")
+                .content(body.replace("fl-001", " ")))
+        .andExpect(status().isUnprocessableContent());
+    http.perform(
+            post("/api/v1/catalog/equipment")
+                .with(admin)
+                .contentType("application/json")
+                .content(
+                    body.replace(front.toString(), otherFront.toString())
+                        .replace("fl-001", "FL-NEW")))
+        .andExpect(status().isForbidden());
+    http.perform(
+            post("/api/v1/catalog/equipment")
+                .with(admin)
+                .contentType("application/json")
+                .content(body.replace("\"" + model + "\"", "null")))
+        .andExpect(status().isUnprocessableContent());
+    assertEquals(1L, jdbc.sql("select count(*) from equipamento").query(Long.class).single());
+    assertEquals(
+        1L, jdbc.sql("select count(*) from lotacao_equipamento").query(Long.class).single());
+    http.perform(
+            post("/api/v1/catalog/equipment")
+                .with(admin)
+                .contentType("application/json")
+                .content(body.replace("fl-001", " fl-new ")))
+        .andExpect(status().isOk());
+    assertEquals(
+        1L,
+        jdbc.sql("select count(*) from equipamento where frota='FL-NEW'")
+            .query(Long.class)
+            .single());
+  }
+
+  @Test
+  void inactiveUserCannotWriteClassificationCatalog() throws Exception {
+    jdbc.sql("update usuario set ativo=false where id=?").param(actor).update();
+    http.perform(
+            post("/api/v1/catalog/components")
+                .with(
+                    jwt()
+                        .jwt(t -> t.subject("technician"))
+                        .authorities(new SimpleGrantedAuthority("SCOPE_catalog:write")))
+                .contentType("application/json")
+                .content("{\"id\":\"" + UUID.randomUUID() + "\",\"name\":\"Freio\"}"))
+        .andExpect(status().isForbidden());
+    assertEquals(0L, jdbc.sql("select count(*) from componente").query(Long.class).single());
+  }
+
+  @Test
   void concurrentEquipmentEditsCannotOverwriteEachOther() throws Exception {
     UUID model =
         jdbc.sql("select modelo_id from equipamento where id=?")
@@ -142,23 +300,26 @@ class ServiceOrderApiIT {
   void publishesNextChecklistVersionAndReplaysIdenticalPublication() throws Exception {
     UUID category = jdbc.sql("select id from categoria_equipamento").query(UUID.class).single();
     UUID model = UUID.randomUUID(), first = UUID.randomUUID(), second = UUID.randomUUID();
+    UUID oldOrder = UUID.randomUUID(), oldRevision = UUID.randomUUID();
     var admin =
         jwt()
             .jwt(t -> t.subject("technician"))
             .authorities(new SimpleGrantedAuthority("SCOPE_catalog:write"));
     for (UUID version : java.util.List.of(first, second)) {
       var command =
-          new com.asagitech.management.catalog.api.CatalogCommands.Checklist(
+          new com.asagitech.management.checklists.application.ChecklistPublication.Checklist(
               model,
               version,
               category,
               "Pré-uso",
               java.util.List.of(
-                  new com.asagitech.management.catalog.api.CatalogCommands.ChecklistGroup(
+                  new com.asagitech.management.checklists.application.ChecklistPublication
+                      .ChecklistGroup(
                       UUID.randomUUID(),
                       "Segurança",
                       java.util.List.of(
-                          new com.asagitech.management.catalog.api.CatalogCommands.ChecklistItem(
+                          new com.asagitech.management.checklists.application.ChecklistPublication
+                              .ChecklistItem(
                               UUID.randomUUID(),
                               "FREIO",
                               "Verificar freio",
@@ -174,7 +335,44 @@ class ServiceOrderApiIT {
                     .contentType("application/json")
                     .content(payload))
             .andExpect(status().isOk());
+      if (version.equals(first)) {
+        create(oldOrder);
+        http.perform(
+                post("/api/v1/service-orders/" + oldOrder + "/revisions")
+                    .with(
+                        jwt()
+                            .jwt(t -> t.subject("technician"))
+                            .authorities(new SimpleGrantedAuthority("SCOPE_orders:write")))
+                    .contentType("application/json")
+                    .content(
+                        "{\"id\":\""
+                            + oldRevision
+                            + "\",\"checklistVersionId\":\""
+                            + first
+                            + "\"}"))
+            .andExpect(status().isOk());
+      }
+      http.perform(
+              post("/api/v1/catalog/checklists")
+                  .with(admin)
+                  .contentType("application/json")
+                  .content(payload.replace("Verificar freio", "Outra pergunta")))
+          .andExpect(status().isConflict());
     }
+    assertEquals(
+        first,
+        jdbc.sql("select versao_checklist_id from revisao_ordem_servico where id=?")
+            .param(oldRevision)
+            .query(UUID.class)
+            .single());
+    http.perform(
+            get("/api/v1/service-orders/revisions/" + oldRevision + "/content")
+                .with(
+                    jwt()
+                        .jwt(t -> t.subject("technician"))
+                        .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("Verificar freio")));
     assertEquals(
         "ARCHIVED",
         jdbc.sql("select situacao from versao_checklist where id=?")
@@ -551,6 +749,27 @@ class ServiceOrderApiIT {
     }
     http.perform(post("/api/v1/reports/revisions/" + revision).with(writer))
         .andExpect(content().json(reportJson));
+    UUID corrected = UUID.randomUUID();
+    http.perform(
+            post("/api/v1/service-orders/revisions/" + revision + "/rectifications")
+                .with(writer)
+                .contentType("application/json")
+                .content("{\"id\":\"" + corrected + "\",\"reason\":\"Ajuste documental\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("DRAFT"));
+    assertArrayEquals(
+        pdf,
+        http.perform(get("/api/v1/reports/" + reportId + "/file").with(reader))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsByteArray());
+    assertEquals(
+        hash,
+        jdbc.sql("select sha256 from revisao_ordem_servico where id=?")
+            .param(revision)
+            .query(String.class)
+            .single());
     http.perform(
             get("/api/v1/reports/" + reportId + "/file")
                 .with(
@@ -756,6 +975,34 @@ class ServiceOrderApiIT {
         .andExpect(status().isOk());
     http.perform(
             multipart(
+                    "/api/v1/service-orders/revisions/" + revision + "/items/" + item + "/evidence")
+                .file(
+                    new org.springframework.mock.web.MockMultipartFile(
+                        "file", "brake.png", "image/png", image.toByteArray()))
+                .param("id", evidence.toString())
+                .param("expectedVersion", "2")
+                .with(writer))
+        .andExpect(status().isOk());
+    var photoReader =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"));
+    assertArrayEquals(
+        image.toByteArray(),
+        http.perform(get("/api/v1/service-orders/evidence/" + evidence).with(photoReader))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsByteArray());
+    http.perform(
+            get("/api/v1/service-orders/evidence/" + evidence)
+                .with(
+                    jwt()
+                        .jwt(t -> t.subject("other"))
+                        .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+        .andExpect(status().isForbidden());
+    http.perform(
+            multipart(
                     "/api/v1/service-orders/revisions/"
                         + revision
                         + "/items/"
@@ -793,6 +1040,7 @@ class ServiceOrderApiIT {
                 .content("{\"expectedVersion\":3,\"findings\":" + invalidFindings + "}"))
         .andExpect(status().isConflict());
     assertEquals(0L, jdbc.sql("select count(*) from nao_conformidade").query(Long.class).single());
+    assertEquals(1L, jdbc.sql("select count(*) from evento_saida").query(Long.class).single());
     assertEquals(
         0L, jdbc.sql("select count(*) from historico_nao_conformidade").query(Long.class).single());
     assertEquals(

@@ -1,7 +1,7 @@
 package com.asagitech.management.documents.adapters.out.pdf;
 
 import com.asagitech.management.documents.application.ReportRenderer;
-import com.asagitech.management.documents.application.ReportRepository.Source;
+import com.asagitech.management.serviceorders.api.DocumentSource.Snapshot;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ public class PdfReportRenderer implements ReportRenderer {
   private static final PDFont FONT = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
 
   @Override
-  public byte[] render(Source source) {
+  public byte[] render(Snapshot source) {
     var lines = new ArrayList<String>();
     lines.add("ORDEM DE SERVIÇO - REVISÃO CONFIRMADA");
     lines.add("Revisão: " + source.revisionId());

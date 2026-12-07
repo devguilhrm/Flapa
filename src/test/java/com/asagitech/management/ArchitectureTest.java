@@ -8,6 +8,29 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
 
 class ArchitectureTest {
+  @Test
+  void catalogDoesNotOwnSeveralBusinessContexts() {
+    noClasses().should().resideInAPackage("..catalog..").check(classes);
+  }
+
+  @Test
+  void businessContextsExistAndPublicApisDoNotExposeInternals() {
+    for (String module : java.util.List.of("fleet", "checklists")) {
+      org.junit.jupiter.api.Assertions.assertTrue(
+          classes.stream()
+              .anyMatch(
+                  c -> c.getPackageName().startsWith("com.asagitech.management." + module + ".")),
+          "Contexto ausente: " + module);
+    }
+    noClasses()
+        .that()
+        .resideInAPackage("..api..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAnyPackage("..domain..", "..application..", "..adapters..", "..configuration..")
+        .check(classes);
+  }
+
   private final com.tngtech.archunit.core.domain.JavaClasses classes =
       new ClassFileImporter()
           .withImportOption(new ImportOption.DoNotIncludeTests())
@@ -46,24 +69,42 @@ class ArchitectureTest {
         .resideInAPackage("..application..")
         .should()
         .dependOnClassesThat()
-        .resideInAnyPackage("org.springframework..", "..adapters..", "..configuration..")
+        .resideInAnyPackage(
+            "org.springframework..",
+            "java.sql..",
+            "javax.sql..",
+            "org.apache.kafka..",
+            "org.apache.pdfbox..",
+            "..adapters..",
+            "..configuration..",
+            "..http..")
         .check(classes);
   }
 
   @Test
   void modulesUseOnlyPublicContracts() {
-    for (String module :
-        java.util.List.of(
-            "access",
-            "catalog",
-            "serviceorders",
-            "nonconformities",
-            "documents",
-            "notifications",
-            "synchronization",
-            "analytics",
-            "scheduling",
-            "platform")) {
+    var modules =
+        classes.stream()
+            .map(c -> c.getPackageName())
+            .filter(p -> p.startsWith("com.asagitech.management."))
+            .map(p -> p.substring("com.asagitech.management.".length()).split("\\.")[0])
+            .collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        new java.util.TreeSet<>(
+            java.util.List.of(
+                "access",
+                "fleet",
+                "checklists",
+                "serviceorders",
+                "nonconformities",
+                "documents",
+                "notifications",
+                "synchronization",
+                "analytics",
+                "scheduling",
+                "platform")),
+        modules);
+    for (String module : modules) {
       String prefix = "com.asagitech.management." + module;
       noClasses()
           .that()
@@ -75,7 +116,6 @@ class ArchitectureTest {
               prefix + ".domain..",
               prefix + ".adapters..",
               prefix + ".configuration..")
-          .allowEmptyShould(true)
           .check(classes);
     }
   }

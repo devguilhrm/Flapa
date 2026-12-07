@@ -14,9 +14,16 @@ import org.springframework.stereotype.Repository;
 @Profile("!base")
 public class JdbcRevisionRepository implements RevisionRepository {
   private final JdbcClient jdbc;
+  private final com.asagitech.management.fleet.api.EquipmentAccess fleet;
+  private final com.asagitech.management.checklists.api.ChecklistDefinition checklists;
 
-  public JdbcRevisionRepository(JdbcClient jdbc) {
+  public JdbcRevisionRepository(
+      JdbcClient jdbc,
+      com.asagitech.management.fleet.api.EquipmentAccess fleet,
+      com.asagitech.management.checklists.api.ChecklistDefinition checklists) {
     this.jdbc = jdbc;
+    this.fleet = fleet;
+    this.checklists = checklists;
   }
 
   @Override
@@ -28,17 +35,13 @@ public class JdbcRevisionRepository implements RevisionRepository {
             .single();
     if (!state.equals("OPEN"))
       throw new BusinessException(CONFLICT, "ORDER_CANCELLED", "Ordem cancelada.");
-    boolean eligible =
-        jdbc.sql(
-                """
-select exists(select 1 from versao_checklist v join modelo_checklist c on c.id=v.modelo_checklist_id
-join modelo_equipamento m on m.categoria_id=c.categoria_id join equipamento e on e.modelo_id=m.id
-join ordem_servico o on o.equipamento_id=e.id
-where o.id=? and v.id=? and v.situacao='PUBLISHED')
-""")
-            .params(orderId, checklistVersionId)
-            .query(Boolean.class)
+    UUID equipmentId =
+        jdbc.sql("select equipamento_id from ordem_servico where id=?")
+            .param(orderId)
+            .query(UUID.class)
             .single();
+    boolean eligible =
+        checklists.eligible(checklistVersionId, fleet.current(equipmentId).categoryId());
     if (!eligible)
       throw new BusinessException(
           INVALID, "CHECKLIST_INELIGIBLE", "Checklist incompatível com o equipamento.");
@@ -180,21 +183,16 @@ join resposta_ordem_servico target on target.item_id=old.item_id and target.revi
 
   @Override
   public List<ChecklistCompletion.Item> items(UUID id) {
-    return jdbc.sql(
-            """
-select i.* from item_checklist i join grupo_checklist g on g.id=i.grupo_id
-join revisao_ordem_servico r on r.versao_checklist_id=g.versao_id where r.id=? order by g.ordem,i.ordem
-""")
-        .param(id)
-        .query(
-            (row, index) ->
+    return checklists.items(get(id).checklistVersionId()).stream()
+        .map(
+            i ->
                 new ChecklistCompletion.Item(
-                    row.getObject("id", UUID.class),
-                    row.getBoolean("obrigatorio"),
-                    row.getBoolean("permite_nao_aplicavel"),
-                    row.getBoolean("exige_observacao_nao_conformidade"),
-                    row.getBoolean("exige_evidencia_nao_conformidade")))
-        .list();
+                    i.id(),
+                    i.required(),
+                    i.allowsNotApplicable(),
+                    i.observationRequired(),
+                    i.evidenceRequired()))
+        .toList();
   }
 
   @Override

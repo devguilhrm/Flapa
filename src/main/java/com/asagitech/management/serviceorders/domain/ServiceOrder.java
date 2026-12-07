@@ -39,6 +39,15 @@ public final class ServiceOrder {
     this.workFrontId = workFrontId;
     this.status = Objects.requireNonNull(status);
     if (version < 1) throw new IllegalArgumentException("Versão inválida.");
+    if (status == Status.CANCELLED
+        && (cancellationReason == null
+            || cancellationReason.isBlank()
+            || cancelledAt == null
+            || cancelledAt.isBefore(openedAt)))
+      throw new IllegalArgumentException(
+          "Cancelamento persistido exige motivo e instante válidos.");
+    if (status == Status.OPEN && (cancellationReason != null || cancelledAt != null))
+      throw new IllegalArgumentException("Ordem aberta não pode conter cancelamento.");
     this.version = version;
     this.cancellationReason = cancellationReason;
     this.cancelledAt = cancelledAt;

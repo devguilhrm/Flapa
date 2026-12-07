@@ -7,6 +7,22 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class ServiceOrderTest {
+  @Test
+  void refusesInconsistentStoredCancellation() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new ServiceOrder(
+                new UUID(0, 1),
+                new UUID(0, 2),
+                new UUID(0, 3),
+                openedAt,
+                ServiceOrder.Status.CANCELLED,
+                2,
+                null,
+                null));
+  }
+
   private final Instant openedAt = Instant.parse("2026-12-06T03:00:00Z");
 
   @Test

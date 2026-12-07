@@ -10,7 +10,10 @@ import org.springframework.context.annotation.*;
 public class ScheduleConfiguration {
   @Bean
   ScheduleService schedule(
-      ScheduleRepository repository, AccessPolicy access, TransactionRunner transactions) {
-    return new ScheduleService(repository, access, transactions);
+      ScheduleRepository repository,
+      AccessPolicy access,
+      TransactionRunner transactions,
+      com.asagitech.management.serviceorders.api.OrderScheduling orders) {
+    return new ScheduleService(repository, access, transactions, orders);
   }
 }
