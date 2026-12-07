@@ -24,6 +24,10 @@ class ArchitectureTest {
             "org.springframework..",
             "jakarta.persistence..",
             "org.apache.kafka..",
+            "java.sql..",
+            "javax.sql..",
+            "org.apache.pdfbox..",
+            "..application..",
             "..adapters..",
             "..configuration..",
             "..http..")
