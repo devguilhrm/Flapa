@@ -1,0 +1,108 @@
+package com.asagitech.management.serviceorders.application;
+
+import static com.asagitech.management.platform.api.BusinessException.Kind.*;
+
+import com.asagitech.management.access.api.AccessPolicy;
+import com.asagitech.management.platform.api.BusinessException;
+import com.asagitech.management.platform.api.TransactionRunner;
+import com.asagitech.management.serviceorders.domain.ServiceOrder;
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+
+public class OrderService {
+  private final OrderRepository orders;
+  private final AccessPolicy access;
+  private final TransactionRunner transactions;
+  private final Clock clock;
+
+  public OrderService(
+      OrderRepository orders, AccessPolicy access, TransactionRunner transactions, Clock clock) {
+    this.orders = orders;
+    this.access = access;
+    this.transactions = transactions;
+    this.clock = clock;
+  }
+
+  public OrderDetails create(String subject, UUID id, UUID equipmentId) {
+    return transactions.execute(() -> {
+      UUID actor = access.actor(subject);
+      // Serialize creation against allocation changes and repeated requests for this equipment.
+      UUID front = orders.lockEquipmentWorkFront(equipmentId);
+      access.requireWorkFront(actor, front);
+      var existing = orders.find(id);
+      if (existing.isPresent()) {
+        OrderDetails order = existing.get();
+        access.requireWorkFront(actor, order.workFrontId());
+        if (!order.equipmentId().equals(equipmentId) || !order.createdBy().equals(actor)) {
+          throw new BusinessException(
+              CONFLICT, "IDEMPOTENCY_CONFLICT", "Identificador já usado por outra operação.");
+        }
+        return order;
+      }
+      var order =
+          new OrderDetails(
+              id,
+              equipmentId,
+              front,
+              actor,
+              clock.instant(),
+              ServiceOrder.Status.OPEN,
+              1,
+              null,
+              null);
+      orders.insert(order);
+      orders.recordEvent(id, actor, 1, "ServiceOrderOpened", order.openedAt());
+      return order;
+    });
+  }
+
+  public OrderDetails get(String subject, UUID id) {
+    UUID actor = access.actor(subject);
+    OrderDetails order =
+        orders
+            .find(id)
+            .orElseThrow(() ->
+                new BusinessException(
+                    NOT_FOUND, "ORDER_NOT_FOUND", "Ordem de serviço não encontrada."));
+    access.requireWorkFront(actor, order.workFrontId());
+    return order;
+  }
+
+  public java.util.Map<String, Object> history(String subject, UUID id) {
+    get(subject, id);
+    return orders.history(id);
+  }
+
+  public List<OrderDetails> list(String subject, UUID front, int limit, int offset) {
+    access.requireWorkFront(access.actor(subject), front);
+    if (limit < 1 || limit > 100 || offset < 0) {
+      throw new BusinessException(
+          INVALID, "INVALID_PAGE", "Informe limite de 1 a 100 e início não negativo.");
+    }
+    return orders.list(front, limit, offset);
+  }
+
+  public OrderDetails cancel(String subject, UUID id, long expectedVersion, String reason) {
+    return transactions.execute(() -> {
+      OrderDetails saved = get(subject, id);
+      if (saved.version() != expectedVersion || saved.status() != ServiceOrder.Status.OPEN) {
+        throw new BusinessException(
+            CONFLICT, "VERSION_CONFLICT", "A ordem foi alterada. Recarregue os dados.");
+      }
+      var order = new ServiceOrder(saved.id(), saved.equipmentId(), saved.openedAt());
+      order.cancel(reason, clock.instant());
+      if (!orders.cancel(order, expectedVersion)) {
+        throw new BusinessException(
+            CONFLICT, "VERSION_CONFLICT", "A ordem foi alterada por outro usuário.");
+      }
+      orders.recordEvent(
+          id,
+          access.actor(subject),
+          expectedVersion + 1,
+          "ServiceOrderCancelled",
+          order.cancelledAt());
+      return get(subject, id);
+    });
+  }
+}
