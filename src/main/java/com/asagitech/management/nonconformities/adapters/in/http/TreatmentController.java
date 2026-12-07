@@ -1,6 +1,8 @@
 package com.asagitech.management.nonconformities.adapters.in.http;
 
 import com.asagitech.management.nonconformities.api.TreatmentCommands;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.Instant;
@@ -10,6 +12,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "Não conformidades")
 @RestController
 @Profile("!base")
 @RequestMapping("/api/v1/nonconformities")
@@ -35,11 +38,18 @@ public class TreatmentController {
   }
 
   @GetMapping("/{id}")
+  @Operation(
+      summary = "Consultar não conformidade",
+      description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public Map<String, Object> get(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
     return commands.get(identity.getSubject(), id);
   }
 
   @PostMapping("/{id}/assign")
+  @Operation(
+      summary = "Atribuir responsável e prazo",
+      description =
+          "Requer escopo maintenance:supervise e autorização contextual quando aplicável.")
   public Map<String, Object> assign(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
@@ -53,6 +63,9 @@ public class TreatmentController {
   }
 
   @PostMapping("/{id}/submit")
+  @Operation(
+      summary = "Submeter intervenção para verificação",
+      description = "Requer escopo maintenance:write e autorização contextual quando aplicável.")
   public Map<String, Object> submit(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
@@ -66,6 +79,10 @@ public class TreatmentController {
   }
 
   @PostMapping("/{id}/review")
+  @Operation(
+      summary = "Aprovar ou reprovar ciclo com outro verificador",
+      description =
+          "Requer escopo maintenance:supervise e autorização contextual quando aplicável.")
   public Map<String, Object> review(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,

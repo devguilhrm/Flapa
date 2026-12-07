@@ -68,3 +68,7 @@ Os testes HTTP usam `jwt()` para exercitar autorização. Não comprovam a confi
 ## Decisões que reduzem complexidade
 
 Uma categoria por modelo de checklist atende ao contrato atual. Classificação de NC é enviada na selagem, evitando uma tabela de rascunho sem consumidor no servidor. Não há microserviços, repositório genérico, cache analítico, CQRS com banco separado ou controller genérico. O modelo alvo expandido não é uma ordem para criar todas as suas tabelas.
+
+## Documentação HTTP
+
+springdoc-openapi gera a especificação e o Swagger UI a partir dos adaptadores HTTP. Anotações de documentação permanecem nos controllers; domínio e aplicação não dependem da biblioteca. Configuração, Bearer e health público são definidos em `OpenApiConfiguration`. Ver [guia](swagger-guide.md).

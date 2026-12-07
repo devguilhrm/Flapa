@@ -56,6 +56,12 @@ O escopo completo do superprompt ainda não está concluído. O aplicativo Andro
 
 O protocolo de sincronização aceita `OPEN_ORDER`, `CANCEL_ORDER`, `CREATE_REVISION`, `SAVE_ANSWERS`, `RECTIFY_REVISION`, `SEAL_REVISION` e `CONFIRM_REVISION`. Os arquivos usam upload separado e idempotente.
 
+### Swagger/OpenAPI
+
+- Interface em `/swagger-ui.html` e especificação JSON/YAML gerada.
+- Esquema Bearer JWT, resumos por operação e escopos documentados.
+- Controle de ativação por `API_DOCS_ENABLED`; ver [guia](docs/swagger-guide.md).
+
 ### Banco e documentação
 
 - **9 migrations**, de V1 a V9.
@@ -81,7 +87,7 @@ O protocolo de sincronização aceita `OPEN_ORDER`, `CANCEL_ORDER`, `CREATE_REVI
 | Tratamento | Fotos de correção, comandos de reabertura/cancelamento de NC e ampliação para múltiplas ações por ciclo, se exigida pelo negócio |
 | Notificações | Integração com provedor de push, acompanhamento de entrega, replay operacional de DLT e painel de backlog |
 | Análises | Detalhamento analítico especializado e reconstrução de estados em instantes históricos arbitrários |
-| Contrato da API | Especificação OpenAPI versionada e uniformização planejada das projeções que ainda expõem nomes relacionais em português |
+| Contrato da API | Tipar projeções genéricas e uniformizar nomes relacionais expostos; Swagger/OpenAPI v1 já integrado com esquemas derivados dos controllers |
 
 ### MTBF e MTTR
 
@@ -112,7 +118,7 @@ O perfil `base` serve somente à inicialização/health. Para usar as funções 
 
 ## O que já foi validado e o que ainda precisa de validação
 
-A última execução documentada, em **6 de dezembro de 2026**, foi `mvnw.cmd -q clean verify` com Java 25: **26 testes, sem falhas, erros ou testes ignorados**, incluindo PostgreSQL real temporário e Kafka embarcado. Essa é a evidência anterior registrada; a criação deste documento não executou novamente a suíte.
+A última execução documentada, em **7 de dezembro de 2026**, foi `mvnw.cmd -q clean verify` com Java 25: **30 testes, sem falhas, erros ou testes ignorados**, incluindo PostgreSQL real temporário, Kafka embarcado e a integração Swagger/OpenAPI. Consulte [validação](docs/validation.md) para os cenários e limites da evidência.
 
 Os testes abrangem arquitetura, cancelamento, pendências, manifesto, health e fluxos HTTP de persistência, isolamento, evidência, retificação, PDF, agenda, tratamento, sync, Kafka, indicadores e cancelamentos concorrentes.
 

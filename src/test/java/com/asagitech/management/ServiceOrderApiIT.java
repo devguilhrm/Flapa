@@ -661,4 +661,85 @@ class ServiceOrderApiIT {
             .query(Long.class)
             .single());
   }
+
+  @Autowired
+  @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+  org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping mappings;
+
+  @Autowired tools.jackson.databind.ObjectMapper json;
+
+  @Test
+  void exposesOpenApiWithoutRemovingBusinessAuthorization() throws Exception {
+    http.perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.info.title").value("Flapa API"))
+        .andExpect(jsonPath("$.security[0].bearerAuth").isArray())
+        .andExpect(jsonPath("$.paths['/api/v1/service-orders'].post.requestBody").exists())
+        .andExpect(
+            jsonPath("$.paths['/api/v1/service-orders/{id}/cancel'].post.description")
+                .value(org.hamcrest.Matchers.containsString("orders:write")))
+        .andExpect(
+            jsonPath("$.paths['/api/v1/nonconformities/{id}/review'].post.description")
+                .value(org.hamcrest.Matchers.containsString("maintenance:supervise")))
+        .andExpect(
+            jsonPath(
+                    "$.paths['/api/v1/service-orders/revisions/{revisionId}/items/{itemId}/evidence'].post.requestBody.content['multipart/form-data']")
+                .exists())
+        .andExpect(jsonPath("$.paths['/api/v1/reports/{id}/file'].get").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/sync/operations'].post").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/indicators'].get").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/service-orders'].post.parameters").doesNotExist());
+    String specification =
+        http.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString();
+    var paths = json.readTree(specification).get("paths");
+    mappings
+        .getHandlerMethods()
+        .forEach((mapping, handler) -> {
+          if (!handler.getBeanType().getPackageName().startsWith("com.asagitech.management"))
+            return;
+          mapping
+              .getPatternValues()
+              .forEach(path -> {
+                String documented = path.replace("{kind:components|defect-types}", "{kind}");
+                assertTrue(paths.has(documented), "Rota não documentada: " + path);
+                mapping
+                    .getMethodsCondition()
+                    .getMethods()
+                    .forEach(method -> {
+                      var operation =
+                          paths
+                              .get(documented)
+                              .get(method.name().toLowerCase(java.util.Locale.ROOT));
+                      assertNotNull(operation, "Operação não documentada: " + method + " " + path);
+                      assertTrue(operation.has("summary"), "Operação sem resumo: " + path);
+                    });
+              });
+        });
+    assertEquals(
+        "binary",
+        paths
+            .get("/api/v1/reports/{id}/file")
+            .get("get")
+            .get("responses")
+            .get("200")
+            .get("content")
+            .get("application/pdf")
+            .get("schema")
+            .get("format")
+            .asText());
+    java.nio.file.Files.writeString(java.nio.file.Path.of("target/openapi.json"), specification);
+    http.perform(get("/v3/api-docs.yaml")).andExpect(status().isOk());
+    http.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    http.perform(get("/api/v1/service-orders").param("workFrontId", front.toString()))
+        .andExpect(status().isUnauthorized());
+    http.perform(
+            post("/api/v1/service-orders")
+                .with(
+                    jwt()
+                        .jwt(token -> token.subject("technician"))
+                        .authorities(new SimpleGrantedAuthority("SCOPE_orders:read")))
+                .contentType("application/json")
+                .content("{}"))
+        .andExpect(status().isForbidden());
+  }
 }

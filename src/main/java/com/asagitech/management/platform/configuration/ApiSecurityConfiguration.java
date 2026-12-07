@@ -18,6 +18,14 @@ public class ApiSecurityConfiguration {
             rules
                 .requestMatchers("/api/v1/health")
                 .permitAll()
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/swagger-ui.html",
+                    "/swagger-ui/**",
+                    "/v3/api-docs",
+                    "/v3/api-docs/**",
+                    "/v3/api-docs.yaml")
+                .permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/schedule", "/api/v1/schedule/**")
                 .hasAuthority("SCOPE_orders:read")
                 .requestMatchers(HttpMethod.POST, "/api/v1/schedule", "/api/v1/schedule/**")
