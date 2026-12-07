@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant App as APK
+  participant Local as Room
+  participant API as API
+  participant DB as PostgreSQL
+  App->>Local: Edição e operação na mesma transação
+  App->>API: deviceId + operationId + payload + versão
+  API->>DB: Bloquear dispositivo e consultar recibo
+  alt Recibo existente e mesmo hash
+    API->>DB: Revalidar autorização
+    API-->>App: Mesmo resultado durável
+  else Nova operação
+    API->>DB: Savepoint e caso de uso
+    API->>DB: Persistir resultado e commit
+    API-->>App: APPLIED ou resultado terminal de negócio
+  end
+  App->>Local: Persistir ACK antes de retirar da fila

@@ -1,0 +1,37 @@
+# Features do MVP
+
+## Implementação efetiva
+
+| Feature | Disponível no backend | Limite atual |
+|---|---|---|
+| F01 Acesso e frota | JWT, escopos, usuário ativo, frentes, catálogos e equipamento com lotação inicial | Gestão do emissor OIDC externa; transferência/desativação ainda não têm comandos públicos |
+| F02 Checklist | Publicação transacional com grupos/itens e leitura por equipamento; conteúdo publicado imutável | Uma categoria por modelo; novo modelo por publicação no contrato atual |
+| F03 Execução | Ordem, revisão, lote, conflitos, pendências, PNG/JPEG verificados, download privado, histórico/conteúdo | Medições de horímetro e rascunho de classificação central ainda não implementados |
+| F04 Documento | Selagem, NC com UUID, confirmação, PDF imutável, retificação com origem/motivo e reaproveitamento validado da NC | Sem certificado digital; geração PDF síncrona; arquivos em PostgreSQL |
+| F05 Tratamento | Atribuição/prazo, intervenção submetida, ciclo, reprovação e aprovação por outro usuário | Uma intervenção por submissão; fotos de correção, reabertura e cancelamento de NC não têm endpoints |
+| F06 Offline | Dispositivo proprietário, dependência, hash, recibo durável, conflito e sete tipos de comando compartilhados com o fluxo online | APK não incluído; leitura usa APIs completas, sem delta/tombstones/cursor de mudanças; binários pelo upload idempotente |
+| F07 Kafka | Outbox, relay ordenado por agregado, inbox, retry, DLT, consulta e leitura de notificações | Push externo, replay operacional de DLT e painel de backlog ainda não automatizados |
+| F08 Agenda e dados | Reserva/intervalo, cancelamento, atendimento por ID, indicadores, ranking, recorrência, produtividade e panorama | Histórico disponível como fatos; reconstrução temporal arbitrária e drill-down analítico especializado são evolução |
+| Confiabilidade | API distingue indisponibilidade de zero | MTBF/MTTR não são calculados sem a coleta validada proposta no modelo alvo |
+
+Esses limites são diferenças concretas em relação ao superprompt expandido. Não se deve anunciar a implementação de um APK, push, assinatura certificada ou coleta de confiabilidade a partir da existência de uma interface ou de uma tabela no diagrama alvo.
+
+## Fluxo operacional
+
+1. Administrador provisiona usuário e frente; cadastra fabricante, categoria, modelo e equipamento, componentes e tipos de defeito.
+2. Publica checklist compatível com a categoria. Técnico consulta frentes, equipamentos e perguntas pela API.
+3. Opcionalmente cria reserva com ID próprio, responsável e intervalo. Sobreposição do mesmo equipamento é rejeitada.
+4. Abre ordem e inicia revisão. Salva respostas por versão, envia evidências e consulta pendências.
+5. Resolve obrigatoriedade, NA, observação, foto e classificação. Sela a revisão; respostas não conformes geram NCs.
+6. Confirma o hash e a intenção. Emite PDF e vincula atendimento à reserva pelo ID da ordem.
+7. Supervisor atribui NC. Responsável registra intervenção e a submete. Outro usuário verifica o ciclo corrente. Reprovação exige nova tentativa; aprovação conclui a NC.
+8. Para corrigir conteúdo histórico, cria retificação da última revisão selada. A anterior e seus arquivos permanecem disponíveis.
+9. Eventos comprometidos seguem por Kafka até notificações privadas. O painel usa registros centrais e mantém MTBF/MTTR indisponíveis sem coleta própria.
+
+## Contrato de estados
+
+Ordem: `OPEN → CANCELLED`. Execução concluída é reconhecida pela existência de revisão `SEALED`, não por um estado adicional da ordem. Revisão: `DRAFT → SEALED`; retificação cria outro `DRAFT`. NC: `OPEN → ASSIGNED → AWAITING_REVIEW → COMPLETED`; reprovação leva a `IN_PROGRESS`, que pode ser submetido novamente. `CANCELLED` existe no vocabulário da NC, mas não é transição pública desta versão. Agenda: `RESERVED → FULFILLED` ou `CANCELLED`.
+
+## Critérios já exercitados
+
+Persistência real, isolamento entre frentes, repetição de abertura, versão desatualizada, conteúdo publicado/selado imutável, idempotência do sync, evidência vinculada ao item correto, retificação sem duplicação, verificação independente com dois ciclos, PDF preservado, atendimento por ID, Kafka com replay e métricas sem amostra e sem dupla contagem. Consulte [validação](validation.md) para os comandos e os limites da evidência.

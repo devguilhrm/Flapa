@@ -1,0 +1,70 @@
+# Arquitetura
+
+## Decisão de execução
+
+Um executável Spring Boot, um banco PostgreSQL e transações locais. Java 25 é o alvo de compilação e execução. JDBC explícito evita acoplamento de entidades do domínio ao ORM e permite savepoints na sincronização. Flyway controla todo DDL. Kafka atende notificações assíncronas; chamadas entre módulos usam contratos Java em `api`.
+
+Foram retiradas dependências sem consumidores: JPA/Hibernate, MySQL, Eureka, Config Server, Lombok e a versão milestone de Modulith. ArchUnit verifica domínio e aplicação independentes de frameworks, ausência de ciclos e acesso entre módulos somente por `api`. Não foram criadas interfaces para cada classe.
+
+## Módulos
+
+| Pacote | Responsabilidade |
+|---|---|
+| `access` | Traduzir `sub` do JWT em usuário ativo e autorizar frente |
+| `catalog` | Usuários, frentes, equipamentos, modelos, classificações e publicação de checklists |
+| `serviceorders` | Ordens, revisões, respostas, evidências, pendências, selagem e retificação |
+| `nonconformities` | Atribuição, intervenção, ciclos e verificação independente |
+| `documents` | Gerar e recuperar o PDF imutável de revisão confirmada |
+| `scheduling` | Reservar, cancelar e vincular atendimento por ID |
+| `synchronization` | Registrar dispositivos, deduplicar comandos, dependências e recibos |
+| `notifications` | Publicar outbox, consumir Kafka, deduplicar inbox e disponibilizar leitura |
+| `analytics` | Projeções autorizadas e cálculos sobre fatos persistidos |
+| `platform` | Transações, relógio, eventos, erros, segurança HTTP e inicialização |
+
+## Camadas
+
+`domain` protege invariantes e transições com Java puro. `application` coordena regras, autorização e portas. `adapters/in` recebe HTTP, comandos de sincronização ou Kafka. `adapters/out` executa SQL e gera PDF. `configuration` conecta implementações. `api` é o contrato consumível por outro módulo. Pastas existem quando têm uma responsabilidade concreta.
+
+Cadastros simples usam comandos e consultas diretos: não se inventa um agregado para cada tabela de referência. As projeções analíticas podem cruzar tabelas, em leitura, respeitando a frente histórica. Alterações complexas de ordens e tratamento passam por casos de uso. A materialização inicial da NC durante a selagem é uma operação transacional no adaptador de conclusão; o tratamento subsequente é proprietário das alterações de estado da NC. Essa fronteira deve permanecer explícita.
+
+```mermaid
+flowchart LR
+  Client[Web ou APK] --> HTTP[Adaptadores HTTP]
+  HTTP --> App[Casos de uso]
+  App --> Domain[Domínio Java]
+  App --> Ports[Portas]
+  SQL[Adaptadores JDBC] -. implementam .-> Ports
+  SQL --> PG[(PostgreSQL)]
+  PG --> Relay[Relay da outbox]
+  Relay --> Kafka[Kafka]
+  Kafka --> Inbox[Consumidor com inbox]
+  Inbox --> PG
+  PDF[Adaptador PDFBox] -. implementa .-> Ports
+```
+
+Os fontes dos diagramas ficam em [architecture.mmd](diagrams/architecture.mmd) e [workflow.mmd](diagrams/workflow.mmd).
+
+## Consistência
+
+- Ordem de serviço tem identidade estável, frente histórica e versão. Cancelamento usa atualização condicional por versão.
+- Revisão tem versão própria; respostas e evidências incrementam essa versão. Locks seguem ordem pai → revisão. Dois clientes com a mesma versão não podem sobrescrever o conteúdo.
+- Checklist publicado e revisão selada têm proteção SQL contra alterações. Retificação cria nova revisão, com origem e motivo, copiando respostas/evidências e preservando as anteriores.
+- Selagem, classificação de NC, vínculos e outbox são confirmados juntos. UUID da classificação identifica a NC. Reutilizá-lo em retificação exige a mesma ordem, item e classificação.
+- Tratamento bloqueia a NC, exige versão atual e registra histórico/outbox na transação. Reprovação encerra o ciclo e permite outro; aprovação exige verificador diferente do executor.
+- `TransactionRunner` usa transações JDBC com propagação `NESTED`. No sync, falha de negócio pode desfazer o comando até o savepoint e gravar o recibo de rejeição na transação externa. Falha técnica desfaz toda a operação e permite retry.
+
+## Documento e evidências
+
+PNG/JPEG são decodificados antes do aceite, limitados a 10 MB e 25 megapixels. SHA-256 é calculado no servidor. Para o MVP, bytes ficam em `bytea`: a gravação participa da mesma transação. Object storage e upload multipart resumível são evolução, não uma dependência disfarçada.
+
+O manifesto usa campos UTF-8 com comprimento explícito e ordenação estável. O PDF usa o manifesto selado, exige confirmação, tem hash próprio e é persistido uma vez por revisão/template. Não representa assinatura com certificado digital. Caracteres fora da fonte PDF aparecem como código Unicode explícito, preservando a informação sem substituição silenciosa.
+
+## Segurança
+
+JWT validado pelo Resource Server; emissor/JWK configurado no ambiente. Escopos delimitam operações e o usuário local ativo delimita frentes. Lista, detalhe, imagens, documentos, agenda, indicadores e replay revalidam contexto. O APK nunca acessa PostgreSQL diretamente. A API é stateless, portanto CSRF está desabilitado para autenticação Bearer; cookies de sessão não são usados.
+
+Os testes HTTP usam `jwt()` para exercitar autorização. Não comprovam a configuração de um emissor externo ou a assinatura de tokens reais. Validar issuer, audience esperada e TLS na implantação; audience deve ser configurada para a API no provedor/validador do ambiente.
+
+## Decisões que reduzem complexidade
+
+Uma categoria por modelo de checklist atende ao contrato atual. Classificação de NC é enviada na selagem, evitando uma tabela de rascunho sem consumidor no servidor. Não há microserviços, repositório genérico, cache analítico, CQRS com banco separado ou controller genérico. O modelo alvo expandido não é uma ordem para criar todas as suas tabelas.

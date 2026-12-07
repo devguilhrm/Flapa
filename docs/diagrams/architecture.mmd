@@ -1,0 +1,15 @@
+flowchart LR
+  Web[Frontend Web] --> HTTP[Adaptadores HTTP]
+  APK[APK Java ou Kotlin] --> HTTP
+  HTTP --> Security[JWT e autorização por frente]
+  Security --> UseCases[Casos de uso]
+  UseCases --> Domain[Domínio Java puro]
+  UseCases --> Ports[Portas]
+  JDBC[Adaptadores JDBC] -. implementam .-> Ports
+  PDF[PDFBox] -. implementa .-> Ports
+  JDBC --> PG[(PostgreSQL)]
+  PG --> Outbox[Relay da outbox]
+  Outbox --> Kafka[Kafka]
+  Kafka --> Inbox[Listener e inbox]
+  Inbox --> PG
+  Analytics[Consultas analíticas autorizadas] --> PG

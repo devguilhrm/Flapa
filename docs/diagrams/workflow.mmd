@@ -1,0 +1,20 @@
+flowchart TD
+  Catalog[Cadastros e checklist publicado] --> Order[Abrir ordem de serviço]
+  Schedule[Reserva com ID próprio] --> Order
+  Order --> Revision[Revisão em rascunho]
+  Revision --> Answers[Respostas e imagens verificadas]
+  Answers --> Pending{Pendências resolvidas?}
+  Pending -->|Não| Answers
+  Pending -->|Sim| Seal[Selar manifesto e classificar NC]
+  Seal --> Confirm[Confirmar hash e intenção]
+  Confirm --> Report[Emitir PDF imutável]
+  Seal --> Fulfill[Vincular atendimento à reserva]
+  Seal --> Assign[Atribuir NC]
+  Assign --> Submit[Submeter intervenção e ciclo]
+  Submit --> Review{Outro usuário aprova?}
+  Review -->|Não| Submit
+  Review -->|Sim| Completed[NC concluída]
+  Seal --> Rectify[Nova revisão com origem e motivo]
+  Rectify --> Answers
+  Seal --> Outbox[Outbox e Kafka]
+  Outbox --> Notifications[Notificações privadas]
