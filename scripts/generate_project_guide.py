@@ -27,7 +27,7 @@ SPECIAL = {
     "CanonicalManifest": "Serializa/decodifica campos UTF-8 com comprimento e calcula SHA-256",
     "DatabaseTransactions": "Executa transações JDBC; usa savepoint NESTED dentro da transação de sync",
     "ApiSecurityConfiguration": "Aplica JWT stateless e escopos às rotas de negócio",
-    "SecurityConfiguration": "No perfil base, permite somente health",
+    "SecurityConfiguration": "No perfil base, permite health e documentação; bloqueia negócio",
     "TimeConfiguration": "Disponibiliza Clock UTC para os casos de uso",
     "ApiExceptionHandler": "Traduz erros de negócio e integridade em respostas HTTP",
     "NotificationPublisher": "Publica primeiro evento pendente de cada agregado e preserva retry",

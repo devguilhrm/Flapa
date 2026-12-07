@@ -114,7 +114,8 @@ Transações, segurança, relógio e contratos compartilhados.
 | [TransactionRunner](../src/main/java/com/asagitech/management/platform/api/TransactionRunner.java) | Contrato público entre módulos: `TransactionRunner` | Contrato/tipo ou composição por injeção |
 | [ApiSecurityConfiguration](../src/main/java/com/asagitech/management/platform/configuration/ApiSecurityConfiguration.java) | Aplica JWT stateless e escopos às rotas de negócio | Contrato/tipo ou composição por injeção |
 | [DatabaseTransactions](../src/main/java/com/asagitech/management/platform/configuration/DatabaseTransactions.java) | Executa transações JDBC; usa savepoint NESTED dentro da transação de sync | `execute` |
-| [SecurityConfiguration](../src/main/java/com/asagitech/management/platform/configuration/SecurityConfiguration.java) | No perfil base, permite somente health | Contrato/tipo ou composição por injeção |
+| [OpenApiConfiguration](../src/main/java/com/asagitech/management/platform/configuration/OpenApiConfiguration.java) | Composição Spring de dependências: `OpenApiConfiguration` | Contrato/tipo ou composição por injeção |
+| [SecurityConfiguration](../src/main/java/com/asagitech/management/platform/configuration/SecurityConfiguration.java) | No perfil base, permite health e documentação; bloqueia negócio | Contrato/tipo ou composição por injeção |
 | [TimeConfiguration](../src/main/java/com/asagitech/management/platform/configuration/TimeConfiguration.java) | Disponibiliza Clock UTC para os casos de uso | Contrato/tipo ou composição por injeção |
 | [ApiExceptionHandler](../src/main/java/com/asagitech/management/platform/http/ApiExceptionHandler.java) | Traduz erros de negócio e integridade em respostas HTTP | Contrato/tipo ou composição por injeção |
 | [HealthController](../src/main/java/com/asagitech/management/platform/http/HealthController.java) | Adaptador de saída: `HealthController` | `getHealth` |
@@ -190,6 +191,8 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [ArchitectureTest](../src/test/java/com/asagitech/management/ArchitectureTest.java) | Teste Surefire de comportamento/arquitetura |
 | [CanonicalManifestTest](../src/test/java/com/asagitech/management/platform/CanonicalManifestTest.java) | Teste Surefire de comportamento/arquitetura |
 | [HealthHttpTest](../src/test/java/com/asagitech/management/platform/HealthHttpTest.java) | Teste Surefire de comportamento/arquitetura |
+| [OpenApiDisabledHttpTest](../src/test/java/com/asagitech/management/platform/OpenApiDisabledHttpTest.java) | Teste Surefire de comportamento/arquitetura |
+| [OpenApiHttpTest](../src/test/java/com/asagitech/management/platform/OpenApiHttpTest.java) | Teste Surefire de comportamento/arquitetura |
 | [PostgresMigrationIT](../src/test/java/com/asagitech/management/PostgresMigrationIT.java) | Integração Failsafe com PostgreSQL |
 | [ServiceOrderApiIT](../src/test/java/com/asagitech/management/ServiceOrderApiIT.java) | Integração Failsafe com PostgreSQL |
 | [ChecklistCompletionTest](../src/test/java/com/asagitech/management/serviceorders/domain/ChecklistCompletionTest.java) | Teste Surefire de comportamento/arquitetura |
@@ -202,6 +205,7 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [docs/algorithms.md](../docs/algorithms.md) | Algoritmos e indicadores |
 | [docs/api-guide.md](../docs/api-guide.md) | Contrato HTTP |
 | [docs/architecture.md](../docs/architecture.md) | Arquitetura |
+| [docs/commit-guide.md](../docs/commit-guide.md) | Convenções de commit |
 | [docs/database/applied-model.dbml](../docs/database/applied-model.dbml) | Modelo aplicado/exportado |
 | [docs/database/applied-model.mmd](../docs/database/applied-model.mmd) | Modelo aplicado/exportado |
 | [docs/database/target-model.dbml](../docs/database/target-model.dbml) | Modelo alvo expandido |
@@ -214,10 +218,12 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [docs/implementation-prompt.md](../docs/implementation-prompt.md) | Superprompt — backend FLAPA em Spring Boot |
 | [docs/offline-guide.md](../docs/offline-guide.md) | APK e sincronização offline |
 | [docs/operations.md](../docs/operations.md) | Execução, testes e operação |
+| [docs/swagger-guide.md](../docs/swagger-guide.md) | Swagger e OpenAPI |
 | [docs/validation.md](../docs/validation.md) | Validação observada |
 | [specs/service-orders/plan.md](../specs/service-orders/plan.md) | Plano aplicado |
 | [specs/service-orders/spec.md](../specs/service-orders/spec.md) | Fluxo operacional de ordens de serviço |
 | [specs/service-orders/tasks.md](../specs/service-orders/tasks.md) | Trabalho e evidência |
+| [specs/swagger/spec.md](../specs/swagger/spec.md) | Documentação interativa do contrato HTTP |
 | [scripts/generate_database_diagram.py](../scripts/generate_database_diagram.py) | Ferramenta local de regeneração |
 | [scripts/generate_project_guide.py](../scripts/generate_project_guide.py) | Ferramenta local de regeneração |
 
