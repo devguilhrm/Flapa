@@ -62,6 +62,7 @@ erDiagram
     uuid modelo_id
     varchar frota
     bool ativo
+    int8 versao
   }
   evento_processado {
     varchar consumidor
@@ -102,6 +103,15 @@ erDiagram
     uuid versao_id
     varchar titulo
     int4 ordem
+  }
+  historico_equipamento {
+    uuid id PK
+    uuid equipamento_id
+    uuid ator_id
+    varchar acao
+    text motivo
+    int8 versao
+    timestamptz ocorrido_em
   }
   historico_nao_conformidade {
     uuid id PK
@@ -175,6 +185,8 @@ erDiagram
     varchar situacao
     text resultado
     timestamptz recebida_em
+    text conteudo
+    uuid dependencia_id
   }
   ordem_servico {
     uuid id PK
@@ -246,6 +258,7 @@ erDiagram
     uuid modelo_checklist_id
     int4 numero
     varchar situacao
+    text comando_publicacao
   }
   ciclo_tratamento ||--o{ acao_corretiva : "ciclo_tratamento_id"
   usuario ||--o{ acao_corretiva : "executada_por_id"
@@ -262,6 +275,8 @@ erDiagram
   modelo_equipamento ||--o{ equipamento : "modelo_id"
   resposta_ordem_servico ||--o{ evidencia_resposta : "resposta_id"
   versao_checklist ||--o{ grupo_checklist : "versao_id"
+  equipamento ||--o{ historico_equipamento : "equipamento_id"
+  usuario ||--o{ historico_equipamento : "ator_id"
   nao_conformidade ||--o{ historico_nao_conformidade : "nao_conformidade_id"
   usuario ||--o{ historico_nao_conformidade : "ator_id"
   grupo_checklist ||--o{ item_checklist : "grupo_id"

@@ -37,7 +37,8 @@ SPECIAL = {
     "JdbcDashboardQuery": "Calcula indicadores autorizados em snapshot REPEATABLE_READ",
     "JdbcEventOutbox": "Grava evento de revisão/NC dentro da transação de negócio",
     "OrderOperationAdapter": "Traduz sete tipos de comando offline para os mesmos casos de uso online",
-    "JdbcSyncOperations": "Bloqueia dispositivo, verifica hash/dependência e persiste recibo após comando/savepoint",
+    "SyncService": "Coordena dependências, replay autorizado e recibos com savepoints",
+    "JdbcSyncStore": "Persiste dispositivos e recibos sob lock, sem executar comandos de negócio",
 }
 
 lines = [

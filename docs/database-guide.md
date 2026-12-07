@@ -2,7 +2,9 @@
 
 ## Dois modelos distintos
 
-[applied-model.dbml](database/applied-model.dbml) representa as tabelas efetivamente criadas pelas migrations V1–V9. Foi exportado do catálogo do PostgreSQL por `PostgresMigrationIT`, após aplicação do Flyway. É a referência para esta versão executável. Seu [Mermaid](database/applied-model.mmd) é uma visão das colunas e FKs.
+A evolução V11 acrescenta versão ao equipamento, trilha imutável de alterações e índice único da frota normalizada. Legados iniciam em versão 1 sem eventos de autoria inventados. Se existirem frotas equivalentes em caixa/espaços, o índice recusa a migration: reconciliar antes da implantação. Checklist recebe fingerprint de publicação; NULL identifica publicações antigas sem identidade de comando recuperável. Nenhum conteúdo publicado anterior é reescrito.
+
+[applied-model.dbml](database/applied-model.dbml) representa as tabelas efetivamente criadas pelas migrations V1–V11. O catálogo é exportado por `PostgresMigrationIT` após aplicação do Flyway. É a referência para esta versão executável. Seu [Mermaid](database/applied-model.mmd) é uma visão das colunas e FKs.
 
 [target-model.dbml](database/target-model.dbml) é o alvo expandido do superprompt: inclui capacidades futuras como coleta de confiabilidade, medições e entrega push. Essas tabelas não existem automaticamente no banco aplicado. Não execute o SQL gerado do alvo sobre o banco da aplicação; Flyway é a autoridade do DDL.
 
@@ -40,6 +42,8 @@ O núcleo relacional busca 3FN. O banco inteiro não deve ser apresentado como e
 V1: usuário externo único, equipamento/frota, lotação aberta única, ordem, auditoria e outbox. V2: checklist publicado imutável, código de item único na versão, resposta compatível e revisão selada imutável. V3: inbox/notificação única e tentativas. V4: classificação e ciclos de tratamento, confirmação e evidência preservada. V5: dispositivo e recibo offline. V6: PDF/confirmacão imutáveis. V7: cancelamento completo, não sobreposição de lotações, publicação iniciando em rascunho, hash confirmado e retificação/vínculo da NC. V8: agenda com intervalos, não sobreposição e atendimento compatível. V9: identidade da selagem e preservação de intervenção, decisão e auditoria; verificador independente.
 
 No backend, o equipamento é bloqueado antes de alterar reserva; ordem é bloqueada antes da revisão; tratamento bloqueia a NC. Constraints e atualização por versão protegem disputas. Escritas administrativas diretas devem ser excepcionais e respeitar o mesmo contrato; um DBA continua podendo alterar o schema e desativar proteções.
+
+V10 preserva `conteudo` e `dependencia_id` das novas operações offline e torna recibos terminais imutáveis. Não há backfill fabricado: recibos antigos preservam hash e resultado, com conteúdo/dependência desconhecidos em NULL. Trigger exige payload em novas inserções e dependência APPLIED do mesmo dispositivo. Validar comparando recibos antes/depois de migrar e testando atualização/exclusão direta recusada. O hash continua sendo o do protocolo v1, sem recalcular identidades antigas.
 
 ## Tabelas que não devem ser criadas agora
 

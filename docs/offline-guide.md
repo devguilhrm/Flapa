@@ -28,6 +28,8 @@ Transação externa protege recibo; savepoint protege o comando. Falha de regra 
 
 Nesta versão, recibos não são eliminados automaticamente. Retenção, janela máxima offline, revogação administrativa por API, delta, merge assistido e upload resumível precisam de especificação antes de serem habilitados. Não existe last-write-wins silencioso.
 
+`SyncService` coordena esse fluxo, `OfflineOperation` protege identidade/dependência e `JdbcSyncStore` cuida dos locks e SQL. A migration V10 preserva payload e dependência nas novas operações e impede alteração/exclusão de recibos. Conteúdo ausente em recibos anteriores à V10 é legado conhecido; o replay usa seu hash original. Uma chave com corpo diferente nunca substitui o conteúdo original.
+
 ## Aceite do APK futuro
 
 Testar processo morto entre edição/envio/ACK, reinício do aparelho, perda de conexão durante foto, ACK perdido, duas edições na mesma versão, usuário revogado, falta de espaço e relógio local errado. O teste do backend já demonstra recibo durável e deduplicação; não substitui esses testes reais no Android.
