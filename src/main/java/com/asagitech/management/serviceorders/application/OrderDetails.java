@@ -13,4 +13,9 @@ public record OrderDetails(
     ServiceOrder.Status status,
     long version,
     String cancellationReason,
-    Instant cancelledAt) {}
+    Instant cancelledAt) {
+  public ServiceOrder toDomain() {
+    return new ServiceOrder(
+        id, equipmentId, workFrontId, openedAt, status, version, cancellationReason, cancelledAt);
+  }
+}

@@ -14,5 +14,7 @@ public interface CompletionRepository {
 
   CanonicalManifest seal(UUID revisionId, UUID actorId, List<Finding> findings);
 
+  boolean matchesSeal(UUID revisionId, UUID actorId, List<Finding> findings);
+
   void confirm(UUID revisionId, UUID actorId, String hash, String intention);
 }

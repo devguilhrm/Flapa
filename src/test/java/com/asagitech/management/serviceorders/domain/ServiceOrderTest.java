@@ -10,6 +10,40 @@ class ServiceOrderTest {
   private final Instant openedAt = Instant.parse("2026-12-06T03:00:00Z");
 
   @Test
+  void reconstitutesHistoryAndRejectsStaleCancellation() {
+    var front = new UUID(0, 3);
+    var order =
+        new ServiceOrder(
+            new UUID(0, 1),
+            new UUID(0, 2),
+            front,
+            openedAt,
+            ServiceOrder.Status.OPEN,
+            3,
+            null,
+            null);
+    assertThrows(
+        com.asagitech.management.platform.api.BusinessException.class,
+        () -> order.cancel(2, "Indisponível", openedAt));
+    order.cancel(3, "Indisponível", openedAt.plusSeconds(1));
+    assertEquals(4, order.version());
+    assertEquals(front, order.workFrontId());
+    var restored =
+        new ServiceOrder(
+            order.id(),
+            order.equipmentId(),
+            order.workFrontId(),
+            order.openedAt(),
+            order.status(),
+            order.version(),
+            order.cancellationReason(),
+            order.cancelledAt());
+    assertThrows(
+        com.asagitech.management.platform.api.BusinessException.class,
+        () -> restored.cancel(4, "Outro", openedAt.plusSeconds(2)));
+  }
+
+  @Test
   void cancelsOpenOrderWithReason() {
     var order = new ServiceOrder(UUID.randomUUID(), UUID.randomUUID(), openedAt);
     order.cancel("Equipamento indisponível", openedAt.plusSeconds(60));

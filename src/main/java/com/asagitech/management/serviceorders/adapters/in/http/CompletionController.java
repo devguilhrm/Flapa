@@ -31,7 +31,9 @@ public class CompletionController {
   @PostMapping("/{id}/seal")
   @Operation(
       summary = "Selar revisão e materializar não conformidades",
-      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
+      description =
+          "Requer escopo orders:write e autorização contextual. Reenvio do mesmo autor,"
+              + " versão-base e classificações recupera a selagem sem novo evento.")
   public RevisionDetails seal(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
