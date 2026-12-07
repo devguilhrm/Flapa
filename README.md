@@ -50,6 +50,7 @@ Veja o [guia Swagger](docs/swagger-guide.md) para configuração e testes.
 
 ## Guias
 
+- [Trilha para iniciantes: Java/Spring, DDD e mapa da codebase](docs/learning/README.md)
 - [Estado atual e pendências](PROJECT-STATUS.md)
 - [Convenções de commit](docs/commit-guide.md)
 - [Features e limites do MVP](docs/features.md)

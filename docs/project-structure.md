@@ -290,6 +290,10 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [docs/equipment-inspection-checklist-prompt.md](../docs/equipment-inspection-checklist-prompt.md) | Prompt de execução — equipamento, inspeção e checklist |
 | [docs/features.md](../docs/features.md) | Features do MVP |
 | [docs/implementation-prompt.md](../docs/implementation-prompt.md) | Superprompt — backend FLAPA em Spring Boot |
+| [docs/learning/01-java-and-spring.md](../docs/learning/01-java-and-spring.md) | 01 — Java e Spring na prática do FLAPA |
+| [docs/learning/02-domain-and-architecture.md](../docs/learning/02-domain-and-architecture.md) | 02 — Entendendo domínio, DDD e arquitetura |
+| [docs/learning/03-codebase-map.md](../docs/learning/03-codebase-map.md) | 03 — Mapa da codebase e caminho de execução |
+| [docs/learning/README.md](../docs/learning/README.md) | Aprendendo o FLAPA |
 | [docs/offline-guide.md](../docs/offline-guide.md) | APK e sincronização offline |
 | [docs/operations.md](../docs/operations.md) | Execução, testes e operação |
 | [docs/swagger-guide.md](../docs/swagger-guide.md) | Swagger e OpenAPI |
