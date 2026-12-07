@@ -35,7 +35,7 @@ Antes da produção:
 
 - Ler `AGENTS.md`, instruções de diretório, `docs/implementation-prompt.md`, arquitetura, mapa de domínio, contratos HTTP/offline e ADRs aplicáveis.
 - Ler as especificações existentes, o `pom.xml`, CI, migrations, modelo aplicado e testes afetados. O modelo alvo expandido não representa funcionalidades já implementadas.
-- Verificar branch e diff; preservar alterações do usuário. Se precisar de branch, usar `feature-001-architecture-organization`, sem sobrescrever uma existente.
+- Verificar branch e diff; preservar alterações do usuário. Features usam numeração sequencial `feature-NNN-nome`: consultar branches locais e remotas, reservar o próximo número livre e nunca reutilizar o número de outra feature. Esta reorganização usa `feature-002-architecture-organization`; a próxima feature deve usar 003, se ainda estiver livre. Não sobrescrever uma branch existente.
 - Executar o baseline relevante e identificar falhas reais. Não reutilizar contagens de testes de uma entrega antiga como evidência nova.
 - Inventariar consumidores Java, HTTP, SQL, injeção, reflexão, serialização e scripts antes de mover/remover tipos.
 
