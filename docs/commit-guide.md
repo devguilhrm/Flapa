@@ -68,4 +68,6 @@ Validação: descrever a regressão reproduzida e o resultado após a correção
 
 ## Antes de publicar
 
+Branches de feature usam `feature-NNN-nome` com sequência única: 001 para modelagem de domínio, 002 para organização arquitetural e o próximo número livre para cada feature nova. Conferir branches locais e remotas antes de escolher o número; não iniciar duas features diferentes com o mesmo índice. A renomeação preserva commits e deve ser confirmada no remoto antes de retirar o nome antigo.
+
 Revisar `git diff --cached` e os arquivos selecionados. Não versionar `.env`, tokens, logs, `target`, binários temporários ou credenciais. Executar a verificação adequada à mudança e registrar seus limites. Publicar sem reescrever histórico compartilhado ou usar force push por conveniência.

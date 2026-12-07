@@ -1,6 +1,6 @@
 # Evidências da reorganização arquitetural
 
-Branch: `feature-001-architecture-organization`. Execução em 07/12/2026. README e guia mestre já estavam alterados na abertura da tarefa e foram preservados. Nenhum commit, push ou mudança de dependência/schema foi realizado nesta execução.
+Branch: `feature-002-architecture-organization`, renomeada de `feature-001-architecture-organization` por orientação do usuário para manter numeração sequencial. Execução em 07/12/2026. README e guia mestre já estavam alterados na abertura da tarefa e foram preservados. A reorganização não mudou dependências/schema; os commits e pushes foram realizados posteriormente por solicitação do usuário.
 
 ## Ciclo observado
 
