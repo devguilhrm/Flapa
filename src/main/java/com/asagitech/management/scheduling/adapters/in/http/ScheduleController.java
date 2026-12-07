@@ -2,6 +2,8 @@ package com.asagitech.management.scheduling.adapters.in.http;
 
 import com.asagitech.management.scheduling.application.*;
 import com.asagitech.management.scheduling.application.ScheduleRepository.Reservation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.Instant;
@@ -11,6 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "Agenda")
 @RestController
 @Profile("!base")
 @RequestMapping("/api/v1/schedule")
@@ -33,6 +36,9 @@ public class ScheduleController {
   }
 
   @PostMapping
+  @Operation(
+      summary = "Reservar equipamento e responsável",
+      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public Reservation reserve(
       @AuthenticationPrincipal Jwt identity, @Valid @RequestBody Reserve body) {
     return service.reserve(
@@ -45,6 +51,9 @@ public class ScheduleController {
   }
 
   @PostMapping("/{id}/fulfill")
+  @Operation(
+      summary = "Vincular atendimento à ordem executada",
+      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public Reservation fulfill(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
@@ -53,6 +62,9 @@ public class ScheduleController {
   }
 
   @PostMapping("/{id}/cancel")
+  @Operation(
+      summary = "Cancelar reserva",
+      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public Reservation cancel(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
@@ -61,6 +73,9 @@ public class ScheduleController {
   }
 
   @GetMapping
+  @Operation(
+      summary = "Consultar agenda por frente e período",
+      description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public List<Reservation> list(
       @AuthenticationPrincipal Jwt identity,
       @RequestParam UUID workFrontId,

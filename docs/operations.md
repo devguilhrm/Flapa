@@ -24,6 +24,7 @@ Surefire executa `*Test`, Failsafe executa `*IT` durante `verify`. Os testes de 
 | `BANCO_SENHA` | Segredo fornecido pelo ambiente |
 | `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI` | Emissor OIDC confiável |
 | `KAFKA_SERVIDORES` | Endereços do broker |
+| `API_DOCS_ENABLED` | Ativa Swagger/OpenAPI; padrão true |
 | `NOTIFICATIONS_ENABLED` | Ativa relay, listener e agendamento; padrão false |
 
 Variáveis Spring adicionais configuram TLS/SASL de Kafka, truststores, issuer/audience, portas e observabilidade conforme o ambiente. Não usar o perfil `base` como API produtiva. Seu health é liveness do processo, não readiness das dependências. Não há conta/senha padrão de aplicação.

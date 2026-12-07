@@ -4,6 +4,10 @@ Base `/api/v1`. Todas as rotas de negócio exigem `Authorization: Bearer <token>
 
 Escopos: `orders:read`, `orders:write`, `catalog:write`, `maintenance:write`, `maintenance:supervise`. A escrita não implica automaticamente o escopo de leitura: emita ambos para o técnico. O backend lê os scopes como authorities `SCOPE_<scope>`.
 
+## Documentação interativa
+
+Swagger UI em `/swagger-ui.html`; especificação gerada em `/v3/api-docs` (JSON) e `/v3/api-docs.yaml` (YAML). Resumos, escopos e esquema Bearer são descritos na interface. Consulte [Swagger](swagger-guide.md). Essas rotas de documentação são públicas; as regras dos endpoints abaixo permanecem obrigatórias.
+
 ## Cadastros
 
 | Método/caminho | Corpo ou filtros |

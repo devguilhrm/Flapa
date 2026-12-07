@@ -40,6 +40,14 @@ Flyway aplica as migrations. O emissor fornece tokens com `sub` e escopos; o cat
 
 Crie os tópicos `flapa.notifications.v1` e `flapa.notifications.v1-dlt`, com a mesma quantidade de partições. Com notificações desabilitadas, o negócio persiste a outbox e aguarda a ativação do publicador. Para empacotar: `mvnw.cmd verify`; execute o JAR em `target` com Java 25 e as mesmas variáveis.
 
+## Swagger
+
+Com a API iniciada, acesse `http://localhost:8080/swagger-ui.html`.
+A especificação está em `/v3/api-docs` e `/v3/api-docs.yaml`.
+Use **Authorize** com seu token JWT para executar as operações protegidas.
+No perfil `base`, somente o health é documentado. Configure `API_DOCS_ENABLED=false` para desativar a documentação.
+Veja o [guia Swagger](docs/swagger-guide.md) para configuração e testes.
+
 ## Guias
 
 - [Estado atual e pendências](PROJECT-STATUS.md)

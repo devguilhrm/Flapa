@@ -2,6 +2,8 @@ package com.asagitech.management.serviceorders.adapters.in.http;
 
 import com.asagitech.management.serviceorders.application.*;
 import com.asagitech.management.serviceorders.application.RevisionDetails.Response;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.*;
@@ -10,6 +12,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "Revisões")
 @RestController
 @Profile("!base")
 @RequestMapping("/api/v1/service-orders")
@@ -27,6 +30,9 @@ public class RevisionController {
   }
 
   @PostMapping("/{orderId}/revisions")
+  @Operation(
+      summary = "Iniciar primeira revisão",
+      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public RevisionDetails create(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID orderId,
@@ -38,6 +44,9 @@ public class RevisionController {
   public record Rectify(@NotNull UUID id, @NotBlank @Size(max = 4000) String reason) {}
 
   @PostMapping("/revisions/{sourceId}/rectifications")
+  @Operation(
+      summary = "Retificar última revisão selada",
+      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public RevisionDetails rectify(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID sourceId,
@@ -46,11 +55,17 @@ public class RevisionController {
   }
 
   @GetMapping("/revisions/{id}")
+  @Operation(
+      summary = "Consultar revisão e respostas",
+      description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public RevisionDetails get(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
     return revisions.get(identity.getSubject(), id);
   }
 
   @PostMapping("/revisions/{id}/answers")
+  @Operation(
+      summary = "Salvar lote de respostas com versão",
+      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public RevisionDetails save(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
@@ -60,11 +75,17 @@ public class RevisionController {
   }
 
   @GetMapping("/revisions/{id}/content")
+  @Operation(
+      summary = "Consultar perguntas, evidências e classificações",
+      description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public Map<String, Object> content(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
     return revisions.content(identity.getSubject(), id);
   }
 
   @GetMapping("/revisions/{id}/pending")
+  @Operation(
+      summary = "Consultar pendências impeditivas da selagem",
+      description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public Map<UUID, List<String>> pending(
       @AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
     return revisions.pending(identity.getSubject(), id);

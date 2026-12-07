@@ -19,3 +19,11 @@ Relatórios de execução são artefatos de build, regenerados em `target/surefi
 Não foram executados testes reais de APK, push externo, configuração do emissor OIDC, importação de dados legados, carga de produção, queda de broker durante publicação ou replay operacional de DLT. O broker de teste pode emitir logs de encerramento/liberação de arquivos no Windows; a verificação dos resultados foi feita pelos relatórios e pelo código de saída do Maven, não pela ausência de texto de erro no encerramento.
 
 O alvo DBML foi validado com `@dbml/cli`; os diagramas são gerados e as referências simples verificadas pelo script Python. As migrations são a evidência das constraints/triggers que o diagrama não expressa.
+
+## Integração Swagger — 7 de dezembro de 2026
+
+Executado `mvnw.cmd -q clean verify` com Java 25 após a integração springdoc 3.2.1: **30 testes, zero falhas, zero erros, zero ignorados**. A suíte inclui os 26 testes anteriores e quatro cenários adicionais de documentação: dois de disponibilidade/configuração da UI e JSON, um de desativação e um de contrato completo/autorização no contexto com banco e Kafka.
+
+Os dois testes iniciais de Swagger falharam com HTTP 403 antes da implementação. O teste de cobertura das operações também detectou uma colisão de nome entre o DTO Operation do sync e a anotação Swagger; corrigida com referência explícita à anotação, seguida de compilação limpa.
+
+A integração verifica todas as rotas e métodos HTTP dos controllers registrados, seus resumos, esquema Bearer, health público, multipart e PDF binário. Também verifica 401 para negócio sem token e 403 para escrita sem escopo. A especificação gerada fica em `target/openapi.json`. Os testes rápidos servem HTML, JavaScript e configuração da UI via MockMvc; não foi realizada inspeção visual em navegador.
