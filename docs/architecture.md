@@ -10,10 +10,11 @@ Foram retiradas dependências sem consumidores: JPA/Hibernate, MySQL, Eureka, Co
 
 | Pacote | Responsabilidade |
 |---|---|
-| `access` | Traduzir `sub` do JWT em usuário ativo e autorizar frente |
-| `catalog` | Usuários, frentes, equipamentos, modelos, classificações e publicação de checklists |
+| `access` | Traduzir `sub` do JWT, provisionar identidade/frente e autorizar contexto |
+| `fleet` | Equipamento, fabricante, categoria, modelo, lotação, transferência e baixa |
+| `checklists` | Modelo de formulário, versão, grupos, itens e publicação |
 | `serviceorders` | Ordens, revisões, respostas, evidências, pendências, selagem e retificação |
-| `nonconformities` | Atribuição, intervenção, ciclos e verificação independente |
+| `nonconformities` | Classificações, NC, atribuição, intervenção, ciclos e verificação independente |
 | `documents` | Gerar e recuperar o PDF imutável de revisão confirmada |
 | `scheduling` | Reservar, cancelar e vincular atendimento por ID |
 | `synchronization` | Registrar dispositivos, deduplicar comandos, dependências e recibos |
@@ -22,6 +23,8 @@ Foram retiradas dependências sem consumidores: JPA/Hibernate, MySQL, Eureka, Co
 | `platform` | Transações, relógio, eventos, erros, segurança HTTP e inicialização |
 
 ## Camadas
+
+As fronteiras, dados, contratos operacionais e exceções de leitura estão em [context-map](context-map.md). O módulo de negócio `catalog` foi removido; as URLs de catálogo são preservadas por controllers dos respectivos proprietários. Execução e Agenda usam EquipmentAccess; Execução usa ChecklistDefinition; Documentos usa DocumentSource; Agenda valida atendimento por OrderScheduling. APIs não expõem agregados internos e todos os módulos descobertos são fiscalizados pelo ArchitectureTest.
 
 Equipamentos têm `Equipment`/`EquipmentService`/`EquipmentRepository`; catálogo simples de referências continua direto. `ChecklistService` coordena publicação e autorização de usuário ativo, enquanto `ChecklistVersion` valida estrutura e produz fingerprint. A escrita JDBC mantém o lock do modelo para numerar publicações concorrentes. Inspeção permanece o fluxo `serviceorders`, com identidade de ordem e revisões preservadas; não há agregado duplicado chamado Inspection.
 

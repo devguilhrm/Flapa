@@ -27,7 +27,7 @@ Validação: verificações realmente executadas, sem declarar teste futuro como
 | `ci` | Automação do pipeline |
 | `chore` | Manutenção do repositório |
 
-Escopos sugeridos: `platform`, `database`, `access`, `catalog`, `serviceorders`, `nonconformities`, `documents`, `synchronization`, `notifications`, `scheduling` e `analytics`. Os escopos acompanham os nomes ingleses dos módulos; a explicação é escrita em português.
+Escopos sugeridos: `platform`, `database`, `access`, `fleet`, `checklists`, `serviceorders`, `nonconformities`, `documents`, `synchronization`, `notifications`, `scheduling` e `analytics`. Os escopos acompanham os nomes ingleses dos módulos; a explicação é escrita em português. Commits históricos com `catalog` permanecem preservados.
 
 ## Separação de responsabilidades
 
