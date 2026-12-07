@@ -34,7 +34,12 @@ class ScheduleServiceTest {
             return action.get();
           }
         };
-    var service = new ScheduleService(repository, access, transactions);
+    var service =
+        new ScheduleService(
+            repository,
+            access,
+            transactions,
+            mock(com.asagitech.management.serviceorders.api.OrderScheduling.class));
     assertEquals(row, service.cancel("ator", row.id(), 1, "Indisponível"));
     verify(repository, never()).cancel(any(), any());
     assertThrows(

@@ -19,6 +19,9 @@ public record Revision(
     Objects.requireNonNull(checklistVersionId);
     Objects.requireNonNull(status);
     if (version < 1) throw new IllegalArgumentException("Versão inválida.");
+    if (status == Status.SEALED && (hash == null || hash.isBlank())
+        || status == Status.DRAFT && hash != null)
+      throw new IllegalArgumentException("Estado da revisão incompatível com o hash preservado.");
   }
 
   public void requireEditable(long expectedVersion) {

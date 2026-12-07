@@ -1,8 +1,5 @@
 package com.asagitech.management.serviceorders.adapters.out.persistence;
 
-import static com.asagitech.management.platform.api.BusinessException.Kind.NOT_FOUND;
-
-import com.asagitech.management.platform.api.BusinessException;
 import com.asagitech.management.serviceorders.application.*;
 import com.asagitech.management.serviceorders.domain.ServiceOrder;
 import java.sql.ResultSet;
@@ -18,29 +15,21 @@ import org.springframework.stereotype.Repository;
 @Profile("!base")
 public class JdbcOrderRepository implements OrderRepository {
   private final JdbcClient jdbc;
+  private final com.asagitech.management.platform.api.EventOutbox outbox;
+  private final com.asagitech.management.fleet.api.EquipmentAccess fleet;
 
-  public JdbcOrderRepository(JdbcClient jdbc) {
+  public JdbcOrderRepository(
+      JdbcClient jdbc,
+      com.asagitech.management.fleet.api.EquipmentAccess fleet,
+      com.asagitech.management.platform.api.EventOutbox outbox) {
     this.jdbc = jdbc;
+    this.outbox = outbox;
+    this.fleet = fleet;
   }
 
   @Override
-  public UUID lockEquipmentWorkFront(UUID equipmentId) {
-    jdbc.sql("select id from equipamento where id = ? and ativo for update")
-        .param(equipmentId)
-        .query(UUID.class)
-        .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                NOT_FOUND, "EQUIPMENT_NOT_FOUND", "Equipamento ativo não encontrado."));
-    return jdbc.sql(
-            "select frente_trabalho_id from lotacao_equipamento where equipamento_id = ? and fim is"
-                + " null")
-        .param(equipmentId)
-        .query(UUID.class)
-        .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                NOT_FOUND, "ALLOCATION_NOT_FOUND", "Equipamento sem lotação ativa."));
+  public UUID lockEquipmentWorkFront(UUID id) {
+    return fleet.lockActive(id).workFrontId();
   }
 
   @Override
@@ -65,9 +54,9 @@ public class JdbcOrderRepository implements OrderRepository {
   public void insert(OrderDetails order) {
     jdbc.sql(
             """
-            insert into ordem_servico(id,equipamento_id,frente_trabalho_id,criada_por_id,aberta_em,situacao,versao)
-            values (?, ?, ?, ?, ?, ?, ?)
-            """)
+insert into ordem_servico(id,equipamento_id,frente_trabalho_id,criada_por_id,aberta_em,situacao,versao)
+values (?, ?, ?, ?, ?, ?, ?)
+""")
         .params(
             order.id(),
             order.equipmentId(),
@@ -83,9 +72,9 @@ public class JdbcOrderRepository implements OrderRepository {
   public boolean cancel(ServiceOrder order, long expectedVersion) {
     return jdbc.sql(
                 """
-                update ordem_servico set situacao='CANCELLED', motivo_cancelamento=?, cancelada_em=?, versao=versao+1
-                where id=? and versao=? and situacao='OPEN'
-                """)
+update ordem_servico set situacao='CANCELLED', motivo_cancelamento=?, cancelada_em=?, versao=versao+1
+where id=? and versao=? and situacao='OPEN'
+""")
             .params(
                 order.cancellationReason(),
                 Timestamp.from(order.cancelledAt()),
@@ -101,25 +90,7 @@ public class JdbcOrderRepository implements OrderRepository {
     jdbc.sql("insert into auditoria values (?, ?, ?, ?, ?, ?)")
         .params(UUID.randomUUID(), actorId, orderId, type, version, Timestamp.from(occurredAt))
         .update();
-    UUID eventId = UUID.randomUUID();
-    jdbc.sql(
-            """
-            insert into evento_saida(id, tipo_evento, agregado_id, versao_agregado, conteudo, criado_em)
-            values (?, ?, ?, ?, jsonb_build_object('eventId', cast(? as text), 'orderId', cast(? as text),
-            'actorId', cast(? as text), 'version', cast(? as bigint), 'type', cast(? as text)), ?)
-            """)
-        .params(
-            eventId,
-            type,
-            orderId,
-            version,
-            eventId.toString(),
-            orderId.toString(),
-            actorId.toString(),
-            version,
-            type,
-            Timestamp.from(occurredAt))
-        .update();
+    outbox.append(orderId, version, orderId, actorId, type);
   }
 
   @Override

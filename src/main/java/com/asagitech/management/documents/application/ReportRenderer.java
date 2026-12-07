@@ -1,5 +1,5 @@
 package com.asagitech.management.documents.application;
 
 public interface ReportRenderer {
-  byte[] render(ReportRepository.Source source);
+  byte[] render(com.asagitech.management.serviceorders.api.DocumentSource.Snapshot source);
 }

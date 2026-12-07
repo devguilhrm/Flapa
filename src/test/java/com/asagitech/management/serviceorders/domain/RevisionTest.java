@@ -7,6 +7,20 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class RevisionTest {
+  @Test
+  void rejectsSealedRevisionWithoutPreservedHash() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new Revision(
+                new UUID(0, 1), new UUID(0, 2), new UUID(0, 3), 2, Revision.Status.SEALED, null));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new Revision(
+                new UUID(0, 1), new UUID(0, 2), new UUID(0, 3), 1, Revision.Status.DRAFT, "hash"));
+  }
+
   private final UUID item = new UUID(0, 4);
 
   private Revision revision(Revision.Status status) {
