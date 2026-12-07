@@ -40,10 +40,6 @@ public interface CatalogCommands {
 
   void createModel(Model model);
 
-  void createEquipment(Equipment equipment);
-
-  void publishChecklist(Checklist checklist);
-
   void createComponent(NamedEntity component);
 
   void createDefectType(NamedEntity defectType);
