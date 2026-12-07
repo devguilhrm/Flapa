@@ -14,7 +14,12 @@ public interface ScheduleRepository {
       String status,
       UUID orderId,
       String cancellationReason,
-      long version) {}
+      long version) {
+    public com.asagitech.management.scheduling.domain.Reservation toDomain() {
+      return new com.asagitech.management.scheduling.domain.Reservation(
+          id, equipmentId, workFrontId, startsAt, endsAt, status, version);
+    }
+  }
 
   UUID lockEquipmentFront(UUID equipmentId);
 
@@ -22,9 +27,9 @@ public interface ScheduleRepository {
 
   void insert(Reservation reservation);
 
-  void fulfill(UUID id, UUID orderId);
+  void fulfill(com.asagitech.management.scheduling.domain.Reservation reservation, UUID orderId);
 
-  void cancel(UUID id, String reason);
+  void cancel(com.asagitech.management.scheduling.domain.Reservation reservation, String reason);
 
   List<Reservation> list(UUID front, Instant from, Instant to, int limit, int offset);
 }

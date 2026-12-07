@@ -24,20 +24,24 @@ public class JdbcScheduleRepository implements ScheduleRepository {
         .param(equipment)
         .query(UUID.class)
         .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                BusinessException.Kind.NOT_FOUND,
-                "EQUIPMENT_NOT_FOUND",
-                "Equipamento ativo não encontrado."));
+        .orElseThrow(
+            () ->
+                new BusinessException(
+                    BusinessException.Kind.NOT_FOUND,
+                    "EQUIPMENT_NOT_FOUND",
+                    "Equipamento ativo não encontrado."));
     return jdbc.sql(
             "select frente_trabalho_id from lotacao_equipamento where equipamento_id=? and fim is"
                 + " null")
         .param(equipment)
         .query(UUID.class)
         .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                BusinessException.Kind.INVALID, "ALLOCATION_REQUIRED", "Equipamento sem lotação."));
+        .orElseThrow(
+            () ->
+                new BusinessException(
+                    BusinessException.Kind.INVALID,
+                    "ALLOCATION_REQUIRED",
+                    "Equipamento sem lotação."));
   }
 
   @Override
@@ -78,20 +82,22 @@ public class JdbcScheduleRepository implements ScheduleRepository {
   }
 
   @Override
-  public void fulfill(UUID id, UUID orderId) {
+  public void fulfill(
+      com.asagitech.management.scheduling.domain.Reservation reservation, UUID orderId) {
     jdbc.sql(
             "update agendamento_ordem_servico set"
-                + " situacao='FULFILLED',ordem_servico_id=?,versao=versao+1 where id=?")
-        .params(orderId, id)
+                + " situacao=?,ordem_servico_id=?,versao=? where id=?")
+        .params(reservation.status(), orderId, reservation.version(), reservation.id())
         .update();
   }
 
   @Override
-  public void cancel(UUID id, String reason) {
+  public void cancel(
+      com.asagitech.management.scheduling.domain.Reservation reservation, String reason) {
     jdbc.sql(
             "update agendamento_ordem_servico set"
-                + " situacao='CANCELLED',motivo_cancelamento=?,versao=versao+1 where id=?")
-        .params(reason, id)
+                + " situacao=?,motivo_cancelamento=?,versao=? where id=?")
+        .params(reservation.status(), reason, reservation.version(), reservation.id())
         .update();
   }
 
