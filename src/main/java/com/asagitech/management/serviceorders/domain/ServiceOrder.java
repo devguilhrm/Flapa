@@ -13,14 +13,44 @@ public final class ServiceOrder {
   private final UUID id;
   private final UUID equipmentId;
   private final Instant openedAt;
+  private final UUID workFrontId;
+  private long version;
   private Status status = Status.OPEN;
   private String cancellationReason;
   private Instant cancelledAt;
 
   public ServiceOrder(UUID id, UUID equipmentId, Instant openedAt) {
+    this(id, equipmentId, null, openedAt, Status.OPEN, 1, null, null);
+  }
+
+  /** Reconstitui também o estado histórico; carregar uma ordem não equivale a reabri-la. */
+  public ServiceOrder(
+      UUID id,
+      UUID equipmentId,
+      UUID workFrontId,
+      Instant openedAt,
+      Status status,
+      long version,
+      String cancellationReason,
+      Instant cancelledAt) {
     this.id = Objects.requireNonNull(id);
     this.equipmentId = Objects.requireNonNull(equipmentId);
     this.openedAt = Objects.requireNonNull(openedAt);
+    this.workFrontId = workFrontId;
+    this.status = Objects.requireNonNull(status);
+    if (version < 1) throw new IllegalArgumentException("Versão inválida.");
+    this.version = version;
+    this.cancellationReason = cancellationReason;
+    this.cancelledAt = cancelledAt;
+  }
+
+  public void cancel(long expectedVersion, String reason, Instant instant) {
+    if (version != expectedVersion || status != Status.OPEN)
+      throw new com.asagitech.management.platform.api.BusinessException(
+          com.asagitech.management.platform.api.BusinessException.Kind.CONFLICT,
+          "VERSION_CONFLICT",
+          "A ordem foi alterada. Recarregue os dados.");
+    cancel(reason, instant);
   }
 
   public void cancel(String reason, Instant cancelledAt) {
@@ -37,6 +67,15 @@ public final class ServiceOrder {
     this.cancellationReason = reason.strip();
     this.cancelledAt = cancelledAt;
     this.status = Status.CANCELLED;
+    this.version++;
+  }
+
+  public UUID workFrontId() {
+    return workFrontId;
+  }
+
+  public long version() {
+    return version;
   }
 
   public UUID id() {

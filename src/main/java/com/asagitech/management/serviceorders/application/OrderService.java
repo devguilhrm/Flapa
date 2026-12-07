@@ -25,36 +25,37 @@ public class OrderService {
   }
 
   public OrderDetails create(String subject, UUID id, UUID equipmentId) {
-    return transactions.execute(() -> {
-      UUID actor = access.actor(subject);
-      // Serialize creation against allocation changes and repeated requests for this equipment.
-      UUID front = orders.lockEquipmentWorkFront(equipmentId);
-      access.requireWorkFront(actor, front);
-      var existing = orders.find(id);
-      if (existing.isPresent()) {
-        OrderDetails order = existing.get();
-        access.requireWorkFront(actor, order.workFrontId());
-        if (!order.equipmentId().equals(equipmentId) || !order.createdBy().equals(actor)) {
-          throw new BusinessException(
-              CONFLICT, "IDEMPOTENCY_CONFLICT", "Identificador já usado por outra operação.");
-        }
-        return order;
-      }
-      var order =
-          new OrderDetails(
-              id,
-              equipmentId,
-              front,
-              actor,
-              clock.instant(),
-              ServiceOrder.Status.OPEN,
-              1,
-              null,
-              null);
-      orders.insert(order);
-      orders.recordEvent(id, actor, 1, "ServiceOrderOpened", order.openedAt());
-      return order;
-    });
+    return transactions.execute(
+        () -> {
+          UUID actor = access.actor(subject);
+          // Serializa abertura, mudança de lotação e reenvios do mesmo equipamento.
+          UUID front = orders.lockEquipmentWorkFront(equipmentId);
+          access.requireWorkFront(actor, front);
+          var existing = orders.find(id);
+          if (existing.isPresent()) {
+            OrderDetails order = existing.get();
+            access.requireWorkFront(actor, order.workFrontId());
+            if (!order.equipmentId().equals(equipmentId) || !order.createdBy().equals(actor)) {
+              throw new BusinessException(
+                  CONFLICT, "IDEMPOTENCY_CONFLICT", "Identificador já usado por outra operação.");
+            }
+            return order;
+          }
+          var order =
+              new OrderDetails(
+                  id,
+                  equipmentId,
+                  front,
+                  actor,
+                  clock.instant(),
+                  ServiceOrder.Status.OPEN,
+                  1,
+                  null,
+                  null);
+          orders.insert(order);
+          orders.recordEvent(id, actor, 1, "ServiceOrderOpened", order.openedAt());
+          return order;
+        });
   }
 
   public OrderDetails get(String subject, UUID id) {
@@ -62,9 +63,10 @@ public class OrderService {
     OrderDetails order =
         orders
             .find(id)
-            .orElseThrow(() ->
-                new BusinessException(
-                    NOT_FOUND, "ORDER_NOT_FOUND", "Ordem de serviço não encontrada."));
+            .orElseThrow(
+                () ->
+                    new BusinessException(
+                        NOT_FOUND, "ORDER_NOT_FOUND", "Ordem de serviço não encontrada."));
     access.requireWorkFront(actor, order.workFrontId());
     return order;
   }
@@ -84,25 +86,22 @@ public class OrderService {
   }
 
   public OrderDetails cancel(String subject, UUID id, long expectedVersion, String reason) {
-    return transactions.execute(() -> {
-      OrderDetails saved = get(subject, id);
-      if (saved.version() != expectedVersion || saved.status() != ServiceOrder.Status.OPEN) {
-        throw new BusinessException(
-            CONFLICT, "VERSION_CONFLICT", "A ordem foi alterada. Recarregue os dados.");
-      }
-      var order = new ServiceOrder(saved.id(), saved.equipmentId(), saved.openedAt());
-      order.cancel(reason, clock.instant());
-      if (!orders.cancel(order, expectedVersion)) {
-        throw new BusinessException(
-            CONFLICT, "VERSION_CONFLICT", "A ordem foi alterada por outro usuário.");
-      }
-      orders.recordEvent(
-          id,
-          access.actor(subject),
-          expectedVersion + 1,
-          "ServiceOrderCancelled",
-          order.cancelledAt());
-      return get(subject, id);
-    });
+    return transactions.execute(
+        () -> {
+          OrderDetails saved = get(subject, id);
+          var order = saved.toDomain();
+          order.cancel(expectedVersion, reason, clock.instant());
+          if (!orders.cancel(order, expectedVersion)) {
+            throw new BusinessException(
+                CONFLICT, "VERSION_CONFLICT", "A ordem foi alterada por outro usuário.");
+          }
+          orders.recordEvent(
+              id,
+              access.actor(subject),
+              expectedVersion + 1,
+              "ServiceOrderCancelled",
+              order.cancelledAt());
+          return get(subject, id);
+        });
   }
 }

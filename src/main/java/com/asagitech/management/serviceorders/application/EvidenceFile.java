@@ -9,4 +9,13 @@ public record EvidenceFile(
     String name,
     String contentType,
     String hash,
-    byte[] content) {}
+    byte[] content) {
+  public EvidenceFile {
+    content = content.clone();
+  }
+
+  @Override
+  public byte[] content() {
+    return content.clone();
+  }
+}
