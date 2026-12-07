@@ -36,7 +36,7 @@ $env:NOTIFICATIONS_ENABLED='true'
 .\mvnw.cmd spring-boot:run
 ```
 
-Flyway aplica as migrations. O emissor fornece tokens com `sub` e escopos; o catálogo associa esse `sub` a um usuário local ativo e suas frentes. Um administrador com `catalog:write` provisiona esses cadastros. Nenhuma senha ou token está incluído no repositório. `.env.example` é referência; Spring não carrega esse arquivo automaticamente.
+Flyway aplica as migrations. O emissor fornece tokens com `sub` e escopos; Acesso associa esse `sub` a um usuário local ativo e suas frentes. Um administrador com `catalog:write` provisiona esses cadastros pelas rotas de compatibilidade. Nenhuma senha ou token está incluído no repositório. `.env.example` é referência; Spring não carrega esse arquivo automaticamente.
 
 Crie os tópicos `flapa.notifications.v1` e `flapa.notifications.v1-dlt`, com a mesma quantidade de partições. Com notificações desabilitadas, o negócio persiste a outbox e aguarda a ativação do publicador. Para empacotar: `mvnw.cmd verify`; execute o JAR em `target` com Java 25 e as mesmas variáveis.
 
@@ -56,6 +56,8 @@ Veja o [guia Swagger](docs/swagger-guide.md) para configuração e testes.
 - [Contrato HTTP e sequência de uso](docs/api-guide.md)
 - [Algoritmos e indicadores](docs/algorithms.md)
 - [Arquitetura e decisões](docs/architecture.md)
+- [Bounded contexts, propriedade SQL e contratos entre módulos](docs/context-map.md)
+- [Guia mestre para finalizar a organização arquitetural](docs/architecture-master-guide.md)
 - [Todos os arquivos e pastas](docs/project-structure.md)
 - [Banco, 3FN e migração](docs/database-guide.md)
 - [Modelo aplicado DBML](docs/database/applied-model.dbml) e [Mermaid](docs/database/applied-model.mmd)

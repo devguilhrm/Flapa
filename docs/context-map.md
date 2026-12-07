@@ -1,0 +1,89 @@
+# Contextos, contratos e propriedade de dados
+
+Um executável e um PostgreSQL. Contexto delimita modelo, vocabulário e caminho de escrita; não implica microserviço ou banco separado. `catalog` deixou de ser módulo de negócio. As URLs `/api/v1/catalog/...` permanecem nos controllers de cada proprietário.
+
+## Contextos e integrações
+
+| Contexto | Responsabilidade | Contratos consumidos por outros módulos |
+|---|---|---|
+| Acesso (`access`) | Identidade ativa, associação e frente organizacional | `AccessPolicy`; administração/diretório atendem a borda de cadastro |
+| Frota (`fleet`) | Equipamento/modelo/categoria/fabricante, frente corrente, lotação e baixa | `EquipmentAccess`: snapshot escalar e locks operacionais; não expõe Equipment |
+| Checklists (`checklists`) | Definição publicada e suas regras, versões e fingerprint | `ChecklistDefinition`: elegibilidade por categoria e regras de uma versão |
+| Execução (`serviceorders`) | Ordem, revisão, resposta, foto, pendência, selagem e concordância | `OrderOperationExecutor`, `DocumentSource`, `OrderScheduling` |
+| Tratamento (`nonconformities`) | Classificação, NC, ciclo, intervenção e decisão | `NonconformityRegistration` e `TreatmentCommands` |
+
+Agenda, Documentos, Sincronização, Notificações e Indicadores são módulos de apoio com dados próprios. `platform` fornece transação, erro, relógio, manifesto e outbox; não concentra entidades de outros negócios. Inspeção é o fluxo de ordem/revisão, sem um agregado paralelo Inspection.
+
+```mermaid
+flowchart TD
+  Execucao[serviceorders] --> Frota[fleet]
+  Execucao --> Checklists[checklists]
+  Execucao --> Tratamento[nonconformities]
+  Checklists --> Frota
+  Documentos[documents] --> Execucao
+  Agenda[scheduling] --> Execucao
+  Agenda --> Frota
+  Sync[synchronization] --> Execucao
+  Execucao --> Acesso[access]
+  Frota --> Acesso
+  Checklists --> Acesso
+  Tratamento --> Acesso
+```
+
+O diagrama destaca chamadas de negócio. Os consumidores também usam os contratos técnicos de `platform`; consultas de notificações/indicadores aplicam `AccessPolicy`. Não existe dependência Java de Tratamento para Execução. A origem da NC é validada no contrato transacional e por integridade relacional.
+
+## Escrita das 34 tabelas aplicadas
+
+| Proprietário | Tabelas | Escritores |
+|---|---|---|
+| Acesso | usuario, frente_trabalho, usuario_frente | JdbcAccessAdministration |
+| Frota | fabricante, categoria_equipamento, modelo_equipamento | JdbcFleetCatalogCommands |
+| Frota | equipamento, lotacao_equipamento, historico_equipamento | JdbcEquipmentRepository |
+| Checklists | modelo_checklist, versao_checklist, grupo_checklist, item_checklist | JdbcChecklistRepository |
+| Execução | ordem_servico, auditoria | JdbcOrderRepository |
+| Execução | revisao_ordem_servico, resposta_ordem_servico, evidencia_resposta | JdbcRevisionRepository; JdbcCompletionRepository sela a revisão |
+| Execução | confirmacao_manifesto | JdbcCompletionRepository |
+| Tratamento | componente, tipo_defeito | JdbcClassificationCatalog |
+| Tratamento | nao_conformidade, nao_conformidade_revisao, historico_nao_conformidade | JdbcNonconformityRegistration abre/vincula; JdbcTreatmentRepository trata e registra histórico |
+| Tratamento | ciclo_tratamento, acao_corretiva, validacao_correcao | JdbcTreatmentRepository |
+| Agenda | agendamento_ordem_servico | JdbcScheduleRepository |
+| Documentos | relatorio_ordem_servico | JdbcReportRepository |
+| Sincronização | dispositivo, operacao_sincronizacao | JdbcSyncStore |
+| Notificações | evento_processado, notificacao | JdbcNotificationInbox; JdbcNotificationQueries altera somente leitura |
+| Transporte durável | evento_saida | JdbcEventOutbox faz append por contrato; NotificationPublisher altera somente publicado_em/tentativas |
+
+Operações complementares dentro de um proprietário não representam dois donos do mesmo agregado. A abertura/vínculo de NC usa NonconformityRegistration na transação de selagem. Produtores não escrevem diretamente o transporte Kafka. FKs e triggers cruzados preservam integridade no banco único; não autorizam comandos de outro módulo a escrever essas tabelas.
+
+## Contratos operacionais e transações
+
+- `EquipmentAccess.lockActive` bloqueia equipamento e retorna frente/categoria; abertura e reserva autorizam essa frente antes de persistir. `lock` preserva a ordem equipamento → reserva em transições da agenda. `current` permite a leitura consistente no contexto transacional do consumidor.
+- `ChecklistDefinition.eligible` valida publicação/categoria antes da revisão inicial. `items` lê regras inclusive de versões arquivadas que continuam pertencendo a revisões antigas. A API não transporta enums ou entidades do domínio de Execução.
+- `DocumentSource.source` retorna somente manifesto/hash preservados, frente histórica e presença de confirmação. ReportService revalida acesso e confirmação; PDFBox não acessa domínio de Execução.
+- `OrderScheduling.requireExecuted` bloqueia a ordem e comprova equipamento, frente histórica, estado OPEN e revisão selada antes de vincular atendimento. O trigger continua defendendo escrita SQL direta.
+- `NonconformityRegistration.register` abre/vincula classificação de origem na transação de selagem. Falha desfaz revisão, NC, histórico e outbox. O contrato não inicia uma transação autônoma.
+- Sync mantém transação externa do recibo e savepoint do comando. Após commit central, ACK pode ser recuperado pelo replay autorizado. Os tipos e hashes do protocolo v1 não mudaram.
+
+Ordem de locks: dispositivo → recursos do comando; equipamento antes de reserva; ordem antes de revisão; NC antes de ciclo. Atendimento segue equipamento → reserva → ordem. Publicação bloqueia o modelo de checklist. Não há caminho inverso de escrita que adquira equipamento depois de bloquear ordem. Cadastro/transferência compartilham o lock de equipamento; concorrência é comprovada com conexões independentes.
+
+## Leituras SQL transversais deliberadas
+
+São contratos de leitura locais ao banco único, não caminhos de escrita. Não expandir automaticamente para novos campos/tabelas sem atualizar este inventário e seus testes.
+
+| Leitor | Dados/finalidade | Limite e proteção |
+|---|---|---|
+| JdbcRevisionRepository.content | Item/grupo/versão e descrições do formulário da revisão | Versão fixada pela revisão; conteúdo publicado imutável; RevisionService autoriza ordem/frente antes da leitura |
+| JdbcCompletionRepository | Snapshot de equipamento/modelo/frente e perguntas, identidade da classificação já vinculada | Somente materialização do manifesto ou comparação de replay sob lock da ordem/revisão; não altera Frota/Checklists/Tratamento |
+| JdbcOrderRepository.history | NCs ligadas às revisões da ordem | OrderService autoriza frente histórica antes da projeção; não altera NC |
+| JdbcNonconformityRegistration | Resposta/revisão de origem e compatibilidade da retificação | Validar vínculo antes de escrever tabelas próprias; FKs/triggers e transação de selagem protegem a origem |
+| JdbcTreatmentRepository | Frente/ordem da resposta de origem | Somente contexto histórico de autorização e envelope de evento; mutações continuam em Tratamento |
+| JdbcNotificationInbox | Autor/responsáveis da ordem e usuários ativos na frente histórica | Contrato de seleção de destinatários dentro da inbox transacional; não escreve cadastro, ordem ou NC |
+| JdbcNotificationQueries | Ordem e associação atual à frente | Destinatário autenticado e autorização na leitura/marcação; não altera associação/ordem |
+| JdbcDashboardQuery | Fatos de ordens, revisões, NCs e agenda | Snapshot de leitura, filtros autorizados, frente histórica e fórmulas documentadas; sem escrita nem contagem multiplicada por anexos |
+
+Esses contratos preservam joins e compatibilidade dos resultados existentes sem chamadas por registro. Acesso operacional à Frota, elegibilidade/regras de checklist e fonte documental já usam APIs Java dos proprietários. ArchUnit fiscaliza dependências Java; este inventário e a revisão das instruções DML comprovam a propriedade SQL.
+
+## Autorização e bootstrap
+
+As regras operacionais validam usuário ativo e frente além do escopo. Cadastro de classificações agora também revalida usuário ativo. Os endpoints administrativos de provisionamento de usuário/frente/associação preservam o contrato de bootstrap existente: JWT externo válido com catalog:write pode provisionar a identidade local inicial; não requerem identidade local prévia, evitando dependência circular. Essa exceção é restrita a AccessAdministration e não concede acesso aos fluxos operacionais.
+
+Não foram adicionados schema, migrations, dados artificiais ou dependências. A propriedade física e as proteções V1–V11 são preservadas; somente pacotes, contratos e composição foram reorganizados.

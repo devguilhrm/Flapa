@@ -2,6 +2,8 @@
 
 Base `/api/v1`. Todas as rotas de negócio exigem `Authorization: Bearer <token>` e permissões de frente quando aplicáveis. Instantes são ISO-8601 UTC e identificadores são UUID. POSTs retornam HTTP 200 nesta versão. Conflito de versão/chave retorna 409; regra inválida, 422; falta de acesso, 403; recurso ausente, 404. Erros de negócio têm `code` e `detail`. Falhas de autenticação/formato HTTP seguem também os códigos padrão 401/400 do Spring.
 
+As rotas `/catalog` são uma convenção HTTP compatível: sua implementação pertence a access, fleet, checklists ou nonconformities conforme a operação. Não existe um proprietário de negócio global catalog. Cadastros operacionais de Frota, Checklists e classificações revalidam usuário ativo. O provisionamento inicial de identidade/frente conserva o contrato administrativo de bootstrap por JWT/catalog:write descrito em [context-map](context-map.md).
+
 Escopos: `orders:read`, `orders:write`, `catalog:write`, `maintenance:write`, `maintenance:supervise`. A escrita não implica automaticamente o escopo de leitura: emita ambos para o técnico. O backend lê os scopes como authorities `SCOPE_<scope>`.
 
 ## Documentação interativa
