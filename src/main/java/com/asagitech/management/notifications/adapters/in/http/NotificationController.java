@@ -1,12 +1,15 @@
 package com.asagitech.management.notifications.adapters.in.http;
 
 import com.asagitech.management.notifications.application.NotificationQueries;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "Notificações")
 @RestController
 @Profile("!base")
 @RequestMapping("/api/v1/notifications")
@@ -18,6 +21,9 @@ public class NotificationController {
   }
 
   @GetMapping
+  @Operation(
+      summary = "Listar notificações privadas",
+      description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public List<Map<String, Object>> list(
       @AuthenticationPrincipal Jwt identity,
       @RequestParam(defaultValue = "50") int limit,
@@ -26,6 +32,9 @@ public class NotificationController {
   }
 
   @PostMapping("/{id}/read")
+  @Operation(
+      summary = "Marcar notificação como lida",
+      description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public void read(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
     queries.markRead(identity.getSubject(), id);
   }
