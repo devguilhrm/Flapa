@@ -23,9 +23,13 @@ Foram retiradas dependências sem consumidores: JPA/Hibernate, MySQL, Eureka, Co
 
 ## Camadas
 
+Equipamentos têm `Equipment`/`EquipmentService`/`EquipmentRepository`; catálogo simples de referências continua direto. `ChecklistService` coordena publicação e autorização de usuário ativo, enquanto `ChecklistVersion` valida estrutura e produz fingerprint. A escrita JDBC mantém o lock do modelo para numerar publicações concorrentes. Inspeção permanece o fluxo `serviceorders`, com identidade de ordem e revisões preservadas; não há agregado duplicado chamado Inspection.
+
 `domain` protege invariantes e transições com Java puro. `application` coordena regras, autorização e portas. `adapters/in` recebe HTTP, comandos de sincronização ou Kafka. `adapters/out` executa SQL e gera PDF. `configuration` conecta implementações. `api` é o contrato consumível por outro módulo. Pastas existem quando têm uma responsabilidade concreta.
 
-Cadastros simples usam comandos e consultas diretos: não se inventa um agregado para cada tabela de referência. As projeções analíticas podem cruzar tabelas, em leitura, respeitando a frente histórica. Alterações complexas de ordens e tratamento passam por casos de uso. A materialização inicial da NC durante a selagem é uma operação transacional no adaptador de conclusão; o tratamento subsequente é proprietário das alterações de estado da NC. Essa fronteira deve permanecer explícita.
+Cadastros simples usam comandos e consultas diretos: não se inventa um agregado para cada tabela de referência. As projeções analíticas podem cruzar tabelas, em leitura, respeitando a frente histórica. Alterações complexas de ordens e tratamento passam por casos de uso. A selagem chama `NonconformityRegistration`, contrato público do proprietário da NC, dentro da mesma transação local. O módulo de NC escreve abertura, vínculo e histórico; o adaptador de conclusão escreve a revisão e outbox.
+
+Os modelos explícitos, consumidores, invariantes e tabelas estão no [mapa de domínio](domain-modeling.md). `RevisionDetails` e outras projeções continuam representando a saída dos casos de uso. Não são entidades de persistência. `SyncService` coordena operações offline; `JdbcSyncStore` persiste dispositivos e recibos; `JsonOperationCodec` preserva o hash do protocolo v1.
 
 ```mermaid
 flowchart LR

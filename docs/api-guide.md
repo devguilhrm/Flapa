@@ -114,3 +114,14 @@ POST `/sync/devices`: `id, description`. POST `/sync/operations`: `deviceId, ope
 Recibo contém `operationId, state, result`. `state` é `APPLIED`, `CONFLICT` ou `REJECTED`; `result` é uma **string JSON** persistida, a ser decodificada pelo cliente. HTTP 200 de sync não significa operação aplicada: avalie `state`. Falta de permissão, dependência pendente e falha técnica não geram ACK terminal. Não reutilize uma chave para corrigir um payload: gere outra operação após resolver o conflito.
 
 Não há endpoint que forneça credenciais de banco, login local ou delta incremental. A preparação e reconciliação do cliente estão no [guia offline](offline-guide.md).
+## Reenvio dos comandos de conclusão e agenda
+
+Selagem aceita replay do mesmo autor, versão-base e conjunto completo de classificações, retornando a revisão preservada sem novo evento. Cancelamento de reserva aceita replay do mesmo motivo normalizado e versão-base. A autorização é revalidada. Conteúdo diferente continua em conflito. A publicação de checklist rejeita estrutura/código duplicado antes da escrita com `422 INVALID_REQUEST`.
+
+## Frota e publicação versionada
+
+`POST /catalog/equipment` mantém o corpo existente e agora passa pelo EquipmentService com autorização na frente inicial. `GET /catalog/equipment/{id}` retorna identidade, modelo, frente, frota normalizada, ativo e versão. `GET /catalog/equipment/references/{kind}` fornece manufacturers/categories/models com limit/offset. `GET /catalog/equipment/{id}/allocations` lista lotações autorizadas; `/history` retorna alterações auditadas. GET exige orders:read, comandos exigem catalog:write e usuário ativo.
+
+Comandos POST por ID: `/edit` recebe expectedVersion/modelId/fleetNumber, `/transfer` recebe expectedVersion/workFrontId, `/deactivate` recebe expectedVersion/reason. Transferência exige acesso nas duas frentes; versões antigas retornam VERSION_CONFLICT. Reenvio idêntico da última transição recupera o resultado sem duplicar histórico. Baixa preserva a lotação para autorização e impede novas ordens/reservas; dados históricos continuam preservados.
+
+`POST /catalog/checklists` mantém o JSON existente. Mesmo modelId com versionId novo publica próximo número e arquiva a publicação anterior. Mesmo versionId e fingerprint recupera a publicação sem escrita; conteúdo diferente conflita. IDs de grupos/itens precisam ser novos em cada versão. A identidade usa manifesto com comprimentos explícitos. A categoria e o nome do modelo existente são preservados; código de item tem até 40 caracteres.
