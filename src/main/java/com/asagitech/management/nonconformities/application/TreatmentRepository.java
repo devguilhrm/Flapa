@@ -8,6 +8,9 @@ import java.util.*;
 public interface TreatmentRepository {
   Nonconformity load(UUID id);
 
+  List<Map<String, Object>> list(
+      UUID front, UUID responsible, String status, int limit, int offset);
+
   Map<String, Object> get(UUID id);
 
   void lock(UUID id);

@@ -1,0 +1,57 @@
+package com.asagitech.management.nonconformities.adapters.in.http;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
+import java.util.*;
+
+public final class TreatmentResponses {
+  private TreatmentResponses() {}
+
+  public enum State {
+    OPEN,
+    ASSIGNED,
+    IN_PROGRESS,
+    AWAITING_REVIEW,
+    COMPLETED,
+    CANCELLED
+  }
+
+  public enum Severity {
+    LOW,
+    MEDIUM,
+    HIGH,
+    CRITICAL
+  }
+
+  @Schema(name = "NonconformitiesDetails")
+  public record Details(
+      UUID id,
+      UUID resposta_origem_id,
+      UUID componente_id,
+      UUID tipo_defeito_id,
+      String descricao,
+      Severity criticidade,
+      State situacao,
+      @Schema(
+              types = {"string", "null"},
+              format = "uuid")
+          UUID responsavel_id,
+      @Schema(
+              types = {"string", "null"},
+              format = "date-time")
+          Instant prazo_conclusao_em,
+      Instant aberta_em,
+      @Schema(
+              types = {"string", "null"},
+              format = "date-time")
+          Instant concluida_em,
+      long versao,
+      UUID frente_trabalho_id,
+      @Schema(
+              types = {"string", "null"},
+              format = "uuid")
+          UUID cycleId) {}
+
+  @Schema(name = "NonconformitiesClassification")
+  public record Classification(UUID id, String name) {}
+}

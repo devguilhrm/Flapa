@@ -25,6 +25,17 @@ public class TreatmentService implements TreatmentCommands {
   }
 
   @Override
+  public List<Map<String, Object>> list(
+      String subject, UUID front, UUID responsible, String status, int limit, int offset) {
+    access.requireWorkFront(access.actor(subject), front);
+    if (limit < 1 || limit > 100 || offset < 0)
+      throw new IllegalArgumentException("Paginação inválida.");
+    if (status != null)
+      com.asagitech.management.nonconformities.domain.TreatmentState.valueOf(status);
+    return repository.list(front, responsible, status, limit, offset);
+  }
+
+  @Override
   public Map<String, Object> get(String subject, UUID id) {
     var row = repository.get(id);
     access.requireWorkFront(access.actor(subject), (UUID) row.get("frente_trabalho_id"));

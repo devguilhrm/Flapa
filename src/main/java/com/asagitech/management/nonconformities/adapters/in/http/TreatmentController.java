@@ -1,5 +1,6 @@
 package com.asagitech.management.nonconformities.adapters.in.http;
 
+import com.asagitech.management.nonconformities.adapters.in.http.TreatmentResponses.*;
 import com.asagitech.management.nonconformities.api.TreatmentCommands;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,16 +34,39 @@ public class TreatmentController {
 
   private final TreatmentCommands commands;
 
-  public TreatmentController(TreatmentCommands commands) {
+  private final tools.jackson.databind.ObjectMapper json;
+
+  public TreatmentController(TreatmentCommands commands, tools.jackson.databind.ObjectMapper json) {
+    this.json = json;
     this.commands = commands;
+  }
+
+  @GetMapping
+  @Operation(
+      summary = "Listar não conformidades por frente",
+      description =
+          "Requer orders:read e acesso à frente histórica. Filtros são aplicados antes da"
+              + " paginação.")
+  public List<Details> list(
+      @AuthenticationPrincipal Jwt identity,
+      @RequestParam UUID workFrontId,
+      @RequestParam(required = false) UUID responsibleId,
+      @RequestParam(required = false) String status,
+      @RequestParam(defaultValue = "50") int limit,
+      @RequestParam(defaultValue = "0") int offset) {
+    return commands
+        .list(identity.getSubject(), workFrontId, responsibleId, status, limit, offset)
+        .stream()
+        .map(row -> json.convertValue(row, Details.class))
+        .toList();
   }
 
   @GetMapping("/{id}")
   @Operation(
       summary = "Consultar não conformidade",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public Map<String, Object> get(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return commands.get(identity.getSubject(), id);
+  public Details get(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
+    return json.convertValue(commands.get(identity.getSubject(), id), Details.class);
   }
 
   @PostMapping("/{id}/assign")
@@ -50,32 +74,36 @@ public class TreatmentController {
       summary = "Atribuir responsável e prazo",
       description =
           "Requer escopo maintenance:supervise e autorização contextual quando aplicável.")
-  public Map<String, Object> assign(
+  public Details assign(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
       @Valid @RequestBody Assign request) {
-    return commands.assign(
-        identity.getSubject(),
-        id,
-        request.expectedVersion(),
-        request.responsibleId(),
-        request.deadline());
+    return json.convertValue(
+        commands.assign(
+            identity.getSubject(),
+            id,
+            request.expectedVersion(),
+            request.responsibleId(),
+            request.deadline()),
+        Details.class);
   }
 
   @PostMapping("/{id}/submit")
   @Operation(
       summary = "Submeter intervenção para verificação",
       description = "Requer escopo maintenance:write e autorização contextual quando aplicável.")
-  public Map<String, Object> submit(
+  public Details submit(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
       @Valid @RequestBody Submit request) {
-    return commands.submit(
-        identity.getSubject(),
-        id,
-        request.expectedVersion(),
-        request.description(),
-        request.startedAt());
+    return json.convertValue(
+        commands.submit(
+            identity.getSubject(),
+            id,
+            request.expectedVersion(),
+            request.description(),
+            request.startedAt()),
+        Details.class);
   }
 
   @PostMapping("/{id}/review")
@@ -83,16 +111,18 @@ public class TreatmentController {
       summary = "Aprovar ou reprovar ciclo com outro verificador",
       description =
           "Requer escopo maintenance:supervise e autorização contextual quando aplicável.")
-  public Map<String, Object> review(
+  public Details review(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,
       @Valid @RequestBody Review request) {
-    return commands.review(
-        identity.getSubject(),
-        id,
-        request.expectedVersion(),
-        request.cycleId(),
-        request.approved(),
-        request.observation());
+    return json.convertValue(
+        commands.review(
+            identity.getSubject(),
+            id,
+            request.expectedVersion(),
+            request.cycleId(),
+            request.approved(),
+            request.observation()),
+        Details.class);
   }
 }

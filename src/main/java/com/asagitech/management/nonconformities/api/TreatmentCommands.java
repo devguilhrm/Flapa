@@ -5,6 +5,9 @@ import java.util.Map;
 import java.util.UUID;
 
 public interface TreatmentCommands {
+  java.util.List<Map<String, Object>> list(
+      String subject, UUID front, UUID responsible, String status, int limit, int offset);
+
   Map<String, Object> get(String subject, UUID id);
 
   Map<String, Object> assign(

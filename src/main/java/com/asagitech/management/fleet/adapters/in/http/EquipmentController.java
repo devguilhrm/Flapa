@@ -1,5 +1,6 @@
 package com.asagitech.management.fleet.adapters.in.http;
 
+import com.asagitech.management.fleet.adapters.in.http.FleetResponses.*;
 import com.asagitech.management.fleet.application.*;
 import com.asagitech.management.fleet.domain.Equipment;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,25 +23,31 @@ public class EquipmentController {
 
   private final EquipmentService service;
 
-  public EquipmentController(EquipmentService service) {
+  private final tools.jackson.databind.ObjectMapper json;
+
+  public EquipmentController(EquipmentService service, tools.jackson.databind.ObjectMapper json) {
+    this.json = json;
     this.service = service;
   }
 
   @GetMapping("/references/{kind}")
   @Operation(summary = "Listar fabricantes, categorias ou modelos")
-  public List<Map<String, Object>> references(
+  public List<Reference> references(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable String kind,
       @RequestParam(defaultValue = "50") int limit,
       @RequestParam(defaultValue = "0") int offset) {
-    return service.references(identity.getSubject(), kind, limit, offset);
+    return service.references(identity.getSubject(), kind, limit, offset).stream()
+        .map(row -> json.convertValue(row, Reference.class))
+        .toList();
   }
 
   @GetMapping("/{id}/history")
   @Operation(summary = "Consultar histórico de alterações do equipamento")
-  public List<Map<String, Object>> audit(
-      @AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return service.audit(identity.getSubject(), id);
+  public List<HistoryEvent> audit(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
+    return service.audit(identity.getSubject(), id).stream()
+        .map(row -> json.convertValue(row, HistoryEvent.class))
+        .toList();
   }
 
   @GetMapping("/{id}")
