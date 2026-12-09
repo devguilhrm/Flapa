@@ -1,5 +1,6 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
+import com.asagitech.management.serviceorders.adapters.in.http.OrderResponses.*;
 import com.asagitech.management.serviceorders.application.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,7 +25,10 @@ public class OrderController {
 
   private final OrderService orders;
 
-  public OrderController(OrderService orders) {
+  private final tools.jackson.databind.ObjectMapper json;
+
+  public OrderController(OrderService orders, tools.jackson.databind.ObjectMapper json) {
+    this.json = json;
     this.orders = orders;
   }
 
@@ -49,21 +53,33 @@ public class OrderController {
   @Operation(
       summary = "Consultar histórico da ordem",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public java.util.Map<String, Object> history(
-      @AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return orders.history(identity.getSubject(), id);
+  public History history(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
+    return json.convertValue(orders.history(identity.getSubject(), id), History.class);
   }
 
   @GetMapping
   @Operation(
       summary = "Listar ordens por frente",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public List<OrderDetails> list(
+  public org.springframework.http.ResponseEntity<List<OrderDetails>> list(
       @AuthenticationPrincipal Jwt identity,
       @RequestParam UUID workFrontId,
+      @RequestParam(required = false) UUID equipmentId,
+      @RequestParam(required = false)
+          com.asagitech.management.serviceorders.domain.ServiceOrder.Status status,
+      @RequestParam(required = false) java.time.Instant from,
+      @RequestParam(required = false) java.time.Instant to,
       @RequestParam(defaultValue = "50") int limit,
       @RequestParam(defaultValue = "0") int offset) {
-    return orders.list(identity.getSubject(), workFrontId, limit, offset);
+    var page =
+        orders.search(
+            identity.getSubject(), workFrontId, equipmentId, status, from, to, limit, offset);
+    return org.springframework.http.ResponseEntity.ok()
+        .header("X-Total-Count", Long.toString(page.total()))
+        .header("X-Limit", Integer.toString(page.limit()))
+        .header("X-Offset", Integer.toString(page.offset()))
+        .header("X-Has-Next", Boolean.toString(page.hasNext()))
+        .body(page.items());
   }
 
   @PostMapping("/{id}/cancel")

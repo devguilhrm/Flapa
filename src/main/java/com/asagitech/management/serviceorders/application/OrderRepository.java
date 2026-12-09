@@ -2,7 +2,6 @@ package com.asagitech.management.serviceorders.application;
 
 import com.asagitech.management.serviceorders.domain.ServiceOrder;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,7 +12,14 @@ public interface OrderRepository {
 
   Optional<OrderDetails> find(UUID id);
 
-  List<OrderDetails> list(UUID workFrontId, int limit, int offset);
+  OrderPage search(
+      UUID front,
+      UUID equipmentId,
+      ServiceOrder.Status status,
+      Instant from,
+      Instant to,
+      int limit,
+      int offset);
 
   void insert(OrderDetails order);
 

@@ -41,13 +41,52 @@ public class JdbcOrderRepository implements OrderRepository {
   }
 
   @Override
-  public List<OrderDetails> list(UUID front, int limit, int offset) {
-    return jdbc.sql(
-            "select * from ordem_servico where frente_trabalho_id = ? order by aberta_em, id limit"
-                + " ? offset ?")
-        .params(front, limit, offset)
-        .query(this::map)
-        .list();
+  @org.springframework.transaction.annotation.Transactional(
+      readOnly = true,
+      isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+  public OrderPage search(
+      UUID front,
+      UUID equipmentId,
+      ServiceOrder.Status status,
+      Instant from,
+      Instant to,
+      int limit,
+      int offset) {
+    String where = " where frente_trabalho_id=:front";
+    var params = new HashMap<String, Object>();
+    params.put("front", front);
+    if (equipmentId != null) {
+      where += " and equipamento_id=:equipment";
+      params.put("equipment", equipmentId);
+    }
+    if (status != null) {
+      where += " and situacao=:status";
+      params.put("status", status.name());
+    }
+    if (from != null) {
+      where += " and aberta_em>=:from";
+      params.put("from", Timestamp.from(from));
+    }
+    if (to != null) {
+      where += " and aberta_em<:to";
+      params.put("to", Timestamp.from(to));
+    }
+    long total =
+        jdbc.sql("select count(*) from ordem_servico" + where)
+            .params(params)
+            .query(Long.class)
+            .single();
+    var items =
+        jdbc.sql(
+                "select * from ordem_servico"
+                    + where
+                    + " order by aberta_em,id limit :limit offset :offset")
+            .params(params)
+            .param("limit", limit)
+            .param("offset", offset)
+            .query(this::map)
+            .list();
+    return new OrderPage(items, total, limit, offset);
   }
 
   @Override

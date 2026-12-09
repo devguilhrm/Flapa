@@ -7,7 +7,6 @@ import com.asagitech.management.platform.api.BusinessException;
 import com.asagitech.management.platform.api.TransactionRunner;
 import com.asagitech.management.serviceorders.domain.ServiceOrder;
 import java.time.Clock;
-import java.util.List;
 import java.util.UUID;
 
 public class OrderService {
@@ -76,13 +75,23 @@ public class OrderService {
     return orders.history(id);
   }
 
-  public List<OrderDetails> list(String subject, UUID front, int limit, int offset) {
+  public OrderPage search(
+      String subject,
+      UUID front,
+      UUID equipmentId,
+      ServiceOrder.Status status,
+      java.time.Instant from,
+      java.time.Instant to,
+      int limit,
+      int offset) {
     access.requireWorkFront(access.actor(subject), front);
-    if (limit < 1 || limit > 100 || offset < 0) {
+    if (limit < 1
+        || limit > 100
+        || offset < 0
+        || (from != null && to != null && !from.isBefore(to)))
       throw new BusinessException(
-          INVALID, "INVALID_PAGE", "Informe limite de 1 a 100 e início não negativo.");
-    }
-    return orders.list(front, limit, offset);
+          INVALID, "INVALID_QUERY", "Verifique os filtros e a pagina\u00e7\u00e3o.");
+    return orders.search(front, equipmentId, status, from, to, limit, offset);
   }
 
   public OrderDetails cancel(String subject, UUID id, long expectedVersion, String reason) {
