@@ -32,6 +32,7 @@ Identidade local, provisionamento e autorização por frente.
 |---|---|---|
 | [AccessCatalogController](../src/main/java/com/asagitech/management/access/adapters/in/http/AccessCatalogController.java) | Adaptador de entrada: `AccessCatalogController` | `front`, `grant`, `user` |
 | [AccessQueryController](../src/main/java/com/asagitech/management/access/adapters/in/http/AccessQueryController.java) | Adaptador de entrada: `AccessQueryController` | `fronts`, `users` |
+| [AccessResponses](../src/main/java/com/asagitech/management/access/adapters/in/http/AccessResponses.java) | Adaptador de entrada: `AccessResponses` | `User`, `WorkFront` |
 | [JdbcAccessAdministration](../src/main/java/com/asagitech/management/access/adapters/out/persistence/JdbcAccessAdministration.java) | Adaptador de saída: `JdbcAccessAdministration` | `createUser`, `createWorkFront`, `grantWorkFront` |
 | [JdbcAccessDirectory](../src/main/java/com/asagitech/management/access/adapters/out/persistence/JdbcAccessDirectory.java) | Adaptador de saída: `JdbcAccessDirectory` | `users`, `workFronts` |
 | [JdbcAccessPolicy](../src/main/java/com/asagitech/management/access/adapters/out/persistence/JdbcAccessPolicy.java) | Adaptador de saída: `JdbcAccessPolicy` | `actor`, `requireWorkFront` |
@@ -46,8 +47,15 @@ Indicadores calculados sobre fatos centrais.
 | Arquivo | Responsabilidade | Operações públicas |
 |---|---|---|
 | [DashboardController](../src/main/java/com/asagitech/management/analytics/adapters/in/http/DashboardController.java) | Adaptador de entrada: `DashboardController` | `calculate` |
+| [DashboardResponses](../src/main/java/com/asagitech/management/analytics/adapters/in/http/DashboardResponses.java) | Adaptador de entrada: `DashboardResponses` | `Activity`, `Dashboard`, `EquipmentRank`, `Productivity`, `Recurrence`, `Reliability`, `Schedule` |
+| [RadarController](../src/main/java/com/asagitech/management/analytics/adapters/in/http/RadarController.java) | Adaptador de entrada: `RadarController` | `CauseInput`, `Input`, `calculate`, `get`, `record` |
 | [JdbcDashboardQuery](../src/main/java/com/asagitech/management/analytics/adapters/out/persistence/JdbcDashboardQuery.java) | Calcula indicadores autorizados em snapshot REPEATABLE_READ | `calculate` |
+| [JdbcRadarStore](../src/main/java/com/asagitech/management/analytics/adapters/out/persistence/JdbcRadarStore.java) | Adaptador de saída: `JdbcRadarStore` | `find`, `insert`, `list` |
 | [DashboardQuery](../src/main/java/com/asagitech/management/analytics/api/DashboardQuery.java) | Contrato público entre módulos: `DashboardQuery` | Contrato/tipo ou composição por injeção |
+| [RadarService](../src/main/java/com/asagitech/management/analytics/application/RadarService.java) | Caso de uso, porta ou projeção interna: `RadarService` | `calculate`, `get`, `record` |
+| [RadarStore](../src/main/java/com/asagitech/management/analytics/application/RadarStore.java) | Caso de uso, porta ou projeção interna: `RadarStore` | Contrato/tipo ou composição por injeção |
+| [RadarConfiguration](../src/main/java/com/asagitech/management/analytics/configuration/RadarConfiguration.java) | Composição Spring de dependências: `RadarConfiguration` | Contrato/tipo ou composição por injeção |
+| [RadarMetrics](../src/main/java/com/asagitech/management/analytics/domain/RadarMetrics.java) | Regra de negócio independente de framework: `RadarMetrics` | `Cause`, `Entry`, `EquipmentGroup`, `Group`, `Result`, `Sample`, `Series`, `Totals`, `pareto`, `paretoEquipment`, `reliability`, `totals` |
 
 ### checklists
 
@@ -57,6 +65,7 @@ Definições, publicação versionada e elegibilidade de checklist.
 |---|---|---|
 | [ChecklistController](../src/main/java/com/asagitech/management/checklists/adapters/in/http/ChecklistController.java) | Adaptador de entrada: `ChecklistController` | `checklist` |
 | [ChecklistQueryController](../src/main/java/com/asagitech/management/checklists/adapters/in/http/ChecklistQueryController.java) | Adaptador de entrada: `ChecklistQueryController` | `checklist`, `checklists` |
+| [ChecklistResponses](../src/main/java/com/asagitech/management/checklists/adapters/in/http/ChecklistResponses.java) | Adaptador de entrada: `ChecklistResponses` | `Details`, `Item`, `Summary` |
 | [JdbcChecklistDefinition](../src/main/java/com/asagitech/management/checklists/adapters/out/persistence/JdbcChecklistDefinition.java) | Adaptador de saída: `JdbcChecklistDefinition` | `eligible`, `items` |
 | [JdbcChecklistQueries](../src/main/java/com/asagitech/management/checklists/adapters/out/persistence/JdbcChecklistQueries.java) | Adaptador de saída: `JdbcChecklistQueries` | `checklist`, `checklists` |
 | [JdbcChecklistRepository](../src/main/java/com/asagitech/management/checklists/adapters/out/persistence/JdbcChecklistRepository.java) | Adaptador de saída: `JdbcChecklistRepository` | `store` |
@@ -91,6 +100,7 @@ Equipamentos, referências de frota, lotação e histórico.
 | [EquipmentController](../src/main/java/com/asagitech/management/fleet/adapters/in/http/EquipmentController.java) | Adaptador de entrada: `EquipmentController` | `Deactivate`, `Edit`, `Transfer`, `audit`, `deactivate`, `edit`, `get`, `history`, `references`, `transfer` |
 | [FleetCatalogController](../src/main/java/com/asagitech/management/fleet/adapters/in/http/FleetCatalogController.java) | Adaptador de entrada: `FleetCatalogController` | `category`, `equipment`, `manufacturer`, `model` |
 | [FleetQueryController](../src/main/java/com/asagitech/management/fleet/adapters/in/http/FleetQueryController.java) | Adaptador de entrada: `FleetQueryController` | `equipment` |
+| [FleetResponses](../src/main/java/com/asagitech/management/fleet/adapters/in/http/FleetResponses.java) | Adaptador de entrada: `FleetResponses` | `EquipmentSummary`, `HistoryEvent`, `Reference` |
 | [JdbcEquipmentAccess](../src/main/java/com/asagitech/management/fleet/adapters/out/persistence/JdbcEquipmentAccess.java) | Adaptador de saída: `JdbcEquipmentAccess` | `current`, `lock`, `lockActive` |
 | [JdbcEquipmentRepository](../src/main/java/com/asagitech/management/fleet/adapters/out/persistence/JdbcEquipmentRepository.java) | Adaptador de saída: `JdbcEquipmentRepository` | `allocations`, `find`, `history`, `insert`, `matches`, `references`, `save` |
 | [JdbcFleetCatalogCommands](../src/main/java/com/asagitech/management/fleet/adapters/out/persistence/JdbcFleetCatalogCommands.java) | Adaptador de saída: `JdbcFleetCatalogCommands` | `createCategory`, `createManufacturer`, `createModel` |
@@ -111,17 +121,18 @@ Intervenção e verificação independente.
 |---|---|---|
 | [ClassificationController](../src/main/java/com/asagitech/management/nonconformities/adapters/in/http/ClassificationController.java) | Adaptador de entrada: `ClassificationController` | `component`, `defect` |
 | [ClassificationQueryController](../src/main/java/com/asagitech/management/nonconformities/adapters/in/http/ClassificationQueryController.java) | Adaptador de entrada: `ClassificationQueryController` | `classifications` |
-| [TreatmentController](../src/main/java/com/asagitech/management/nonconformities/adapters/in/http/TreatmentController.java) | Adaptador de entrada: `TreatmentController` | `Assign`, `Review`, `Submit`, `assign`, `get`, `review`, `submit` |
+| [TreatmentController](../src/main/java/com/asagitech/management/nonconformities/adapters/in/http/TreatmentController.java) | Adaptador de entrada: `TreatmentController` | `Assign`, `Review`, `Submit`, `assign`, `get`, `list`, `review`, `submit` |
+| [TreatmentResponses](../src/main/java/com/asagitech/management/nonconformities/adapters/in/http/TreatmentResponses.java) | Adaptador de entrada: `TreatmentResponses` | `Classification`, `Details` |
 | [JdbcClassificationCatalog](../src/main/java/com/asagitech/management/nonconformities/adapters/out/persistence/JdbcClassificationCatalog.java) | Adaptador de saída: `JdbcClassificationCatalog` | `createComponent`, `createDefectType` |
 | [JdbcClassificationQueries](../src/main/java/com/asagitech/management/nonconformities/adapters/out/persistence/JdbcClassificationQueries.java) | Adaptador de saída: `JdbcClassificationQueries` | `classifications` |
 | [JdbcNonconformityRegistration](../src/main/java/com/asagitech/management/nonconformities/adapters/out/persistence/JdbcNonconformityRegistration.java) | Adaptador de saída: `JdbcNonconformityRegistration` | `register` |
-| [JdbcTreatmentRepository](../src/main/java/com/asagitech/management/nonconformities/adapters/out/persistence/JdbcTreatmentRepository.java) | Adaptador de saída: `JdbcTreatmentRepository` | `assign`, `cycle`, `get`, `load`, `lock`, `recordHistory`, `review`, `submit` |
+| [JdbcTreatmentRepository](../src/main/java/com/asagitech/management/nonconformities/adapters/out/persistence/JdbcTreatmentRepository.java) | Adaptador de saída: `JdbcTreatmentRepository` | `assign`, `cycle`, `get`, `list`, `load`, `lock`, `recordHistory`, `review`, `submit` |
 | [NonconformityRegistration](../src/main/java/com/asagitech/management/nonconformities/api/NonconformityRegistration.java) | Contrato público entre módulos: `NonconformityRegistration` | Contrato/tipo ou composição por injeção |
 | [TreatmentCommands](../src/main/java/com/asagitech/management/nonconformities/api/TreatmentCommands.java) | Contrato público entre módulos: `TreatmentCommands` | Contrato/tipo ou composição por injeção |
 | [ClassificationCatalog](../src/main/java/com/asagitech/management/nonconformities/application/ClassificationCatalog.java) | Caso de uso, porta ou projeção interna: `ClassificationCatalog` | Contrato/tipo ou composição por injeção |
 | [ClassificationQueries](../src/main/java/com/asagitech/management/nonconformities/application/ClassificationQueries.java) | Caso de uso, porta ou projeção interna: `ClassificationQueries` | Contrato/tipo ou composição por injeção |
 | [TreatmentRepository](../src/main/java/com/asagitech/management/nonconformities/application/TreatmentRepository.java) | Caso de uso, porta ou projeção interna: `TreatmentRepository` | Contrato/tipo ou composição por injeção |
-| [TreatmentService](../src/main/java/com/asagitech/management/nonconformities/application/TreatmentService.java) | Caso de uso, porta ou projeção interna: `TreatmentService` | `assign`, `get`, `review`, `submit` |
+| [TreatmentService](../src/main/java/com/asagitech/management/nonconformities/application/TreatmentService.java) | Caso de uso, porta ou projeção interna: `TreatmentService` | `assign`, `get`, `list`, `review`, `submit` |
 | [TreatmentConfiguration](../src/main/java/com/asagitech/management/nonconformities/configuration/TreatmentConfiguration.java) | Composição Spring de dependências: `TreatmentConfiguration` | Contrato/tipo ou composição por injeção |
 | [Nonconformity](../src/main/java/com/asagitech/management/nonconformities/domain/Nonconformity.java) | Regra de negócio independente de framework: `Nonconformity` | `assign`, `requireVersion`, `review`, `submit` |
 | [TreatmentCycle](../src/main/java/com/asagitech/management/nonconformities/domain/TreatmentCycle.java) | Regra de negócio independente de framework: `TreatmentCycle` | `requireReviewable` |
@@ -134,6 +145,7 @@ Outbox, Kafka, inbox e leitura privada.
 | Arquivo | Responsabilidade | Operações públicas |
 |---|---|---|
 | [NotificationController](../src/main/java/com/asagitech/management/notifications/adapters/in/http/NotificationController.java) | Adaptador de entrada: `NotificationController` | `list`, `read` |
+| [NotificationResponses](../src/main/java/com/asagitech/management/notifications/adapters/in/http/NotificationResponses.java) | Adaptador de entrada: `NotificationResponses` | `Notification` |
 | [NotificationListener](../src/main/java/com/asagitech/management/notifications/adapters/in/kafka/NotificationListener.java) | Recebe JSON do Kafka e delega ao consumidor idempotente | `receive` |
 | [NotificationPublisher](../src/main/java/com/asagitech/management/notifications/adapters/out/kafka/NotificationPublisher.java) | Publica primeiro evento pendente de cada agregado e preserva retry | `publishPending` |
 | [JdbcNotificationInbox](../src/main/java/com/asagitech/management/notifications/adapters/out/persistence/JdbcNotificationInbox.java) | Adaptador de saída: `JdbcNotificationInbox` | `receive` |
@@ -160,7 +172,9 @@ Transações, segurança, relógio e contratos compartilhados.
 | [OpenApiConfiguration](../src/main/java/com/asagitech/management/platform/configuration/OpenApiConfiguration.java) | Composição Spring de dependências: `OpenApiConfiguration` | Contrato/tipo ou composição por injeção |
 | [SecurityConfiguration](../src/main/java/com/asagitech/management/platform/configuration/SecurityConfiguration.java) | No perfil base, permite health e documentação; bloqueia negócio | Contrato/tipo ou composição por injeção |
 | [TimeConfiguration](../src/main/java/com/asagitech/management/platform/configuration/TimeConfiguration.java) | Disponibiliza Clock UTC para os casos de uso | Contrato/tipo ou composição por injeção |
+| [ApiError](../src/main/java/com/asagitech/management/platform/http/ApiError.java) | Adaptador de saída: `ApiError` | `FieldError` |
 | [ApiExceptionHandler](../src/main/java/com/asagitech/management/platform/http/ApiExceptionHandler.java) | Traduz erros de negócio e integridade em respostas HTTP | Contrato/tipo ou composição por injeção |
+| [ApiSecurityErrors](../src/main/java/com/asagitech/management/platform/http/ApiSecurityErrors.java) | Adaptador de saída: `ApiSecurityErrors` | `commence`, `handle` |
 | [HealthController](../src/main/java/com/asagitech/management/platform/http/HealthController.java) | Adaptador de saída: `HealthController` | `getHealth` |
 
 ### scheduling
@@ -185,11 +199,12 @@ Ordem, execução, evidências e revisão preservada.
 | [CompletionController](../src/main/java/com/asagitech/management/serviceorders/adapters/in/http/CompletionController.java) | Adaptador de entrada: `CompletionController` | `Confirmation`, `SealRequest`, `confirm`, `seal` |
 | [EvidenceController](../src/main/java/com/asagitech/management/serviceorders/adapters/in/http/EvidenceController.java) | Adaptador de entrada: `EvidenceController` | `download`, `upload` |
 | [OrderController](../src/main/java/com/asagitech/management/serviceorders/adapters/in/http/OrderController.java) | Adaptador de entrada: `OrderController` | `CancelOrder`, `CreateOrder`, `cancel`, `create`, `get`, `history`, `list` |
+| [OrderResponses](../src/main/java/com/asagitech/management/serviceorders/adapters/in/http/OrderResponses.java) | Adaptador de entrada: `OrderResponses` | `Content`, `Event`, `Evidence`, `Finding`, `History`, `Item`, `Nonconformity`, `Revision` |
 | [RevisionController](../src/main/java/com/asagitech/management/serviceorders/adapters/in/http/RevisionController.java) | Adaptador de entrada: `RevisionController` | `CreateRevision`, `Rectify`, `SaveAnswers`, `content`, `create`, `get`, `pending`, `rectify`, `save` |
 | [OrderOperationAdapter](../src/main/java/com/asagitech/management/serviceorders/adapters/in/operations/OrderOperationAdapter.java) | Traduz sete tipos de comando offline para os mesmos casos de uso online | `Answers`, `Cancel`, `Confirm`, `CreateRevision`, `Open`, `Rectify`, `Seal`, `authorizeReplay`, `execute` |
 | [JdbcCompletionRepository](../src/main/java/com/asagitech/management/serviceorders/adapters/out/persistence/JdbcCompletionRepository.java) | Adaptador de saída: `JdbcCompletionRepository` | `confirm`, `matchesSeal`, `seal` |
 | [JdbcDocumentSource](../src/main/java/com/asagitech/management/serviceorders/adapters/out/persistence/JdbcDocumentSource.java) | Adaptador de saída: `JdbcDocumentSource` | `source` |
-| [JdbcOrderRepository](../src/main/java/com/asagitech/management/serviceorders/adapters/out/persistence/JdbcOrderRepository.java) | Adaptador de saída: `JdbcOrderRepository` | `cancel`, `find`, `history`, `insert`, `list`, `lockEquipmentWorkFront`, `recordEvent` |
+| [JdbcOrderRepository](../src/main/java/com/asagitech/management/serviceorders/adapters/out/persistence/JdbcOrderRepository.java) | Adaptador de saída: `JdbcOrderRepository` | `cancel`, `find`, `history`, `insert`, `lockEquipmentWorkFront`, `recordEvent`, `search` |
 | [JdbcOrderScheduling](../src/main/java/com/asagitech/management/serviceorders/adapters/out/persistence/JdbcOrderScheduling.java) | Adaptador de saída: `JdbcOrderScheduling` | `requireExecuted` |
 | [JdbcRevisionRepository](../src/main/java/com/asagitech/management/serviceorders/adapters/out/persistence/JdbcRevisionRepository.java) | Adaptador de saída: `JdbcRevisionRepository` | `addEvidence`, `answers`, `content`, `create`, `evidence`, `evidenceExists`, `get`, `incrementVersion`, `items`, `lock`, `rectify`, `saveAnswers` |
 | [DocumentSource](../src/main/java/com/asagitech/management/serviceorders/api/DocumentSource.java) | Contrato público entre módulos: `DocumentSource` | Contrato/tipo ou composição por injeção |
@@ -200,8 +215,9 @@ Ordem, execução, evidências e revisão preservada.
 | [EvidenceFile](../src/main/java/com/asagitech/management/serviceorders/application/EvidenceFile.java) | Caso de uso, porta ou projeção interna: `EvidenceFile` | `content` |
 | [EvidenceService](../src/main/java/com/asagitech/management/serviceorders/application/EvidenceService.java) | Caso de uso, porta ou projeção interna: `EvidenceService` | `download`, `upload` |
 | [OrderDetails](../src/main/java/com/asagitech/management/serviceorders/application/OrderDetails.java) | Caso de uso, porta ou projeção interna: `OrderDetails` | `toDomain` |
+| [OrderPage](../src/main/java/com/asagitech/management/serviceorders/application/OrderPage.java) | Caso de uso, porta ou projeção interna: `OrderPage` | `hasNext` |
 | [OrderRepository](../src/main/java/com/asagitech/management/serviceorders/application/OrderRepository.java) | Caso de uso, porta ou projeção interna: `OrderRepository` | Contrato/tipo ou composição por injeção |
-| [OrderService](../src/main/java/com/asagitech/management/serviceorders/application/OrderService.java) | Caso de uso, porta ou projeção interna: `OrderService` | `cancel`, `create`, `get`, `history`, `list` |
+| [OrderService](../src/main/java/com/asagitech/management/serviceorders/application/OrderService.java) | Caso de uso, porta ou projeção interna: `OrderService` | `cancel`, `create`, `get`, `history`, `search` |
 | [RevisionDetails](../src/main/java/com/asagitech/management/serviceorders/application/RevisionDetails.java) | Caso de uso, porta ou projeção interna: `RevisionDetails` | `Response`, `toDomain` |
 | [RevisionRepository](../src/main/java/com/asagitech/management/serviceorders/application/RevisionRepository.java) | Caso de uso, porta ou projeção interna: `RevisionRepository` | Contrato/tipo ou composição por injeção |
 | [RevisionService](../src/main/java/com/asagitech/management/serviceorders/application/RevisionService.java) | Caso de uso, porta ou projeção interna: `RevisionService` | `content`, `create`, `get`, `pending`, `rectify`, `save` |
@@ -237,6 +253,7 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [application.properties](../src/main/resources/application.properties) | Configuração de datasource, Kafka, multipart e nome da aplicação |
 | [V10__preserve_offline_operation_content.sql](../src/main/resources/db/migration/V10__preserve_offline_operation_content.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
 | [V11__equipment_lifecycle.sql](../src/main/resources/db/migration/V11__equipment_lifecycle.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
+| [V12__create_radar_samples.sql](../src/main/resources/db/migration/V12__create_radar_samples.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
 | [V1__create_service_order_foundation.sql](../src/main/resources/db/migration/V1__create_service_order_foundation.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
 | [V2__create_checklists_and_revisions.sql](../src/main/resources/db/migration/V2__create_checklists_and_revisions.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
 | [V3__create_notification_inbox.sql](../src/main/resources/db/migration/V3__create_notification_inbox.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
@@ -246,6 +263,7 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [V7__strengthen_history_and_rectification.sql](../src/main/resources/db/migration/V7__strengthen_history_and_rectification.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
 | [V8__create_service_order_schedule.sql](../src/main/resources/db/migration/V8__create_service_order_schedule.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
 | [V9__preserve_treatment_and_sealing_identity.sql](../src/main/resources/db/migration/V9__preserve_treatment_and_sealing_identity.sql) | Migration incremental; ordem e invariantes descritas no guia de banco |
+| [RadarMetricsTest](../src/test/java/com/asagitech/management/analytics/domain/RadarMetricsTest.java) | Teste Surefire de comportamento/arquitetura |
 | [ArchitectureTest](../src/test/java/com/asagitech/management/ArchitectureTest.java) | Teste Surefire de comportamento/arquitetura |
 | [ChecklistVersionTest](../src/test/java/com/asagitech/management/checklists/domain/ChecklistVersionTest.java) | Teste Surefire de comportamento/arquitetura |
 | [EquipmentTest](../src/test/java/com/asagitech/management/fleet/domain/EquipmentTest.java) | Teste Surefire de comportamento/arquitetura |
@@ -272,6 +290,7 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 |---|---|
 | [docs/adr/001-explicit-domain-models.md](../docs/adr/001-explicit-domain-models.md) | ADR 001 — Modelos explícitos nos fluxos operacionais |
 | [docs/adr/002-business-context-boundaries.md](../docs/adr/002-business-context-boundaries.md) | ADR 002 — Contextos de negócio e contratos operacionais |
+| [docs/adr/003-radar-frontend-formulas.md](../docs/adr/003-radar-frontend-formulas.md) | ADR 003 — Contrato do radar e totais mensais declarados |
 | [docs/algorithms.md](../docs/algorithms.md) | Algoritmos e indicadores |
 | [docs/api-guide.md](../docs/api-guide.md) | Contrato HTTP |
 | [docs/architecture-master-guide.md](../docs/architecture-master-guide.md) | Prompt mestre — arquitetura funcional do FLAPA com TDD |
@@ -307,6 +326,12 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [specs/equipment/plan.md](../specs/equipment/plan.md) | Desenho |
 | [specs/equipment/spec.md](../specs/equipment/spec.md) | Fluxo completo de equipamentos no backend |
 | [specs/equipment/tasks.md](../specs/equipment/tasks.md) | Tarefas |
+| [specs/frontend-integration/plan.md](../specs/frontend-integration/plan.md) | Contratos para integração frontend |
+| [specs/frontend-integration/spec.md](../specs/frontend-integration/spec.md) | Consultas e erros para frontend |
+| [specs/frontend-integration/tasks.md](../specs/frontend-integration/tasks.md) | Trabalho verificável |
+| [specs/radar/plan.md](../specs/radar/plan.md) | Plano |
+| [specs/radar/spec.md](../specs/radar/spec.md) | Radar central de métricas |
+| [specs/radar/tasks.md](../specs/radar/tasks.md) | Tarefas |
 | [specs/service-orders/plan.md](../specs/service-orders/plan.md) | Plano aplicado |
 | [specs/service-orders/spec.md](../specs/service-orders/spec.md) | Fluxo operacional de ordens de serviço |
 | [specs/service-orders/tasks.md](../specs/service-orders/tasks.md) | Trabalho e evidência |

@@ -1,0 +1,10 @@
+# Radar central de métricas
+
+Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), baseado nos cálculos do frontend Saga-senai.
+
+- POST `/api/v1/indicators/radar/records`: maintenance:supervise, usuário ativo, acesso ao equipamento; UUID, equipmentId, period YYYY-MM, operatingHours, repairHours, resolvedFailures, sourceReference e causes (name/quantity).
+- Horas finitas/não negativas; falhas inteiras/não negativas; causas positivas, únicas e com soma igual ao total. Gravação atômica; mesmo ID/conteúdo é replay; conteúdo diferente ou outro ID no mesmo equipamento/mês conflita.
+- GET `/api/v1/indicators/radar`: orders:read, workFrontId histórico obrigatório, from/to mensais em [from,to), até 120 meses, equipmentId opcional e horizonHours >=0 (padrão 24).
+- Retorna fórmula/basis/status, apuração central, amostra e sourceIds, total, série mensal incluindo lacunas, Pareto de causas/equipamentos e reliability. Sem base ou denominador, razões são null; exemplos locais não participam.
+- GET `/records/{id}` recupera fonte e valores, revalidando frente histórica. Persistência preserva ator/horário e snapshots.
+- Migrations comprovam unicidade, integridade do total das causas e imutabilidade no PostgreSQL.

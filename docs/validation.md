@@ -1,5 +1,20 @@
 # Validação observada
 
+## Radar e consultas de ordens - 9 de dezembro de 2026
+
+`mvnw.cmd -o verify`: BUILD SUCCESS, codigo 0. 80 testes (54 rapidos e 26 de integracao), zero falhas/erros/ignorados. Radar: formulas ponderadas, Pareto, R(t), null sem base, persistencia, autorizacao, origem consultavel, replay, conflito e constraints SQL diferidas/imutabilidade. Ordens: equipamento, situacao, periodo semiaberto, metadados e paginas alem do fim. Fase vermelha comprovou ausencia dos headers e rota de coleta 403. O frontend externo foi consultado, sem alteracoes ou teste em navegador. Amostras sao totais mensais declarados; coleta automatica nao foi implementada. Log: target/radar-final-verify.log.
+
+
+## Contratos para frontend — 9 de dezembro de 2026
+
+Executado `mvnw.cmd -o verify` com Java 25: **BUILD SUCCESS, código 0; 74 testes (50 rápidos e 24 de integração), zero falhas, erros ou ignorados**. PostgreSQL temporário e Kafka embarcado participaram.
+
+Novas regressões comprovam recuperação de ciclo aberto pelo GET da NC para outro verificador, ciclo null após decisão, listagem filtrada por frente/responsável/situação, paginação e recusa de frente não autorizada. O fluxo existente continua rejeitando decisões sobre ciclo antigo. Contratos verificam JWT ausente/inválido, escopo insuficiente, corpo obrigatório, JSON malformado, UUID/parâmetro inválido, erros por campo e esquemas explícitos no OpenAPI. As consultas tipadas também passaram pelos fluxos HTTP existentes.
+
+A fase vermelha falhou por ausência de `cycleId` e do `code` no erro 401. Outro teste detectou ausência da resposta 401 no OpenAPI antes de sua documentação. Não houve validação de navegador ou emissor OIDC externo. Relatório desta execução: `target/frontend-final-verify.log` e relatórios Surefire/Failsafe.
+
+## Histórico
+
 Em 6 de dezembro de 2026, no Windows, foi executado `mvnw.cmd -q clean verify` com Microsoft OpenJDK 25.0.4.1. Resultado: **26 testes, zero falhas, zero erros, zero ignorados**. PostgreSQL temporário real e Kafka embarcado participaram dos testes. O comando também empacotou o JAR.
 
 | Grupo | Quantidade | Comportamentos |

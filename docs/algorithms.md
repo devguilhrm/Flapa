@@ -57,7 +57,13 @@ Hash comprova integridade de conteúdo, não identidade certificada. O PDF é um
 
 Resultados sem denominador ou duração observada são `null`, nunca zero artificial. Proporção é decimal, não porcentagem. O frontend formata unidades, filtros e gráficos; não substitui as fórmulas nem cria totais de exemplos locais.
 
-## MTBF e MTTR: contrato alvo
+## Radar operacional por totais declarados (decisao aceita)
+
+Conforme ADR 003, o radar usa as formulas do frontend: MTBF = soma de horas de operacao / soma de falhas resolvidas; MTTR = soma de horas de reparo / soma de falhas resolvidas. Disponibilidade = operacao / (operacao + reparo) * 100. R(t) = exp(-t/MTBF), assumindo taxa constante. Sem denominador ou MTBF positivo, resultado null. A fonte e DECLARED_MONTHLY_TOTALS, com amostras centrais autorizadas por supervisor e referencias consultaveis; nao inclui exemplos locais. Totais sao ponderados pelas somas; nunca media de medias mensais.
+
+Pareto agrega quantidades por causa/equipamento, ordena decrescente e desempata por nome em pt-BR. Acumulado = arredondamento de 100 * soma acumulada / total, sem truncar os grupos antes do denominador. A serie mensal inclui lacunas sem inventar medias. RadarMetrics implementa as regras em Java puro. `/indicators/radar` e o novo contrato; a secao abaixo descreve a alternativa futura baseada em eventos, nao a formula aceita para o radar.
+
+## MTBF e MTTR por intervalos: alternativa futura
 
 O levantamento anterior não comprovou algoritmos MTBF/MTTR implementados; encontrou tempo até conclusão de NC. Não tratar esses três indicadores como equivalentes.
 

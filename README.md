@@ -69,3 +69,5 @@ Veja o [guia Swagger](docs/swagger-guide.md) para configuração e testes.
 - [Superprompt](docs/implementation-prompt.md) e [AGENTS.md](AGENTS.md)
 
 O projeto Android e a entrega push dependem de aplicativos/provedores externos e não foram criados neste backend. MTBF/MTTR retornam indisponibilidade explícita: a coleta de falhas e intervalos operacionais ainda pertence ao modelo alvo, conforme [features](docs/features.md).
+
+O radar central em `/api/v1/indicators/radar` usa totais mensais declarados por supervisor, conforme [ADR 003](docs/adr/003-radar-frontend-formulas.md). Calcula MTBF/MTTR pelas falhas resolvidas, disponibilidade, R(t), serie e Pareto. A indisponibilidade citada acima refere-se ao contrato legado `/indicators` e a futura coleta automatica por intervalos.

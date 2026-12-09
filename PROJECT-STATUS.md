@@ -1,12 +1,12 @@
 # Estado do projeto: o que já tem e o que falta
 
-Atualizado em **7 de dezembro de 2026**, com base no código e na documentação presentes em `br`.
+Atualizado em **9 de dezembro de 2026**, com base no código e na documentação presentes em `br`.
 
 ## Visão geral
 
 O projeto já possui um backend executável para o fluxo principal de ordens de serviço: cadastro da base, checklist publicado, execução com respostas e fotos, selagem, confirmação, PDF, retificação e tratamento de não conformidades. Também existem agenda, indicadores centrais, recebimento de comandos offline e notificações via Kafka.
 
-O escopo completo do superprompt ainda não está concluído. O aplicativo Android, a entrega push e a coleta necessária para MTBF/MTTR permanecem pendentes. Recursos descritos no modelo alvo não devem ser considerados implementados apenas por aparecerem no diagrama.
+O escopo completo do superprompt ainda não está concluído. O aplicativo Android, a entrega push e a coleta automatica por intervalos permanecem pendentes; o radar por totais mensais declarados ja esta implementado. Recursos descritos no modelo alvo não devem ser considerados implementados apenas por aparecerem no diagrama.
 
 ## O que já está implementado
 
@@ -64,8 +64,8 @@ O protocolo de sincronização aceita `OPEN_ORDER`, `CANCEL_ORDER`, `CREATE_REVI
 
 ### Banco e documentação
 
-- **9 migrations**, de V1 a V9.
-- **33 tabelas no modelo aplicado**, exportadas do PostgreSQL após Flyway.
+- **12 migrations**, de V1 a V12.
+- **36 tabelas no modelo aplicado**, exportadas do PostgreSQL após Flyway.
 - **49 tabelas no modelo alvo expandido**, que inclui capacidades futuras.
 - Constraints, índices e triggers para integridade, imutabilidade, vínculos e intervalos.
 - Guia de 3FN, dependências funcionais e redundâncias históricas deliberadas. O banco inteiro não é declarado estritamente em 3FN: manifesto, PDF, hashes, estado corrente e envelopes de eventos possuem redundância controlada.
@@ -81,23 +81,19 @@ O protocolo de sincronização aceita `OPEN_ORDER`, `CANCEL_ORDER`, `CREATE_REVI
 | Integração com frontend | Conectar e validar as telas contra os contratos desta API; esta entrega em `br` não comprova a integração ponta a ponta do frontend legado |
 | Offline completo | Feed incremental com cursor, tombstones, política de retenção/janela offline, resolução assistida de conflitos e upload resumível |
 | Dispositivos | Endpoint administrativo de revogação; o banco já possui o registro e o recebimento rejeita dispositivo revogado |
-| Frota | Comandos públicos de transferência de lotação e desativação de equipamento |
-| Checklist | Evolução de versões dentro de um mesmo modelo pelo contrato público; atualmente a publicação cria um novo modelo com sua primeira versão |
+| Frota | Transferencia e baixa ja implementadas; ampliar cadastro somente conforme necessidade de produto |
+| Checklist | Versoes sucessivas ja implementadas; editor avancado permanece opcional |
 | Execução | Medições de horímetro e rascunho de classificação persistido no servidor |
 | Tratamento | Fotos de correção, comandos de reabertura/cancelamento de NC e ampliação para múltiplas ações por ciclo, se exigida pelo negócio |
 | Notificações | Integração com provedor de push, acompanhamento de entrega, replay operacional de DLT e painel de backlog |
 | Análises | Detalhamento analítico especializado e reconstrução de estados em instantes históricos arbitrários |
-| Contrato da API | Tipar projeções genéricas e uniformizar nomes relacionais expostos; Swagger/OpenAPI v1 já integrado com esquemas derivados dos controllers |
+| Contrato da API | Consultas HTTP possuem DTOs explícitos e erros usam code/detail/fieldErrors, incluindo autenticação. Nomes relacionais v1 são preservados; uma eventual uniformização exige evolução compatível do contrato. NC possui listagem por frente/responsável/situação e ciclo aberto recuperável. |
 
-### MTBF e MTTR
+### Radar: MTBF, MTTR, disponibilidade, R(t) e Pareto
 
-**Ainda não estão implementados como cálculos operacionais.** A API retorna indisponibilidade explícita e valores `null`.
+Implementado no contrato `/api/v1/indicators/radar`, conforme ADR 003. Usa horas e falhas resolvidas de amostras mensais centrais declaradas por supervisor, com referencia de origem. Exclui exemplos locais. Retorna totais ponderados, serie mensal, Pareto, R(t), amostra, versao da formula e populacao detalhavel.
 
-Para implementá-los com dados confiáveis, falta definir falha operacional e registrar falhas confirmadas, início/restabelecimento, intervalos de operação, reparo ativo e pausas. Também faltam validação de cobertura, tratamento de sobreposições e resets de horímetro, migrations, casos de uso e testes dessa coleta.
-
-- MTBF alvo: tempo efetivamente operando dividido pelas falhas confirmadas da população definida.
-- MTTR alvo: média do tempo ativo de reparo das falhas restabelecidas, sem duplicar intervalos simultâneos.
-- Tempo até conclusão de NC: já calculado, mas inclui espera e verificação; não equivale automaticamente a MTTR.
+Coleta automatica por eventos/intervalos e retificacao de amostras permanecem futuras. O endpoint legado `/indicators` preserva seu contrato anterior de confiabilidade indisponivel, sem inferir tempo de reparo de NCs.
 
 ### Evoluções opcionais
 
@@ -118,7 +114,7 @@ O perfil `base` serve somente à inicialização/health. Para usar as funções 
 
 ## O que já foi validado e o que ainda precisa de validação
 
-A última execução documentada, em **7 de dezembro de 2026**, foi `mvnw.cmd -q clean verify` com Java 25: **30 testes, sem falhas, erros ou testes ignorados**, incluindo PostgreSQL real temporário, Kafka embarcado e a integração Swagger/OpenAPI. Consulte [validação](docs/validation.md) para os cenários e limites da evidência.
+Ultima verificacao em 9 de dezembro de 2026: `mvnw.cmd -o verify`, Java 25, BUILD SUCCESS, **80 testes sem falhas, erros ou ignorados** (54 rapidos e 26 de integracao), incluindo PostgreSQL, Kafka, radar e filtros/paginacao de ordens. Ver [validacao](docs/validation.md).
 
 Os testes abrangem arquitetura, cancelamento, pendências, manifesto, health e fluxos HTTP de persistência, isolamento, evidência, retificação, PDF, agenda, tratamento, sync, Kafka, indicadores e cancelamentos concorrentes.
 
@@ -131,7 +127,7 @@ Ainda precisam de validação específica: APK real com reinício/perda de conex
 3. Criar o APK e testar persistência local, fotos, conflitos, reinício e perda de ACK.
 4. Completar os comandos de frota/tratamento exigidos pelo MVP e a administração de dispositivos.
 5. Integrar push e consolidar monitoramento, recuperação de falhas e pipeline.
-6. Implementar a coleta de confiabilidade antes de ativar MTBF/MTTR.
+6. Evoluir a coleta automatica de confiabilidade e retificacao de amostras; o radar declarado ja esta disponivel.
 
 ## Onde consultar os detalhes
 

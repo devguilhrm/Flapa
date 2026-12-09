@@ -1,6 +1,14 @@
 # Contrato HTTP
 
-Base `/api/v1`. Todas as rotas de negócio exigem `Authorization: Bearer <token>` e permissões de frente quando aplicáveis. Instantes são ISO-8601 UTC e identificadores são UUID. POSTs retornam HTTP 200 nesta versão. Conflito de versão/chave retorna 409; regra inválida, 422; falta de acesso, 403; recurso ausente, 404. Erros de negócio têm `code` e `detail`. Falhas de autenticação/formato HTTP seguem também os códigos padrão 401/400 do Spring.
+Base `/api/v1`. Todas as rotas de negócio exigem `Authorization: Bearer <token>` e permissões de frente quando aplicáveis. Instantes são ISO-8601 UTC e identificadores são UUID. POSTs retornam HTTP 200 nesta versão. Conflito de versão/chave retorna 409; regra inválida, 422; falta de acesso, 403; recurso ausente, 404. Autenticação ausente/inválida retorna 401; formato HTTP/JSON inválido, 400. Todos esses erros usam `code`, `detail` e `fieldErrors` (array vazio quando inaplicável). Cada erro de campo possui `field` e `message`, sem o valor enviado. O perfil `base` mantém o bloqueio de negócio com 403.
+
+Exemplo de validação de corpo (422):
+
+```json
+{"code":"INVALID_REQUEST","detail":"Verifique os dados enviados.","fieldErrors":[{"field":"equipmentId","message":"não deve ser nulo"}]}
+```
+
+Consulte o OpenAPI para os DTOs explícitos de NC, indicadores, checklist, notificações, frentes/usuários, frota e histórico/conteúdo da ordem. Nomes JSON v1 foram preservados, inclusive os campos relacionais portugueses já publicados. Mapas SQL internos não representam esquemas HTTP abertos.
 
 As rotas `/catalog` são uma convenção HTTP compatível: sua implementação pertence a access, fleet, checklists ou nonconformities conforme a operação. Não existe um proprietário de negócio global catalog. Cadastros operacionais de Frota, Checklists e classificações revalidam usuário ativo. O provisionamento inicial de identidade/frente conserva o contrato administrativo de bootstrap por JWT/catalog:write descrito em [context-map](context-map.md).
 
@@ -50,6 +58,8 @@ POSTs de catálogo exigem `catalog:write`; GETs, `orders:read`. Um grupo possui 
 
 Respostas têm `itemId, condition, observation`. Condições: `CONFORMING`, `NONCONFORMING`, `NOT_APPLICABLE`. O lote altera somente os itens enviados; não remove as demais respostas. Todos os itens são validados antes da gravação. A versão aumenta uma vez por lote, também quando o conteúdo não muda.
 
+GET `/service-orders` também aceita `equipmentId`, `status=OPEN|CANCELLED`, `from` inclusivo e `to` exclusivo sobre a abertura (`aberta_em`). Datas são opcionais e independentes; intervalo vazio/invertido retorna 422. A frente histórica é obrigatória. Filtros precedem a paginação e a ordenação é por abertura/ID. O corpo continua sendo array; headers `X-Total-Count`, `X-Limit`, `X-Offset`, `X-Has-Next` informam paginação no mesmo snapshot PostgreSQL. Frontend em outra origem precisa expor esses headers na configuração CORS/proxy.
+
 ```json
 {
   "expectedVersion": 1,
@@ -73,12 +83,15 @@ POST `/reports/revisions/{revisionId}` exige `orders:write`, revisão selada e c
 
 | Método/caminho | Escopo e entrada |
 |---|---|
+| GET `/nonconformities` | `orders:read`; `workFrontId` obrigatório, `responsibleId` e `status` opcionais, `limit=50` (1–100), `offset=0` (>=0) |
 | GET `/nonconformities/{id}` | `orders:read` |
 | POST `/nonconformities/{id}/assign` | `maintenance:supervise`; `expectedVersion, responsibleId, deadline` |
 | POST `/nonconformities/{id}/submit` | `maintenance:write`; `expectedVersion, description, startedAt` |
 | POST `/nonconformities/{id}/review` | `maintenance:supervise`; `expectedVersion, cycleId, approved, observation` |
 
 O responsável atribuído deve executar a submissão. O verificador deve ser outro usuário autorizado na frente. Reprovação encerra o ciclo corrente, preserva a decisão e permite nova submissão. A submissão retorna `cycleId`, que deve ser apresentado na decisão.
+
+Detalhe e listagem também retornam `cycleId` do ciclo aberto, permitindo recuperar a tela em outra sessão ou por outro verificador. Sem ciclo aberto (inclusive após decisão), o campo é `null`. A listagem retorna array, ordenado por `aberta_em,id`, com autorização pela frente histórica e filtros aplicados antes da paginação. Situações aceitas: `OPEN`, `ASSIGNED`, `IN_PROGRESS`, `AWAITING_REVIEW`, `COMPLETED`, `CANCELLED`. Paginação/situação inválida retorna 422. Consultar outra frente retorna 403.
 
 A projeção de NC desta versão usa nomes relacionais legíveis: `situacao, versao, responsavel_id, prazo_conclusao_em, aberta_em, concluida_em`; `cycleId` é adicional. Ela não deve ser confundida com a nomenclatura inglesa dos DTOs de comandos. Uma futura uniformização deve versionar o contrato. As NCs de uma ordem estão no seu `/history`.
 
@@ -90,7 +103,20 @@ GET `/indicators?workFrontId=<uuid>&from=<instant>&to=<instant>` exige `orders:r
 
 GET `/notifications?limit=50&offset=0` e POST `/notifications/{id}/read` usam `orders:read`. Destinatário e frente são verificados. Marcar lida novamente preserva o instante original. Notificação não é confirmação de push entregue.
 
-## Sincronização
+## Radar de métricas
+
+O radar usa o contrato aceito no [ADR 003](adr/003-radar-frontend-formulas.md), separado da projeção legada `/indicators`.
+
+- POST `/indicators/radar/records` exige `maintenance:supervise` e acesso ao equipamento ativo. Corpo: `id, equipmentId, period` (`YYYY-MM`), `operatingHours, repairHours, resolvedFailures, sourceReference, causes` (array de `name, quantity`). Horas não negativas e finitas; falhas inteiras; soma das causas igual ao total. Fonte é a referência de um boletim/conferência operacional, não um identificador de exemplo local. Uma amostra imutável por equipamento/mês. Mesmo UUID/conteúdo recupera o registro; conteúdo diferente ou mês já ocupado retorna 409. Os fatos são declarados pelo supervisor, não inferidos de NCs.
+- GET `/indicators/radar` exige `orders:read`, `workFrontId`, `from`, `to` mensais em `[from,to)` (máximo 120 meses), `equipmentId` opcional e `horizonHours` (padrão 24). Retorna `formulaVersion`, `basis=DECLARED_MONTHLY_TOTALS`, `status`, `calculatedAt`, `sampleSize`, `sourceIds`, `equipamentos`, `total`, `serie`, `paretoCauses`, `paretoEquipment` e `reliability`.
+- `total` e cada mês da série expõem `horasOperacao`, `horasReparo`, `falhasResolvidas`, `mtbf`, `mttr`, `disponibilidade`. Série inclui meses sem dados, com razões null. Pareto retorna `nome`, `quantidade`, `acumulado` (percentual inteiro). Disponibilidade é percentual 0–100; reliability é proporção 0–1 e assume taxa constante.
+- GET `/indicators/radar/records/{id}` recupera a fonte e os valores usados, revalidando a frente histórica. `sourceIds` permite detalhar a população. Sem amostras, `status=UNAVAILABLE`; com amostras e zero falhas, médias e R(t) permanecem null.
+
+Pareto de equipamento agrega por UUID estável e também devolve `equipmentId`; mudanças no número de frota não dividem a contagem. O rótulo usa o snapshot mais recente da população consultada.
+
+Não há correção destrutiva de amostras mensais: futuras retificações precisam preservar substituição/histórico. O frontend Saga-senai ainda precisa trocar as fontes de exemplo por chamadas a esse contrato; seus arquivos não foram alterados nesta entrega.
+
+## Protocolo de sincronização
 
 POST `/sync/devices`: `id, description`. POST `/sync/operations`: `deviceId, operationId, dependsOn, type, payload`. Exigem `orders:write`; o dispositivo pertence ao usuário autenticado. `dependsOn` é opcional e referencia operação aplicada do mesmo dispositivo.
 

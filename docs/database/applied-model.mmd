@@ -19,6 +19,19 @@ erDiagram
     text motivo_cancelamento
     int8 versao
   }
+  amostra_radar {
+    uuid id PK
+    uuid equipamento_id
+    uuid frente_trabalho_id
+    varchar frota
+    date periodo
+    float8 horas_operacao
+    float8 horas_reparo
+    int8 falhas_resolvidas
+    text fonte
+    uuid registrada_por_id
+    timestamptz registrada_em
+  }
   auditoria {
     uuid id PK
     uuid ator_id
@@ -30,6 +43,11 @@ erDiagram
   categoria_equipamento {
     uuid id PK
     varchar nome
+  }
+  causa_amostra_radar {
+    uuid amostra_id
+    varchar nome
+    int8 quantidade
   }
   ciclo_tratamento {
     uuid id PK
@@ -266,8 +284,12 @@ erDiagram
   frente_trabalho ||--o{ agendamento_ordem_servico : "frente_trabalho_id"
   ordem_servico |o--o{ agendamento_ordem_servico : "ordem_servico_id"
   usuario ||--o{ agendamento_ordem_servico : "responsavel_id"
+  equipamento ||--o{ amostra_radar : "equipamento_id"
+  frente_trabalho ||--o{ amostra_radar : "frente_trabalho_id"
+  usuario ||--o{ amostra_radar : "registrada_por_id"
   ordem_servico ||--o{ auditoria : "ordem_servico_id"
   usuario ||--o{ auditoria : "ator_id"
+  amostra_radar ||--o{ causa_amostra_radar : "amostra_id"
   nao_conformidade ||--o{ ciclo_tratamento : "nao_conformidade_id"
   revisao_ordem_servico ||--o{ confirmacao_manifesto : "revisao_id"
   usuario ||--o{ confirmacao_manifesto : "signatario_id"
