@@ -308,6 +308,7 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [docs/domain-modeling.md](../docs/domain-modeling.md) | Modelos e casos de uso |
 | [docs/equipment-inspection-checklist-prompt.md](../docs/equipment-inspection-checklist-prompt.md) | Prompt de execução — equipamento, inspeção e checklist |
 | [docs/features.md](../docs/features.md) | Features do MVP |
+| [docs/guia-mestre-apresentacao-backend.md](../docs/guia-mestre-apresentacao-backend.md) | Guia mestre — entender e apresentar o backend do Saga-senai |
 | [docs/implementation-prompt.md](../docs/implementation-prompt.md) | Superprompt — backend FLAPA em Spring Boot |
 | [docs/learning/01-java-and-spring.md](../docs/learning/01-java-and-spring.md) | 01 — Java e Spring na prática do FLAPA |
 | [docs/learning/02-domain-and-architecture.md](../docs/learning/02-domain-and-architecture.md) | 02 — Entendendo domínio, DDD e arquitetura |
