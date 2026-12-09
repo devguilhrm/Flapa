@@ -1,3 +1,5 @@
+> Decisao posterior aceita em 09/12/2026: para o radar, preservar as formulas do frontend conforme [ADR 003](adr/003-radar-frontend-formulas.md): MTBF/MTTR por falhas resolvidas, disponibilidade percentual e R(t) exponencial, com totais mensais declarados centrais. As propostas por intervalos abaixo permanecem alternativas futuras, sem substituir esse contrato.
+
 > Documento de contexto e alvo expandido. A aplicação em `br` já implementa o núcleo operacional. Para contratos executáveis e diferenças deliberadas, leia [features](features.md), [arquitetura](architecture.md), [API](api-guide.md) e [modelo aplicado](database/applied-model.dbml). Não interpretar exemplos de tabelas/capacidades futuras como migrations concluídas. Arquivos, classes e pacotes usam inglês; ServiceOrder é ordem de serviço.
 
 # Superprompt — backend FLAPA em Spring Boot

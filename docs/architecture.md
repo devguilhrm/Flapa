@@ -79,3 +79,5 @@ Uma categoria por modelo de checklist atende ao contrato atual. Classificação 
 ## Documentação HTTP
 
 springdoc-openapi gera a especificação e o Swagger UI a partir dos adaptadores HTTP. Anotações de documentação permanecem nos controllers; domínio e aplicação não dependem da biblioteca. Configuração, Bearer e health público são definidos em `OpenApiConfiguration`. Ver [guia](swagger-guide.md).
+
+Consultas HTTP usam records explícitos dos adaptadores proprietários. Mapas SQL internos são convertidos na borda com o ObjectMapper configurado, sem introduzir Jackson no núcleo. `ApiError` é o contrato comum de transporte para advice MVC e handlers de segurança; inclui erros por campo sem valores submetidos. A listagem de NC aplica frente histórica e filtros antes de paginar e recupera o ciclo aberto em consulta SQL, sem carregar o agregado de escrita.

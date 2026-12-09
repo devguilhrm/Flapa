@@ -32,7 +32,7 @@ flowchart TD
 
 O diagrama destaca chamadas de negócio. Os consumidores também usam os contratos técnicos de `platform`; consultas de notificações/indicadores aplicam `AccessPolicy`. Não existe dependência Java de Tratamento para Execução. A origem da NC é validada no contrato transacional e por integridade relacional.
 
-## Escrita das 34 tabelas aplicadas
+## Escrita das 36 tabelas aplicadas
 
 | Proprietário | Tabelas | Escritores |
 |---|---|---|
@@ -50,6 +50,7 @@ O diagrama destaca chamadas de negócio. Os consumidores também usam os contrat
 | Documentos | relatorio_ordem_servico | JdbcReportRepository |
 | Sincronização | dispositivo, operacao_sincronizacao | JdbcSyncStore |
 | Notificações | evento_processado, notificacao | JdbcNotificationInbox; JdbcNotificationQueries altera somente leitura |
+| Indicadores | amostra_radar, causa_amostra_radar | JdbcRadarStore; dados mensais declarados e imutaveis |
 | Transporte durável | evento_saida | JdbcEventOutbox faz append por contrato; NotificationPublisher altera somente publicado_em/tentativas |
 
 Operações complementares dentro de um proprietário não representam dois donos do mesmo agregado. A abertura/vínculo de NC usa NonconformityRegistration na transação de selagem. Produtores não escrevem diretamente o transporte Kafka. FKs e triggers cruzados preservam integridade no banco único; não autorizam comandos de outro módulo a escrever essas tabelas.
@@ -87,3 +88,7 @@ Esses contratos preservam joins e compatibilidade dos resultados existentes sem 
 As regras operacionais validam usuário ativo e frente além do escopo. Cadastro de classificações agora também revalida usuário ativo. Os endpoints administrativos de provisionamento de usuário/frente/associação preservam o contrato de bootstrap existente: JWT externo válido com catalog:write pode provisionar a identidade local inicial; não requerem identidade local prévia, evitando dependência circular. Essa exceção é restrita a AccessAdministration e não concede acesso aos fluxos operacionais.
 
 Não foram adicionados schema, migrations, dados artificiais ou dependências. A propriedade física e as proteções V1–V11 são preservadas; somente pacotes, contratos e composição foram reorganizados.
+
+## Radar de metricas
+
+Analytics e proprietario de amostra_radar e causa_amostra_radar (V12). JdbcRadarStore escreve apenas essas tabelas e le frota ao criar o snapshot, sob lock de equipamento adquirido pelo contrato EquipmentAccess. Frente/frota sao redundancia temporal deliberada, preservada por imutabilidade; nao reconciliar com cadastros atuais. Amostras mensais centrais declaradas por supervisor nao sao exemplos locais nem eventos de falha inferidos de NC. Contrato/formulas: ADR 003.

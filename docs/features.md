@@ -12,7 +12,7 @@
 | F06 Offline | Dispositivo proprietário, dependência, hash, recibo durável, conflito e sete tipos de comando compartilhados com o fluxo online | APK não incluído; leitura usa APIs completas, sem delta/tombstones/cursor de mudanças; binários pelo upload idempotente |
 | F07 Kafka | Outbox, relay ordenado por agregado, inbox, retry, DLT, consulta e leitura de notificações | Push externo, replay operacional de DLT e painel de backlog ainda não automatizados |
 | F08 Agenda e dados | Reserva/intervalo, cancelamento, atendimento por ID, indicadores, ranking, recorrência, produtividade e panorama | Histórico disponível como fatos; reconstrução temporal arbitrária e drill-down analítico especializado são evolução |
-| Confiabilidade | API distingue indisponibilidade de zero | MTBF/MTTR não são calculados sem a coleta validada proposta no modelo alvo |
+| Confiabilidade | Radar central: MTBF/MTTR, disponibilidade, R(t), serie mensal e Pareto por totais mensais declarados; fonte detalhavel e escopo historico | Coleta automatica por eventos/intervalos e retificacao de amostras ainda nao implementadas; contrato legado /indicators preservado |
 
 Esses limites são diferenças concretas em relação ao superprompt expandido. Não se deve anunciar a implementação de um APK, push, assinatura certificada ou coleta de confiabilidade a partir da existência de uma interface ou de uma tabela no diagrama alvo.
 
