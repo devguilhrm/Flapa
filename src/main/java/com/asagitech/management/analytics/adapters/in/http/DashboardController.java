@@ -1,5 +1,6 @@
 package com.asagitech.management.analytics.adapters.in.http;
 
+import com.asagitech.management.analytics.adapters.in.http.DashboardResponses.*;
 import com.asagitech.management.analytics.api.DashboardQuery;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,7 +18,10 @@ import org.springframework.web.bind.annotation.*;
 public class DashboardController {
   private final DashboardQuery query;
 
-  public DashboardController(DashboardQuery query) {
+  private final tools.jackson.databind.ObjectMapper json;
+
+  public DashboardController(DashboardQuery query, tools.jackson.databind.ObjectMapper json) {
+    this.json = json;
     this.query = query;
   }
 
@@ -25,11 +29,12 @@ public class DashboardController {
   @Operation(
       summary = "Calcular indicadores centrais da frente",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public Map<String, Object> calculate(
+  public Dashboard calculate(
       @AuthenticationPrincipal Jwt identity,
       @RequestParam UUID workFrontId,
       @RequestParam Instant from,
       @RequestParam Instant to) {
-    return query.calculate(identity.getSubject(), workFrontId, from, to);
+    return json.convertValue(
+        query.calculate(identity.getSubject(), workFrontId, from, to), Dashboard.class);
   }
 }

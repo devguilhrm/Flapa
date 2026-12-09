@@ -1,5 +1,6 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
+import com.asagitech.management.serviceorders.adapters.in.http.OrderResponses.*;
 import com.asagitech.management.serviceorders.application.*;
 import com.asagitech.management.serviceorders.application.RevisionDetails.Response;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,7 +26,10 @@ public class RevisionController {
 
   private final RevisionService revisions;
 
-  public RevisionController(RevisionService revisions) {
+  private final tools.jackson.databind.ObjectMapper json;
+
+  public RevisionController(RevisionService revisions, tools.jackson.databind.ObjectMapper json) {
+    this.json = json;
     this.revisions = revisions;
   }
 
@@ -78,8 +82,8 @@ public class RevisionController {
   @Operation(
       summary = "Consultar perguntas, evidências e classificações",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public Map<String, Object> content(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return revisions.content(identity.getSubject(), id);
+  public Content content(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
+    return json.convertValue(revisions.content(identity.getSubject(), id), Content.class);
   }
 
   @GetMapping("/revisions/{id}/pending")

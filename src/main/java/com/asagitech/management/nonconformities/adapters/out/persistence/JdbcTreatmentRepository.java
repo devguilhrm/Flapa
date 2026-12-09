@@ -39,7 +39,8 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
     return jdbc
         .sql(
             """
-select n.*,o.frente_trabalho_id from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
+select n.*,o.frente_trabalho_id,
+(select c.id from ciclo_tratamento c where c.nao_conformidade_id=n.id and c.encerrado_em is null) as "cycleId" from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
 join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id where n.id=?
 """)
         .param(id)
@@ -48,6 +49,31 @@ join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r
         .stream()
         .findFirst()
         .orElseThrow(() -> missing());
+  }
+
+  @Override
+  public List<Map<String, Object>> list(
+      UUID front, UUID responsible, String status, int limit, int offset) {
+    var sql =
+        new StringBuilder(
+            """
+select n.*,o.frente_trabalho_id,
+(select c.id from ciclo_tratamento c where c.nao_conformidade_id=n.id and c.encerrado_em is null) as "cycleId"
+from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
+join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id
+where o.frente_trabalho_id=:front
+""");
+    if (responsible != null) sql.append(" and n.responsavel_id=:responsible");
+    if (status != null) sql.append(" and n.situacao=:status");
+    sql.append(" order by n.aberta_em,n.id limit :limit offset :offset");
+    var query =
+        jdbc.sql(sql.toString())
+            .param("front", front)
+            .param("limit", limit)
+            .param("offset", offset);
+    if (responsible != null) query.param("responsible", responsible);
+    if (status != null) query.param("status", status);
+    return query.query().listOfRows();
   }
 
   private BusinessException missing() {

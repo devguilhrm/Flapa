@@ -3,6 +3,8 @@ package com.asagitech.management.platform.configuration;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.*;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.List;
@@ -12,6 +14,47 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class OpenApiConfiguration {
+  @Bean
+  OpenApiCustomizer errorDocumentation() {
+    return specification -> {
+      io.swagger.v3.core.converter.ModelConverters.getInstance()
+          .readAll(com.asagitech.management.platform.http.ApiError.class)
+          .forEach((name, schema) -> specification.getComponents().addSchemas(name, schema));
+      specification
+          .getPaths()
+          .forEach(
+              (path, item) ->
+                  item.readOperations()
+                      .forEach(
+                          operation -> {
+                            for (String status :
+                                List.of(
+                                    "400", "401", "403", "404", "405", "409", "413", "415", "422",
+                                    "500")) {
+                              if (path.equals("/api/v1/health")
+                                  && (status.equals("401") || status.equals("403"))) continue;
+                              operation
+                                  .getResponses()
+                                  .addApiResponse(
+                                      status,
+                                      new ApiResponse()
+                                          .description(
+                                              "Erro; code identifica a causa e fieldErrors detalha"
+                                                  + " campos inválidos quando aplicável.")
+                                          .content(
+                                              new Content()
+                                                  .addMediaType(
+                                                      "application/json",
+                                                      new MediaType()
+                                                          .schema(
+                                                              new Schema<>()
+                                                                  .$ref(
+                                                                      "#/components/schemas/ApiError")))));
+                            }
+                          }));
+    };
+  }
+
   @Bean
   OpenAPI flapaOpenApi() {
     return new OpenAPI()
