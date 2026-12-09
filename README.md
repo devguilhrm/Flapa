@@ -50,6 +50,7 @@ Veja o [guia Swagger](docs/swagger-guide.md) para configuração e testes.
 
 ## Guias
 
+- [Guia mestre para estudar e apresentar o backend do Saga-senai](docs/guia-mestre-apresentacao-backend.md)
 - [Trilha para iniciantes: Java/Spring, DDD e mapa da codebase](docs/learning/README.md)
 - [Estado atual e pendências](PROJECT-STATUS.md)
 - [Convenções de commit](docs/commit-guide.md)
