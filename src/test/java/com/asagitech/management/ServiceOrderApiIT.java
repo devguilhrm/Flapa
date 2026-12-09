@@ -95,6 +95,289 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void radarUsesCentralSamplesAndFrontendFormulas() throws Exception {
+    var supervisor =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_maintenance:supervise"));
+    var reader =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"));
+    UUID id = UUID.randomUUID();
+    String body =
+        "{\"id\":\""
+            + id
+            + "\",\"equipmentId\":\""
+            + equipment
+            + "\",\"period\":\"2026-01\",\"operatingHours\":100,\"repairHours\":20,\"resolvedFailures\":2,\"sourceReference\":\"Boletim"
+            + " 01\",\"causes\":[{\"name\":\"Vazamento\",\"quantity\":2}]}";
+    http.perform(
+            post("/api/v1/indicators/radar/records")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(body))
+        .andExpect(status().isOk());
+    http.perform(
+            post("/api/v1/indicators/radar/records")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(body))
+        .andExpect(status().isOk());
+    http.perform(
+            get("/api/v1/indicators/radar")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("from", "2026-01")
+                .param("to", "2026-02")
+                .param("horizonHours", "50"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total.mtbf").value(50))
+        .andExpect(jsonPath("$.total.mttr").value(10))
+        .andExpect(jsonPath("$.total.falhasResolvidas").value(2))
+        .andExpect(
+            jsonPath("$.reliability")
+                .value(org.hamcrest.Matchers.closeTo(Math.exp(-1), 0.000001), Double.class))
+        .andExpect(jsonPath("$.paretoCauses[0].acumulado").value(100))
+        .andExpect(jsonPath("$.serie[0].periodo").value("2026-01"));
+    http.perform(
+            get("/api/v1/indicators/radar")
+                .with(reader)
+                .param("workFrontId", otherFront.toString())
+                .param("from", "2026-01")
+                .param("to", "2026-02"))
+        .andExpect(status().isForbidden());
+    http.perform(
+            get("/api/v1/indicators/radar")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("from", "2025-01")
+                .param("to", "2025-02"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total.mtbf").value(org.hamcrest.Matchers.nullValue()));
+    http.perform(
+            post("/api/v1/indicators/radar/records")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(body.replace("100,", "-1,")))
+        .andExpect(status().isUnprocessableEntity());
+    http.perform(get("/api/v1/indicators/radar/records/" + id).with(reader))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.sample.sourceReference").value("Boletim 01"));
+    http.perform(
+            post("/api/v1/indicators/radar/records")
+                .with(reader)
+                .contentType("application/json")
+                .content(body))
+        .andExpect(status().isForbidden());
+    http.perform(
+            post("/api/v1/indicators/radar/records")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(body.replace(id.toString(), UUID.randomUUID().toString())))
+        .andExpect(status().isConflict());
+    http.perform(
+            post("/api/v1/indicators/radar/records")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(body.replace("100,", "101,")))
+        .andExpect(status().isConflict());
+    assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () -> jdbc.sql("update amostra_radar set horas_operacao=0 where id=?").param(id).update());
+    assertThrows(
+        org.springframework.dao.DataIntegrityViolationException.class,
+        () ->
+            jdbc.sql(
+                    "insert into amostra_radar select"
+                        + " ?,equipamento_id,frente_trabalho_id,frota,'2025-01-01',10,1,2,fonte,registrada_por_id,registrada_em"
+                        + " from amostra_radar where id=?")
+                .params(UUID.randomUUID(), id)
+                .update());
+    jdbc.sql("update equipamento set frota='FL-RENAMED' where id=?").param(equipment).update();
+    http.perform(
+            post("/api/v1/indicators/radar/records")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(
+                    body.replace(id.toString(), UUID.randomUUID().toString())
+                        .replace("2026-01", "2026-02")))
+        .andExpect(status().isOk());
+    http.perform(
+            get("/api/v1/indicators/radar")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("from", "2026-01")
+                .param("to", "2026-03"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.paretoEquipment.length()").value(1))
+        .andExpect(jsonPath("$.paretoEquipment[0].equipmentId").value(equipment.toString()))
+        .andExpect(jsonPath("$.paretoEquipment[0].quantidade").value(4));
+  }
+
+  @Test
+  void orderSearchFiltersBeforePaginationAndReturnsTotals() throws Exception {
+    UUID first = UUID.randomUUID(), second = UUID.randomUUID();
+    create(first);
+    create(second);
+    jdbc.sql("update ordem_servico set aberta_em='2026-01-01T00:00:00Z' where id=?")
+        .param(first)
+        .update();
+    jdbc.sql("update ordem_servico set aberta_em='2026-02-01T00:00:00Z' where id=?")
+        .param(second)
+        .update();
+    var reader =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"));
+    http.perform(
+            get("/api/v1/service-orders")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("equipmentId", equipment.toString())
+                .param("status", "OPEN")
+                .param("from", "2026-01-01T00:00:00Z")
+                .param("to", "2026-02-01T00:00:00Z")
+                .param("limit", "1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value(first.toString()))
+        .andExpect(header().string("X-Total-Count", "1"))
+        .andExpect(header().string("X-Has-Next", "false"));
+    http.perform(
+            get("/api/v1/service-orders")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("limit", "1"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("X-Total-Count", "2"))
+        .andExpect(header().string("X-Has-Next", "true"));
+    http.perform(
+            get("/api/v1/service-orders")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("offset", "10"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isEmpty())
+        .andExpect(header().string("X-Total-Count", "2"))
+        .andExpect(header().string("X-Has-Next", "false"));
+    http.perform(
+            post("/api/v1/service-orders/" + first + "/cancel")
+                .with(
+                    jwt()
+                        .jwt(t -> t.subject("technician"))
+                        .authorities(new SimpleGrantedAuthority("SCOPE_orders:write")))
+                .contentType("application/json")
+                .content("{\"expectedVersion\":1,\"reason\":\"Teste\"}"))
+        .andExpect(status().isOk());
+    http.perform(
+            get("/api/v1/service-orders")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("status", "CANCELLED"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value(first.toString()))
+        .andExpect(header().string("X-Total-Count", "1"));
+    http.perform(
+            get("/api/v1/service-orders").with(reader).param("workFrontId", otherFront.toString()))
+        .andExpect(status().isForbidden());
+    http.perform(
+            get("/api/v1/service-orders")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("equipmentId", UUID.randomUUID().toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isEmpty())
+        .andExpect(header().string("X-Total-Count", "0"));
+    http.perform(
+            get("/api/v1/service-orders")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("from", "2026-02-01T00:00:00Z")
+                .param("to", "2026-01-01T00:00:00Z"))
+        .andExpect(status().isUnprocessableEntity());
+  }
+
+  @Test
+  void openApiDescribesQueryResponsesAndErrors() throws Exception {
+    var spec =
+        json.readTree(
+            http.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString());
+    var schemas = spec.path("components").path("schemas");
+    assertTrue(schemas.path("NonconformitiesDetails").path("properties").has("cycleId"));
+    assertTrue(schemas.path("AnalyticsDashboard").path("properties").has("reliability"));
+    assertTrue(schemas.path("ChecklistsDetails").path("properties").has("items"));
+    assertTrue(schemas.path("NotificationsNotification").path("properties").has("readAt"));
+    assertTrue(spec.path("paths").path("/api/v1/nonconformities").has("get"));
+    assertTrue(
+        spec.path("paths")
+            .path("/api/v1/nonconformities")
+            .path("get")
+            .path("responses")
+            .has("401"));
+  }
+
+  @Test
+  void errorsHaveStableContractAndValidationFields() throws Exception {
+    http.perform(get("/api/v1/service-orders").param("workFrontId", front.toString()))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
+        .andExpect(jsonPath("$.detail").isString())
+        .andExpect(jsonPath("$.fieldErrors").isArray());
+    var reader =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"));
+    http.perform(
+            post("/api/v1/service-orders")
+                .with(reader)
+                .contentType("application/json")
+                .content("{}"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+    var writer =
+        jwt()
+            .jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_orders:write"));
+    http.perform(
+            post("/api/v1/service-orders")
+                .with(writer)
+                .contentType("application/json")
+                .content("{}"))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+        .andExpect(jsonPath("$.fieldErrors[?(@.field == 'id')]").isNotEmpty());
+    http.perform(get("/api/v1/service-orders").header("Authorization", "Bearer invalid"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+    http.perform(
+            post("/api/v1/service-orders")
+                .with(writer)
+                .contentType("application/json")
+                .content("{"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    http.perform(get("/api/v1/nonconformities").with(reader))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("workFrontId"));
+    http.perform(
+            get("/api/v1/nonconformities")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("status", "INVALID"))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    http.perform(get("/api/v1/service-orders/not-a-uuid").with(reader))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    http.perform(
+            get("/api/v1/nonconformities")
+                .with(reader)
+                .param("workFrontId", front.toString())
+                .param("limit", "101"))
+        .andExpect(status().isUnprocessableEntity());
+  }
+
+  @Test
   void syncPersistsRejectionAndRefusesDependencyThatWasNotApplied() throws Exception {
     UUID device = UUID.randomUUID(), operation = UUID.randomUUID();
     var writer =
@@ -1106,6 +1389,46 @@ class ServiceOrderApiIT {
           jdbc.sql("select id from ciclo_tratamento where encerrado_em is null")
               .query(UUID.class)
               .single();
+      http.perform(get("/api/v1/nonconformities/" + finding).with(photoReader))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.cycleId").value(cycle.toString()));
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("responsibleId", actor.toString())
+                  .param("status", "AWAITING_REVIEW")
+                  .param("limit", "1")
+                  .param("offset", "0"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$[0].id").value(finding.toString()))
+          .andExpect(jsonPath("$[0].cycleId").value(cycle.toString()));
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", otherFront.toString()))
+          .andExpect(status().isForbidden());
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("offset", "1"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isEmpty());
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("responsibleId", otherActor.toString()))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isEmpty());
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("status", "COMPLETED"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isEmpty());
       String review =
           "{\"expectedVersion\":"
               + (base + 1)
@@ -1145,6 +1468,9 @@ class ServiceOrderApiIT {
                   .contentType("application/json")
                   .content(review))
           .andExpect(status().isConflict());
+      http.perform(get("/api/v1/nonconformities/" + finding).with(photoReader))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.cycleId").value(org.hamcrest.Matchers.nullValue()));
       previousCycle = cycle;
     }
     assertEquals(
