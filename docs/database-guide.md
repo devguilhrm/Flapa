@@ -1,10 +1,12 @@
 # Banco, 3FN e migração
 
+Para entender o caminho da persistência ao Java, use a [coleção das 36 entidades aplicadas](database/entities/README.md). Cada página explica campos, relações, arquivos envolvidos, regras, migrations e testes relacionados. O [índice Java](database/entities/source-map.md) oferece a navegação inversa por classe.
+
 ## Dois modelos distintos
 
 A evolução V11 acrescenta versão ao equipamento, trilha imutável de alterações e índice único da frota normalizada. Legados iniciam em versão 1 sem eventos de autoria inventados. Se existirem frotas equivalentes em caixa/espaços, o índice recusa a migration: reconciliar antes da implantação. Checklist recebe fingerprint de publicação; NULL identifica publicações antigas sem identidade de comando recuperável. Nenhum conteúdo publicado anterior é reescrito.
 
-[applied-model.dbml](database/applied-model.dbml) representa as tabelas efetivamente criadas pelas migrations V1–V11. O catálogo é exportado por `PostgresMigrationIT` após aplicação do Flyway. É a referência para esta versão executável. Seu [Mermaid](database/applied-model.mmd) é uma visão das colunas e FKs.
+[applied-model.dbml](database/applied-model.dbml) representa as 36 tabelas efetivamente criadas pelas migrations V1–V12. A V12 acrescenta amostra mensal e causas do radar, com origem declarada, identidade por equipamento/mês, preservação e verificação diferida do total de causas. O catálogo é exportado por `PostgresMigrationIT` após aplicação do Flyway. É a referência para esta versão executável. Seu [Mermaid](database/applied-model.mmd) é uma visão das colunas e FKs.
 
 [target-model.dbml](database/target-model.dbml) é o alvo expandido do superprompt: inclui capacidades futuras como coleta de confiabilidade, medições e entrega push. Essas tabelas não existem automaticamente no banco aplicado. Não execute o SQL gerado do alvo sobre o banco da aplicação; Flyway é a autoridade do DDL.
 
