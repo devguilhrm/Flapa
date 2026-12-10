@@ -1,5 +1,7 @@
 # Prompt mestre — arquitetura funcional do FLAPA com TDD
 
+> **Como ler este documento hoje:** as seções 1–15 preservam o roteiro prescritivo da reorganização arquitetural. Não são uma declaração de que toda evolução posterior está proibida ou uma solicitação para executar trabalho ao abrir o arquivo. A reorganização aceita está descrita no ADR 002; o radar posterior tem sua decisão no ADR 003. Para estudar a implementação, use a seção 16 e a [coleção de entidades do banco](database/entities/README.md).
+
 ## 1. Missão e condição de entrega
 
 Você é responsável por concluir a organização arquitetural do backend FLAPA como monólito modular em DDD e Clean Architecture, usando **Test Driven Development**. Execute no repositório real, preserve o comportamento contratado e entregue cada fluxo funcionando por seu ponto de entrada real.
@@ -279,3 +281,126 @@ O relatório final deve conter apenas evidência útil:
 6. Branch/commits somente se executados, e bloqueios externos explícitos caso a tarefa não tenha sido concluída.
 
 **Só declarar entrega concluída quando G1–G8 estiverem aprovados. A solução deve ser funcional, integrada, testada e tão simples quanto essas garantias permitirem.**
+
+## 16. Leitura didática do estado implementado
+
+Esta seção complementa o roteiro anterior com caminhos de estudo. Não executa os portões nem reapresenta resultados antigos como validação nova.
+
+O estado atual combina capacidades de negócio com dados auxiliares: 36 tabelas aplicadas, um executável e módulos por responsabilidade. Os diagramas e pacotes não bastam para compreender a arquitetura. É preciso acompanhar uma intenção até a gravação e reconhecer quem autoriza e quem escreve cada registro.
+
+### 16.1 Quatro perguntas antes de abrir uma classe
+
+1. Qual fato a operação muda ou lê?
+2. Qual módulo tem autoridade de escrita sobre esse fato?
+3. Que contexto precisa atravessar a fronteira: IDs, versão, ator, manifesto ou snapshot?
+4. Como a operação pode falhar sem deixar um estado parcialmente aceito?
+
+Para consultar NC, por exemplo, o recurso é de Tratamento. A consulta deriva a frente histórica pela origem da resposta/revisão/ordem; não usa simplesmente a frente corrente do equipamento. Para verificar a correção, a intenção também precisa identificar o ciclo; a versão atual da NC sozinha não prova que o ciclo enviado é o corrente.
+
+### 16.2 Tabela, modelo e arquivo não têm correspondência um-para-um
+
+| Conjunto persistido | Organização atual do código | O que observar |
+|---|---|---|
+| equipamento + lotação + histórico | EquipmentService e JdbcEquipmentRepository | Um comando de transferência muda registros relacionados na mesma transação |
+| modelo/versão/grupo/item de checklist | ChecklistService, ChecklistVersion e JdbcChecklistRepository | Publicação valida a estrutura completa, não cada tabela por CRUD isolado |
+| revisão + respostas + imagens | RevisionService e casos relacionados | Alterar filhos também altera a versão do conteúdo |
+| NC + ciclo + ação + decisão | TreatmentService e domínio de Tratamento | Tentativa e decisão possuem identidades próprias |
+| amostra + causas | RadarService e RadarMetrics.Sample | Totais e causas precisam coincidir no commit |
+| evento de saída | EventOutbox/JdbcEventOutbox e relay | Produtor e publicador têm responsabilidades diferentes |
+
+Criar `FabricanteEntity`, `FabricanteService`, `FabricanteFactory` e `FabricanteManager` não acrescentaria garantia por si só. Na implementação atual, fabricante é referência simples, enquanto a versão publicada de checklist tem regras suficientes para justificar um modelo comportamental.
+
+### 16.3 A matriz de leitura por camada
+
+| Se você está lendo… | Procure… | Erro de interpretação frequente |
+|---|---|---|
+| Controller | Rota, parâmetros, principal autenticado, DTO, conversão e status | Achar que a presença de campo no JSON permite alterá-lo livremente |
+| Application | Autorização, regra invocada, transação e efeitos obrigatórios | Confundir coordenação com implementação de SQL |
+| Domain | Estado aceito, transição, validação e resultado | Tratar record como classe sem comportamento ou presumir equals por ID |
+| Porta | Responsabilidade e consumidor que justificam o contrato | Transformar toda interface em API pública entre módulos |
+| JDBC | Colunas, parâmetros, locks, mapeamento e ordem das gravações | Achar que constraint substitui autorização |
+| Configuration | Implementações conectadas aos serviços e perfil de execução | Colocar fórmula ou transição de negócio dentro do método @Bean |
+| Migration | Garantias que precisam valer inclusive em escrita direta | Deduzir todos os checks apenas do diagrama DBML |
+| Teste | Preparação, intenção e resultado observável | Contar testes sem saber o cenário que cada um comprova |
+
+O [mapa de arquivos por entidade](database/entities/source-map.md) apresenta 104 arquivos centrais com essa leitura de responsabilidade. O [inventário completo](project-structure.md) inclui as demais classes técnicas, DTOs e configurações.
+
+### 16.4 Exemplo completo: do comando ao banco em Frota
+
+Ao abrir `EquipmentController.transfer`, identifique que o ator vem do JWT e a entrada fornece destino e versão-base. O controller chama `EquipmentService.transfer`; ele não fecha a lotação diretamente.
+
+O serviço inicia a transação, obtém/bloqueia equipamento, autoriza origem e destino, trata replay e exige a versão correta. O modelo Equipment produz o próximo estado. JdbcEquipmentRepository grava o equipamento e, se a frente mudou, encerra a lotação corrente, abre a próxima e registra histórico.
+
+O índice parcial impede duas lotações abertas, e o trigger complementa a defesa contra intervalos sobrepostos. Se uma instrução falha antes de concluir a transação, o conjunto deve ser desfeito. Repetir apenas o último INSERT fora desse fluxo destruiria a garantia.
+
+Leia a sequência nas páginas de [equipamento](database/entities/equipment.md), [lotação](database/entities/equipment-allocation.md) e [histórico](database/entities/equipment-history.md). Elas explicam os mesmos arquivos com o papel específico de cada tabela.
+
+### 16.5 Exemplo completo: publicação e leitura do checklist
+
+Há dois fluxos que compartilham o nome do negócio, mas não a mesma intenção:
+
+```text
+Publicação:
+ChecklistController -> ChecklistService -> ChecklistVersion -> ChecklistRepository
+  -> JdbcChecklistRepository -> modelo/versão/grupos/itens
+
+Consulta para tela:
+ChecklistQueryController -> ChecklistQueries -> JdbcChecklistQueries
+  -> projeção de versões/perguntas -> ChecklistResponses
+
+Consulta interna para execução:
+RevisionService -> ChecklistDefinition -> JdbcChecklistDefinition
+  -> elegibilidade e regras da versão fixa
+```
+
+O GET não republica conteúdo. O contrato interno não permite a outro módulo editar a versão. A leitura operacional de itens antigos continua importante mesmo quando uma publicação mais nova arquivou a anterior.
+
+O guia [04 — leitura dos arquivos de checklist](learning/04-reading-checklist-files.md) detalha os tipos de entrada, a montagem do domínio e a diferença entre consulta HTTP e contrato Java.
+
+### 16.6 Exemplo completo: radar
+
+`RadarMetrics` não consulta banco nem JWT. Ele valida o conteúdo da amostra e calcula somas, médias, Pareto e R(t). `RadarService` descobre quais amostras são autorizadas e coordena a gravação/consulta. `JdbcRadarStore` escreve apenas as tabelas proprietárias de Analytics e usa o contexto histórico persistido.
+
+A entrada é mensal e declarada. O contrato não deduz horas de reparo da duração de uma NC. O ADR 003 tem precedência de decisão de produto para essas fórmulas em relação à proposta antiga por intervalos.
+
+Siga [amostra](database/entities/radar-sample.md), [causas](database/entities/radar-sample-cause.md) e [05 — leitura dos arquivos do radar](learning/05-reading-radar-files.md).
+
+### 16.7 Responsabilidade de escrita não é isolamento físico de banco
+
+Um SELECT analítico pode cruzar tabelas autorizadas de ordens/NCs/agenda. Isso é um contrato de leitura no banco único, não permissão para Analytics atualizar status de uma NC.
+
+Na selagem, o proprietário da NC escreve suas tabelas via NonconformityRegistration. Há duas responsabilidades coordenadas na mesma transação. Isso é diferente de um segundo módulo executar um INSERT direto na tabela alheia e assumir sua regra.
+
+As listas de ocorrências SQL nas páginas das entidades ajudam a inspecionar o código, mas são buscas textuais: não descobrem automaticamente acesso indireto por portas, SQL gerado dinamicamente ou responsabilidade de domínio. Por isso a documentação combina inventário com explicação de fluxo.
+
+### 16.8 Limite transacional, idempotência e versão
+
+| Mecanismo | Pergunta resolvida | O que não resolve sozinho |
+|---|---|---|
+| Transação | Quais mudanças confirmam/desfazem juntas? | Se o ator podia executar a intenção |
+| expectedVersion | O cliente partiu do estado central esperado? | Se o mesmo comando já foi recebido após ACK perdido |
+| Chave idempotente + comparação | Este conteúdo já produziu um resultado? | Validade das permissões no replay atual |
+| Lock | Quem pode entrar simultaneamente no trecho protegido? | Integridade de scripts que não respeitam o protocolo |
+| Constraint/trigger | Qual estado o banco deve recusar? | Todos os significados e mensagens do negócio |
+| Snapshot | Qual contexto histórico deve continuar preservado? | Atualização automática com cadastro corrente |
+
+Ao apresentar a arquitetura, não use esses termos como sinônimos. Selecione o cenário: resposta concorrente, replay offline, transferência ou publicação. Identifique os mecanismos realmente usados no caminho correspondente.
+
+### 16.9 Alterações futuras: onde começar
+
+Para evoluir uma entidade, leia sua página, confira os consumidores e anote a regra observável. Alteração estrutural pode exigir migration nova; alteração de fórmula exige contrato/fonte versionados; alteração de JSON precisa considerar o frontend e o protocolo offline.
+
+Exemplo: acrescentar fotos de correção não equivale a reutilizar sem análise `evidencia_resposta`. Essa tabela possui alvo e regras de execução. A feature precisa definir propriedade, autorização, ciclo, imutabilidade, upload/download e vínculo da nova evidência antes de criar o schema.
+
+Exemplo: acrescentar retificação de amostra do radar não pode significar UPDATE livre ou outra linha que some os mesmos fatos. É preciso definir substituição/versionamento e a população que exclui a amostra substituída.
+
+### 16.10 Percurso para ensaio da apresentação
+
+1. Escolha uma página no [índice das 36 tabelas](database/entities/README.md).
+2. Explique o fato da linha sem ler o nome dos campos.
+3. Mostre o ponto de entrada e o caso de uso.
+4. Encontre a guarda no domínio e a instrução SQL relevante, se ambas existirem.
+5. Explique um reenvio e uma negativa de acesso.
+6. Abra o teste indicado e diga exatamente o que ele demonstra e o que não demonstra.
+
+Esta é uma expansão documental: nenhuma nova verificação de produção foi executada para escrever o material. Resultados observados estão em [validation.md](validation.md).
