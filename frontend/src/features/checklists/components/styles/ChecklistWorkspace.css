@@ -1,0 +1,151 @@
+/* Composição da área de trabalho, comum ao checklist livre e à revisão de inspeção. */
+.shell .pagina-checklist.pagina-operacional {
+  width: min(100%, 1280px);
+  max-width: 1280px;
+  gap: 18px;
+}
+.shell .content > main.pagina-checklist.pagina-operacional:not(.checklist-execucao) {
+  width: min(100%, 1280px);
+  gap: 18px;
+}
+.shell .pagina-checklist.pagina-operacional .cabecalho-operacional {
+  width: 100%;
+  margin: 0;
+}
+.shell .pagina-checklist.pagina-operacional .cabecalho-operacional .subtitle {
+  color: #d8e7f0;
+}
+.shell
+  .pagina-checklist.pagina-operacional
+  :is(.painel-checklist-config, .progresso-checklist, .grupo-checklist, .acoes-checklist) {
+  margin: 0;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 4px;
+  background: var(--flapa-superficie);
+  box-shadow: var(--operacional-sombra);
+}
+.shell .pagina-checklist.pagina-operacional .painel-checklist-config {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+}
+.shell .pagina-checklist.pagina-operacional .painel-checklist-config > :is(div, label) {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 108px;
+  padding: 18px 20px;
+  border-right: 1px solid var(--flapa-borda-suave);
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+}
+.shell .pagina-checklist.pagina-operacional .painel-checklist-config > :last-child {
+  border-right: 0;
+}
+.shell .pagina-checklist.pagina-operacional .painel-checklist-config strong {
+  color: var(--flapa-texto);
+  font: 650 15px/1.4 var(--fonte-interface);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.shell .pagina-checklist.pagina-operacional .painel-checklist-config select {
+  width: 100%;
+  min-width: 0;
+  border-radius: 4px;
+}
+.shell .pagina-checklist.pagina-operacional .progresso-checklist {
+  width: 100%;
+  padding: 18px 22px;
+}
+.shell .pagina-checklist.pagina-operacional .progresso-cabecalho h2 {
+  font: 700 16px/1.3 var(--fonte-interface);
+}
+.shell .pagina-checklist.pagina-operacional .progresso-cabecalho > strong {
+  color: #2d6193;
+  font: 700 26px/1 var(--fonte-interface);
+}
+.shell .pagina-checklist.pagina-operacional .barra-progresso {
+  height: 6px;
+  border-radius: 4px;
+}
+.shell .pagina-checklist.pagina-operacional .barra-progresso span {
+  background: #2d6193;
+}
+.shell .pagina-checklist.pagina-operacional .formulario-checklist-campo {
+  width: 100%;
+  margin: 0;
+}
+.shell .pagina-checklist.pagina-operacional .grupo-checklist > header {
+  min-height: 68px;
+  padding: 18px 22px;
+  background: var(--flapa-primaria-suave);
+}
+.shell .pagina-checklist.pagina-operacional .grupo-checklist > header h2 {
+  font: 700 17px/1.35 var(--fonte-interface);
+}
+.shell .pagina-checklist.pagina-operacional .item-checklist {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.95fr);
+  align-items: start;
+  gap: 14px 24px;
+  padding: 20px 22px;
+}
+.shell .pagina-checklist.pagina-operacional .item-conteudo h3 {
+  font: 650 16px/1.45 var(--fonte-interface);
+}
+.shell .pagina-checklist.pagina-operacional .opcao-resposta {
+  min-height: 48px;
+  background: var(--flapa-superficie);
+  border-radius: 4px;
+  font-size: 13px;
+  white-space: normal;
+}
+.shell .pagina-checklist.pagina-operacional .respostas-item {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shell .pagina-checklist.pagina-operacional .acoes-checklist {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+.shell .pagina-checklist.pagina-operacional .acoes-checklist .button {
+  min-height: 44px;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .shell .pagina-checklist.pagina-operacional .painel-checklist-config {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell .pagina-checklist.pagina-operacional .painel-checklist-config > :nth-child(2) {
+    border-right: 0;
+  }
+  .shell .pagina-checklist.pagina-operacional .painel-checklist-config > :nth-child(-n + 2) {
+    border-bottom: 1px solid var(--flapa-borda-suave);
+  }
+  .shell .pagina-checklist.pagina-operacional .item-checklist {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .shell .pagina-checklist.pagina-operacional .painel-checklist-config {
+    grid-template-columns: 1fr;
+  }
+  .shell .pagina-checklist.pagina-operacional .painel-checklist-config > :is(div, label) {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--flapa-borda-suave);
+  }
+  .shell .pagina-checklist.pagina-operacional .painel-checklist-config > :last-child {
+    border-bottom: 0;
+  }
+  .shell .pagina-checklist.pagina-operacional .respostas-item {
+    grid-template-columns: 1fr;
+  }
+  .shell .pagina-checklist.pagina-operacional .acoes-checklist {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

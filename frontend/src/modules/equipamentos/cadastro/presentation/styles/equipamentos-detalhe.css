@@ -1,0 +1,119 @@
+.equip-detalhe {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: var(--equip-raio-painel);
+  background: var(--flapa-superficie);
+  box-shadow: var(--equip-sombra);
+  animation: equip-detalhe-entrar var(--tabs-dur) var(--tabs-ease) both;
+}
+.equip-detalhe-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.equip-detalhe-topo .equip-sobretitulo {
+  margin: 0;
+  font-size: 10px;
+}
+.equip-detalhe-identidade {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--flapa-borda-suave);
+}
+.equip-detalhe-icone {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 6px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 18px;
+  color: var(--flapa-texto-forte);
+  background: var(--flapa-superficie-suave);
+}
+.equip-detalhe-identidade h2 {
+  margin: 0;
+  color: var(--flapa-texto-forte);
+  font-size: 27px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.equip-detalhe-identidade p {
+  margin: 0 0 4px;
+  color: var(--flapa-texto-secundario);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.equip-detalhe h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.equip-campos-detalhe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+  margin: 0;
+}
+.equip-campos-detalhe div {
+  min-width: 0;
+}
+.equip-campos-detalhe dt {
+  margin-bottom: 5px;
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.equip-campos-detalhe dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.equip-data-demonstrativa {
+  display: block;
+  margin-top: 4px;
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+  font-weight: 400;
+}
+.equip-detalhe-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--flapa-borda-suave);
+  border-radius: var(--equip-raio-controle);
+  color: var(--flapa-texto-secundario);
+  background: var(--flapa-superficie-suave);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.equip-detalhe-aviso svg {
+  flex: none;
+}
+.equip-detalhe > .equip-botao {
+  width: 100%;
+}
+@keyframes equip-detalhe-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

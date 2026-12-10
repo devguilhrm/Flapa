@@ -1,0 +1,153 @@
+import { useState } from 'react'
+import { consultarConfiabilidade } from '../../../../../app/composicao'
+import type { MetricaConfiabilidade } from '../../domain/dados'
+import { GraficoConfiabilidade } from './GraficoConfiabilidade'
+import { CurvaConfiabilidade } from './CurvaConfiabilidade'
+import { indicadores, mostrarMetrica, mostrarPeriodo } from '../indicadores'
+import '../styles/PainelConfiabilidade.css'
+
+export function PainelConfiabilidade({
+  equipamentoSelecionado,
+  aoSelecionarEquipamento,
+}: { equipamentoSelecionado?: string; aoSelecionarEquipamento?: (valor: string) => void } = {}) {
+  const [equipamentoLocal, definirEquipamentoLocal] = useState('')
+  const equipamento = equipamentoSelecionado ?? equipamentoLocal
+  const definirEquipamento = aoSelecionarEquipamento ?? definirEquipamentoLocal
+  const [metrica, definirMetrica] = useState<MetricaConfiabilidade>('disponibilidade')
+  const [periodoSelecionado, definirPeriodoSelecionado] = useState<string | null>(null)
+  const { equipamentos, serie, total } = consultarConfiabilidade(equipamento)
+  const periodo = serie.length
+    ? `${mostrarPeriodo(serie[0].periodo)} a ${mostrarPeriodo(serie[serie.length - 1].periodo)}`
+    : 'Sem período'
+  const mesSelecionado = serie.find((item) => item.periodo === periodoSelecionado)
+
+  return (
+    <section
+      className="manutencao-secao confiabilidade-secao"
+      aria-labelledby="confiabilidade-titulo"
+    >
+      <div className="manutencao-secao-cabecalho">
+        <div>
+          <span className="manutencao-sobrelinha">ANÁLISE / CONFIABILIDADE</span>
+          <h2 id="confiabilidade-titulo">MTBF, MTTR e disponibilidade</h2>
+          <p>Acompanhe a tendência mensal dos equipamentos da amostra.</p>
+        </div>
+        <p className="confiabilidade-periodo">
+          {periodo} · {total.falhasResolvidas} falhas resolvidas
+        </p>
+      </div>
+      <div className="confiabilidade-painel">
+        <div className="confiabilidade-controles">
+          <div>
+            <h3>Indicadores de confiabilidade</h3>
+            <p>Valores agregados do recorte selecionado</p>
+          </div>
+          {equipamentoSelecionado === undefined && (
+            <label>
+              Equipamento
+              <select
+                value={equipamento}
+                onChange={(evento) => definirEquipamento(evento.target.value)}
+              >
+                <option value="">Toda a amostra</option>
+                {equipamentos.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        <div className="confiabilidade-indicadores">
+          {indicadores.map((item) => (
+            <button
+              className="confiabilidade-indicador"
+              data-metrica={item.chave}
+              type="button"
+              aria-pressed={metrica === item.chave}
+              onClick={() => definirMetrica(item.chave)}
+              key={item.chave}
+            >
+              <span>{item.nome}</span>
+              <strong>{mostrarMetrica(total[item.chave], item.chave)}</strong>
+              <small>{item.formula}</small>
+            </button>
+          ))}
+        </div>
+        <div className="confiabilidade-tendencia">
+          <div className="confiabilidade-tendencia-cabecalho">
+            <div>
+              <h4>Evolução mensal · três indicadores</h4>
+              <p>Selecione uma curva ou um mês para conferir os valores da amostra.</p>
+            </div>
+            <span>
+              {equipamento || 'Toda a amostra'} · {periodo}
+            </span>
+          </div>
+          <GraficoConfiabilidade
+            serie={serie}
+            metrica={metrica}
+            equipamento={equipamento}
+            selecionarMetrica={definirMetrica}
+            aoSelecionarPeriodo={definirPeriodoSelecionado}
+          />
+          {mesSelecionado && (
+            <div className="confiabilidade-periodo-detalhe" role="status">
+              <strong>{mostrarPeriodo(mesSelecionado.periodo)}</strong>
+              <span>
+                {mesSelecionado.falhasResolvidas} falhas resolvidas ·{' '}
+                {mesSelecionado.horasOperacao.toLocaleString('pt-BR')} h de operação ·{' '}
+                {mesSelecionado.horasReparo.toLocaleString('pt-BR')} h de reparo
+              </span>
+            </div>
+          )}
+        </div>
+        <CurvaConfiabilidade
+          mtbf={total.mtbf}
+          equipamento={equipamento}
+          equipamentos={equipamentos}
+          selecionarEquipamento={definirEquipamento}
+          mostrarFiltroEquipamento={equipamentoSelecionado === undefined}
+        />
+        <details className="confiabilidade-detalhes">
+          <summary>Consultar valores por mês</summary>
+          <div className="confiabilidade-tabela-rolagem">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Mês</th>
+                  <th scope="col">Falhas</th>
+                  <th scope="col">Operação</th>
+                  <th scope="col">Reparo</th>
+                  <th scope="col">MTBF</th>
+                  <th scope="col">MTTR</th>
+                  <th scope="col">Disponibilidade</th>
+                </tr>
+              </thead>
+              <tbody>
+                {serie.map((item) => (
+                  <tr key={item.periodo} data-selecionado={periodoSelecionado === item.periodo}>
+                    <th scope="row">{mostrarPeriodo(item.periodo)}</th>
+                    <td>{item.falhasResolvidas}</td>
+                    <td>{item.horasOperacao.toLocaleString('pt-BR')} h</td>
+                    <td>{item.horasReparo.toLocaleString('pt-BR')} h</td>
+                    <td>{mostrarMetrica(item.mtbf, 'mtbf')}</td>
+                    <td>{mostrarMetrica(item.mttr, 'mttr')}</td>
+                    <td>{mostrarMetrica(item.disponibilidade, 'disponibilidade')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p className="confiabilidade-origem">
+          Amostra JSON de janeiro a junho de 2026. A disponibilidade considera somente operação e
+          reparos corretivos desta amostra; paradas planejadas ficam fora. Os valores são
+          recalculados ao trocar o equipamento, sem telemetria ou atualização operacional em tempo
+          real.
+        </p>
+      </div>
+    </section>
+  )
+}

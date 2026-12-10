@@ -1,0 +1,96 @@
+/* Realce de borda inspirado no React Bits Star Border, aplicado ao controle nativo. */
+.shell select:not([multiple]):not([size]) {
+  --select-acento: var(--menu-ativo-texto, var(--flapa-primaria));
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: var(--raio-controle, 4px);
+  color: var(--flapa-texto);
+  background-color: var(--flapa-superficie);
+  transition:
+    border-color var(--hover-dur) var(--hover-ease),
+    box-shadow var(--hover-dur) var(--hover-ease);
+}
+.shell select:not(:disabled):hover {
+  border-color: var(--select-acento);
+}
+.shell select:focus-visible {
+  outline: 2px solid var(--select-acento);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--select-acento) 14%, transparent);
+}
+.shell select:disabled {
+  opacity: 0.62;
+}
+
+/* Page side-by-side no seletor nativo personalizável. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  @media (pointer: fine) {
+    .shell select:not([multiple]):not([size]),
+    .shell select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+    .shell select:not([multiple]):not([size]) {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .shell select:not([multiple]):not([size])::picker-icon {
+      color: var(--select-acento);
+      transition: rotate 180ms var(--hover-ease);
+    }
+    .shell select:open::picker-icon {
+      rotate: 180deg;
+    }
+    .shell select:not([multiple]):not([size])::picker(select) {
+      color: var(--flapa-texto);
+      background: var(--flapa-superficie);
+      border: 1px solid var(--flapa-borda);
+      border-radius: 8px;
+      padding: 4px;
+      max-height: min(320px, 50dvh);
+      box-shadow: var(--sombra-card);
+      opacity: 0;
+      transform: translateX(calc(-1 * var(--page-slide-distance)));
+      filter: blur(var(--page-blur));
+      transition:
+        opacity var(--page-fade-dur) var(--page-fade-ease),
+        transform var(--page-slide-dur) var(--page-slide-ease),
+        filter var(--page-slide-dur) var(--page-slide-ease),
+        display var(--page-slide-dur) allow-discrete,
+        overlay var(--page-slide-dur) allow-discrete;
+    }
+    .shell select:not([multiple]):not([size]):open::picker(select) {
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0);
+    }
+    @starting-style {
+      .shell select:not([multiple]):not([size]):open::picker(select) {
+        opacity: 0;
+        transform: translateX(var(--page-slide-distance));
+        filter: blur(var(--page-blur));
+      }
+    }
+    .shell select:not([multiple]):not([size]) option {
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      white-space: normal;
+    }
+    .shell select:not([multiple]):not([size]) option:is(:hover, :focus-visible, :checked) {
+      background: var(--flapa-superficie-suave);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell select:not([multiple]):not([size]) {
+    transition: none;
+  }
+  @supports selector(select::picker(select)) {
+    .shell select:not([multiple]):not([size])::picker(select),
+    .shell select:not([multiple]):not([size])::picker-icon {
+      transition: none !important;
+    }
+  }
+}

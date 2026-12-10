@@ -1,0 +1,51 @@
+/* Transitions.dev Tabs sliding, com cápsula ativa como a referência enviada. */
+.check-navigation {
+  min-width: 0;
+}
+.shell .check-route-tabs.t-tabs {
+  --tabs-text-active: var(--flapa-info-texto);
+  --tabs-text-muted: var(--flapa-texto-secundario);
+  --tabs-pill-bg: var(--flapa-superficie);
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--check-border);
+  border-radius: 30px;
+  background: var(--check-soft);
+}
+.shell .check-route-tabs .t-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+}
+.shell .check-route-tabs .t-tabs-pill {
+  border-radius: 24px;
+  box-shadow: 0 2px 7px #17304c14;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell .check-route-tabs .t-tab:hover {
+    color: var(--flapa-info-texto);
+  }
+}
+@container checklist (max-width:800px) {
+  .shell .check-route-tabs.t-tabs {
+    flex-wrap: wrap;
+    border-radius: 22px;
+  }
+  .shell .check-route-tabs .t-tab {
+    flex-basis: calc(33.333% - 4px);
+  }
+}
+@container checklist (max-width:440px) {
+  .shell .check-route-tabs .t-tab {
+    flex-basis: calc(50% - 4px);
+    padding-inline: 8px;
+  }
+}

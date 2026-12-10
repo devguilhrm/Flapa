@@ -1,0 +1,92 @@
+/* Receitas Tabs sliding e Card resize de Transitions.dev, adaptadas a linhas responsivas. */
+:root {
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-text-muted: var(--flapa-texto-secundario);
+  --tabs-text-active: #fff;
+  --tabs-bar-bg: #eaf0f6;
+  --tabs-pill-bg: var(--flapa-primaria);
+  --resize-dur: 300ms;
+  --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hover-dur: 250ms;
+  --hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shell .t-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 9px;
+  background: var(--tabs-bar-bg);
+  isolation: isolate;
+}
+.shell .t-tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--tabs-text-muted);
+  background: transparent;
+  font: 600 13px/1.4 var(--fonte-interface);
+  cursor: pointer;
+  transition: color var(--tabs-dur) var(--tabs-ease);
+  overflow-wrap: anywhere;
+}
+.shell .t-tab[data-ativo='true'] {
+  color: var(--tabs-text-active);
+}
+.shell .t-tabs-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  border-radius: 6px;
+  background: var(--tabs-pill-bg);
+  box-shadow: 0 3px 8px #193e6620;
+  pointer-events: none;
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease),
+    height var(--tabs-dur) var(--tabs-ease);
+}
+.t-resize {
+  min-width: 0;
+  overflow: clip;
+  transition:
+    height var(--resize-dur) var(--resize-ease),
+    width var(--resize-dur) var(--resize-ease);
+}
+.t-resize-content {
+  display: flow-root;
+  min-width: 0;
+}
+html[data-tema='escuro'] .shell {
+  --tabs-bar-bg: #203246;
+  --tabs-text-muted: #b9cce0;
+}
+@media (max-width: 600px) {
+  .shell .t-tab {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-resize,
+  .shell .t-tabs-pill,
+  .shell .t-tab {
+    transition: none !important;
+  }
+}
