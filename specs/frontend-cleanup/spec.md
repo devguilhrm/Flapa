@@ -1,0 +1,12 @@
+# Frontend na branch feature-003
+
+O frontend do Saga deve ser incorporado ao repositório FLAPA após correção de imports, limpeza de tipos, formatação e melhoria das responsabilidades. A execução npm permanece independente do Maven. O Git é o da raiz do FLAPA.
+
+## Aceites
+
+- Equipamento e checklist conservam seus comportamentos cobertos pela suíte existente.
+- Ordens mostram registros, busca por código/equipamento/responsável e filtro de situação, junto às abas e filtros de ocorrências de Jônathas.
+- Abrir últimas ocorrências e tratar uma NC continua funcionando pela aba correspondente.
+- Cálculos da visão geral permanecem determinísticos nos exemplos existentes e não acessam navegador no núcleo.
+- Tipagem, formatação, verificação de domínio/aplicação, testes e build passam antes dos commits.
+- A documentação distingue princípios, mudanças e acoplamentos legados ainda existentes. Login demonstrativo e build não representam homologação com o backend.
