@@ -295,10 +295,49 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [docs/api-guide.md](../docs/api-guide.md) | Contrato HTTP |
 | [docs/architecture-master-guide.md](../docs/architecture-master-guide.md) | Prompt mestre — arquitetura funcional do FLAPA com TDD |
 | [docs/architecture.md](../docs/architecture.md) | Arquitetura |
+| [docs/business-rules-questionnaire.md](../docs/business-rules-questionnaire.md) | Questionário de regras de negócio — Saga-senai / FLAPA |
 | [docs/commit-guide.md](../docs/commit-guide.md) | Convenções de commit |
 | [docs/context-map.md](../docs/context-map.md) | Contextos, contratos e propriedade de dados |
 | [docs/database/applied-model.dbml](../docs/database/applied-model.dbml) | Modelo aplicado/exportado |
 | [docs/database/applied-model.mmd](../docs/database/applied-model.mmd) | Modelo aplicado/exportado |
+| [docs/database/entities/answer-evidence.md](../docs/database/entities/answer-evidence.md) | evidencia_resposta — Arquivo de execução |
+| [docs/database/entities/checklist-group.md](../docs/database/entities/checklist-group.md) | grupo_checklist — Parte da versão |
+| [docs/database/entities/checklist-item.md](../docs/database/entities/checklist-item.md) | item_checklist — Pergunta e regras de resposta |
+| [docs/database/entities/checklist-model.md](../docs/database/entities/checklist-model.md) | modelo_checklist — Identidade do formulário |
+| [docs/database/entities/checklist-version.md](../docs/database/entities/checklist-version.md) | versao_checklist — Conteúdo versionado |
+| [docs/database/entities/component.md](../docs/database/entities/component.md) | componente — Referência da classificação |
+| [docs/database/entities/correction-review.md](../docs/database/entities/correction-review.md) | validacao_correcao — Decisão independente |
+| [docs/database/entities/corrective-action.md](../docs/database/entities/corrective-action.md) | acao_corretiva — Intervenção submetida |
+| [docs/database/entities/defect-type.md](../docs/database/entities/defect-type.md) | tipo_defeito — Referência do defeito |
+| [docs/database/entities/device.md](../docs/database/entities/device.md) | dispositivo — Propriedade do cliente offline |
+| [docs/database/entities/equipment-allocation.md](../docs/database/entities/equipment-allocation.md) | lotacao_equipamento — Histórico temporal de vínculo |
+| [docs/database/entities/equipment-category.md](../docs/database/entities/equipment-category.md) | categoria_equipamento — Classificação de compatibilidade |
+| [docs/database/entities/equipment-history.md](../docs/database/entities/equipment-history.md) | historico_equipamento — Registro auditável |
+| [docs/database/entities/equipment-model.md](../docs/database/entities/equipment-model.md) | modelo_equipamento — Referência de modelo físico |
+| [docs/database/entities/equipment.md](../docs/database/entities/equipment.md) | equipamento — Entidade com comportamento |
+| [docs/database/entities/inbox-event.md](../docs/database/entities/inbox-event.md) | evento_processado — Deduplicação de consumo |
+| [docs/database/entities/manifest-confirmation.md](../docs/database/entities/manifest-confirmation.md) | confirmacao_manifesto — Concordância autenticada |
+| [docs/database/entities/manufacturer.md](../docs/database/entities/manufacturer.md) | fabricante — Referência de frota |
+| [docs/database/entities/nonconformity-history.md](../docs/database/entities/nonconformity-history.md) | historico_nao_conformidade — Trilha de tratamento |
+| [docs/database/entities/nonconformity-revision-link.md](../docs/database/entities/nonconformity-revision-link.md) | nao_conformidade_revisao — Vínculo histórico |
+| [docs/database/entities/nonconformity.md](../docs/database/entities/nonconformity.md) | nao_conformidade — Agregado de tratamento |
+| [docs/database/entities/notification.md](../docs/database/entities/notification.md) | notificacao — Entrega interna por destinatário |
+| [docs/database/entities/outbox-event.md](../docs/database/entities/outbox-event.md) | evento_saida — Transporte durável |
+| [docs/database/entities/radar-sample-cause.md](../docs/database/entities/radar-sample-cause.md) | causa_amostra_radar — Detalhamento do Pareto |
+| [docs/database/entities/radar-sample.md](../docs/database/entities/radar-sample.md) | amostra_radar — Fato mensal declarado |
+| [docs/database/entities/README.md](../docs/database/entities/README.md) | Entidades do banco — da tabela ao código |
+| [docs/database/entities/service-order-answer.md](../docs/database/entities/service-order-answer.md) | resposta_ordem_servico — Filho da revisão |
+| [docs/database/entities/service-order-audit.md](../docs/database/entities/service-order-audit.md) | auditoria — Trilha da ordem |
+| [docs/database/entities/service-order-report.md](../docs/database/entities/service-order-report.md) | relatorio_ordem_servico — Documento preservado |
+| [docs/database/entities/service-order-revision.md](../docs/database/entities/service-order-revision.md) | revisao_ordem_servico — Agregado de conteúdo |
+| [docs/database/entities/service-order-schedule.md](../docs/database/entities/service-order-schedule.md) | agendamento_ordem_servico — Reserva por identidade |
+| [docs/database/entities/service-order.md](../docs/database/entities/service-order.md) | ordem_servico — Agregado de execução |
+| [docs/database/entities/source-map.md](../docs/database/entities/source-map.md) | Mapa de arquivos Java por entidade |
+| [docs/database/entities/sync-operation.md](../docs/database/entities/sync-operation.md) | operacao_sincronizacao — Recibo e identidade duráveis |
+| [docs/database/entities/treatment-cycle.md](../docs/database/entities/treatment-cycle.md) | ciclo_tratamento — Tentativa de correção |
+| [docs/database/entities/user-work-front.md](../docs/database/entities/user-work-front.md) | usuario_frente — Associação de autorização |
+| [docs/database/entities/user.md](../docs/database/entities/user.md) | usuario — Identidade local |
+| [docs/database/entities/work-front.md](../docs/database/entities/work-front.md) | frente_trabalho — Escopo organizacional |
 | [docs/database/target-model.dbml](../docs/database/target-model.dbml) | Modelo alvo expandido |
 | [docs/database/target-model.mmd](../docs/database/target-model.mmd) | Modelo alvo expandido |
 | [docs/database-guide.md](../docs/database-guide.md) | Banco, 3FN e migração |
@@ -313,7 +352,12 @@ A inicialização reside em [ManagementApplication](../src/main/java/com/asagite
 | [docs/learning/01-java-and-spring.md](../docs/learning/01-java-and-spring.md) | 01 — Java e Spring na prática do FLAPA |
 | [docs/learning/02-domain-and-architecture.md](../docs/learning/02-domain-and-architecture.md) | 02 — Entendendo domínio, DDD e arquitetura |
 | [docs/learning/03-codebase-map.md](../docs/learning/03-codebase-map.md) | 03 — Mapa da codebase e caminho de execução |
+| [docs/learning/04-reading-checklist-files.md](../docs/learning/04-reading-checklist-files.md) | 04 — Checklist: explicar o código arquivo por arquivo |
+| [docs/learning/05-reading-radar-files.md](../docs/learning/05-reading-radar-files.md) | 05 — Radar: explicar tipos, serviço, SQL e fórmulas |
 | [docs/learning/README.md](../docs/learning/README.md) | Aprendendo o FLAPA |
+| [docs/mvp-consolidation/business-rules-presentation.md](../docs/mvp-consolidation/business-rules-presentation.md) | Saga-senai — apresentação das regras de negócio |
+| [docs/mvp-consolidation/database-infrastructure-deployment.md](../docs/mvp-consolidation/database-infrastructure-deployment.md) | Saga-senai — especificação técnica de banco, infraestrutura e deploy |
+| [docs/mvp-consolidation/product-scope-adaptations.md](../docs/mvp-consolidation/product-scope-adaptations.md) | Saga-senai — novo escopo funcional e adaptações |
 | [docs/offline-guide.md](../docs/offline-guide.md) | APK e sincronização offline |
 | [docs/operations.md](../docs/operations.md) | Execução, testes e operação |
 | [docs/swagger-guide.md](../docs/swagger-guide.md) | Swagger e OpenAPI |
