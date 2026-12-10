@@ -50,7 +50,12 @@ Veja o [guia Swagger](docs/swagger-guide.md) para configuração e testes.
 
 ## Guias
 
+- [Novo escopo funcional e adaptações a partir das respostas de negócio](docs/mvp-consolidation/product-scope-adaptations.md)
+- [Regras de negócio em formato de apresentação](docs/mvp-consolidation/business-rules-presentation.md)
+- [Especificação técnica de banco, infraestrutura e deploy](docs/mvp-consolidation/database-infrastructure-deployment.md)
+- [Questionário de regras de negócio para consolidar o MVP](docs/business-rules-questionnaire.md)
 - [Guia mestre para estudar e apresentar o backend do Saga-senai](docs/guia-mestre-apresentacao-backend.md)
+- [Entidades do banco: campos, relações e código arquivo por arquivo](docs/database/entities/README.md)
 - [Trilha para iniciantes: Java/Spring, DDD e mapa da codebase](docs/learning/README.md)
 - [Estado atual e pendências](PROJECT-STATUS.md)
 - [Convenções de commit](docs/commit-guide.md)
