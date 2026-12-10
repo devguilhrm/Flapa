@@ -234,3 +234,119 @@ Teste no nível que pode demonstrar a promessa: domínio puro para transição, 
 5. Proponha uma regra pequena de equipamento e diga onde ficariam teste puro, autorização e persistência. Não crie uma camada extra sem justificar o consumidor.
 
 Continue no [guia 03 — mapa da codebase](03-codebase-map.md) para localizar os arquivos de cada fase do sistema.
+
+## 17. Como sair do diagrama e chegar ao código
+
+O diagrama mostra que equipamento possui lotações, mas não diz que o frontend deve enviar uma lista livre de lotações em toda atualização. A operação pública é uma intenção: transferir. O fluxo calcula como encerrar/abrir intervalos e preserva as linhas anteriores.
+
+Abra a [coleção das 36 entidades aplicadas](../database/entities/README.md). Cada página liga colunas, relações, arquivos, regras, migrations e testes. Use a tabela para localizar o fato e o caso de uso para compreender por que ele muda.
+
+| Pergunta | Exemplo | Arquivo a procurar |
+|---|---|---|
+| Qual estado mudou? | Equipamento foi baixado | Equipment |
+| Quem podia executar? | Usuário com acesso à frente | EquipmentService e AccessPolicy |
+| Como foi salvo? | UPDATE do equipamento + histórico | JdbcEquipmentRepository |
+| O que impede disputa inválida? | Versão e lock do equipamento | Domínio, serviço e adaptador |
+| O banco recusa atalho? | Frota duplicada e lotação sobreposta | V7/V11 |
+| Como demonstrar? | Duas edições não sobrescrevem | Teste de concorrência em ServiceOrderApiIT |
+
+Nenhuma célula resolve todas as outras perguntas. Essa é a razão prática para segregar responsabilidades.
+
+## 18. Um objeto pode aparecer em formas diferentes
+
+Siga um equipamento por quatro representações:
+
+1. `EquipmentController.Edit`: dados da intenção, como versão-base, modelo e frota proposta.
+2. `Equipment`: estado e comportamento que permitem ou recusam a mudança.
+3. Linha em `equipamento` mais a lotação aberta: forma persistida para reconstruir esse estado.
+4. `EquipmentAccess.Snapshot`: contexto escalar para outro módulo usar sem editar o agregado.
+
+Esses tipos não são duplicações inúteis apenas porque compartilham UUIDs. Têm consumidores e responsabilidades diferentes. Por outro lado, copiar todas as colunas para uma classe intermediária sem nova função seria uma abstração a justificar.
+
+O mesmo vale para checklist: `ChecklistPublication.ChecklistItem` é entrada da publicação; `ChecklistVersion.Item` participa da validação; a linha em `item_checklist` preserva o formulário; um Item de resposta HTTP entrega as perguntas à tela. O código pode converter essas representações sem permitir que uma delas atravesse todas as fronteiras.
+
+## 19. Por que algumas tabelas não viram entidades de domínio
+
+| Tabela/conjunto | Por que existe | Como o código a trata |
+|---|---|---|
+| fabricante | Referência de modelo físico | Comando simples + FK/unicidade |
+| usuario_frente | Associação de autorização | Consulta e concessão, chave composta |
+| grupo_checklist | Parte do formulário versionado | Conteúdo subordinado à publicação |
+| evidencia_resposta | Bytes e vínculo de execução | Caso de uso de evidência coordenado com revisão |
+| historico_equipamento | Trilha preservada | Escrita junto da transição da máquina |
+| evento_processado | Deduplicação de consumidor | Inserção transacional na inbox |
+| causa_amostra_radar | Distribuição das falhas declaradas | Filho da amostra e entrada do Pareto |
+
+“Não tem uma classe com o mesmo nome da tabela” não é, sozinho, defeito de modelagem. Procure a regra e seu consumidor. “Tem um record com ID” também não prova que existe um agregado.
+
+## 20. Ler uma interface sem atribuir comportamento imaginário
+
+Em `RadarStore`, a aplicação declara que precisa de `find`, `insert` e `list`. Isso não especifica JDBC, nome de coluna ou isolamento transacional. `JdbcRadarStore` concretiza essas escolhas.
+
+Em `AccessAdministration`, os métodos descrevem criar usuário, criar frente e conceder vínculo. A interface não emite JWT, não garante por si só usuário ativo em qualquer fluxo e não implementa uma revogação que não existe no contrato.
+
+Em `AccessDirectory`, o retorno interno pode ser mapa; `AccessQueryController` converte em DTO HTTP tipado. Uma leitura correta precisa atravessar a borda antes de concluir que o OpenAPI só oferece um objeto genérico.
+
+Para cada método da interface, pergunte quem chama, quem implementa, quais exceções podem aparecer e quem estabelece a transação. Use a IDE em “Find Usages” e “Go to Implementation”.
+
+## 21. Ler um serviço em cinco passagens
+
+Ao estudar `RadarService.record`:
+
+1. **Dependências:** store, access, fleet, tx e clock são colaboradores injetados. Nenhum deles é criado com conexão SQL dentro do método.
+2. **Contexto:** ator autenticado e equipamento precisam ser encontrados e autorizados.
+3. **Replay:** uma amostra já existente deve ter o mesmo conteúdo; frente histórica continua sendo verificada.
+4. **Mudança:** nova amostra captura contexto e é inserida pelo proprietário.
+5. **Falha:** exceção antes do commit não deve deixar apenas parte da amostra/causas persistida.
+
+Ao estudar `RadarService.calculate`, a intenção é outra: autorizar, delimitar janela, consultar fatos, agrupar e calcular. Não há comando para aprovar NC escondido dentro do cálculo de Pareto.
+
+O [guia 05](05-reading-radar-files.md) acompanha as estruturas usadas nessas operações.
+
+## 22. Fluxo de execução versus dependência no código
+
+```text
+Execução:
+serviço -> objeto que implementa a porta -> PostgreSQL
+
+Dependências de código:
+serviço -> interface da porta
+adaptador JDBC -> interface da porta
+configuração -> serviço e implementações concretas
+```
+
+A chamada chega ao banco, mas a aplicação não precisa importar a implementação. Essa distinção é mais útil que memorizar um desenho de círculos.
+
+O domínio também pode ser usado em testes sem Spring. Isso não significa que toda regra possa ser comprovada sem PostgreSQL. Um índice parcial ou uma constraint diferida depende do motor real.
+
+## 23. Quatro identidades que não devem ser confundidas
+
+| Identidade | O que mantém estável | Exemplo de erro |
+|---|---|---|
+| ordem | Trabalho sobre o equipamento | Criar outra ordem só porque houve retificação |
+| revisão | Conteúdo executado específico | Editar uma revisão selada para corrigir o PDF |
+| NC | Problema tratado ao longo das tentativas | Duplicar NC ao vincular nova revisão |
+| ciclo | Tentativa de correção | Aprovar tentativa antiga usando só a versão atual da NC |
+
+Também há versão de estado, número sequencial, versão de esquema do evento e versão da fórmula. O fato de todos serem números/strings não os torna intercambiáveis.
+
+## 24. Onde a arquitetura reconhece compromissos
+
+O banco é único: alguns JOINs atravessam tabelas de módulos distintos. O projeto documenta essas leituras em vez de fingir isolamento de microserviços. A regra de propriedade de escrita continua valendo.
+
+Os bytes ficam em PostgreSQL: isso facilita atomicidade de evidência e documento, mas afeta volume e backup. O radar usa totais mensais declarados: a origem é consultável, mas o código não prova que as horas ocorreram fisicamente. O modelo não substitui conferência operacional.
+
+Há mapas internos e mapeamentos manuais: é o custo da escolha de JDBC/projeções. A borda HTTP tipada e os testes de contrato reduzem o risco de expor uma estrutura acidental como API.
+
+Essas escolhas são discutíveis e evolutivas. Para propor mudança, identifique o problema observável, consumidores afetados e evidência necessária; não reescreva toda a arquitetura por preferência estética.
+
+## 25. Exercícios com arquivos e tabelas
+
+1. Em [usuario_frente](../database/entities/user-work-front.md), mostre por que o vínculo tem chave composta e não uma classe `UserFrontAggregate`.
+2. Em [versao_checklist](../database/entities/checklist-version.md), siga a diferença entre publicar e consultar. Qual consumidor interno ainda precisa de regras de versão arquivada?
+3. Em [nao_conformidade_revisao](../database/entities/nonconformity-revision-link.md), explique por que a resposta de origem não é trocada por uma retificação.
+4. Em [evento_saida](../database/entities/outbox-event.md), encontre quem cria conteúdo e quem apenas marca tentativa/publicação.
+5. Em [amostra_radar](../database/entities/radar-sample.md), explique por que uma segunda linha do mesmo mês não é uma correção aceitável.
+6. No [mapa Java](../database/entities/source-map.md), escolha uma porta e mostre sua implementação e um consumidor real.
+
+Para aprofundar os arquivos abertos na IDE, siga [04 — checklist](04-reading-checklist-files.md) e [05 — radar](05-reading-radar-files.md). Esta ampliação não altera produção nem representa execução nova da suíte.
