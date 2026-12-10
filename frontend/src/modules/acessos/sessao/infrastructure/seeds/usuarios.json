@@ -1,0 +1,16 @@
+[
+  {
+    "id": "admin-demo",
+    "nome": "Administrador FLAPA",
+    "email": "admin@flapa.local",
+    "senha": "Admin@FLAPA2026!",
+    "perfil": "administrador"
+  },
+  {
+    "id": "tecnico-demo",
+    "nome": "Técnico FLAPA",
+    "email": "tecnico@flapa.local",
+    "senha": "Tecnico@FLAPA2026!",
+    "perfil": "tecnico"
+  }
+]

@@ -1,0 +1,95 @@
+.equip-resumos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.equip-resumo {
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 142px;
+  padding: 16px 24px;
+  border: 1px solid #ffffff20;
+  border-radius: var(--equip-raio-card);
+  color: #fff;
+  background: var(--equip-azul);
+  box-shadow: var(--equip-sombra);
+}
+.equip-resumo[data-tom='petroleo'] {
+  background: var(--equip-petroleo);
+}
+.equip-resumo[data-tom='neutro'] {
+  background: var(--equip-neutro);
+}
+.equip-resumo > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.equip-resumo small {
+  font-size: 13px;
+  font-weight: 600;
+}
+.equip-resumo svg {
+  opacity: 0.8;
+}
+.equip-resumo > strong {
+  color: inherit;
+  font-size: clamp(32px, 3vw, 42px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.equip-resumo > span {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.equip-numero-acessivel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .equip-resumo {
+    animation: equip-resumo-entrar var(--resize-dur) var(--resize-ease) both;
+  }
+  .equip-resumo:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .equip-resumo:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .equip-consulta {
+    animation: equip-resumo-entrar var(--resize-dur) var(--resize-ease) 140ms both;
+  }
+}
+@keyframes equip-resumo-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .equip-resumo {
+    transition:
+      translate var(--hover-dur) var(--hover-ease),
+      scale var(--hover-dur) var(--hover-ease),
+      box-shadow var(--hover-dur) var(--hover-ease);
+  }
+  .equip-resumo:hover {
+    translate: 0 -3px;
+    scale: 1.012;
+    box-shadow: var(--sombra-card-hover, var(--equip-sombra));
+  }
+}

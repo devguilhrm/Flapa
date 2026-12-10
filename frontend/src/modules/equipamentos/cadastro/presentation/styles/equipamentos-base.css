@@ -1,0 +1,213 @@
+.shell .pagina-equipamentos {
+  --equip-azul: #2d6193;
+  --equip-petroleo: #126c76;
+  --equip-neutro: #293b51;
+  --equip-raio-painel: 20px;
+  --equip-raio-card: 16px;
+  --equip-raio-controle: 12px;
+  --equip-sombra: 0 8px 28px -16px #17304c26, 0 2px 5px #17304c08;
+  display: grid;
+  gap: clamp(20px, 2.2vw, 30px);
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--flapa-texto);
+  font-family: var(--fonte-interface);
+}
+.pagina-equipamentos *,
+.pagina-equipamentos *::before,
+.pagina-equipamentos *::after {
+  box-sizing: border-box;
+}
+/* Superfícies compartilhadas com a Home e contraste de leitura do Radar. */
+html[data-tema='escuro'] .shell .pagina-equipamentos {
+  --flapa-superficie-suave: #1b2b3a;
+  --flapa-texto: #edf4fb;
+  --flapa-texto-secundario: #b4c6d8;
+  --flapa-texto-suave: #b4c6d8;
+  --flapa-foco: #9bc9ed;
+}
+.equip-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.equip-cabecalho > div {
+  min-width: 0;
+}
+.pagina-equipamentos .equip-sobretitulo {
+  margin: 0 0 7px;
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.equip-cabecalho h1 {
+  margin: 0;
+  color: var(--flapa-texto-forte);
+  font-size: clamp(28px, 2.8vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.pagina-equipamentos .equip-descricao {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.pagina-equipamentos .equip-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 46px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--equip-raio-controle);
+  font: 600 13px/1.4 var(--fonte-interface);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--hover-dur) var(--hover-ease),
+    border-color var(--hover-dur) var(--hover-ease),
+    box-shadow var(--hover-dur) var(--hover-ease),
+    transform var(--hover-dur) var(--hover-ease);
+}
+.pagina-equipamentos .equip-botao-primario {
+  color: #fff;
+  background: var(--equip-azul);
+  box-shadow: 0 5px 14px -7px #2d619380;
+}
+.equip-cabecalho > .equip-botao {
+  flex: none;
+}
+.pagina-equipamentos .equip-botao-secundario {
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  border-color: var(--flapa-borda);
+}
+.pagina-equipamentos .equip-botao-icone {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--flapa-borda);
+  border-radius: var(--equip-raio-controle);
+  color: var(--flapa-texto-secundario);
+  background: var(--flapa-superficie);
+  font: 400 24px/1 var(--fonte-interface);
+  cursor: pointer;
+  transition: background-color var(--hover-dur) var(--hover-ease);
+}
+.pagina-equipamentos :is(button, input, select, h2[tabindex]):focus-visible {
+  outline: 3px solid var(--flapa-foco);
+  outline-offset: 3px;
+}
+.pagina-equipamentos .equip-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--flapa-texto);
+  background: transparent;
+  font: 600 12px var(--fonte-interface);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.equip-feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--flapa-sucesso-borda);
+  border-radius: var(--equip-raio-card);
+  color: var(--flapa-sucesso-texto);
+  background: var(--flapa-sucesso-fundo);
+}
+.equip-feedback-icone {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+}
+.equip-feedback p {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+}
+.equip-feedback p > span {
+  font-size: 12px;
+}
+.equip-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -10px 2px 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.equip-nota svg {
+  flex: none;
+  margin-top: 2px;
+}
+.equip-vazio {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(24px, 5vw, 56px) 20px;
+  text-align: center;
+}
+.equip-vazio-icone {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 20px;
+  color: var(--flapa-texto-secundario);
+  background: var(--flapa-superficie-suave);
+}
+.equip-vazio :is(h2, h3) {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.equip-vazio p {
+  max-width: 40ch;
+  margin: 0 0 8px;
+  color: var(--flapa-texto-secundario);
+  font-size: 14px;
+  line-height: 1.6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pagina-equipamentos .equip-botao-primario:hover {
+    background: #254f77;
+  }
+  .pagina-equipamentos :is(.equip-botao-secundario, .equip-botao-icone):hover {
+    background: var(--flapa-superficie-suave);
+    border-color: var(--flapa-texto-secundario);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pagina-equipamentos .equip-botao:hover {
+    transform: translateY(-2px);
+  }
+  .pagina-equipamentos .equip-botao:active {
+    transform: scale(0.985);
+  }
+}

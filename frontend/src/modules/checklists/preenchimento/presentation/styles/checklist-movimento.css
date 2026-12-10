@@ -1,0 +1,184 @@
+/* Transitions.dev: Card resize, seleção com check e feedback de pressão. */
+.check-work {
+  --check-box: 150ms;
+  --check-draw: 350ms;
+  --check-uncheck: 150ms;
+  --check-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-relief: inset 0 1px #ffffff55, 0 3px 0 #17304c18, 0 5px 10px #17304c12;
+}
+.check-answers label {
+  transition:
+    background-color var(--check-box) var(--check-ease),
+    border-color var(--check-box) var(--check-ease),
+    box-shadow var(--check-box) var(--check-ease);
+}
+.check-work :is(.check-save, .check-sequence button, .check-text-button, .check-identity select),
+.check-answers label {
+  box-shadow: var(--check-relief);
+  transition:
+    transform var(--hover-dur) var(--hover-ease),
+    box-shadow var(--hover-dur) var(--hover-ease),
+    background-color var(--hover-dur) var(--hover-ease),
+    border-color var(--hover-dur) var(--hover-ease);
+}
+.check-work .check-save {
+  box-shadow:
+    inset 0 1px #ffffff45,
+    0 3px 0 #17304c60,
+    0 6px 12px #17304c25;
+}
+.check-answers label[data-selecionada='true'] {
+  box-shadow:
+    inset 0 0 0 1px var(--answer-color),
+    inset 0 2px 4px #17304c12;
+}
+.check-work button:disabled {
+  box-shadow: none;
+}
+.check-answer-mark {
+  transition:
+    background-color var(--check-box) var(--check-ease),
+    border-color var(--check-box) var(--check-ease);
+}
+/* pathLength=1 normaliza o comprimento do traço, sem medição no DOM. */
+.check-answer-mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--check-uncheck) var(--check-ease);
+}
+.check-answers [data-selecionada='true'] path {
+  stroke-dashoffset: 0;
+  transition-duration: var(--check-draw);
+}
+/* Entradas curtas reaproveitam o ritmo das receitas Transitions.dev. */
+.check-heading,
+.check-context {
+  animation: check-surface-enter var(--tabs-dur) var(--tabs-ease) backwards;
+}
+.check-value-swap {
+  animation: check-value-enter var(--check-box) var(--check-ease);
+}
+@keyframes check-surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes check-value-enter {
+  from {
+    opacity: 0.4;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.check-work .check-text-button {
+  display: inline-flex;
+  padding: 8px 10px;
+  margin-top: 10px;
+  border: 1px solid var(--check-border);
+  border-radius: 8px;
+  background: var(--flapa-superficie);
+}
+.check-identity select {
+  box-shadow: var(--check-relief);
+  transition:
+    box-shadow var(--hover-dur) var(--hover-ease),
+    transform var(--hover-dur) var(--hover-ease);
+}
+.check-evidence input::file-selector-button {
+  min-height: 44px;
+  margin-right: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--check-border);
+  border-radius: 8px;
+  background: var(--flapa-superficie);
+  color: var(--flapa-texto);
+  box-shadow: var(--check-relief);
+  cursor: pointer;
+  transition:
+    box-shadow var(--hover-dur) var(--hover-ease),
+    transform var(--hover-dur) var(--hover-ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .check-evidence input:not(:disabled)::file-selector-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px #17304c25;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .check-evidence input:not(:disabled)::file-selector-button:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 4px #17304c25;
+  }
+}
+/* Troca de grupo: Page side-by-side, deslocamento curto de 8 px e opacidade. */
+.check-response-entry {
+  animation: check-response-enter var(--tabs-dur) var(--tabs-ease) both;
+}
+@keyframes check-response-enter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .check-answers label:has(input:not(:disabled)):hover {
+    border-color: var(--answer-color);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .check-work
+    :is(.check-save, .check-sequence button, .check-text-button, .check-identity select):hover:not(
+      :disabled
+    ),
+  .check-answers label:has(input:not(:disabled)):hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px #ffffff55,
+      0 5px 0 #17304c15,
+      0 9px 16px #17304c20;
+  }
+  .check-work .check-filter:hover {
+    color: var(--flapa-texto);
+    background: var(--check-soft);
+  }
+}
+/* :active funciona tanto no clique do mouse quanto na pressão por toque. */
+@media (prefers-reduced-motion: no-preference) {
+  .check-work
+    :is(.check-save, .check-sequence button, .check-text-button, .check-identity select):active:not(
+      :disabled
+    ),
+  .check-answers label:has(input:not(:disabled)):active {
+    transform: translateY(2px) scale(0.99);
+    box-shadow:
+      inset 0 2px 5px #17304c20,
+      0 1px 2px #17304c10;
+    transition-duration: var(--check-box);
+  }
+  .check-work .check-filter:active {
+    transform: translateY(1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-work *,
+  .check-work *::before,
+  .check-work *::after,
+  .check-work input::file-selector-button {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* O roteiro orienta a navegação sem competir com o formulário. */

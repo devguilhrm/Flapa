@@ -1,0 +1,157 @@
+/* Transitions.dev: Skeleton loader and reveal. O conteúdo real define a altura após carregar. */
+.esqueleto-cards,
+.t-skel,
+.rota-revelada,
+.t-skel-dados-revelados {
+  --pulse-dur: 1000ms;
+  --pulse-min: 0.5;
+  --reveal-dur: 400ms;
+  --reveal-blur: 2px;
+  --reveal-ease: ease-in-out;
+}
+.t-skel {
+  position: relative;
+  min-width: 0;
+}
+.t-skel-skeleton,
+.t-skel-content {
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+}
+.t-skel:not(.is-revealed) > .t-skel-content {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+}
+.t-skel.is-revealed > .t-skel-skeleton {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+  pointer-events: none;
+  overflow: hidden;
+}
+.t-skel.is-revealed > .t-skel-content {
+  opacity: 1;
+  filter: none;
+}
+.rota-revelada {
+  display: contents;
+}
+:is(.rota-revelada > *, .t-skel-dados-revelados) {
+  animation: t-skel-revelar var(--reveal-dur) var(--reveal-ease);
+}
+@keyframes t-skel-revelar {
+  from {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+.esqueleto-cards {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+.esqueleto-cabecalho {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 20px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 8px;
+  background: var(--flapa-superficie);
+}
+.esqueleto-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.esqueleto-card {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-height: 122px;
+  padding: 20px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 8px;
+  background: var(--flapa-superficie);
+}
+.esqueleto-cards span {
+  display: block;
+  width: 75%;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--flapa-superficie-suave);
+}
+.esqueleto-cabecalho span:first-child {
+  width: min(42%, 240px);
+  height: 23px;
+}
+.esqueleto-cabecalho span:last-child {
+  width: min(74%, 380px);
+}
+.esqueleto-card span:first-child {
+  width: 35%;
+  height: 18px;
+}
+.esqueleto-card span:last-child {
+  width: 56%;
+}
+.esqueleto-cards[data-formato='lista'] .esqueleto-grade {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.esqueleto-cards[data-formato='lista'] .esqueleto-card {
+  min-height: 80px;
+}
+.esqueleto-cards[data-formato='agenda'] .esqueleto-grade {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 16px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 8px;
+  background: var(--flapa-superficie);
+}
+.esqueleto-cards[data-formato='agenda'] .esqueleto-card {
+  min-height: 180px;
+}
+.t-skel-skeleton.is-pulsing span {
+  animation: t-skel-pulse var(--pulse-dur) var(--reveal-ease) infinite;
+}
+.t-skel.is-revealed > .t-skel-skeleton span {
+  animation: none;
+}
+@keyframes t-skel-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+@media (max-width: 640px) {
+  .esqueleto-grade,
+  .esqueleto-cards[data-formato='agenda'] .esqueleto-grade {
+    grid-template-columns: 1fr;
+  }
+  .esqueleto-cards[data-formato='agenda'] .esqueleto-card {
+    min-height: 86px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-skel-skeleton,
+  .t-skel-content {
+    transition: none;
+  }
+  .t-skel-skeleton.is-pulsing span,
+  .rota-revelada > *,
+  .t-skel-dados-revelados {
+    animation: none;
+  }
+}

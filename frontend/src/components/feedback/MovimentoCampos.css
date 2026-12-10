@@ -1,0 +1,68 @@
+/* Transitions.dev: Page side-by-side e Error state shake nos controles reais. */
+:root {
+  --page-slide-dur: 250ms;
+  --page-fade-dur: 250ms;
+  --page-slide-distance: 8px;
+  --page-blur: 3px;
+  --page-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-fade-ease: var(--page-slide-ease);
+  --shake-distance: 6px;
+  --shake-overshoot: 4px;
+  --shake-dur-a: 80ms;
+  --shake-dur-b: 60ms;
+  --shake-ease: var(--page-slide-ease);
+}
+
+.t-page-select {
+  animation: t-page-select-entrar var(--page-slide-dur) var(--page-slide-ease);
+}
+@keyframes t-page-select-entrar {
+  from {
+    translate: var(--page-slide-distance) 0;
+    opacity: 0.55;
+    filter: blur(var(--page-blur));
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+:is(input, select, textarea).t-input.is-error {
+  border-color: var(--flapa-erro-texto) !important;
+}
+.t-input.is-shaking,
+.t-erro-formulario,
+:is(input, select, textarea)[aria-invalid='true'] {
+  animation: t-input-shake calc(var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2) linear;
+}
+@keyframes t-input-shake {
+  0% {
+    translate: 0 0;
+    animation-timing-function: var(--shake-ease);
+  }
+  28.57% {
+    translate: var(--shake-distance) 0;
+    animation-timing-function: var(--shake-ease);
+  }
+  57.14% {
+    translate: calc(-1 * var(--shake-distance)) 0;
+    animation-timing-function: var(--shake-ease);
+  }
+  78.57% {
+    translate: var(--shake-overshoot) 0;
+    animation-timing-function: var(--shake-ease);
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-page-select,
+  .t-input.is-shaking,
+  .t-erro-formulario,
+  :is(input, select, textarea)[aria-invalid='true'] {
+    animation: none !important;
+  }
+}

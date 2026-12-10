@@ -1,0 +1,102 @@
+:root {
+  color-scheme: light;
+  --menu-fundo: #fff;
+  --menu-marca: #17304c;
+  --menu-texto: #435c73;
+  --menu-texto-secundario: #60758a;
+  --menu-borda: #dfe7ef;
+  --menu-linha: #c9d8e6;
+  --menu-ativo-fundo: #eaf2fb;
+  --menu-ativo-texto: #245b89;
+  --menu-hover: #f0f5fa;
+}
+html[data-tema='claro'] {
+  color-scheme: light;
+  --flapa-fundo: #f7f9fc;
+  --flapa-superficie: #fff;
+  --flapa-superficie-suave: #f5f8fc;
+}
+html[data-tema='escuro'] {
+  color-scheme: dark;
+  --menu-fundo: #14283e;
+  --menu-marca: #fff;
+  --menu-texto: #c4d5e6;
+  --menu-texto-secundario: #aec0d3;
+  --menu-borda: #38516b;
+  --menu-linha: #3d5871;
+  --menu-ativo-fundo: #294c6a;
+  --menu-ativo-texto: #d6ebff;
+  --menu-hover: #233f58;
+}
+.alternador-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 8px;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  font: 600 12px var(--fonte-interface);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.alternador-tema:hover {
+  border-color: var(--flapa-primaria);
+  background: var(--flapa-superficie-suave);
+}
+.alternador-tema:focus-visible {
+  outline: 3px solid var(--flapa-foco);
+  outline-offset: 3px;
+}
+.shell .top-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell .top-actions {
+  flex-shrink: 0;
+}
+.shell .menu-compacto a:hover {
+  background: var(--menu-hover);
+  color: var(--menu-ativo-texto);
+}
+html[data-tema='claro'] .shell .sidebar {
+  box-shadow: 1px 0 14px #193e6606;
+}
+html[data-tema='claro'] .shell .topbar {
+  background: #fff;
+  border-color: var(--flapa-borda);
+}
+html[data-tema='claro'] .shell .top-title > span {
+  color: var(--flapa-texto-secundario);
+}
+html[data-tema='claro'] .shell :is(.footer, .profile-name small) {
+  color: var(--flapa-texto-secundario);
+}
+html[data-tema='claro'] .shell .content {
+  background: var(--flapa-fundo);
+}
+@media (max-width: 650px) {
+  .alternador-tema {
+    width: 44px;
+    padding: 10px;
+  }
+  .alternador-tema > span {
+    display: none;
+  }
+  .shell .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--menu-borda);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alternador-tema {
+    transition: none;
+  }
+}

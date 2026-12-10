@@ -1,0 +1,203 @@
+.equipe-cabecalho-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.equipe-expandir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.equipe-disponibilidade .equipe-cabecalho-acoes .equipe-expandir {
+  color: var(--mt-texto);
+  background: var(--flapa-superficie);
+  border: 1px solid var(--mt-borda);
+}
+.manutencao-secao.equipe-tela-cheia {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--flapa-superficie);
+}
+.equipe-tela-cheia > .manutencao-planejamento {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.equipe-tela-cheia .manutencao-agenda {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.equipe-tela-cheia .manutencao-agenda-topo {
+  flex: none;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.equipe-tela-cheia .equipe-cabecalho-texto {
+  flex: 1;
+}
+.equipe-tela-cheia .equipe-cabecalho-texto :is(.manutencao-sobrelinha, p) {
+  display: none;
+}
+.equipe-tela-cheia h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.equipe-tela-cheia .equipe-periodo {
+  flex: none;
+  padding: 10px 12px;
+  gap: 10px;
+}
+.equipe-tela-cheia .equipe-quadro {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.equipe-tela-cheia .equipe-barra {
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+}
+.equipe-tela-cheia .equipe-barra label {
+  width: auto;
+}
+.equipe-tela-cheia .equipe-contexto-quadro {
+  flex: none;
+  padding: 0 0 10px;
+  gap: 8px;
+}
+.equipe-tela-cheia .equipe-matriz {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.equipe-tela-cheia .equipe-matriz thead th {
+  padding-block: 10px;
+}
+.equipe-tela-cheia .equipe-hora-lateral {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.equipe-tela-cheia .equipe-instrucao {
+  flex: none;
+  margin-top: 8px;
+}
+.equipe-tela-cheia .equipe-origem {
+  flex: none;
+  margin-top: 6px;
+  padding-top: 6px;
+}
+.equipe-tela-cheia .equipe-retorno:empty {
+  display: none;
+}
+.equipe-reserva-dialogo {
+  padding: 0;
+}
+.equipe-disponibilidade .equipe-reserva-dialogo .equipe-nova-ordem {
+  border: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.equipe-reserva-dialogo .equipe-form-campos {
+  grid-template-columns: 1fr;
+}
+.equipe-reserva-dialogo .equipe-form-rodape {
+  grid-template-columns: 1fr;
+}
+.equipe-reserva-dialogo .equipe-form-cabecalho {
+  display: block;
+}
+.equipe-reserva-dialogo .equipe-form-cabecalho p {
+  margin-top: 10px;
+}
+@media (max-width: 700px) {
+  .equipe-cabecalho-acoes {
+    width: 100%;
+  }
+  .equipe-cabecalho-acoes > .button {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .equipe-tela-cheia .manutencao-agenda {
+    padding: 12px;
+  }
+  .equipe-tela-cheia h1 {
+    font-size: 20px;
+  }
+  .equipe-tela-cheia .equipe-cabecalho-acoes > .equipe-expandir {
+    flex: 0 0 44px;
+    padding-inline: 0;
+  }
+  .equipe-tela-cheia .equipe-expandir > span {
+    display: none;
+  }
+  .equipe-tela-cheia .equipe-barra {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 10px 0;
+  }
+  .equipe-tela-cheia .equipe-barra label {
+    gap: 4px;
+  }
+  .equipe-tela-cheia .equipe-contexto-quadro {
+    flex-direction: row;
+    align-items: center;
+  }
+  .equipe-tela-cheia .equipe-contexto-quadro > p {
+    display: none;
+  }
+  .equipe-tela-cheia .equipe-origem {
+    display: none;
+  }
+  .equipe-tela-cheia .equipe-periodo-contexto {
+    display: none;
+  }
+  .equipe-tela-cheia .equipe-periodo-acoes {
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .equipe-tela-cheia .equipe-periodo-acoes .equipe-filtro {
+    flex: 0 1 auto;
+  }
+  .equipe-tela-cheia .equipe-periodo-acoes .manutencao-semana-acoes {
+    width: auto;
+  }
+  .equipe-tela-cheia .equipe-filtro-gatilho {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .equipe-tela-cheia .manutencao-semana-acoes button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .equipe-tela-cheia .equipe-instrucao {
+    display: none;
+  }
+}
