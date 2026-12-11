@@ -9,6 +9,11 @@ import {
   type SituacaoNaoConformidade,
 } from '../../../../../app/composicao/ocorrencias'
 import { inspecoesDemonstrativas } from '../../infrastructure/exemplos'
+import {
+  filtrosConsultaIniciais,
+  temFiltrosConsulta,
+  type FiltrosConsulta,
+} from '../../domain/filtros'
 export type {
   CriticidadeNaoConformidade,
   SituacaoNaoConformidade,
@@ -44,6 +49,10 @@ export function useInspecoes() {
     lerFiltroInspecao(parametros.get('situacao')),
   )
   const [termoNaoConformidade, definirTermoNaoConformidade] = useState('')
+  const [filtrosInspecao, definirFiltrosInspecao] =
+    useState<FiltrosConsulta>(filtrosConsultaIniciais)
+  const [filtrosNaoConformidade, definirFiltrosNaoConformidade] =
+    useState<FiltrosConsulta>(filtrosConsultaIniciais)
   const [filtroNaoConformidade, definirFiltroNaoConformidade] = useState<
     'TODAS' | SituacaoNaoConformidade
   >('TODAS')
@@ -81,6 +90,7 @@ export function useInspecoes() {
     ultimasOcorrencias,
     contagens,
     contagensNC,
+    opcoesEquipamentosInspecoes,
   } = consultarGestao({
     equipamentos,
     demonstrativas: inspecoesDemonstrativas,
@@ -97,7 +107,30 @@ export function useInspecoes() {
     criticidadeOcorrencia,
     dataInicioOcorrencia,
     dataFimOcorrencia,
+    filtrosInspecao,
+    filtrosNaoConformidade,
   })
+
+  const temFiltrosInspecao = Boolean(
+    termo || filtro !== 'TODAS' || temFiltrosConsulta(filtrosInspecao),
+  )
+  const temFiltrosNaoConformidade = Boolean(
+    termoNaoConformidade ||
+      filtroNaoConformidade !== 'TODAS' ||
+      temFiltrosConsulta(filtrosNaoConformidade),
+  )
+
+  function limparFiltrosInspecao() {
+    definirTermo('')
+    definirFiltro('TODAS')
+    definirFiltrosInspecao(filtrosConsultaIniciais)
+  }
+
+  function limparFiltrosNaoConformidade() {
+    definirTermoNaoConformidade('')
+    definirFiltroNaoConformidade('TODAS')
+    definirFiltrosNaoConformidade(filtrosConsultaIniciais)
+  }
 
   const temFiltrosOcorrenciasAtivos = Boolean(
     termoOcorrencia.trim() ||
@@ -147,6 +180,15 @@ export function useInspecoes() {
   }
 
   return {
+    filtrosInspecao,
+    definirFiltrosInspecao,
+    filtrosNaoConformidade,
+    definirFiltrosNaoConformidade,
+    opcoesEquipamentosInspecoes,
+    temFiltrosInspecao,
+    temFiltrosNaoConformidade,
+    limparFiltrosInspecao,
+    limparFiltrosNaoConformidade,
     abaAtiva,
     definirAbaAtiva,
     inspecoesVisiveis,

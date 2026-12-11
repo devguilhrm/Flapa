@@ -22,6 +22,8 @@ export type NomeIcone =
   | 'carregadeira'
   | 'expandir'
   | 'recolher'
+  | 'relogio'
+  | 'cancelar'
 
 const desenhos: Record<NomeIcone, ReactNode> = {
   home: (
@@ -77,6 +79,18 @@ const desenhos: Record<NomeIcone, ReactNode> = {
     </>
   ),
   mais: <path d="M12 5v14M5 12h14" />,
+  relogio: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  cancelar: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6m0-6-6 6" />
+    </>
+  ),
   expandir: <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" />,
   recolher: <path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5" />,
   seta: <path d="M4 12h16m-6-6 6 6-6 6" />,

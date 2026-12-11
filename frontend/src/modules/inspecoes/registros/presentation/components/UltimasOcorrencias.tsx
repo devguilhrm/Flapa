@@ -17,6 +17,7 @@ import {
   type useInspecoes,
 } from '../hooks/useInspecoes'
 import '../styles/UltimasOcorrencias.css'
+import { DetalhesRegistro } from './DetalhesRegistro'
 
 type Ocorrencia = ReturnType<typeof useInspecoes>['ultimasOcorrencias'][number]
 
@@ -30,7 +31,8 @@ export function UltimasOcorrencias({
   aoSalvarAgendamento,
   limite = 3,
   ocultarVerTodas = false,
-  acaoCabecalho,
+  icones = false,
+  compacto = false,
   filtros,
 }: {
   itens: Ocorrencia[]
@@ -42,7 +44,8 @@ export function UltimasOcorrencias({
   aoSalvarAgendamento?: () => void
   limite?: number
   ocultarVerTodas?: boolean
-  acaoCabecalho?: ReactNode
+  icones?: boolean
+  compacto?: boolean
   filtros?: ReactNode
 }) {
   const [agendar, definirAgendar] = useState<Ocorrencia | null>(null)
@@ -73,12 +76,11 @@ export function UltimasOcorrencias({
       titulo={titulo}
       descricao="Acompanhe o tratamento e a verificação."
       acao={
-        acaoCabecalho ??
-        (!ocultarVerTodas ? (
+        !ocultarVerTodas ? (
           <button className="link-secao" type="button" onClick={aoVerTodas}>
             Ver todas <Icone nome="seta" tamanho={16} />
           </button>
-        ) : undefined)
+        ) : undefined
       }
     >
       {filtros}
@@ -87,13 +89,17 @@ export function UltimasOcorrencias({
         role="region"
         aria-label="Últimas ocorrências por equipamento"
       >
-        <table className="tabela-secao">
+        <table className="tabela-secao" data-compacta={compacto}>
           <thead>
             <tr>
               <th>Equipamento</th>
               <th>Ocorrência</th>
-              <th>Responsável</th>
-              <th>Prazo</th>
+              {!compacto && (
+                <>
+                  <th>Responsável</th>
+                  <th>Prazo</th>
+                </>
+              )}
               <th>Criticidade</th>
               <th>Situação</th>
               <th>
@@ -103,7 +109,7 @@ export function UltimasOcorrencias({
           </thead>
           <tbody>
             {itensExibidos.map((item) => (
-              <tr key={item.id}>
+              <tr key={item.id} data-situacao={item.situacao}>
                 <td data-label="Equipamento">
                   <span className="identidade-frota">
                     <IconeEquipamento categoria={item.categoria} />
@@ -116,14 +122,29 @@ export function UltimasOcorrencias({
                     type="button"
                     onClick={() => aoAbrir(item.id)}
                   >
-                    {item.item}
+                    <span className="ocorrencia-item">
+                      {icones && <Icone nome="checklist" tamanho={15} />}
+                      {item.item}
+                    </span>
                     <small>{item.tipoDefeito}</small>
                   </button>
                 </td>
-                <td data-label="Responsável">{item.responsavel || 'Não atribuído'}</td>
-                <td data-label="Prazo">
-                  {item.prazo && item.prazo !== 'A definir' ? item.prazo : 'Sem prazo'}
-                </td>
+                {!compacto && (
+                  <>
+                    <td data-label="Responsável">
+                      <span className="ocorrencia-campo">
+                        {icones && <Icone nome="usuario" tamanho={15} />}
+                        {item.responsavel || 'Não atribuído'}
+                      </span>
+                    </td>
+                    <td data-label="Prazo">
+                      <span className="ocorrencia-campo">
+                        {icones && <Icone nome="calendario" tamanho={15} />}
+                        {item.prazo && item.prazo !== 'A definir' ? item.prazo : 'Sem prazo'}
+                      </span>
+                    </td>
+                  </>
+                )}
                 <td data-label="Criticidade">
                   <span
                     className={`selo-criticidade criticidade-${item.criticidade.toLowerCase()}`}
@@ -136,7 +157,7 @@ export function UltimasOcorrencias({
                     {rotulosNaoConformidade[item.situacao]}
                   </span>
                 </td>
-                <td>
+                <td className="acoes-ocorrencia">
                   <span className="ocorrencias-acoes">
                     {equipamentos && modelos && (
                       <button
@@ -163,6 +184,36 @@ export function UltimasOcorrencias({
                       <Icone nome="seta" tamanho={16} />
                     </button>
                   </span>
+                  {compacto && (
+                    <DetalhesRegistro>
+                      <p>{item.descricao}</p>
+                      <dl className="detalhes-nao-conformidade">
+                        <div>
+                          <dt>Responsável</dt>
+                          <dd>{item.responsavel || 'Não atribuído'}</dd>
+                        </div>
+                        <div>
+                          <dt>Prazo</dt>
+                          <dd>
+                            {item.prazo && item.prazo !== 'A definir' ? item.prazo : 'Sem prazo'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Inspeção de origem</dt>
+                          <dd>{item.inspecaoCodigo}</dd>
+                        </div>
+                        <div>
+                          <dt>Componente / defeito</dt>
+                          <dd>
+                            {item.componente} · {item.tipoDefeito}
+                          </dd>
+                        </div>
+                      </dl>
+                      <p className="evidencia-origem">
+                        Evidência de origem: {item.evidenciaOrigem}
+                      </p>
+                    </DetalhesRegistro>
+                  )}
                 </td>
               </tr>
             ))}

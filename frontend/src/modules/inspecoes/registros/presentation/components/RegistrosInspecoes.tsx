@@ -3,13 +3,25 @@ import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { FiltroInspecao, useInspecoes } from '../hooks/useInspecoes'
 import { rotulosSituacao } from '../hooks/useInspecoes'
+import { useRolagemFiltros } from '../hooks/useRolagemFiltros'
+import { FiltrosConsulta } from './FiltrosConsulta'
+import { DetalhesRegistro } from './DetalhesRegistro'
 import { filtrosInspecao } from './opcoes'
 
 export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useInspecoes> }) {
   const { contagens, inspecoesVisiveis, termo, definirTermo, filtro, definirFiltro } = estado
+  const {
+    filtrosInspecao: criterios,
+    definirFiltrosInspecao,
+    opcoesEquipamentosInspecoes,
+    temFiltrosInspecao,
+    limparFiltrosInspecao,
+  } = estado
+  const painel = useRolagemFiltros(JSON.stringify([termo, filtro, criterios]))
   return (
     <section
       id="painel-registros"
+      ref={painel}
       className="painel-aba-inspecoes"
       role="tabpanel"
       aria-labelledby="aba-registros"
@@ -23,27 +35,42 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
         </div>
         <section className="resumo-inspecoes" aria-label="Resumo de inspeções">
           <article className="cartao-resumo-inspecao" data-situacao="">
-            <span>Total de registros</span>
+            <span>
+              <Icone nome="inspecoes" tamanho={18} />
+              Total de registros
+            </span>
             <strong>{contagens.total}</strong>
             <small>Inspeções registradas</small>
           </article>
           <article className="cartao-resumo-inspecao" data-situacao="EM_ANDAMENTO">
-            <span>Em execução</span>
+            <span>
+              <Icone nome="manutencao" tamanho={18} />
+              Em execução
+            </span>
             <strong>{contagens.emAndamento}</strong>
             <small>Inspeções iniciadas pelos técnicos</small>
           </article>
           <article className="cartao-resumo-inspecao" data-situacao="AGUARDANDO_VALIDACAO">
-            <span>Aguardando validação</span>
+            <span>
+              <Icone nome="relogio" tamanho={18} />
+              Aguardando validação
+            </span>
             <strong>{contagens.aguardando}</strong>
             <small>Para conferência</small>
           </article>
           <article className="cartao-resumo-inspecao" data-situacao="CONCLUIDA">
-            <span>Concluídas</span>
+            <span>
+              <Icone nome="checklist" tamanho={18} />
+              Concluídas
+            </span>
             <strong>{contagens.concluidas}</strong>
             <small>Inspeções finalizadas</small>
           </article>
           <article className="cartao-resumo-inspecao" data-situacao="CANCELADA">
-            <span>Canceladas</span>
+            <span>
+              <Icone nome="cancelar" tamanho={18} />
+              Canceladas
+            </span>
             <strong>{contagens.canceladas}</strong>
             <small>Registros cancelados</small>
           </article>
@@ -70,19 +97,18 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
           opcoes={filtrosInspecao.map((item) => ({ valor: item.valor, rotulo: item.rotulo }))}
         />
 
+        <FiltrosConsulta
+          filtros={criterios}
+          aoAlterar={definirFiltrosInspecao}
+          equipamentos={opcoesEquipamentosInspecoes}
+          rotuloPeriodo="Filtrar inspeções por período"
+        />
         <div className="recorte-inspecoes">
           <span role="status">
             {inspecoesVisiveis.length} resultado{inspecoesVisiveis.length === 1 ? '' : 's'}
           </span>
-          {(termo || filtro !== 'TODAS') && (
-            <button
-              type="button"
-              className="botao-limpar-filtros"
-              onClick={() => {
-                definirTermo('')
-                definirFiltro('TODAS')
-              }}
-            >
+          {temFiltrosInspecao && (
+            <button type="button" className="botao-limpar-filtros" onClick={limparFiltrosInspecao}>
               Limpar filtros
             </button>
           )}
@@ -96,7 +122,10 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
                 key={inspecao.id}
               >
                 <div className="identidade-inspecao">
-                  <span className="codigo-inspecao">{inspecao.codigo}</span>
+                  <span className="codigo-inspecao">
+                    <Icone nome="inspecoes" tamanho={15} />
+                    {inspecao.codigo}
+                  </span>
                   <span className={`selo-inspecao situacao-${inspecao.situacao.toLowerCase()}`}>
                     {rotulosSituacao[inspecao.situacao]}
                   </span>
@@ -112,19 +141,11 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
                     </small>
                   </span>
                 </h3>
-                <p className="tipo-inspecao">{inspecao.titulo}</p>
-                <dl className="detalhes-inspecao">
-                  <div>
-                    <dt>Responsável</dt>
-                    <dd>{inspecao.responsavel}</dd>
-                  </div>
-                  <div>
-                    <dt>Iniciada</dt>
-                    <dd>{inspecao.iniciadaEm}</dd>
-                  </div>
-                </dl>
                 <div className="progresso-linha-inspecao">
-                  <span>Progresso</span>
+                  <span>
+                    <Icone nome="manutencao" tamanho={15} />
+                    Progresso
+                  </span>
                   <strong>{inspecao.progresso}%</strong>
                   <div
                     role="progressbar"
@@ -136,11 +157,33 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
                     <i style={{ width: `${inspecao.progresso}%` }} />
                   </div>
                 </div>
-                {inspecao.situacao === 'EM_ANDAMENTO' && (
-                  <p className="nota-registro-inspecao">
-                    Execução em andamento pelo técnico responsável.
+                <DetalhesRegistro>
+                  <p className="tipo-inspecao">
+                    <Icone nome="checklist" tamanho={16} />
+                    {inspecao.titulo}
                   </p>
-                )}
+                  <dl className="detalhes-inspecao">
+                    <div>
+                      <dt>
+                        <Icone nome="usuario" tamanho={15} />
+                        Responsável
+                      </dt>
+                      <dd>{inspecao.responsavel}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <Icone nome="calendario" tamanho={15} />
+                        Iniciada
+                      </dt>
+                      <dd>{inspecao.iniciadaEm}</dd>
+                    </div>
+                  </dl>
+                  {inspecao.situacao === 'EM_ANDAMENTO' && (
+                    <p className="nota-registro-inspecao">
+                      Execução em andamento pelo técnico responsável.
+                    </p>
+                  )}
+                </DetalhesRegistro>
               </article>
             ))}
           </div>

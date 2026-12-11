@@ -4,6 +4,7 @@ import '../../../../../components/periodo/FiltroPeriodo.css'
 type ModoPeriodo = 'TODOS' | 'HOJE' | '7' | '30' | 'MES_PASSADO' | '0'
 
 type Props = {
+  rotulo?: string
   inicio: string
   fim: string
   aoAlterarPeriodo: (inicio: string, fim: string) => void
@@ -25,7 +26,12 @@ function diaISO(valor: Date) {
   return `${valor.getFullYear()}-${String(valor.getMonth() + 1).padStart(2, '0')}-${String(valor.getDate()).padStart(2, '0')}`
 }
 
-export function FiltroPeriodoOcorrencias({ inicio, fim, aoAlterarPeriodo }: Props) {
+export function FiltroPeriodoOcorrencias({
+  inicio,
+  fim,
+  aoAlterarPeriodo,
+  rotulo = 'Filtrar ocorrências por período',
+}: Props) {
   const [aberto, definirAberto] = useState(false)
   const [aguardandoFim, definirAguardandoFim] = useState(false)
   const [modoSelecionado, definirModoSelecionado] = useState<ModoPeriodo>('TODOS')
@@ -160,7 +166,7 @@ export function FiltroPeriodoOcorrencias({ inicio, fim, aoAlterarPeriodo }: Prop
           id="ocorrencias-filtro-periodo-painel"
           className="home-filtro-painel"
           role="group"
-          aria-label="Filtrar ocorrências por período"
+          aria-label={rotulo}
         >
           <div className="home-filtro-campos home-filtro-campo-unico">
             <label>

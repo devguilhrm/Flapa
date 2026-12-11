@@ -4,6 +4,10 @@ import { CardResize } from '../../../../../components/layout/CardResize'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { SituacaoNaoConformidade, useInspecoes } from '../hooks/useInspecoes'
 import { rotulosCriticidade, rotulosNaoConformidade } from '../hooks/useInspecoes'
+import { useRolagemFiltros } from '../hooks/useRolagemFiltros'
+import { ResumoNaoConformidades } from './ResumoNaoConformidades'
+import { FiltrosConsulta } from './FiltrosConsulta'
+import { DetalhesRegistro } from './DetalhesRegistro'
 import { filtrosNaoConformidade } from './opcoes'
 
 export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof useInspecoes> }) {
@@ -20,9 +24,20 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
     atualizarTratamento,
     encaminharAutoridade,
   } = estado
+  const {
+    filtrosNaoConformidade: criterios,
+    definirFiltrosNaoConformidade,
+    opcoesEquipamentosOcorrencias,
+    temFiltrosNaoConformidade,
+    limparFiltrosNaoConformidade,
+  } = estado
+  const painel = useRolagemFiltros(
+    JSON.stringify([termoNaoConformidade, filtroNaoConformidade, criterios]),
+  )
   return (
     <section
       id="painel-nao-conformidades"
+      ref={painel}
       className="painel-aba-inspecoes"
       role="tabpanel"
       aria-labelledby="aba-nao-conformidades"
@@ -37,20 +52,7 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
             <p>Origem, responsável, prazo, ações corretivas e verificação.</p>
           </div>
         </div>
-        <div className="resumo-nao-conformidades" aria-label="Resumo de não conformidades">
-          <article>
-            <span>Registros</span>
-            <strong>{contagensNC.total}</strong>
-          </article>
-          <article>
-            <span>Em aberto</span>
-            <strong>{contagensNC.abertas}</strong>
-          </article>
-          <article className={contagensNC.criticas ? 'resumo-critico' : ''}>
-            <span>Críticas abertas</span>
-            <strong>{contagensNC.criticas}</strong>
-          </article>
-        </div>
+        <ResumoNaoConformidades {...contagensNC} />
 
         <p className="nota-seguranca-inspecoes" role="note">
           <strong>Possível impedimento de uso:</strong> encaminhe a ocorrência à autoridade
@@ -84,19 +86,22 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
           }))}
         />
 
+        <FiltrosConsulta
+          filtros={criterios}
+          aoAlterar={definirFiltrosNaoConformidade}
+          equipamentos={opcoesEquipamentosOcorrencias}
+          rotuloPeriodo="Filtrar não conformidades por período"
+        />
         <div className="recorte-inspecoes">
           <span role="status">
             {naoConformidadesVisiveis.length} resultado
             {naoConformidadesVisiveis.length === 1 ? '' : 's'}
           </span>
-          {(termoNaoConformidade || filtroNaoConformidade !== 'TODAS') && (
+          {temFiltrosNaoConformidade && (
             <button
               type="button"
               className="botao-limpar-filtros"
-              onClick={() => {
-                definirTermoNaoConformidade('')
-                definirFiltroNaoConformidade('TODAS')
-              }}
+              onClick={limparFiltrosNaoConformidade}
             >
               Limpar filtros
             </button>
@@ -110,10 +115,14 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
                 <article
                   className={`cartao-nao-conformidade ${item.podeImpedirUso ? 'pode-impedir-uso' : ''}`}
                   key={item.id}
+                  data-situacao={item.situacao}
                 >
                   <div className="cabecalho-nao-conformidade">
                     <div className="identidade-nao-conformidade">
-                      <span className="codigo-inspecao">{item.codigo}</span>
+                      <span className="codigo-inspecao">
+                        <Icone nome="inspecoes" tamanho={15} />
+                        {item.codigo}
+                      </span>
                       <span
                         className={`selo-criticidade criticidade-${item.criticidade.toLowerCase()}`}
                       >
@@ -131,48 +140,62 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
                         {item.frota} {item.equipamento}
                       </span>
                     </h3>
-                    <p>
-                      {item.item}. {item.descricao}
-                    </p>
+                    <p>{item.item}</p>
                     {item.podeImpedirUso && (
                       <p className="alerta-impedimento">
-                        <strong>Atenção:</strong> possível impedimento de uso; encaminhamento à
-                        autoridade responsável é necessário.
+                        <strong>Possível impedimento de uso.</strong>
                       </p>
                     )}
                   </div>
 
-                  <dl className="detalhes-nao-conformidade">
-                    <div>
-                      <dt>Inspeção de origem</dt>
-                      <dd>{item.inspecaoCodigo}</dd>
-                    </div>
-                    <div>
-                      <dt>Componente / defeito</dt>
-                      <dd>
-                        {item.componente} {item.tipoDefeito}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Responsável</dt>
-                      <dd>{item.responsavel || 'Não atribuído'}</dd>
-                    </div>
-                    <div>
-                      <dt>Prazo</dt>
-                      <dd>{item.prazo || 'Não definido'}</dd>
-                    </div>
-                  </dl>
+                  <DetalhesRegistro>
+                    <p>{item.descricao}</p>
+                    <dl className="detalhes-nao-conformidade">
+                      <div>
+                        <dt>
+                          <Icone nome="inspecoes" tamanho={15} />
+                          Inspeção de origem
+                        </dt>
+                        <dd>{item.inspecaoCodigo}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <Icone nome="manutencao" tamanho={15} />
+                          Componente / defeito
+                        </dt>
+                        <dd>
+                          {item.componente} {item.tipoDefeito}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <Icone nome="usuario" tamanho={15} />
+                          Responsável
+                        </dt>
+                        <dd>{item.responsavel || 'Não atribuído'}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <Icone nome="calendario" tamanho={15} />
+                          Prazo
+                        </dt>
+                        <dd>{item.prazo || 'Não definido'}</dd>
+                      </div>
+                    </dl>
 
-                  <div className="rodape-cartao-nao-conformidade">
                     <span className="evidencia-origem">
                       Evidência de origem: {item.evidenciaOrigem}
                     </span>
+                  </DetalhesRegistro>
+
+                  <div className="rodape-cartao-nao-conformidade">
                     <button
                       type="button"
                       className="botao-detalhes-nc"
                       aria-expanded={expandido}
                       onClick={() => definirIdExpandido(expandido ? undefined : item.id)}
                     >
+                      <Icone nome="manutencao" tamanho={16} />
                       {expandido ? 'Fechar tratamento' : 'Tratar ocorrência'}
                     </button>
                   </div>

@@ -1,10 +1,14 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PaginaInspecoes } from '../presentation/pages/InspecoesPagina'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+})
+afterEach(() => vi.restoreAllMocks())
 
 function renderizarPagina() {
   return render(
@@ -21,6 +25,165 @@ function obterNaoConformidade(codigo: string): HTMLElement {
 }
 
 describe('PaginaInspecoes', () => {
+  it('revela e recolhe informações da inspeção por Mais detalhes', async () => {
+    const usuario = userEvent.setup()
+    renderizarPagina()
+    const card = screen.getByText('INS-024').closest('article')!
+    expect(within(card).queryByText('Rafael Martins')).not.toBeInTheDocument()
+    await usuario.click(within(card).getByRole('button', { name: 'Mais detalhes' }))
+    expect(within(card).getByText('Rafael Martins')).toBeInTheDocument()
+    expect(within(card).getByText('Hoje, 09:40')).toBeInTheDocument()
+    await usuario.click(within(card).getByRole('button', { name: 'Menos detalhes' }))
+    expect(within(card).queryByText('Rafael Martins')).not.toBeInTheDocument()
+  })
+
+  it('expande detalhes de NC sem esconder o acesso ao tratamento', async () => {
+    const usuario = userEvent.setup()
+    renderizarPagina()
+    await usuario.click(screen.getByRole('tab', { name: /não conformidades/i }))
+    const card = obterNaoConformidade('NC-023')
+    expect(within(card).queryByText('Inspeção de origem')).not.toBeInTheDocument()
+    await usuario.click(within(card).getByRole('button', { name: 'Mais detalhes' }))
+    expect(within(card).getByText('Inspeção de origem')).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Tratar ocorrência' })).toBeInTheDocument()
+  })
+
+  it('expande informações de últimas ocorrências e mantém o tratamento', async () => {
+    const usuario = userEvent.setup()
+    renderizarPagina()
+    await usuario.click(screen.getByRole('tab', { name: /últimas ocorrências/i }))
+    const card = screen.getByRole('button', { name: 'Tratar NC-023' }).closest('tr')!
+    expect(within(card).queryByText('Ana Souza')).not.toBeInTheDocument()
+    await usuario.click(within(card).getByRole('button', { name: 'Mais detalhes' }))
+    expect(within(card).getByText('Ana Souza')).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Tratar NC-023' })).toBeInTheDocument()
+  })
+
+  it('combina novos filtros de cada aba e restaura todos ao limpar', async () => {
+    const usuario = userEvent.setup()
+    renderizarPagina()
+    await usuario.selectOptions(
+      screen.getByRole('combobox', { name: 'Filtrar por equipamento ou frota' }),
+      '2',
+    )
+    expect(screen.getByText('INS-021')).toBeInTheDocument()
+    expect(screen.queryByText('INS-024')).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('tab', { name: /não conformidades/i }))
+    expect(screen.getByRole('combobox', { name: 'Filtrar por equipamento ou frota' })).toHaveValue(
+      'TODOS',
+    )
+    await usuario.selectOptions(
+      screen.getByRole('combobox', { name: 'Filtrar por criticidade' }),
+      'CRITICA',
+    )
+    expect(screen.getByText('NC-024')).toBeInTheDocument()
+    expect(screen.queryByText('NC-023')).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(screen.getByText('NC-023')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Filtrar por criticidade' })).toHaveValue('TODAS')
+    await usuario.click(screen.getByRole('tab', { name: 'Inspeções' }))
+    expect(screen.getByRole('combobox', { name: 'Filtrar por equipamento ou frota' })).toHaveValue(
+      '2',
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(screen.getByText('INS-024')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Todos os períodos/ })).toBeInTheDocument()
+  })
+
+  it.each([false, true])(
+    'rola até o fim em toda filtragem, com movimento reduzido=%s',
+    async (reduzido) => {
+      const estilo = document.createElement('style')
+      estilo.textContent = '.consulta-inspecoes-redimensionavel { transition-duration: 600ms; }'
+      document.head.append(estilo)
+      const rolar = vi.mocked(window.scrollTo)
+      const altura = vi.spyOn(document.documentElement, 'scrollHeight', 'get')
+      altura.mockReturnValue(4000)
+      vi.stubGlobal('matchMedia', () => ({
+        matches: reduzido,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+      }))
+      try {
+        const usuario = userEvent.setup()
+        renderizarPagina()
+        const lista = screen.getByRole('region', { name: 'Lista de inspeções' })
+        expect(rolar).not.toHaveBeenCalled()
+        await usuario.click(within(lista).getByRole('button', { name: 'Em andamento' }))
+        await waitFor(
+          () =>
+            expect(rolar).toHaveBeenCalledWith({
+              behavior: reduzido ? 'instant' : 'smooth',
+              top: 4000,
+            }),
+          { timeout: 250 },
+        )
+        if (!reduzido) {
+          await waitFor(() => expect(rolar.mock.calls.length).toBeGreaterThanOrEqual(2))
+          altura.mockReturnValue(4050)
+          document.dispatchEvent(new Event('scrollend'))
+          expect(rolar).toHaveBeenLastCalledWith({ top: 4050, behavior: 'instant' })
+          altura.mockReturnValue(4000)
+        }
+        rolar.mockClear()
+        await usuario.click(within(lista).getByRole('button', { name: 'Todas' }))
+        await waitFor(() =>
+          expect(rolar).toHaveBeenCalledWith({
+            behavior: reduzido ? 'instant' : 'smooth',
+            top: 4000,
+          }),
+        )
+        rolar.mockClear()
+        altura.mockReturnValue(2000)
+        await usuario.click(within(lista).getByRole('button', { name: 'Canceladas' }))
+        await waitFor(() =>
+          expect(rolar).toHaveBeenCalledWith({
+            behavior: reduzido ? 'instant' : 'smooth',
+            top: 2000,
+          }),
+        )
+        rolar.mockClear()
+        await usuario.type(within(lista).getByRole('searchbox', { name: 'Buscar inspeção' }), 'x')
+        await waitFor(() =>
+          expect(rolar).toHaveBeenCalledWith({
+            behavior: reduzido ? 'instant' : 'smooth',
+            top: 2000,
+          }),
+        )
+      } finally {
+        estilo.remove()
+        vi.unstubAllGlobals()
+      }
+    },
+  )
+
+  it.each([
+    { aba: /não conformidades/i, busca: 'Buscar não conformidades' },
+    { aba: /últimas ocorrências/i, busca: 'Buscar ocorrências' },
+  ])('acompanha busca e situação na seção $busca', async ({ aba, busca }) => {
+    const usuario = userEvent.setup()
+    const rolar = vi.mocked(window.scrollTo)
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(3500)
+    renderizarPagina()
+    await usuario.click(screen.getByRole('tab', { name: aba }))
+    expect(rolar).not.toHaveBeenCalled()
+    await usuario.type(screen.getByRole('searchbox', { name: busca }), 'x')
+    await waitFor(() => expect(rolar).toHaveBeenCalledWith({ top: 3500, behavior: 'smooth' }))
+    rolar.mockClear()
+    await usuario.click(screen.getByRole('button', { name: 'Novas' }))
+    await waitFor(() => expect(rolar).toHaveBeenCalledWith({ top: 3500, behavior: 'smooth' }))
+    if (busca === 'Buscar ocorrências') {
+      rolar.mockClear()
+      await usuario.selectOptions(
+        screen.getByRole('combobox', { name: 'Filtrar por criticidade' }),
+        'ALTA',
+      )
+      await waitFor(() => expect(rolar).toHaveBeenCalledWith({ top: 3500, behavior: 'smooth' }))
+    }
+  })
+
   it('anuncia o recorte e limpa busca e situação sem alterar os totais', async () => {
     const usuario = userEvent.setup()
     renderizarPagina()
