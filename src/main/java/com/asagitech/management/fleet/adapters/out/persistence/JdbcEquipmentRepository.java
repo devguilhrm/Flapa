@@ -48,13 +48,16 @@ where e.id=? and l.fim is null
                     r.getObject("frente_trabalho_id", UUID.class),
                     r.getString("frota"),
                     r.getBoolean("ativo"),
-                    r.getLong("versao")))
+                    r.getLong("versao"),
+                    new com.asagitech.management.fleet.domain.EquipmentIdentification(
+                        r.getString("patrimonio"), r.getString("placa"), r.getString("numero_serie"), r.getString("qr_token"))))
         .optional();
   }
 
   public void insert(Equipment e, UUID actor, Instant now) {
-    jdbc.sql("insert into equipamento(id,modelo_id,frota,ativo,versao) values(?,?,?,?,?)")
-        .params(e.id(), e.modelId(), e.fleetNumber(), e.active(), e.version())
+    jdbc.sql("insert into equipamento(id,modelo_id,frota,ativo,versao,patrimonio,placa,numero_serie,qr_token) values(?,?,?,?,?,?,?,?,?)")
+        .params(e.id(), e.modelId(), e.fleetNumber(), e.active(), e.version(),
+            e.identification().assetNumber(), e.identification().licensePlate(), e.identification().serialNumber(), e.identification().qrToken())
         .update();
     allocate(e, now);
     history(e, actor, "CREATED", null, now);
@@ -62,8 +65,10 @@ where e.id=? and l.fim is null
 
   public void save(
       Equipment before, Equipment after, UUID actor, String action, String reason, Instant now) {
-    jdbc.sql("update equipamento set modelo_id=?,frota=?,ativo=?,versao=? where id=?")
-        .params(after.modelId(), after.fleetNumber(), after.active(), after.version(), after.id())
+    jdbc.sql("update equipamento set modelo_id=?,frota=?,ativo=?,versao=?,patrimonio=?,placa=?,numero_serie=?,qr_token=? where id=?")
+        .params(after.modelId(), after.fleetNumber(), after.active(), after.version(),
+            after.identification().assetNumber(), after.identification().licensePlate(),
+            after.identification().serialNumber(), after.identification().qrToken(), after.id())
         .update();
     if (!before.workFrontId().equals(after.workFrontId())) {
       jdbc.sql("update lotacao_equipamento set fim=? where equipamento_id=? and fim is null")

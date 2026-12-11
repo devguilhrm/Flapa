@@ -1,3 +1,5 @@
+import { AcoesCadastroEquipamento } from '../components/AcoesCadastroEquipamento'
+import { CadastrosReferenciasFrota } from '../components/CadastrosReferenciasFrota'
 import { useRef, useState } from 'react'
 import { Icone } from '../../../../../components/Icone'
 import { IconePopup } from '../../../../../components/feedback/IconePopup'
@@ -23,6 +25,12 @@ import '../styles/equipamentos-responsivo.css'
 
 export function PaginaEquipamentos() {
   const {
+    demonstracao,
+    referencias,
+    carregando,
+    salvando,
+    alterarCadastro,
+    erroAlteracao,
     equipamentos,
     busca,
     definirBusca,
@@ -92,6 +100,10 @@ export function PaginaEquipamentos() {
         </button>
       </header>
 
+      {!demonstracao && !carregando && (
+        <CadastrosReferenciasFrota referencias={referencias} aoSalvar={recarregar} />
+      )}
+      {erroAlteracao && <p role="alert">{erroAlteracao}</p>}
       {aviso && (
         <div className="equip-feedback" role="status">
           <span className="equip-feedback-icone" aria-hidden="true">
@@ -99,7 +111,7 @@ export function PaginaEquipamentos() {
           </span>
           <p>
             <strong>{aviso}</strong>
-            <span>Salvo neste dispositivo.</span>
+            <span>{demonstracao ? 'Salvo neste dispositivo.' : 'Dados confirmados pela API.'}</span>
           </p>
           <button
             className="equip-botao-icone"
@@ -112,7 +124,9 @@ export function PaginaEquipamentos() {
         </div>
       )}
 
-      {erroConsulta ? (
+      {carregando ? (
+        <p role="status">Consultando a frota no servidor…</p>
+      ) : erroConsulta ? (
         <section className="equip-vazio" role="alert">
           <Icone nome="aviso" tamanho={28} />
           <h2>Não foi possível carregar a frota</h2>
@@ -199,7 +213,8 @@ export function PaginaEquipamentos() {
                   </button>
                 )}
                 <span className="equip-origem">
-                  <Icone nome="campo" tamanho={15} /> Cadastros deste dispositivo
+                  <Icone nome="campo" tamanho={15} />{' '}
+                  {demonstracao ? 'Cadastros deste dispositivo' : 'Cadastros do servidor'}
                 </span>
               </div>
             </section>
@@ -237,6 +252,14 @@ export function PaginaEquipamentos() {
                 )}
               </div>
             )}
+            {!demonstracao && selecionado && (
+              <AcoesCadastroEquipamento
+                equipamento={selecionado}
+                frentes={referencias.frentes}
+                salvando={salvando}
+                aoAlterar={alterarCadastro}
+              />
+            )}
           </div>
           <p className="equip-nota">
             <Icone nome="info" tamanho={16} /> A situação cadastral não representa liberação para
@@ -265,6 +288,7 @@ export function PaginaEquipamentos() {
           aoAlterar={atualizarRascunho}
           aoSalvar={salvarFormulario}
           aoFechar={fecharFormulario}
+          referencias={demonstracao ? undefined : referencias}
         />
       )}
     </main>

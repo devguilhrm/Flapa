@@ -35,6 +35,7 @@ const dadosIniciais: Equipamento[] = [
 ]
 
 beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
     configurable: true,
     value: function (this: HTMLDialogElement) {

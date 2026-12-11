@@ -1,9 +1,18 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  Fragment,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import type { Identidade } from '../../domain/sessao'
 
 type OperacoesSessao = {
-  consultar: () => Identidade | null
-  entrar: (email: string, senha: string) => Identidade
+  consultar: () => Identidade | null | Promise<Identidade | null>
+  entrar: (email: string, senha: string) => Identidade | Promise<Identidade>
   sair: () => void
 }
 
@@ -27,14 +36,19 @@ export function SessaoProvider({
 }) {
   const [estado, definirEstado] = useState<Estado>('carregando')
   const [usuario, definirUsuario] = useState<Identidade | null>(null)
+  const operacaoAtual = useRef(0)
 
   const recarregar = useCallback(async () => {
+    const operacao = ++operacaoAtual.current
     definirEstado('carregando')
+    definirUsuario(null)
     try {
-      const identidade = operacoes.consultar()
+      const identidade = await operacoes.consultar()
+      if (operacao !== operacaoAtual.current) return
       definirUsuario(identidade)
       definirEstado(identidade ? 'autenticado' : 'anonimo')
     } catch (erro) {
+      if (operacao !== operacaoAtual.current) return
       definirUsuario(null)
       definirEstado('erro')
     }
@@ -42,15 +56,21 @@ export function SessaoProvider({
 
   useEffect(() => {
     void recarregar()
+    return () => {
+      operacaoAtual.current++
+    }
   }, [recarregar])
 
   async function entrar(email: string, senha: string) {
-    const identidade = operacoes.entrar(email, senha)
+    const operacao = ++operacaoAtual.current
+    const identidade = await operacoes.entrar(email, senha)
+    if (operacao !== operacaoAtual.current) return
     definirUsuario(identidade)
     definirEstado('autenticado')
   }
 
   async function sair() {
+    operacaoAtual.current++
     operacoes.sair()
     definirUsuario(null)
     definirEstado('anonimo')
@@ -58,7 +78,7 @@ export function SessaoProvider({
 
   return (
     <Contexto.Provider value={{ estado, usuario, recarregar, entrar, sair }}>
-      {children}
+      <Fragment key={`${usuario?.id ?? 'anonimo'}:${usuario?.frenteId ?? ''}`}>{children}</Fragment>
     </Contexto.Provider>
   )
 }

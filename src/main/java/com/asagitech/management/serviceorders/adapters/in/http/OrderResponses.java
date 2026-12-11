@@ -57,7 +57,9 @@ public final class OrderResponses {
       long versao) {}
 
   @Schema(name = "ServiceordersContent")
-  public record Content(List<Item> items, List<Evidence> evidence, List<Finding> findings) {}
+  public record Content(Checklist checklist, List<Item> items, List<Evidence> evidence, List<Finding> findings) {}
+
+  public record Checklist(UUID id, int number, String name) {}
 
   @Schema(name = "ServiceordersItem")
   public record Item(

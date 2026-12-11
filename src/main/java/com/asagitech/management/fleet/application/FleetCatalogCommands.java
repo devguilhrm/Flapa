@@ -7,7 +7,8 @@ public interface FleetCatalogCommands {
 
   record Model(UUID id, UUID manufacturerId, UUID categoryId, String name) {}
 
-  record Equipment(UUID id, UUID modelId, UUID workFrontId, String fleetNumber) {}
+  record Equipment(UUID id, UUID modelId, UUID workFrontId, String fleetNumber,
+      com.asagitech.management.fleet.domain.EquipmentIdentification identification) {}
 
   void createManufacturer(NamedEntity manufacturer);
 

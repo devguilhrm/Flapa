@@ -25,11 +25,16 @@ public class EquipmentService {
   }
 
   public Equipment create(String subject, UUID id, UUID model, UUID front, String fleet) {
+    return create(subject, id, model, front, fleet, null);
+  }
+
+  public Equipment create(String subject, UUID id, UUID model, UUID front, String fleet,
+      com.asagitech.management.fleet.domain.EquipmentIdentification identification) {
     return transactions.execute(
         () -> {
           UUID actor = access.actor(subject);
           access.requireWorkFront(actor, front);
-          var desired = new Equipment(id, model, front, fleet, true, 1);
+          var desired = new Equipment(id, model, front, fleet, true, 1, identification);
           var previous = repository.find(id, true);
           if (previous.isPresent()) {
             var saved = previous.get();
@@ -95,14 +100,20 @@ public class EquipmentService {
   }
 
   public Equipment edit(String subject, UUID id, long version, UUID model, String fleet) {
+    return edit(subject, id, version, model, fleet, null);
+  }
+
+  public Equipment edit(String subject, UUID id, long version, UUID model, String fleet,
+      com.asagitech.management.fleet.domain.EquipmentIdentification identification) {
     return transactions.execute(
         () -> {
           var before = authorized(subject, id, true);
-          var desired = new Equipment(id, model, before.workFrontId(), fleet, true, version + 1);
+          var identity = identification == null ? before.identification() : identification;
+          var desired = new Equipment(id, model, before.workFrontId(), fleet, true, version + 1, identity);
           if (before.equals(desired) && repository.matches(id, before.version(), "EDITED", null))
             return before;
           before.requireVersion(version);
-          var after = before.edit(model, fleet);
+          var after = before.edit(model, fleet, identity);
           repository.save(before, after, access.actor(subject), "EDITED", null, clock.instant());
           return after;
         });
@@ -139,5 +150,18 @@ public class EquipmentService {
               before, after, access.actor(subject), "DEACTIVATED", reason.strip(), clock.instant());
           return after;
         });
+  }
+
+  public Equipment reactivate(String subject, UUID id, long version, String reason) {
+    return transactions.execute(() -> {
+      var before = authorized(subject, id, true);
+      if (before.active() && before.version() == version + 1 && reason != null
+          && repository.matches(id, before.version(), "REACTIVATED", reason.strip()))
+        return before;
+      before.requireVersion(version);
+      var after = before.reactivate(reason);
+      repository.save(before, after, access.actor(subject), "REACTIVATED", reason.strip(), clock.instant());
+      return after;
+    });
   }
 }

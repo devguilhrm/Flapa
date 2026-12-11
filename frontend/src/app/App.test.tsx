@@ -28,7 +28,10 @@ afterEach(() => {
   vi.unstubAllGlobals()
   sessionStorage.clear()
 })
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
+  localStorage.clear()
+})
 
 describe('Rotas por perfil', () => {
   it('abre o login na rota inicial sem sessão', async () => {

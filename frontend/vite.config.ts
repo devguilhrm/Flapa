@@ -1,7 +1,8 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { loadEnv } from 'vite'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   test: {
     // Mantém as verificações DOM e a instrumentação dentro do mesmo limite de recursos do CI.
@@ -25,7 +26,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
+      '/api': loadEnv(mode, '.', '').API_PROXY_TARGET || 'http://127.0.0.1:8080',
     },
   },
-})
+}))

@@ -5,4 +5,5 @@ export type Identidade = {
   email: string
   nome: string
   perfil: Perfil
+  frenteId?: string
 }

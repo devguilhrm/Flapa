@@ -271,6 +271,11 @@ do update set condicao=excluded.condicao, observacao=excluded.observacao, respon
   @Override
   public Map<String, Object> content(UUID id) {
     return Map.of(
+        "checklist", jdbc.sql("""
+            select v.id,v.numero as number,m.nome as name
+            from revisao_ordem_servico r join versao_checklist v on v.id=r.versao_checklist_id
+            join modelo_checklist m on m.id=v.modelo_checklist_id where r.id=?
+            """).param(id).query().singleRow(),
         "items",
             jdbc.sql(
                     """

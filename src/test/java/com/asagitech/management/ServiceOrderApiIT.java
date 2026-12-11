@@ -95,6 +95,76 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void declaredHeaderCannotReplaceAuthenticatedActor() throws Exception {
+    http.perform(get("/api/v1/catalog/work-fronts")
+            .with(jwt().jwt(token -> token.subject("technician"))
+                .authorities(new SimpleGrantedAuthority("SCOPE_orders:read")))
+            .header("X-Actor-Id", otherActor.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value(front.toString()));
+    http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void reactivatesEquipmentWithoutLosingHistoryAndReplaysIdenticalCommand() throws Exception {
+    http.perform(post("/api/v1/catalog/equipment/" + equipment + "/deactivate")
+            .with(jwt().jwt(token -> token.subject("technician"))
+                .authorities(new SimpleGrantedAuthority("SCOPE_catalog:write")))
+            .contentType("application/json")
+            .content("{\"expectedVersion\":1,\"reason\":\"Baixa temporária\"}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false));
+    for (int attempt = 0; attempt < 2; attempt++) {
+      http.perform(post("/api/v1/catalog/equipment/" + equipment + "/reactivate")
+              .with(jwt().jwt(token -> token.subject("technician"))
+                  .authorities(new SimpleGrantedAuthority("SCOPE_catalog:write")))
+              .contentType("application/json")
+              .content("{\"expectedVersion\":2,\"reason\":\"Retorno autorizado\"}"))
+          .andExpect(status().isOk()).andExpect(jsonPath("$.active").value(true))
+          .andExpect(jsonPath("$.version").value(3));
+    }
+    assertEquals(1L, jdbc.sql("select count(*) from historico_equipamento where equipamento_id=? and acao='REACTIVATED'")
+        .param(equipment).query(Long.class).single());
+  }
+
+  @Test
+  void equipmentIdentificationSurvivesRoundTripAndPlateCannotBeReused() throws Exception {
+    UUID model = jdbc.sql("select modelo_id from equipamento where id=?").param(equipment).query(UUID.class).single();
+    UUID id = UUID.randomUUID();
+    String body = "{\"id\":\"" + id + "\",\"modelId\":\"" + model + "\",\"workFrontId\":\"" + front
+        + "\",\"fleetNumber\":\"FL-IDENT\",\"identification\":{\"assetNumber\":\" P-01 \",\"licensePlate\":\"abc-1d23\",\"serialNumber\":\" SN-01 \",\"qrToken\":\" QR-01 \"}}";
+    http.perform(post("/api/v1/catalog/equipment")
+            .with(jwt().jwt(token -> token.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_catalog:write")))
+            .contentType("application/json").content(body)).andExpect(status().isOk());
+    http.perform(get("/api/v1/catalog/equipment/" + id)
+            .with(jwt().jwt(token -> token.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.identification.licensePlate").value("ABC1D23"))
+        .andExpect(jsonPath("$.identification.serialNumber").value("SN-01"));
+    http.perform(post("/api/v1/catalog/equipment/" + id + "/edit")
+            .with(jwt().jwt(token -> token.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_catalog:write")))
+            .contentType("application/json")
+            .content("{\"expectedVersion\":1,\"modelId\":\"" + model + "\",\"fleetNumber\":\"FL-IDENT-EDIT\"}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.identification.licensePlate").value("ABC1D23"));
+    String duplicate = body.replace(id.toString(), UUID.randomUUID().toString()).replace("FL-IDENT", "FL-OTHER");
+    http.perform(post("/api/v1/catalog/equipment")
+            .with(jwt().jwt(token -> token.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_catalog:write")))
+            .contentType("application/json").content(duplicate)).andExpect(status().isConflict());
+  }
+
+  @Test
+  void fleetPageIncludesNamesIdentifiersAndInactiveEquipmentWhenRequested() throws Exception {
+    jdbc.sql("update equipamento set ativo=false, placa='ABC1234', patrimonio='P-001' where id=?").param(equipment).update();
+    http.perform(get("/api/v1/catalog/equipment").param("workFrontId", front.toString())
+            .param("includeInactive", "true").param("q", "ABC1234")
+            .with(jwt().jwt(token -> token.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+        .andExpect(status().isOk()).andExpect(header().string("X-Total-Count", "1"))
+        .andExpect(jsonPath("$[0].id").value(equipment.toString()))
+        .andExpect(jsonPath("$[0].manufacturerName").value("Fabricante"))
+        .andExpect(jsonPath("$[0].licensePlate").value("ABC1234"))
+        .andExpect(jsonPath("$[0].active").value(false));
+  }
+
+  @Test
   void radarUsesCentralSamplesAndFrontendFormulas() throws Exception {
     var supervisor =
         jwt()
@@ -655,7 +725,9 @@ class ServiceOrderApiIT {
                         .jwt(t -> t.subject("technician"))
                         .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
         .andExpect(status().isOk())
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("Verificar freio")));
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("Verificar freio")))
+        .andExpect(jsonPath("$.checklist.id").value(first.toString()))
+        .andExpect(jsonPath("$.checklist.number").value(1));
     assertEquals(
         "ARCHIVED",
         jdbc.sql("select situacao from versao_checklist where id=?")

@@ -30,6 +30,11 @@ public final class ChecklistCompletion {
     if (answer.condition() == Condition.NOT_APPLICABLE && !item.allowsNotApplicable()) {
       pending.add("NOT_APPLICABLE_FORBIDDEN");
     }
+    if (answer.condition() == Condition.NOT_APPLICABLE && item.allowsNotApplicable()
+        && (answer.observation() == null || answer.observation().isBlank())
+        && !answer.verifiedEvidence()) {
+      pending.add("NOT_APPLICABLE_JUSTIFICATION_REQUIRED");
+    }
     if (answer.condition() == Condition.NONCONFORMING) {
       if (item.observationRequired()
           && (answer.observation() == null || answer.observation().isBlank())) {

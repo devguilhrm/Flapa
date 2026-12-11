@@ -1,0 +1,49 @@
+name: Integração MVP
+
+on:
+  pull_request:
+  push:
+    branches: [main, master, 'feature/005-full-mvp-integration']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint && npm run build && npm run test:run
+        working-directory: frontend
+      - name: Domínio, arquitetura, migrations, API e Kafka
+        run: bash ./mvnw --batch-mode verify
+      - name: Preparar navegador
+        run: npx --no-install playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Navegador com Spring e PostgreSQL reais
+        env:
+          E2E_BROWSER_CHANNEL: chromium
+        run: bash ./mvnw --batch-mode -Dit.test=MvpBrowserE2E verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-integracao
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+            target/e2e/
+          retention-days: 7
