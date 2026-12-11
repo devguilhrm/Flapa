@@ -1,6 +1,6 @@
 # Guia de design e movimento do frontend
 
-Este guia reúne as referências solicitadas para o frontend React/TypeScript. As instruções de UX e UI vigentes estão em [frontend/DESIGN.md](../frontend/DESIGN.md). As skills ficam em `.agents/skills/`. Use a técnica adequada ao objetivo da tela; a presença de uma skill não exige aplicar todos os efeitos em cada página. O projeto já usa Anime.js, então a escolha de outra biblioteca deve ter uma necessidade concreta.
+Este guia reúne as referências solicitadas para o frontend React/TypeScript. As instruções de UX e UI vigentes estão em [frontend/DESIGN.md](../DESIGN.md). As skills ficam em `.agents/skills/`. Use a técnica adequada ao objetivo da tela; a presença de uma skill não exige aplicar todos os efeitos em cada página. O projeto já usa Anime.js, então a escolha de outra biblioteca deve ter uma necessidade concreta.
 
 | Referência | Aplicação no projeto | Skills |
 | --- | --- | --- |

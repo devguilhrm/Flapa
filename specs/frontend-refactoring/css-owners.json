@@ -1,0 +1,32 @@
+[
+  {
+    "owner": "modules/inspecoes/registros",
+    "rules": 40,
+    "file": "modules/inspecoes/registros/presentation/styles/integracao-cascata.css"
+  },
+  {
+    "owner": "modules/indicadores/visao-geral",
+    "rules": 14,
+    "file": "modules/indicadores/visao-geral/presentation/styles/integracao-cascata.css"
+  },
+  {
+    "owner": "modules/configuracoes/preferencias",
+    "rules": 1,
+    "file": "modules/configuracoes/preferencias/presentation/styles/integracao-cascata.css"
+  },
+  {
+    "owner": "modules/checklists/execucao",
+    "rules": 2,
+    "file": "modules/checklists/execucao/presentation/styles/integracao-cascata.css"
+  },
+  {
+    "owner": "modules/indicadores/conclusoes",
+    "rules": 13,
+    "file": "modules/indicadores/conclusoes/presentation/styles/integracao-cascata.css"
+  },
+  {
+    "owner": "modules/inspecoes/agenda",
+    "rules": 27,
+    "file": "modules/inspecoes/agenda/presentation/styles/integracao-cascata.css"
+  }
+]

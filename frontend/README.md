@@ -9,6 +9,7 @@ Aplicação React 19, TypeScript e Vite 6. A interface funciona com dados locais
 Na pasta `frontend/`:
 
 ```text
+node --version  # Node 22 usado no CI e na validação
 npm ci
 npm run dev
 ```
@@ -26,14 +27,14 @@ O proxy de desenvolvimento encaminha `/api` para `http://127.0.0.1:8000`. Em pre
 
 O estado da limpeza, a correspondência com a arquitetura do backend e as pendências estão em [revisão de código](docs/revisao-codigo-feature-003.md). Use `npm run format` para aplicar a formatação e `npm run lint` para verificar a formatação e as fronteiras de domínio/aplicação.
 
-O trabalho restante está dividido em [66 tarefas de refatoração](../specs/frontend-refactoring/tasks.md), com [especificação](../specs/frontend-refactoring/spec.md), [sequência de execução](../specs/frontend-refactoring/plan.md) e gate de commits somente depois da implementação e validação previstas.
+O plano foi executado em [66 tarefas de refatoração](../specs/frontend-refactoring/tasks.md), com [especificação](../specs/frontend-refactoring/spec.md), [sequência de execução](../specs/frontend-refactoring/plan.md). O [relatório de encerramento](../specs/frontend-refactoring/final-report.md) registra evidências e limites.
 
 ## Onde encontrar o código
 
 ```text
 src/
   app/                         rotas, layout e composição das dependências
-    composicao/                 composição leve usada pelo layout
+    composicao/                 montagem de dependências por fluxo
   modules/
     equipamentos/cadastro/
       domain/                  tipo, contrato e regras puras
@@ -49,12 +50,9 @@ src/
     indicadores/               histórico, panorama e conclusões
     inspecoes/agenda/          consulta e agendamento
     inspecoes/campo/           fluxo local de inspeção de campo
-  features/                    fluxos legados ainda em migração
-  services/                    serviços legados agrupados por fluxo
     checklists/                modelos, execução e testes do serviço
     inspecoes/                 inspeções e ocorrências
     equipamentos/              ponte para o cadastro modular
-  models/, data/               tipos e exemplos legados ainda em migração
   components/                  interface compartilhada
     checklists/                formulário e alternador de armazenamento
     navigation/                abas e menu ramificado
@@ -73,5 +71,3 @@ Para novas telas e revisões visuais, siga [DESIGN.md](DESIGN.md). A Visão gera
 O cadastro de equipamentos usa `localStorage` na chave `flapa-equipamentos-v1`. A agenda e outros fluxos também guardam registros no dispositivo; consulte cada módulo para suas chaves e regras. O histórico registra observações do cadastro e das inspeções locais. A persistência local não sincroniza automaticamente com o backend.
 
 ## Estado da arquitetura
-
-A [análise do frontend](docs/analise-arquitetura.md) registra os desvios encontrados, a migração já feita e a ordem sugerida para os demais fluxos. Os caminhos em `features/` e os serviços globais são legado, não modelos para código novo.

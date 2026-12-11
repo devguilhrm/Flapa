@@ -1,0 +1,20 @@
+{
+  "environment": "Chrome headless, execução local",
+  "interactions": [
+    "home: erro real de armazenamento e recuperaÃ§Ã£o pela aÃ§Ã£o da tela",
+    "equipamentos: fonte vazia, abertura por botÃ£o e fechamento de filtros por Escape com retorno de foco",
+    "radar: filtro compartilhado, seleÃ§Ã£o por Enter e tabela do Pareto alinhada",
+    "campo: QR por teclado, etapas, confirmaÃ§Ã£o obrigatÃ³ria e persistÃªncia apÃ³s recarga"
+  ],
+  "touch": {
+    "gesture": "toque nativo emulado via CDP",
+    "opened": true,
+    "destructiveActionExecuted": false
+  },
+  "css_owner_comparison": {
+    "screens": 54,
+    "pixel_identical": 54,
+    "page_errors": 0,
+    "horizontal_overflow": 0
+  }
+}
