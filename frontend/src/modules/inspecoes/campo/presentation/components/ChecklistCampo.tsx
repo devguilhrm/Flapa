@@ -1,15 +1,13 @@
 import { useState } from 'react'
-import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
-import { CardResize } from '../../../../../components/layout/CardResize'
-import imgCheck2 from '../../../../../assets/inspecao-campo/imgCheck2.svg'
-import imgInfo from '../../../../../assets/inspecao-campo/imgInfo.svg'
 import {
   gruposCampo,
-  type CondicaoCampo,
-  type EstadoInspecaoCampo,
-  type ItemCampo,
-} from '../../domain/dados'
-import { pendenciasCampo } from '../../domain/regras'
+  consultarPendenciasCampo as pendenciasCampo,
+} from '../../../../../app/composicao/campo'
+import imgCheck2 from '../../../../../assets/inspecao-campo/imgCheck2.svg'
+import imgInfo from '../../../../../assets/inspecao-campo/imgInfo.svg'
+import { CardResize } from '../../../../../components/layout/CardResize'
+import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
+import { type CondicaoCampo, type EstadoInspecaoCampo, type ItemCampo } from '../../domain/dados'
 import { BotaoCampo } from './BotaoCampo'
 
 const rotulosCondicao: Record<CondicaoCampo, string> = {

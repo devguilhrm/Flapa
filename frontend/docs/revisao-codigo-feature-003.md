@@ -1,5 +1,7 @@
 # Revisão do frontend e correspondência com o backend
 
+Este documento registra a incorporação inicial. A estrutura foi alterada na refatoração posterior; consulte o [progresso da execução](../../specs/frontend-refactoring/progress.md) para o estado atual e as tarefas ainda abertas.
+
 Revisão de 10/12/2026. Código incorporado ao repositório FLAPA na branch `feature-003`, após limpeza. O frontend tem build próprio, mas usa o Git da raiz. Não há submódulo nem histórico Git do Saga incorporado. O backend permanece sem alterações de produção nesta entrega.
 
 ## Princípios analisados

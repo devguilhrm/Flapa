@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { criarConsultaConfiabilidade } from '../application/consultar-confiabilidade'
 import { calcularConfiabilidade } from '../domain/confiabilidade'
-import { estimarConfiabilidade } from '../domain/estimar-confiabilidade'
 import type { RegistroConfiabilidade } from '../domain/dados'
+import { estimarConfiabilidade } from '../domain/estimar-confiabilidade'
 import { falhasResolvidas } from '../infrastructure/exemplos'
 import { fonteConfiabilidadeExemplo } from '../infrastructure/fonte-confiabilidade-exemplo'
 

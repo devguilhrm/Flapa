@@ -1,3 +1,4 @@
+import '../styles/CardAgenda.css'
 import { useState, type FormEvent } from 'react'
 import type { Agendamento } from '../../domain/dados'
 import GlideSelect from './GlideSelect'

@@ -1,8 +1,8 @@
-import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
-import { CardResize } from '../../../../../components/layout/CardResize'
 import { useState } from 'react'
 import { Icone } from '../../../../../components/Icone'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
+import { CardResize } from '../../../../../components/layout/CardResize'
+import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import { useConfiguracoes, type PreferenciasAplicacao } from '../hooks/useConfiguracoes'
 import '../styles/ConfiguracoesPagina.css'
 

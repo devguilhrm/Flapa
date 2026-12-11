@@ -2,6 +2,9 @@
 // Licença MIT + Commons Clause do projeto original.
 'use client'
 
+import { Delete02Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import React, {
   useEffect,
   useId,
@@ -11,9 +14,6 @@ import React, {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Delete02Icon } from '@hugeicons/core-free-icons'
 
 import '../styles/SwipeRow.css'
 

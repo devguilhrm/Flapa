@@ -1,10 +1,10 @@
-import linhas from './agenda-exemplo.json'
 import {
   diaAgenda,
   type Agendamento,
   type RepositorioAgenda,
   type RepositorioAlteracoesExemplo,
 } from '../domain/dados'
+import linhas from './agenda-exemplo.json'
 
 const chave = 'flapa-agenda-exemplos-v1'
 type Alteracoes = Record<string, Agendamento | null>

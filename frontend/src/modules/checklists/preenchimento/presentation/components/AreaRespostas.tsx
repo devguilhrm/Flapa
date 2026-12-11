@@ -1,8 +1,8 @@
-import { opcoesResposta } from '../opcoes-resposta'
 import { useState, type ChangeEvent } from 'react'
-import type { ItemChecklist, RespostaChecklist } from '../../domain/dados'
-import { CardResize } from '../../../../../components/layout/CardResize'
 import { Icone } from '../../../../../components/Icone'
+import { CardResize } from '../../../../../components/layout/CardResize'
+import type { ItemChecklist, RespostaChecklist } from '../../domain/dados'
+import { opcoesResposta } from '../opcoes-resposta'
 
 type Props = {
   itens: ItemChecklist[]

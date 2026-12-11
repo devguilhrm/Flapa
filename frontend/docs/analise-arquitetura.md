@@ -1,5 +1,7 @@
 # Análise da arquitetura do frontend
 
+Documento histórico de 01/12/2026. A refatoração posterior removeu os diretórios globais descritos abaixo. Consulte o [progresso atual](../../specs/frontend-refactoring/progress.md) antes de usar os caminhos ou a ordem de migração deste registro.
+
 Revisão em 01/12/2026. Escopo: `frontend/src/`, configuração, testes e documentação. Critério: limites de `AGENTS.md`, clareza para quem está começando e preservação dos fluxos existentes.
 
 ## Diagnóstico

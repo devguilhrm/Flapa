@@ -1,3 +1,4 @@
+import { animate, stagger } from 'animejs'
 import {
   useEffect,
   useId,
@@ -7,17 +8,16 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from 'react'
-import { animate, stagger } from 'animejs'
-import type { Agendamento } from '../../../../inspecoes/agenda/domain/dados'
+import type { Agendamento } from '../../../../inspecoes/api/domain'
 import type { Mantenedor, OrdemManutencao } from '../../domain/dados'
 import { diaSaoPaulo } from '../../domain/datas'
 import { janelasSemAgendamento, minutosDoDia } from '../../domain/janelas-agenda'
-import { AvatarTecnico } from './AvatarTecnico'
-import { SugestoesHorario } from './SugestoesHorario'
-import { EditorAgendaEquipe, type EdicaoEquipe } from './EditorAgendaEquipe'
-import '../styles/QuadroEquipe.css'
 import type { AlvoAgenda } from '../feedback'
+import '../styles/QuadroEquipe.css'
+import { AvatarTecnico } from './AvatarTecnico'
 import { DivisorHorario } from './DivisorHorario'
+import { EditorAgendaEquipe, type EdicaoEquipe } from './EditorAgendaEquipe'
+import { SugestoesHorario } from './SugestoesHorario'
 
 type Cartao = {
   id: string

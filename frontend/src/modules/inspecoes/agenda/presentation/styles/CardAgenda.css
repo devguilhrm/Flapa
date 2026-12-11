@@ -1091,6 +1091,18 @@
   visibility: visible;
   transform: translate(-50%, 0);
 }
+
+@media (max-width: 40rem) {
+  .agenda-coluna:nth-last-child(-n + 2) .agenda-coluna-tooltip {
+    left: auto;
+    right: 0;
+    transform: translateY(5px);
+  }
+  .agenda-coluna:nth-last-child(-n + 2):hover .agenda-coluna-tooltip,
+  .agenda-coluna:nth-last-child(-n + 2):focus-visible .agenda-coluna-tooltip {
+    transform: translateY(0);
+  }
+}
 @media (min-width: 1000px) {
   .agenda-conteudo {
     align-items: stretch;

@@ -1,7 +1,8 @@
+import '../styles/CardAgenda.css'
 import { useState, type FormEvent } from 'react'
-import { agendarInspecao } from '../../../../../app/composicao'
-import type { PedidoAgenda } from '../../application/agendar'
+import { agendarInspecao } from '../../../../../app/composicao/agenda'
 import { CardResize } from '../../../../../components/layout/CardResize'
+import type { PedidoAgenda } from '../../application/agendar'
 import {
   diaAgenda,
   type Agendamento,

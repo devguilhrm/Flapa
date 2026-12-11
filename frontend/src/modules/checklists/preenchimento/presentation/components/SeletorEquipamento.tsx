@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import type { Equipamento } from '../../../../equipamentos/cadastro/domain/dados'
 import { Icone } from '../../../../../components/Icone'
+import type { Equipamento } from '../../../../equipamentos/api/domain'
 import '../styles/checklist-seletor.css'
 
 type Props = {

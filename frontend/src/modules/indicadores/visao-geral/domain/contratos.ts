@@ -1,11 +1,8 @@
-import type { Equipamento } from '../../../equipamentos/cadastro/domain/dados'
-import type {
-  ModeloChecklist,
-  RespostaChecklist,
-} from '../../../checklists/preenchimento/domain/dados'
-import type { Inspecao, InspecaoLista } from '../../../../models/inspecoesModel'
-import type { EstadoInspecaoCampo } from '../../../inspecoes/campo/domain/dados'
-import type { NaoConformidade } from '../../../inspecoes/ocorrencias/domain/dados'
+import type { ModeloChecklist, RespostaChecklist } from '../../../checklists/api/domain'
+import type { Equipamento } from '../../../equipamentos/api/domain'
+import type { DefinicaoCampo, EstadoInspecaoCampo } from '../../../inspecoes/api/domain'
+import type { NaoConformidade } from '../../../inspecoes/api/domain'
+import type { Inspecao, InspecaoLista } from '../../../inspecoes/api/domain'
 
 export type FonteHome = {
   equipamentos(): Equipamento[]
@@ -16,5 +13,6 @@ export type FonteHome = {
   ocorrencias(): NaoConformidade[]
   rascunhoInspecao(id: string): Record<string, RespostaChecklist> | null
   rascunhoChecklist(modelo: string, equipamento: string): Record<string, RespostaChecklist> | null
+  definicaoCampo(): DefinicaoCampo
   campo(): EstadoInspecaoCampo | null
 }

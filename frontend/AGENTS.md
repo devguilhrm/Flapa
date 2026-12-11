@@ -10,15 +10,9 @@ As convencoes Java/Maven do diretorio pai dizem respeito ao backend; neste proje
 
 ### Estado atual e destino
 
-O frontend está em migração. `src/modules/` contém fluxos já organizados em camadas; `src/features/`, `src/services/`, `src/models/` e `src/data/` ainda contêm legado. As pastas globais de serviços foram agrupadas por assunto, mas parte delas ainda mistura regra, acesso a dados e estado. A simples mudança de pasta não conclui a migração. `src/controllers/` continha arquivos sem consumidores e não é uma camada do frontend React. Consulte [a análise do estado atual](docs/analise-arquitetura.md) para os desvios concretos e a ordem de migração.
+Os fluxos produtivos estão em `src/modules/`, por capacidade. Os antigos diretórios globais `features`, `services`, `models` e `data` não contêm mais código produtivo. A refatoração continua: sua organização atual, evidências e tarefas abertas estão em [progresso](../specs/frontend-refactoring/progress.md) e [tarefas](../specs/frontend-refactoring/tasks.md).
 
-| Evidência atual | Problema arquitetural | Próximo passo |
-| --- | --- | --- |
-| `features/checklists/components/lógica/useChecklist.ts`, `useExecucaoChecklist.ts` e `services/checklists/` | Hooks ainda dependem de serviços que concentram execução, rascunho e persistência | Migrar cada operação para `modules/checklists/`, com caso de uso e adaptador próprios |
-| `features/home/homeDados.ts` | Leitura de várias fontes, armazenamento e cálculo dos indicadores no mesmo arquivo | Separar fontes, coordenação e cálculos puros antes de expandir a visão geral |
-| `services/inspecoes/` e `services/equipamentos/cadastro.ts` | Serviços antigos e ponte para módulo novo ainda têm consumidores | Migrar consumidores por fluxo e remover as pontes após a última referência |
-| `styles/global.css`, `sistema.css`, `refinamentos.css`, `temas.css` e `padrao-operacional.css` | Regras de páginas dependem da ordem de CSS global | Manter tokens globais e mover estilos de fluxo para `presentation/styles/` |
-| `package.json` sem script de lint | Limites de import e estilo ainda dependem de revisão manual | Adicionar verificação automática após estabilizar os caminhos da migração |
+O estado atual inclui contratos públicos em `modules/<área>/api`, composição por fluxo em `app/composicao`, adaptadores HTTP/locais de checklist e consultas/tratamento de inspeções fora dos hooks. Não há agregador `app/composicao.ts`. Preserve a ordem dos imports de CSS: organizar imports alfabeticamente alterou a cascata em uma verificação anterior. O manifesto global está em `styles/index.css`; a ordem dos estilos de cada componente também tem efeito observável.
 
 Para código novo com regra e fluxo de dados, use `domain/`, `application/`, `infrastructure/` e `presentation/` dentro da funcionalidade. Crie somente arquivos e subpastas com responsabilidade real; um componente visual simples não precisa de quatro camadas.
 
@@ -26,8 +20,7 @@ Para código novo com regra e fluxo de dados, use `domain/`, `application/`, `in
 src/
   app/                          rotas, providers, layout e composição de dependências
     App.tsx
-    composicao.ts               montagem dos casos de uso e adaptadores
-    composicao/                 composição menor quando a entrada exigir
+    composicao/                 montagem dos casos de uso por fluxo
   modules/
     <area>/<funcionalidade>/
       domain/                   tipos do negócio, contratos, erros e regras puras
@@ -60,7 +53,7 @@ src/
 | `presentation/hooks/` | Coordenar estado de tela e chamar casos de uso | Virar serviço global, duplicar regras ou chamar HTTP/armazenamento diretamente |
 | `app/` | Configurar rotas, providers e conectar adaptadores aos casos de uso | Virar depósito de regras, JSX de páginas ou consultas de negócio |
 
-Fluxo de dependência: `presentation → application → domain` e `infrastructure → domain`. `app/composicao.ts` liga a implementação concreta ao contrato e entrega o caso de uso pronto à apresentação. A apresentação pode importar tipos e regras puras de domínio quando fizer sentido, mas decisões de negócio e persistência ficam no caso de uso. Um módulo não importa a infraestrutura privada de outro; integre pela aplicação, por contratos ou no ponto de composição. Evite imports cíclicos e exportações intermediárias que só escondem a origem de uma função.
+Fluxo de dependência: `presentation → application → domain` e `infrastructure → domain`. `app/composicao/` liga a implementação concreta ao contrato e entrega o caso de uso pronto à apresentação. A apresentação pode importar tipos e regras puras do próprio domínio. Entre capacidades, use as entradas públicas `api/domain`, `api/application` e `api/presentation/<componente>` quando houver consumidor real; não importe adaptadores privados. Um módulo não importa a infraestrutura privada de outro; integre pela aplicação, por contratos ou no ponto de composição. Evite imports cíclicos e exportações intermediárias que só escondem a origem de uma função.
 
 O backend decide autorização e integridade definitiva. A validação no frontend orienta a pessoa usuária e dá retorno rápido; não substitui a validação da API.
 
@@ -84,7 +77,7 @@ O backend decide autorização e integridade definitiva. A validação no fronte
 ### Migração e revisão
 
 1. Identifique o fluxo completo, consumidores, URLs, chaves de armazenamento e comportamento observável antes de mover arquivos.
-2. Separe regras puras, contratos, casos de uso, adaptadores e UI; conecte tudo em `app/composicao.ts` ou em composição menor quando houver motivo de carregamento. Atualize imports e testes na mesma mudança.
+2. Separe regras puras, contratos, casos de uso, adaptadores e UI; conecte tudo em `app/composicao/` quando houver motivo de carregamento. Atualize imports e testes na mesma mudança.
 3. Remova caminhos e fachadas legados apenas quando não houver consumidores. Não deixe duas implementações da mesma regra nem duas fontes de verdade. Preserve compatibilidade de dados locais e da API.
 4. Teste regras com entradas e saídas, casos de uso com dependências controladas e interações relevantes da tela. Evite testes que só repetem a implementação. Verifique sintaxe e tipos com `npm run typecheck`, execute `npm run test:run` e confirme o build com `npm run build`.
 5. Revise a árvore e os imports: nenhum JSX ou armazenamento em `domain/` e `application/`, nenhuma regra duplicada em `presentation/`, nenhum serviço global novo e nenhuma dependência circular. Relate qualquer legado que permaneça para não confundir estado atual com padrão aprovado.

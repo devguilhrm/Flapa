@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { IconeEquipamento } from '../../../../../components/Icone'
+import { equipamentosCampo, gruposCampo } from '../../../../../app/composicao/campo'
 import imgAlert from '../../../../../assets/inspecao-campo/imgAlert.svg'
 import imgCheck from '../../../../../assets/inspecao-campo/imgCheck.svg'
 import imgCheck1 from '../../../../../assets/inspecao-campo/imgCheck1.svg'
 import imgSearch from '../../../../../assets/inspecao-campo/imgSearch.svg'
-import { equipamentosCampo, gruposCampo, type EstadoInspecaoCampo } from '../../domain/dados'
+import { IconeEquipamento } from '../../../../../components/Icone'
+import { type EstadoInspecaoCampo } from '../../domain/dados'
 
 type Equipamento = (typeof equipamentosCampo)[number]
 

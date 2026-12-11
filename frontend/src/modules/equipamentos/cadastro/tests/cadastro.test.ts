@@ -1,5 +1,5 @@
-import { afterEach, describe, it, expect } from 'vitest'
-import { servicoEquipamentos } from '../../../../services/equipamentos/cadastro'
+import { afterEach, describe, expect, it } from 'vitest'
+import { servicoEquipamentos } from '../../../../app/composicao/equipamentos'
 import type { Equipamento } from '../domain/dados'
 
 const equipamentoTeste: Equipamento = {

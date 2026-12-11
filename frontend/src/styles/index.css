@@ -1,0 +1,10 @@
+@import './global.css';
+@import './sistema.css';
+@import './transicoes.css';
+@import './refinamentos.css';
+@import './temas.css';
+@import './selects.css';
+@import './padrao-operacional.css';
+@import '../modules/equipamentos/cadastro/presentation/styles/integracao-global.css';
+@import '../modules/inspecoes/registros/presentation/styles/integracao-global.css';
+@import '../modules/indicadores/visao-geral/presentation/styles/integracao-global.css';

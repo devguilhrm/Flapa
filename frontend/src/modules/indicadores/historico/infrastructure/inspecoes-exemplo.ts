@@ -1,5 +1,5 @@
+import type { RegistroHome } from '../../visao-geral/domain/dados'
 import linhas from './exemplos-inspecoes.json'
-import type { RegistroHome } from '../../../../features/home/homeDados'
 
 /** Mesma origem alimenta distribuição, conclusões diárias e detalhamento. */
 export function carregarInspecoesExemplo(agora = new Date()): RegistroHome[] {

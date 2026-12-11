@@ -1,18 +1,17 @@
+import { editorRespostas } from '../../../../../app/composicao/respostas-checklist'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   modelosPreenchimento as checklistService,
   execucaoPreenchimento as execucaoChecklistService,
-  cadastroEquipamentos as servicoEquipamentos,
   persistenciaPreenchimento,
+  cadastroEquipamentos as servicoEquipamentos,
 } from '../../../../../app/composicao/preenchimento'
 
-import type { DadosExecucaoChecklist } from '../../../../../services/checklists/execucao'
+import { consultarInspecaoRascunhoChecklist } from '../../../../../app/composicao/checklist-consulta'
+import { preferenciaModoChecklist } from '../../../../../app/composicao/checklists'
+import type { DadosExecucaoChecklist } from '../../../../../app/composicao/execucao-checklist'
 import type { CondicaoResposta, ModeloChecklist, RespostaChecklist } from '../../domain/dados'
-import {
-  consultarInspecaoRascunhoChecklist,
-  preferenciaModoChecklist,
-} from '../../../../../app/composicao'
 
 export const rotulosResposta: Record<CondicaoResposta, string> = {
   CONFORME: 'Conforme',
@@ -130,16 +129,7 @@ export function useChecklist() {
 
   // Atualização das respostas
   function atualizar(itemId: string, alteracao: Partial<RespostaChecklist>) {
-    definirRespostas((atuais) => ({
-      ...atuais,
-      [itemId]: {
-        ...atuais[itemId],
-        ...alteracao,
-        id: atuais[itemId]?.id ?? crypto.randomUUID(),
-        respondidaEm: new Date().toISOString(),
-        observacao: alteracao.observacao ?? atuais[itemId]?.observacao ?? '',
-      },
-    }))
+    definirRespostas((atuais) => editorRespostas.atualizar(atuais, itemId, alteracao))
 
     definirAviso('')
   }
@@ -154,12 +144,15 @@ export function useChecklist() {
       atualizar(itemId, { evidenciaNome: arquivo.name })
       return
     }
+    const contexto = contextoOperacao.current
     operacaoPendente.current = true
     definirSalvando(true)
     definirErroSalvamento('')
     void execucaoChecklistService
       .enviarEvidencia(dadosApi.revisao.id, itemId, arquivo, dadosApi.revisao.versaoLock, respostas)
       .then((evidencia) => {
+        if (contexto !== contextoOperacao.current) return
+        if (contexto !== contextoOperacao.current) return
         definirDadosApi((atual) =>
           atual
             ? {
@@ -178,12 +171,14 @@ export function useChecklist() {
         }))
         definirAviso('Evidência enviada à API.')
       })
-      .catch((falha) =>
-        definirErroSalvamento(
-          falha instanceof Error ? falha.message : 'Falha ao enviar evidência.',
-        ),
-      )
+      .catch((falha) => {
+        if (contexto === contextoOperacao.current)
+          definirErroSalvamento(
+            falha instanceof Error ? falha.message : 'Falha ao enviar evidência.',
+          )
+      })
       .finally(() => {
+        if (contexto !== contextoOperacao.current) return
         operacaoPendente.current = false
         definirSalvando(false)
       })
@@ -193,8 +188,19 @@ export function useChecklist() {
   const [salvando, definirSalvando] = useState(false)
   const [erroSalvamento, definirErroSalvamento] = useState('')
   const operacaoPendente = useRef(false)
+  const contextoOperacao = useRef(0)
+  useEffect(() => {
+    contextoOperacao.current += 1
+    operacaoPendente.current = false
+    definirSalvando(false)
+    definirAviso('')
+    return () => {
+      contextoOperacao.current += 1
+    }
+  }, [modoDemo, equipamentoId])
   async function salvarRascunho() {
     if (operacaoPendente.current) return
+    const contexto = contextoOperacao.current
     operacaoPendente.current = true
     definirSalvando(true)
     definirErroSalvamento('')
@@ -205,6 +211,7 @@ export function useChecklist() {
           dadosApi.revisao.versaoLock,
           respostas,
         )
+        if (contexto !== contextoOperacao.current) return
         definirDadosApi((atual) =>
           atual
             ? {
@@ -216,11 +223,14 @@ export function useChecklist() {
         definirAviso('Rascunho salvo na plataforma.')
       } else if (modoDemo && modeloSeguro && equipamentoId) {
         await persistenciaPreenchimento.salvarLocal(modeloSeguro.id, equipamentoId, respostas)
+        if (contexto !== contextoOperacao.current) return
         definirAviso('Rascunho salvo neste navegador.')
       }
     } catch (erro) {
+      if (contexto !== contextoOperacao.current) return
       definirErroSalvamento(erro instanceof Error ? erro.message : 'Falha ao salvar o rascunho.')
     } finally {
+      if (contexto !== contextoOperacao.current) return
       operacaoPendente.current = false
       definirSalvando(false)
     }

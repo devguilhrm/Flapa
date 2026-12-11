@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { cadastroEquipamentos } from '../../../../../app/composicao'
+import { cadastroEquipamentos } from '../../../../../app/composicao/equipamentos'
+import { consultarEquipamentos as consultarFrota } from '../../application/consultar'
 import type { Equipamento } from '../../domain/dados'
 import { filtrosVazios, type FiltrosEquipamentos } from '../../domain/filtros'
-import { consultarEquipamentos as consultarFrota } from '../../application/consultar'
 
 type RascunhoEquipamento = Omit<Equipamento, 'id'>
 

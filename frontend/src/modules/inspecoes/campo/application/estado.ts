@@ -1,8 +1,17 @@
 import type { RepositorioInspecaoCampo } from '../domain/contratos'
-import { estadoInicialCampo, type EstadoInspecaoCampo } from '../domain/dados'
+import type { EstadoInspecaoCampo, GrupoCampo } from '../domain/dados'
+import { pendenciasCampo } from '../domain/regras'
 
-export function criarEstadoInspecaoCampo(repositorio: RepositorioInspecaoCampo) {
+export function criarEstadoInspecaoCampo(
+  repositorio: RepositorioInspecaoCampo,
+  estadoInicialCampo: () => EstadoInspecaoCampo,
+  grupos: GrupoCampo[],
+) {
   return {
+    consultar(): EstadoInspecaoCampo | null {
+      return repositorio.existe() ? this.carregar() : null
+    },
+    pendencias: (estado: EstadoInspecaoCampo) => pendenciasCampo(estado, grupos),
     existe: () => repositorio.existe(),
     carregar(): EstadoInspecaoCampo {
       try {

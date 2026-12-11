@@ -1,0 +1,114 @@
+/* Regras do proprietário extraídas da cascata global, na ordem original. */
+
+.shell :is(.panel, .cartao-inspecao, .cartao-nao-conformidade) {
+  border: 1px solid var(--flapa-borda);
+  border-radius: var(--raio-painel);
+  box-shadow: 0 2px 6px #17304c03;
+  background: var(--flapa-superficie);
+}
+.shell .pagina-inspecoes dl.detalhes-nao-conformidade {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.shell :is(.panel, .cartao-inspecao, .cartao-nao-conformidade) {
+  background: var(--vidro-fundo);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--raio-painel);
+  box-shadow: var(--sombra-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .shell :is(.panel, .cartao-inspecao, .cartao-nao-conformidade) {
+    background: var(--flapa-superficie);
+  }
+}
+.shell .cartao-inspecao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 300px;
+  min-height: 300px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.shell .cartao-inspecao h3 {
+  align-items: flex-start;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.shell .cartao-inspecao h3 > span {
+  min-width: 0;
+}
+.shell .cartao-inspecao h3 > span > small {
+  display: block;
+  margin-top: 3px;
+  color: var(--flapa-texto-secundario);
+  font-size: 13px;
+  font-weight: 500;
+}
+.shell .cartao-inspecao .link-continuar-inspecao,
+.shell .cartao-inspecao .nota-registro-inspecao {
+  margin-top: auto;
+}
+.shell .cartao-inspecao .identidade-inspecao {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shell
+    :is(
+      .cartao-inspecao,
+      .cartao-resumo-inspecao,
+      .resumo-equipamentos article,
+      .resumo-nao-conformidades article
+    ) {
+    transition:
+      transform var(--hover-dur) var(--hover-ease),
+      box-shadow var(--hover-dur) var(--hover-ease),
+      border-color var(--hover-dur) var(--hover-ease);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shell
+    :is(
+      .cartao-inspecao,
+      .cartao-resumo-inspecao,
+      .resumo-equipamentos article,
+      .resumo-nao-conformidades article
+    ):hover {
+    transform: translateY(-3px) scale(1.012);
+    box-shadow: var(--sombra-card-hover);
+    border-color: #a7c3dc;
+  }
+}
+@media (max-width: 767px) {
+  .shell .cartao-inspecao {
+    min-height: 280px;
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell :is(.cartao-inspecao, .cartao-resumo-inspecao, .resumo-equipamentos article) {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.shell :is(.panel, .secao-dados, .cartao-inspecao, .cartao-nao-conformidade) {
+  border-color: var(--operacao-borda);
+  background: var(--flapa-superficie);
+  box-shadow: var(--operacao-sombra);
+}
+
+@supports (backdrop-filter: blur(12px)) {
+  .shell :is(.panel, .secao-dados, .cartao-inspecao, .cartao-nao-conformidade) {
+    background: color-mix(in srgb, var(--flapa-superficie) 96%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}

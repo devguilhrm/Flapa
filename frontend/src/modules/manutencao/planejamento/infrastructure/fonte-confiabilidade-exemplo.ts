@@ -1,5 +1,5 @@
-import dados from './dados-demonstracao.json'
 import type { FonteConfiabilidade } from '../domain/contratos'
+import dados from './dados-demonstracao.json'
 
 export const fonteConfiabilidadeExemplo: FonteConfiabilidade = {
   listar: () =>

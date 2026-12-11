@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTema } from '../../../../../app/ThemeProvider'
-import { preferenciasConfiguracao } from '../../../../../app/composicao'
+import { preferenciasConfiguracao } from '../../../../../app/composicao/preferencias'
 import type { PreferenciasAplicacao } from '../../domain/dados'
 
 export type { PreferenciasAplicacao } from '../../domain/dados'

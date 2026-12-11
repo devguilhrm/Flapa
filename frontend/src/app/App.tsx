@@ -1,14 +1,14 @@
+import type { ReactNode } from 'react'
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { LayoutAplicacao } from './layout/AppLayout'
-import type { ReactNode } from 'react'
+import { EsqueletoCards } from '../components/feedback/EsqueletoCards'
+import { MovimentoCampos } from '../components/feedback/MovimentoCampos'
 import type { Perfil } from '../modules/acessos/sessao/domain/sessao'
 import { SessaoProvider, useSessao } from '../modules/acessos/sessao/presentation/hooks/useSessao'
 import { LoginPagina } from '../modules/acessos/sessao/presentation/pages/LoginPagina'
+import { operacoesSessao } from './composicao/sessao'
+import { LayoutAplicacao } from './layout/AppLayout'
 import { destinoInicial } from './navigation'
-import { operacoesSessao } from './composicao'
-import { EsqueletoCards } from '../components/feedback/EsqueletoCards'
-import { MovimentoCampos } from '../components/feedback/MovimentoCampos'
 
 const PaginaEquipamentos = lazy(() =>
   import('../modules/equipamentos/cadastro/presentation/pages/EquipamentosPagina').then(
@@ -26,7 +26,7 @@ const PaginaConfiguracoes = lazy(() =>
   ),
 )
 const PaginaInspecoes = lazy(() =>
-  import('../features/inspecoes/components/pages/InspecoesPagina').then((modulo) => ({
+  import('../modules/inspecoes/registros/presentation/pages/InspecoesPagina').then((modulo) => ({
     default: modulo.PaginaInspecoes,
   })),
 )
@@ -36,9 +36,11 @@ const InspecoesTecnicoPagina = lazy(() =>
   ),
 )
 const PaginaChecklistInspecao = lazy(() =>
-  import('../features/checklists/components/pages/ChecklistInspecaoPagina').then((modulo) => ({
-    default: modulo.PaginaChecklistInspecao,
-  })),
+  import('../modules/checklists/execucao/presentation/pages/ChecklistInspecaoPagina').then(
+    (modulo) => ({
+      default: modulo.PaginaChecklistInspecao,
+    }),
+  ),
 )
 const PaginaInspecaoCampo = lazy(() =>
   import('../modules/inspecoes/campo/presentation/pages/PaginaInspecaoCampo').then((modulo) => ({
@@ -46,7 +48,9 @@ const PaginaInspecaoCampo = lazy(() =>
   })),
 )
 const PaginaHome = lazy(() =>
-  import('../features/home/PaginaHome').then((modulo) => ({ default: modulo.PaginaHome })),
+  import('../modules/indicadores/visao-geral/presentation/pages/PaginaHome').then((modulo) => ({
+    default: modulo.PaginaHome,
+  })),
 )
 const RadarMetricasPagina = lazy(() =>
   import('../modules/indicadores/radar/presentation/pages/RadarMetricasPagina').then((modulo) => ({

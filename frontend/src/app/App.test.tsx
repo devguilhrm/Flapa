@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { TemaProvider } from './ThemeProvider'
-import App from './App'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { diaAgenda } from '../modules/inspecoes/agenda/domain/dados'
+import App from './App'
+import { TemaProvider } from './ThemeProvider'
 
 function montar(caminho: string) {
   vi.stubGlobal('matchMedia', () => ({

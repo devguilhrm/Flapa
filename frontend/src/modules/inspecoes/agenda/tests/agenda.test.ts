@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { criarConsultaAgenda } from '../application/consultar'
-import { intervaloAgenda, resumirAgenda } from '../domain/regras'
-import type { Agendamento, FiltroAgenda } from '../domain/dados'
-import { repositorioAgendaExemplo } from '../infrastructure/repositorio-exemplo'
 import { criarAgendamento } from '../application/agendar'
+import { criarConsultaAgenda } from '../application/consultar'
+import type { Agendamento, FiltroAgenda } from '../domain/dados'
+import { intervaloAgenda, resumirAgenda } from '../domain/regras'
+import { repositorioAgendaExemplo } from '../infrastructure/repositorio-exemplo'
 
 const filtro: FiltroAgenda = { periodo: 'hoje', data: '', frente: '' }
 const base: Agendamento = {

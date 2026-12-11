@@ -1,6 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react'
+import '../../../../../components/periodo/FiltroPeriodo.css'
 import { diaSaoPaulo, somarDias } from '../../domain/datas'
-import '../../../../../features/home/FiltroPeriodoHome.css'
 
 type ModoAgenda = 'ESTA_SEMANA' | 'PROXIMA_SEMANA' | 'SEMANA_PASSADA' | 'PERSONALIZADO'
 

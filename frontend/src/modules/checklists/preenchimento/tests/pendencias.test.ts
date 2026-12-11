@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { consultarPendencias } from '../domain/pendencias'
 import type { GrupoChecklist } from '../domain/dados'
+import { consultarPendencias } from '../domain/pendencias'
 
 const grupos: GrupoChecklist[] = [
   {

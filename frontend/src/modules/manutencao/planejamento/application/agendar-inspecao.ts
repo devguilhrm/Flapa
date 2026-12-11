@@ -1,10 +1,6 @@
-import type { PedidoAgenda } from '../../../inspecoes/agenda/application/agendar'
-import type { RegistrarAlteracaoAgenda } from '../../../inspecoes/agenda/domain/contratos'
-import type {
-  Agendamento,
-  EquipamentoAgenda,
-  ModeloAgenda,
-} from '../../../inspecoes/agenda/domain/dados'
+import type { PedidoAgenda } from '../../../inspecoes/api/application'
+import type { RegistrarAlteracaoAgenda } from '../../../inspecoes/api/domain'
+import type { Agendamento, EquipamentoAgenda, ModeloAgenda } from '../../../inspecoes/api/domain'
 
 type AgendarInspecao = (
   pedido: PedidoAgenda,

@@ -1,6 +1,6 @@
-import { equipamentos as dadosIniciais } from './dados-exemplo'
 import type { RepositorioEquipamentos } from '../domain/contratos'
 import type { Equipamento } from '../domain/dados'
+import { equipamentos as dadosIniciais } from './dados-exemplo'
 import { preencherDatasEntradaFrota } from './datas-entrada-frota'
 
 const chave = 'flapa-equipamentos-v1'

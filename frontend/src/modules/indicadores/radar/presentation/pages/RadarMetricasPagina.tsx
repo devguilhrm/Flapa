@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { consultarConfiabilidade } from '../../../../../app/composicao/indicadores'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
-import { consultarConfiabilidade } from '../../../../../app/composicao'
-import { PainelPareto } from '../../../../manutencao/planejamento/presentation/components/PainelPareto'
-import { PainelConfiabilidade } from '../../../../manutencao/planejamento/presentation/components/PainelConfiabilidade'
+import { PainelConfiabilidade } from '../../../../manutencao/api/presentation/PainelConfiabilidade'
+import { PainelPareto } from '../../../../manutencao/api/presentation/PainelPareto'
 import '../styles/RadarMetricasPagina.css'
 
 export function RadarMetricasPagina() {

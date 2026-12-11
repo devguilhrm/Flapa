@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { servicoEquipamentos } from '../../../../app/composicao/equipamentos'
+import { ocorrenciasService } from '../../../../app/composicao/ocorrencias'
+import { calcularHome } from '../../visao-geral/domain/calcular'
 import { criarHistorico } from '../application/consultar'
-import { repositorioHistoricoLocal } from '../infrastructure/repositorio-local'
 import type { Observacao } from '../domain/dados'
-import { servicoEquipamentos } from '../../../../services/equipamentos/cadastro'
-import { ocorrenciasService } from '../../../../services/inspecoes/ocorrencias'
-import { carregarExemplosHistorico } from '../infrastructure/dados-exemplo'
 import { consultarEventos } from '../domain/regras'
+import { carregarExemplosHistorico } from '../infrastructure/dados-exemplo'
 import { carregarInspecoesExemplo } from '../infrastructure/inspecoes-exemplo'
-import { calcularHome } from '../../../../features/home/homeDados'
+import { repositorioHistoricoLocal } from '../infrastructure/repositorio-local'
 
 const observacao: Observacao = {
   id: 'nc-1',

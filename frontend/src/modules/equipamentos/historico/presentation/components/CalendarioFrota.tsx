@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Icone } from '../../../../../components/Icone'
-import type { FiltrosEquipamentos } from '../../../cadastro/domain/filtros'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
+import type { FiltrosEquipamentos } from '../../../cadastro/domain/filtros'
 import {
   dataCalendario,
   diaBrasil,

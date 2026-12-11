@@ -1,11 +1,11 @@
+import { pendenciasCampo } from '../../../inspecoes/api/domain'
 import type { FonteHome } from '../domain/contratos'
-import type { RegistroHome, DadosHome } from '../domain/dados'
+import type { DadosHome, RegistroHome } from '../domain/dados'
 import { interpretarData } from '../domain/datas'
 import { resumoRespostas } from '../domain/respostas'
-import { gruposCampo, equipamentosCampo } from '../../../inspecoes/campo/domain/dados'
-import { pendenciasCampo } from '../../../inspecoes/campo/domain/regras'
 
 export function consolidarHome(fonte: FonteHome, agora = new Date()): DadosHome {
+  const { grupos: gruposCampo, equipamentos: equipamentosCampo } = fonte.definicaoCampo()
   const equipamentos = fonte.equipamentos()
   const registros: RegistroHome[] = []
   const modelos = fonte.modelos()
@@ -102,7 +102,7 @@ export function consolidarHome(fonte: FonteHome, agora = new Date()): DadosHome 
             : 'EM_ANDAMENTO',
         conclusao: concluida ? interpretarData(estado.confirmadoEm!) : undefined,
         progresso: Math.round((respostas.filter(Boolean).length / respostas.length) * 100),
-        pendencias: pendenciasCampo(estado).length,
+        pendencias: pendenciasCampo(estado, gruposCampo).length,
         destino: '/inspecao-campo',
         respostasConcluidas: concluida
           ? {

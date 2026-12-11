@@ -1,6 +1,6 @@
-import type { Equipamento } from '../../../../equipamentos/cadastro/domain/dados'
-import type { ModeloChecklist } from '../../domain/dados'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
+import type { Equipamento } from '../../../../equipamentos/api/domain'
+import type { ModeloChecklist } from '../../domain/dados'
 import '../styles/checklist-contexto.css'
 import { SeletorEquipamento } from './SeletorEquipamento'
 

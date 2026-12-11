@@ -1,8 +1,8 @@
 import { consultarEquipamentos } from '../../cadastro/application/consultar'
 import type { FiltrosEquipamentos } from '../../cadastro/domain/filtros'
 import { validarPeriodoEventos } from '../../cadastro/domain/filtros'
-import type { EventoFrota, FonteHistoricoFrota, PeriodoCalendario } from '../domain/dados'
 import { diaBrasil, resumirEventos, somarDias } from '../domain/calendario'
+import type { EventoFrota, FonteHistoricoFrota, PeriodoCalendario } from '../domain/dados'
 
 export function criarConsultaHistoricoFrota(fonte: FonteHistoricoFrota) {
   return (

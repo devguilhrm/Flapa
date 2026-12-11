@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { consultarConfiabilidade } from '../../../../../app/composicao'
+import { consultarConfiabilidade } from '../../../../../app/composicao/indicadores'
 import type { MetricaConfiabilidade } from '../../domain/dados'
-import { GraficoConfiabilidade } from './GraficoConfiabilidade'
-import { CurvaConfiabilidade } from './CurvaConfiabilidade'
 import { indicadores, mostrarMetrica, mostrarPeriodo } from '../indicadores'
 import '../styles/PainelConfiabilidade.css'
+import { CurvaConfiabilidade } from './CurvaConfiabilidade'
+import { GraficoConfiabilidade } from './GraficoConfiabilidade'
 
 export function PainelConfiabilidade({
   equipamentoSelecionado,

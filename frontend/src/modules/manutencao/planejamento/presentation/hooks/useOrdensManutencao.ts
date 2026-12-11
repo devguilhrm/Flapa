@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { agendaEquipe, gerenciarOrdensManutencao } from '../../../../../app/composicao'
-import type { Agendamento } from '../../../../inspecoes/agenda/domain/dados'
+import { agendaEquipe, gerenciarOrdensManutencao } from '../../../../../app/composicao/agenda'
+import type { Agendamento } from '../../../../inspecoes/api/domain'
 import type { OrdemManutencao } from '../../domain/dados'
 import type { AlvoAgenda, AvisoAgenda } from '../feedback'
 

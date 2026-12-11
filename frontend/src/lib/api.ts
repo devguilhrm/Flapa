@@ -1,11 +1,10 @@
+import { interpretarErroApi } from './erro-api'
 /**
  * Campo para configurar a origem/base da API por ambiente.
  * Defina VITE_API_BASE_URL no .env quando a API estiver publicada.
- * Sem configuração, o Vite encaminha /api para Django em localhost:8000.
+ * Sem configuração, o proxy de desenvolvimento usa a origem definida no vite.config.ts.
  */
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
-
-type ErroApi = Error & { status?: number; code?: string; fields?: Record<string, string[]> }
 
 function urlApi(caminho: string): string {
   return `${API_BASE_URL}/${caminho.replace(/^\/+/, '')}`
@@ -36,24 +35,15 @@ export async function requisitarApi<T>(caminho: string, init: RequestInit = {}):
     credentials: 'include',
   })
   if (!resposta.ok) {
-    let detalhe = `A API respondeu com erro (${resposta.status}).`
-    let erroApi: ErroApi = new Error(detalhe)
+    let corpo: unknown
     try {
-      const corpo: unknown = await resposta.json()
-      if (typeof corpo === 'object' && corpo !== null) {
-        const dados = corpo as { detail?: unknown; code?: unknown; fields?: unknown }
-        if (typeof dados.detail === 'string') detalhe = dados.detail
-        erroApi.message = detalhe
-        if (typeof dados.code === 'string') erroApi.code = dados.code
-        if (typeof dados.fields === 'object' && dados.fields !== null)
-          erroApi.fields = dados.fields as Record<string, string[]>
-      }
+      corpo = await resposta.json()
     } catch {
-      /* Respostas de proxy podem não conter JSON. */
+      /* O proxy pode responder sem JSON. */
     }
-    erroApi.status = resposta.status
-    throw erroApi
+    throw interpretarErroApi(resposta.status, corpo)
   }
+
   if (resposta.status === 204) return undefined as T
   return (await resposta.json()) as T
 }

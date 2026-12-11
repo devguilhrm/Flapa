@@ -1,6 +1,6 @@
-import type { ResultadoInspecao, SituacaoInspecao } from '../../../../models/inspecoesModel'
-import type { Equipamento } from '../../../equipamentos/cadastro/domain/dados'
-import type { NaoConformidade } from '../../../inspecoes/ocorrencias/domain/dados'
+import type { Equipamento } from '../../../equipamentos/api/domain'
+import type { NaoConformidade } from '../../../inspecoes/api/domain'
+import type { ResultadoInspecao, SituacaoInspecao } from '../../../inspecoes/api/domain'
 
 export type RegistroHome = {
   id: string

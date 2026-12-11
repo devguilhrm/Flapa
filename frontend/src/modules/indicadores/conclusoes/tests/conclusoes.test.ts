@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { criarConsultaConclusoes } from '../application/consultar'
+import { criarPreferenciaPeriodoConclusoes } from '../application/periodo'
+import type { AgendamentoConclusoes, RegistroConclusoes } from '../domain/dados'
+import { periodoConclusoesAtual } from '../domain/periodo'
+import { intervaloProfundo } from '../domain/periodoProfundo'
 import {
   agruparConclusoes,
   analisarConclusoes,
-  equipamentosComMaisNc,
   correcoesNc,
+  equipamentosComMaisNc,
 } from '../domain/regras'
-import { intervaloProfundo } from '../domain/periodoProfundo'
-import type { AgendamentoConclusoes, RegistroConclusoes } from '../domain/dados'
-import { periodoConclusoesAtual } from '../domain/periodo'
-import { criarPreferenciaPeriodoConclusoes } from '../application/periodo'
 import { repositorioPeriodoConclusoesSessao } from '../infrastructure/repositorio-sessao'
 
 const agora = new Date('2026-11-30T12:00:00-03:00')

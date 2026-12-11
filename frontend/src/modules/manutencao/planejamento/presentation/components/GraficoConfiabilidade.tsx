@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
 import { animate, stagger, svg } from 'animejs'
+import { useRef, useState } from 'react'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import type { MetricaConfiabilidade, SerieConfiabilidade } from '../../domain/dados'
 import { indicadores, mostrarMetrica, mostrarPeriodo } from '../indicadores'

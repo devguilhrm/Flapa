@@ -1,5 +1,5 @@
-import usuarios from './seeds/usuarios.json'
 import type { ContaDemonstracao, RepositorioSessao } from '../domain/contratos'
+import usuarios from './seeds/usuarios.json'
 
 // Chave estável da sessão da aba; rascunhos usam outras chaves e não são removidos.
 const CHAVE_SESSAO = 'flapa:usuario-demonstracao'

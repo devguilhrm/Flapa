@@ -1,7 +1,7 @@
+import type { AlteracaoAgenda } from '../../../inspecoes/api/domain'
 import type { RepositorioOrdens } from '../domain/contratos'
 import type { Mantenedor, OrdemManutencao } from '../domain/dados'
 import { haSobreposicao } from '../domain/regras'
-import type { AlteracaoAgenda } from '../../../inspecoes/agenda/domain/dados'
 
 type NovaOrdem = Pick<
   OrdemManutencao,

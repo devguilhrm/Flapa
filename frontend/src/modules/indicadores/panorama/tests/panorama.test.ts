@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { criarConsultaPanorama } from '../application/consultar'
-import { montarPanorama } from '../domain/regras'
 import type { InspecaoPanorama } from '../domain/dados'
+import { montarPanorama } from '../domain/regras'
 
 const base: InspecaoPanorama = {
   id: '1',

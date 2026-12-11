@@ -2,6 +2,8 @@
 // Licença MIT + Commons Clause do projeto original.
 'use client'
 
+import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import React, {
   useEffect,
   useId,
@@ -11,8 +13,6 @@ import React, {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 
 import '../styles/GlideSelect.css'
 

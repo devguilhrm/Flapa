@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
-import { CardResize } from '../../../../../components/layout/CardResize'
 import { Icone } from '../../../../../components/Icone'
+import { CardResize } from '../../../../../components/layout/CardResize'
 import { SecaoDados } from '../../../../../components/layout/SecaoDados'
+import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { AvisoPanorama } from '../../application/consultar'
 import '../styles/PanoramaTecnicos.css'
 

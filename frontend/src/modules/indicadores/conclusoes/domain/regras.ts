@@ -2,10 +2,10 @@ import type {
   AgendamentoConclusoes,
   AnaliseConclusoes,
   DiaConclusoes,
+  EquipamentoComNc,
   OcorrenciaConclusoes,
   PontoConclusoes,
   RegistroConclusoes,
-  EquipamentoComNc,
 } from './dados'
 
 const diaSaoPaulo = (data: Date) =>

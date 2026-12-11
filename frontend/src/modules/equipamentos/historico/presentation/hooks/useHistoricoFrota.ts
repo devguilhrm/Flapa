@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { consultarHistoricoFrota } from '../../../../../app/composicao'
+import { consultarHistoricoFrota } from '../../../../../app/composicao/indicadores'
 import type { FiltrosEquipamentos } from '../../../cadastro/domain/filtros'
 import type { PeriodoCalendario } from '../../domain/dados'
 
