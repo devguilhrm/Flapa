@@ -1,38 +1,22 @@
-export type ItemChecklist = {
-  grupo_id: string
-  versao_id: string
-  codigo: string
-  descricao: string
-  instrucao: string
-  ordem: string
-  obrigatorio: boolean
-  permite_na: boolean
-  exige_obs_nc: boolean
-  exige_evidencia_nc: boolean
+import type { GrupoChecklist, RespostaChecklist } from '../../preenchimento/domain/dados'
+
+export type DadosExecucaoChecklist = {
+  inspecao: { id: string; codigo: string; equipamento: string; categoria: string; inspetor: string }
+  revisao: {
+    id: string
+    numero: number
+    status: 'RASCUNHO' | 'SELADA' | 'CANCELADA'
+    versaoLock: number
+    podeEditar: boolean
+  }
+  checklist: { id: string; nome: string; tipo: string; versao: number; grupos: GrupoChecklist[] }
+  respostas: Record<string, RespostaChecklist>
+  pendencias: Record<string, string[]>
 }
 
-export type FormularioChecklist = {
-  id: string
-  codigo: string
-  descricao: string
-  instrucao: string
-  obrigatorio: boolean
-  permite_na: boolean
-  exige_obs_nc: boolean
-  exige_evidencia_nc: boolean
-}
-
-export type GrupoChecklist = {
-  versao_id: string
-  titulo: string
-  ordem: string
-}
-
-export type EntradaEstritaChecklist = {
-  id: string
-}
-
-export type CategoriaChecklist = {
-  modelo_checklist_id: string
-  categoria_id: string
-}
+export type EstadoSalvamento =
+  | 'Salvando'
+  | 'Salvo'
+  | 'Falha ao salvar'
+  | 'Conflito de versão'
+  | 'Alterações pendentes'

@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { validarEquipamento } from '../domain/regras'
+import { describe, expect, it } from 'vitest'
 import type { Equipamento } from '../domain/dados'
+import { validarEquipamento } from '../domain/regras'
 
 const equipamentoBase: Equipamento = {
   id: '1',

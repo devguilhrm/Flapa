@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { criarHistorico } from '../../../indicadores/historico/application/consultar'
+import type { Evento } from '../../../indicadores/historico/domain/dados'
+import { criarCadastroEquipamentos } from '../../cadastro/application/cadastro'
+import type { Equipamento } from '../../cadastro/domain/dados'
+import { filtrosVazios } from '../../cadastro/domain/filtros'
+import { criarObservadorHistoricoEquipamentos } from '../../cadastro/infrastructure/observador-historico'
 import { criarConsultaHistoricoFrota } from '../application/consultar'
 import { diasDoMes, eventoNoDia, periodoVisivel, resumirEventos } from '../domain/calendario'
 import type { EventoFrota } from '../domain/dados'
 import { criarFonteHistoricoFrota } from '../infrastructure/fonte-local'
-import type { Equipamento } from '../../cadastro/domain/dados'
-import { filtrosVazios } from '../../cadastro/domain/filtros'
-import { criarHistorico } from '../../../indicadores/historico/application/consultar'
-import type { Evento } from '../../../indicadores/historico/domain/dados'
-import { criarObservadorHistoricoEquipamentos } from '../../cadastro/infrastructure/observador-historico'
-import { criarCadastroEquipamentos } from '../../cadastro/application/cadastro'
 
 const equipamento: Equipamento = {
   id: '1',

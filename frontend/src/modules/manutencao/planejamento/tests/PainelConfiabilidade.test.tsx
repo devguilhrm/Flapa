@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import { PainelConfiabilidade } from '../presentation/components/PainelConfiabilidade'
 
 vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({

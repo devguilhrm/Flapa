@@ -1,11 +1,11 @@
-import { fireEvent, render, screen, within, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cadastroEquipamentos } from '../../../../app/composicao/equipamentos'
 import type { Equipamento } from '../domain/dados'
-import { PaginaEquipamentos } from '../presentation/pages/EquipamentosPagina'
-import { FiltrosEquipamentos } from '../../../../features/equipamentos/components/pages/filtros/FiltrosEquipamentos'
 import { filtrosVazios } from '../domain/filtros'
-import { cadastroEquipamentos } from '../../../../app/composicao'
+import { FiltrosEquipamentos } from '../presentation/components/filtros/FiltrosEquipamentos'
+import { PaginaEquipamentos } from '../presentation/pages/EquipamentosPagina'
 
 const dadosIniciais: Equipamento[] = [
   {

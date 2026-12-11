@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createScope, type Scope } from 'animejs'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 
 /** Cada conjunto de dados anima quando fica visível. Replay usa o mesmo ciclo. */
 export function useAnimacaoGrafico(

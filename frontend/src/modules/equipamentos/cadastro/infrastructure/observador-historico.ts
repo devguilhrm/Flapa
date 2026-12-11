@@ -1,4 +1,4 @@
-import type { Observacao } from '../../../indicadores/historico/domain/dados'
+import type { Observacao } from '../../../indicadores/api/domain'
 import type { RegistrarHistoricoEquipamentos } from '../domain/contratos'
 
 export function criarObservadorHistoricoEquipamentos(

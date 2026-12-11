@@ -26,6 +26,8 @@ O proxy de desenvolvimento encaminha `/api` para `http://127.0.0.1:8000`. Em pre
 
 O estado da limpeza, a correspondência com a arquitetura do backend e as pendências estão em [revisão de código](docs/revisao-codigo-feature-003.md). Use `npm run format` para aplicar a formatação e `npm run lint` para verificar a formatação e as fronteiras de domínio/aplicação.
 
+O trabalho restante está dividido em [66 tarefas de refatoração](../specs/frontend-refactoring/tasks.md), com [especificação](../specs/frontend-refactoring/spec.md), [sequência de execução](../specs/frontend-refactoring/plan.md) e gate de commits somente depois da implementação e validação previstas.
+
 ## Onde encontrar o código
 
 ```text

@@ -1,3 +1,4 @@
+import { preferenciaTema, chaveTema as CHAVE_TEMA } from './composicao/tema'
 import {
   createContext,
   useContext,
@@ -7,33 +8,19 @@ import {
   type ReactNode,
 } from 'react'
 
-const CHAVE_TEMA = 'flapa-tema-escuro'
-
 type ContextoTema = { temaEscuro: boolean; definirTemaEscuro: (ativado: boolean) => void }
 
 const TemaContexto = createContext<ContextoTema | null>(null)
 
-function carregarTemaEscuro() {
-  try {
-    return localStorage.getItem(CHAVE_TEMA) === 'true'
-  } catch {
-    return false
-  }
-}
-
 export function TemaProvider({ children }: { children: ReactNode }) {
-  const [temaEscuro, definirTemaEscuroEstado] = useState(carregarTemaEscuro)
+  const [temaEscuro, definirTemaEscuroEstado] = useState(preferenciaTema.carregar)
 
   useLayoutEffect(() => {
     document.documentElement.dataset.tema = temaEscuro ? 'escuro' : 'claro'
   }, [temaEscuro])
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CHAVE_TEMA, String(temaEscuro))
-    } catch {
-      // O tema continua funcionando durante a sessão mesmo se o navegador bloquear armazenamento.
-    }
+    preferenciaTema.salvar(temaEscuro)
   }, [temaEscuro])
 
   useEffect(() => {

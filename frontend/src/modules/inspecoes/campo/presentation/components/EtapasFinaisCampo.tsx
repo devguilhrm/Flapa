@@ -1,13 +1,8 @@
 import type { ChangeEvent } from 'react'
-import { IconeEquipamento } from '../../../../../components/Icone'
+import { equipamentosCampo, gruposCampo } from '../../../../../app/composicao/campo'
 import imgClock from '../../../../../assets/inspecao-campo/imgClock.svg'
-import {
-  equipamentosCampo,
-  gruposCampo,
-  type CondicaoCampo,
-  type EstadoInspecaoCampo,
-  type ItemCampo,
-} from '../../domain/dados'
+import { IconeEquipamento } from '../../../../../components/Icone'
+import { type CondicaoCampo, type EstadoInspecaoCampo, type ItemCampo } from '../../domain/dados'
 import { BotaoCampo } from './BotaoCampo'
 
 type Equipamento = (typeof equipamentosCampo)[number]

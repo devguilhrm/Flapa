@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
+import { RevelarCards } from '../../../../../components/feedback/EsqueletoCards'
 import { IconeEquipamento } from '../../../../../components/Icone'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
-import { RevelarCards } from '../../../../../components/feedback/EsqueletoCards'
 import { useAtribuicoesHoje } from '../hooks/useAtribuicoesHoje'
 import '../styles/InspecoesTecnicoPagina.css'
 

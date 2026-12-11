@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { consultarAtribuicoesHoje } from '../../../../../app/composicao'
+import { consultarAtribuicoesHoje } from '../../../../../app/composicao/agenda'
 import type { Agendamento } from '../../domain/dados'
 
 type Estado =

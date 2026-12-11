@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { criarGerenciadorOrdens } from '../application/gerenciar'
-import { criarAgendaEquipe } from '../application/agenda-equipe'
-import { criarRegistroAlteracoesAgenda } from '../../../inspecoes/agenda/application/registrar-alteracao'
 import { criarAgendamento } from '../../../inspecoes/agenda/application/agendar'
-import { criarAgendamentoInspecaoEquipe } from '../application/agendar-inspecao'
+import { criarRegistroAlteracoesAgenda } from '../../../inspecoes/agenda/application/registrar-alteracao'
 import type { Agendamento } from '../../../inspecoes/agenda/domain/dados'
+import { criarAgendaEquipe } from '../application/agenda-equipe'
+import { criarAgendamentoInspecaoEquipe } from '../application/agendar-inspecao'
+import { criarGerenciadorOrdens } from '../application/gerenciar'
 import type { OrdemManutencao } from '../domain/dados'
 
 const ordem: OrdemManutencao = {

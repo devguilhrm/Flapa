@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FiltrosEquipamentos } from '../../../../features/equipamentos/components/pages/filtros/FiltrosEquipamentos'
 import { filtrosVazios } from '../domain/filtros'
+import { FiltrosEquipamentos } from '../presentation/components/filtros/FiltrosEquipamentos'
 
 beforeEach(() => {
   vi.useFakeTimers()

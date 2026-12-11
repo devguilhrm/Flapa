@@ -130,12 +130,6 @@
   min-height: 44px;
   border-radius: var(--raio-controle);
 }
-.shell :is(.panel, .cartao-inspecao, .cartao-nao-conformidade) {
-  border: 1px solid var(--flapa-borda);
-  border-radius: var(--raio-painel);
-  box-shadow: 0 2px 6px #17304c03;
-  background: var(--flapa-superficie);
-}
 .shell :is(.panel-head, .cabecalho-lista-inspecoes, .cabecalho-configuracoes) h2 {
   font: 700 18px/1.4 var(--fonte-interface);
   letter-spacing: -0.4px;
@@ -283,18 +277,6 @@
   min-height: 24px;
   border-radius: 20px;
 }
-.shell .pagina-equipamentos {
-  --equip-font-sans: var(--fonte-interface);
-  --equip-ink: var(--flapa-texto-forte);
-  --equip-ink-secondary: var(--flapa-texto);
-  --equip-muted: var(--flapa-texto-secundario);
-  --equip-subtle: var(--flapa-texto-suave);
-  --equip-surface: var(--flapa-superficie);
-  --equip-surface-subtle: var(--flapa-superficie-suave);
-  --equip-border: var(--flapa-borda);
-  --equip-divider: var(--flapa-borda-suave);
-  --equip-primary: var(--flapa-primaria);
-}
 .shell .resumo-equipamentos article::before {
   display: none;
 }
@@ -310,12 +292,6 @@
 }
 .shell .tabela-equipamentos td {
   font-size: 13px;
-}
-.shell .pagina-equipamentos .button.primary {
-  font: 600 14px/1.4 var(--fonte-interface);
-  border-radius: var(--raio-controle);
-  box-shadow: none;
-  background: var(--flapa-primaria);
 }
 .shell .tabela-equipamentos td.code {
   display: table-cell;
@@ -458,9 +434,4 @@ html[data-tema='escuro']
   color: var(--flapa-texto);
   background: var(--flapa-superficie);
   border-color: var(--flapa-borda);
-}
-.shell .pagina-inspecoes dl.detalhes-nao-conformidade {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
 }

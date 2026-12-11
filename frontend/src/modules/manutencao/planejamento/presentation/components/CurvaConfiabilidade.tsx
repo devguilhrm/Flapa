@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
 import { animate } from 'animejs'
+import { useEffect, useRef, useState } from 'react'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import { estimarConfiabilidade } from '../../domain/estimar-confiabilidade'
 

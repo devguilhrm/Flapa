@@ -1,9 +1,9 @@
+import type { Evento } from '../../../indicadores/api/domain'
+import type { Agendamento } from '../../../inspecoes/api/domain'
+import type { Inspecao } from '../../../inspecoes/api/domain'
 import type { Equipamento } from '../../cadastro/domain/dados'
-import type { Evento } from '../../../indicadores/historico/domain/dados'
-import type { Agendamento } from '../../../inspecoes/agenda/domain/dados'
-import type { Inspecao } from '../../../../models/inspecoesModel'
-import type { EventoFrota, FonteHistoricoFrota } from '../domain/dados'
 import { diaBrasil, somarDias } from '../domain/calendario'
+import type { EventoFrota, FonteHistoricoFrota } from '../domain/dados'
 
 type Fontes = {
   equipamentos: () => Equipamento[]

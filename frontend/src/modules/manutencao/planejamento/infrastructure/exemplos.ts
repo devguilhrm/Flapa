@@ -1,6 +1,6 @@
-import dados from './dados-demonstracao.json'
 import type { FalhaResolvida, Mantenedor, OrdemManutencao } from '../domain/dados'
 import { diaSaoPaulo, somarDias } from '../domain/datas'
+import dados from './dados-demonstracao.json'
 
 export const mantenedores: Mantenedor[] = dados.mantenedores
 export const falhasResolvidas: FalhaResolvida[] = dados.falhasResolvidas

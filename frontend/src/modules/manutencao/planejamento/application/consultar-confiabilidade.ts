@@ -1,5 +1,5 @@
-import type { FonteConfiabilidade } from '../domain/contratos'
 import { calcularConfiabilidade } from '../domain/confiabilidade'
+import type { FonteConfiabilidade } from '../domain/contratos'
 
 export function criarConsultaConfiabilidade(fonte: FonteConfiabilidade) {
   return (equipamento = '') => {

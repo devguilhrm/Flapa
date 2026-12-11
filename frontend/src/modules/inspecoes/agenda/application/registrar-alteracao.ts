@@ -1,5 +1,5 @@
-import type { RepositorioAgendaLocal, RepositorioAlteracoesExemplo } from '../domain/dados'
 import type { RegistrarAlteracaoAgenda } from '../domain/contratos'
+import type { RepositorioAgendaLocal, RepositorioAlteracoesExemplo } from '../domain/dados'
 
 export function criarRegistroAlteracoesAgenda(
   local: RepositorioAgendaLocal,

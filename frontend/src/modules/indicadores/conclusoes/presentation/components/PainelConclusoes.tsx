@@ -1,21 +1,21 @@
-import { useRef, useState } from 'react'
 import { animate, stagger } from 'animejs'
-import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
+import { useRef, useState } from 'react'
+import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import { Recolhivel } from '../../../../../components/layout/Recolhivel'
-import { FiltroConclusoes } from './FiltroConclusoes'
-import type { TipoPeriodoConclusoes } from '../../domain/periodo'
-import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
+import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type {
   AnaliseConclusoes,
   OcorrenciaConclusoes,
   RegistroConclusoes,
 } from '../../domain/dados'
-import { agruparConclusoes, correcoesNc } from '../../domain/regras'
-import { AnaliseProfunda } from './AnaliseProfunda'
-import { GraficoCorrecao } from './GraficoCorrecao'
+import type { TipoPeriodoConclusoes } from '../../domain/periodo'
 import { intervaloProfundo } from '../../domain/periodoProfundo'
+import { agruparConclusoes, correcoesNc } from '../../domain/regras'
 import '../styles/PainelConclusoes.css'
+import { AnaliseProfunda } from './AnaliseProfunda'
+import { FiltroConclusoes } from './FiltroConclusoes'
+import { GraficoCorrecao } from './GraficoCorrecao'
 
 type Modo = 'conclusoes' | 'geral' | 'nc'
 const MOSTRAR_CONSULTA_DIARIA = false

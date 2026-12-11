@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { criarAgendaEquipe } from '../application/agenda-equipe'
+import { describe, expect, it } from 'vitest'
 import type { Agendamento } from '../../../inspecoes/agenda/domain/dados'
+import { criarAgendaEquipe } from '../application/agenda-equipe'
 
 describe('reagendamento de inspeções na equipe', () => {
   it('impede mover uma realizada e grava somente o horário de uma pendente', () => {

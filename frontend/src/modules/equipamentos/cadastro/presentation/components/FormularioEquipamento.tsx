@@ -1,9 +1,9 @@
-import { useFechamentoModal } from '../hooks/useFechamentoModal'
-import { IconeFecharPopup } from '../../../../../components/feedback/IconePopup'
 import { useLayoutEffect, useRef, type FormEvent } from 'react'
-import type { Equipamento } from '../../domain/dados'
-import { CardResize } from '../../../../../components/layout/CardResize'
+import { IconeFecharPopup } from '../../../../../components/feedback/IconePopup'
 import { Icone } from '../../../../../components/Icone'
+import { CardResize } from '../../../../../components/layout/CardResize'
+import type { Equipamento } from '../../domain/dados'
+import { useFechamentoModal } from '../hooks/useFechamentoModal'
 
 type Rascunho = Omit<Equipamento, 'id'>
 type Props = {

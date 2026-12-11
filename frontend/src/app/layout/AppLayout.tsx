@@ -1,12 +1,12 @@
-import { Outlet, useLocation } from 'react-router-dom'
 import { Suspense } from 'react'
-import { MenuAplicacao } from './AppMenu'
-import { navegacao } from '../navigation'
-import { AlternadorTema } from '../../components/theme/AlternadorTema'
+import { Outlet, useLocation } from 'react-router-dom'
 import { AlternadorArmazenamentoChecklist } from '../../components/checklists/AlternadorArmazenamentoChecklist'
-import { useSessao } from '../../modules/acessos/sessao/presentation/hooks/useSessao'
 import { EsqueletoCards } from '../../components/feedback/EsqueletoCards'
+import { AlternadorTema } from '../../components/theme/AlternadorTema'
+import { useSessao } from '../../modules/acessos/sessao/presentation/hooks/useSessao'
+import { navegacao } from '../navigation'
 import './AppLayout.css'
+import { MenuAplicacao } from './AppMenu'
 
 export function LayoutAplicacao() {
   const localizacao = useLocation()

@@ -1,6 +1,6 @@
-import { gruposCampo, type EstadoInspecaoCampo } from './dados'
+import type { EstadoInspecaoCampo, GrupoCampo } from './dados'
 
-export function pendenciasCampo(estado: EstadoInspecaoCampo): string[] {
+export function pendenciasCampo(estado: EstadoInspecaoCampo, gruposCampo: GrupoCampo[]): string[] {
   const pendencias: string[] = []
   for (const grupo of gruposCampo)
     for (const item of grupo.itens) {

@@ -1,8 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { useState } from 'react'
 import { MenuAplicacao } from '../../../app/layout/AppMenu'
 import { AbasDeslizantes } from '../AbasDeslizantes'
 

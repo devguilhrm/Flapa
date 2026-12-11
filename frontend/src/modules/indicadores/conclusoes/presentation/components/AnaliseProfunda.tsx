@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { OcorrenciaConclusoes, RegistroConclusoes } from '../../domain/dados'
-import { equipamentosComMaisNc } from '../../domain/regras'
-import { intervaloProfundo, type AtalhoProfundo } from '../../domain/periodoProfundo'
 import { IconeEquipamento } from '../../../../../components/Icone'
+import type { OcorrenciaConclusoes, RegistroConclusoes } from '../../domain/dados'
+import { intervaloProfundo, type AtalhoProfundo } from '../../domain/periodoProfundo'
+import { equipamentosComMaisNc } from '../../domain/regras'
 
 const atalhos: { tipo: AtalhoProfundo; nome: string }[] = [
   { tipo: 'hoje', nome: 'Hoje' },

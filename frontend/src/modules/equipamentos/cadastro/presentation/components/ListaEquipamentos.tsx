@@ -1,5 +1,5 @@
-import type { Equipamento } from '../../domain/dados'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
+import type { Equipamento } from '../../domain/dados'
 
 type Props = {
   equipamentos: Equipamento[]

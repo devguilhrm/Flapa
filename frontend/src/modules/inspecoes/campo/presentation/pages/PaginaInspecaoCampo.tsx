@@ -1,17 +1,19 @@
-import { IconeEquipamento } from '../../../../../components/Icone'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import imgBack from '../../../../../assets/inspecao-campo/imgBack.svg'
 import {
   equipamentosCampo,
   gruposCampo,
+  inspecaoCampo,
+  consultarPendenciasCampo as pendenciasCampo,
+} from '../../../../../app/composicao/campo'
+import imgBack from '../../../../../assets/inspecao-campo/imgBack.svg'
+import { IconeEquipamento } from '../../../../../components/Icone'
+import {
   type CondicaoCampo,
   type EstadoInspecaoCampo,
   type EtapaInspecao,
   type ItemCampo,
 } from '../../domain/dados'
-import { pendenciasCampo } from '../../domain/regras'
-import { inspecaoCampo } from '../../../../../app/composicao'
 import { BotaoCampo } from '../components/BotaoCampo'
 import { ChecklistCampo } from '../components/ChecklistCampo'
 import { ConclusaoCampo, OcorrenciaCampo, RevisaoCampo } from '../components/EtapasFinaisCampo'

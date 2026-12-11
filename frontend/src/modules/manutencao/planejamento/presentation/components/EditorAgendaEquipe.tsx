@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import {
   agendaEquipe,
   agendarInspecaoEquipe,
-  cadastroEquipamentos,
   gerenciarOrdensManutencao,
-} from '../../../../../app/composicao'
-import { checklistService } from '../../../../../services/checklists/modelos'
-import { FormularioAgendamento } from '../../../../inspecoes/agenda/presentation/components/FormularioAgendamento'
-import { FormularioEdicaoExemplo } from '../../../../inspecoes/agenda/presentation/components/FormularioEdicaoExemplo'
-import type { Agendamento, EquipamentoAgenda } from '../../../../inspecoes/agenda/domain/dados'
+} from '../../../../../app/composicao/agenda'
+import { cadastroEquipamentos } from '../../../../../app/composicao/equipamentos'
+import { checklistService } from '../../../../../app/composicao/modelos-checklist'
+import type { Agendamento, EquipamentoAgenda } from '../../../../inspecoes/api/domain'
+import { FormularioAgendamento } from '../../../../inspecoes/api/presentation/FormularioAgendamento'
+import { FormularioEdicaoExemplo } from '../../../../inspecoes/api/presentation/FormularioEdicaoExemplo'
 import type { Mantenedor, OrdemManutencao } from '../../domain/dados'
-import '../../../../inspecoes/agenda/presentation/styles/CardAgenda.css'
 
 export type EdicaoEquipe =
   | { tipo: 'nova'; pessoa: Mantenedor; dia: string; hora: string; duracao: number }

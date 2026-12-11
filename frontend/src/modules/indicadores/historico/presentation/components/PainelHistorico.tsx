@@ -1,13 +1,14 @@
+import { animate, stagger } from 'animejs'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { animate, stagger } from 'animejs'
-import { historicoOperacional, carregarExemplosHistorico } from '../../../../../app/composicao'
-import { SecaoDados } from '../../../../../components/layout/SecaoDados'
+import { historicoOperacional } from '../../../../../app/composicao/historico'
 import { IconeEquipamento } from '../../../../../components/Icone'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
-import type { Evento } from '../../domain/dados'
-import '../styles/PainelHistorico.css'
 import { Recolhivel } from '../../../../../components/layout/Recolhivel'
+import { SecaoDados } from '../../../../../components/layout/SecaoDados'
+import type { Evento } from '../../domain/dados'
+import { carregarExemplosHistorico } from '../../infrastructure/dados-exemplo'
+import '../styles/PainelHistorico.css'
 
 const formatoDia = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' })
 const exibirDia = (dia: string) => formatoDia.format(new Date(`${dia}T12:00:00Z`))

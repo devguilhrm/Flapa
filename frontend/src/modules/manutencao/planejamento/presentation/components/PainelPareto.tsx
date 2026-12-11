@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
 import { animate, stagger } from 'animejs'
+import { useRef, useState } from 'react'
+import { falhasResolvidasManutencao as falhasResolvidas } from '../../../../../app/composicao/agenda'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import { calcularPareto } from '../../domain/regras'
-import { falhasResolvidasManutencao as falhasResolvidas } from '../../../../../app/composicao'
 import '../styles/PainelPareto.css'
 
 export function PainelPareto() {

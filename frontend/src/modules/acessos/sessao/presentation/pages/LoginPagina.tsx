@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { destinoInicial } from '../../../../../app/navigation'
-import { useSessao } from '../hooks/useSessao'
 import logo from '../../../../../assets/logo-sidebar.png'
+import { useSessao } from '../hooks/useSessao'
 import '../styles/LoginPagina.css'
 
 export function LoginPagina() {

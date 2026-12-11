@@ -1,5 +1,5 @@
-import type { Agendamento } from '../../../inspecoes/agenda/domain/dados'
-import type { RegistrarAlteracaoAgenda } from '../../../inspecoes/agenda/domain/contratos'
+import type { RegistrarAlteracaoAgenda } from '../../../inspecoes/api/domain'
+import type { Agendamento } from '../../../inspecoes/api/domain'
 
 export function criarAgendaEquipe(
   listar: () => Agendamento[],

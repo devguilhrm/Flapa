@@ -1,20 +1,22 @@
-import { SuccessCheck } from '../../../../../components/feedback/SuccessCheck'
-import { useEffect, useRef, useState } from 'react'
+import { Delete02Icon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { animate, stagger } from 'animejs'
+import { useEffect, useRef, useState } from 'react'
 import {
   consultarAgenda,
+  obterAlteracaoExemplo,
   removerAgendamento,
   restaurarAgendamento,
   restaurarEdicaoAgendamento,
-  obterAlteracaoExemplo,
   salvarAlteracaoExemplo,
-} from '../../../../../app/composicao'
-import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
-import { Recolhivel } from '../../../../../components/layout/Recolhivel'
+} from '../../../../../app/composicao/agenda'
+import { SuccessCheck } from '../../../../../components/feedback/SuccessCheck'
+import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { CardResize } from '../../../../../components/layout/CardResize'
-import { NumeroAnimado } from '../../../../../features/home/GraficosHome'
-import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
+import { Recolhivel } from '../../../../../components/layout/Recolhivel'
+import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
+import { NumeroAnimado } from '../../../../indicadores/api/presentation/NumeroAnimado'
 import {
   diaAgenda,
   type Agendamento,
@@ -23,12 +25,10 @@ import {
   type PeriodoAgenda,
 } from '../../domain/dados'
 import { resumirAgenda } from '../../domain/regras'
+import '../styles/CardAgenda.css'
 import { FormularioAgendamento } from './FormularioAgendamento'
 import { FormularioEdicaoExemplo } from './FormularioEdicaoExemplo'
 import SwipeRow from './SwipeRow'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { Delete02Icon } from '@hugeicons/core-free-icons'
-import '../styles/CardAgenda.css'
 
 const filtrosGrafico = [
   { valor: 'todas', rotulo: 'Todas' },

@@ -1,15 +1,16 @@
-﻿import { useEffect, useRef, useState, type FormEvent } from 'react'
+import '../styles/ManutencaoPagina.css'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { mantenedoresManutencao as mantenedores } from '../../../../../app/composicao/agenda'
+import { Icone } from '../../../../../components/Icone'
+import type { Agendamento } from '../../../../inspecoes/api/domain'
 import type { OrdemManutencao } from '../../domain/dados'
 import { diaSaoPaulo, somarDias } from '../../domain/datas'
-import { mantenedoresManutencao as mantenedores } from '../../../../../app/composicao'
-import type { Agendamento } from '../../../../inspecoes/agenda/domain/dados'
-import { QuadroEquipe } from './QuadroEquipe'
-import { FiltroPeriodoAgenda } from './FiltroPeriodoAgenda'
-import { Icone } from '../../../../../components/Icone'
-import { ConfirmacaoAgenda } from './ConfirmacaoAgenda'
 import type { FeedbackAgenda } from '../feedback'
 import { useTelaCheiaAgenda } from '../hooks/useTelaCheiaAgenda'
 import '../styles/AgendaTelaCheia.css'
+import { ConfirmacaoAgenda } from './ConfirmacaoAgenda'
+import { FiltroPeriodoAgenda } from './FiltroPeriodoAgenda'
+import { QuadroEquipe } from './QuadroEquipe'
 
 const formatoDia = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'short',

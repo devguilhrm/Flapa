@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { InspecoesTecnicoPagina } from '../presentation/pages/InspecoesTecnicoPagina'
 
 beforeEach(() => localStorage.clear())

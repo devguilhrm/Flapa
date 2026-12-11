@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as composicao from '../../../../app/composicao'
-import { CalendarioFrota } from '../presentation/components/CalendarioFrota'
+import * as composicao from '../../../../app/composicao/indicadores'
 import { filtrosVazios } from '../../cadastro/domain/filtros'
 import { criarConsultaHistoricoFrota } from '../application/consultar'
+import { CalendarioFrota } from '../presentation/components/CalendarioFrota'
 
 afterEach(() => vi.restoreAllMocks())
 

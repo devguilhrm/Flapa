@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { periodoConclusoes } from '../../../../../app/composicao/indicadores'
 import { periodoConclusoesAtual, type TipoPeriodoConclusoes } from '../../domain/periodo'
-import { periodoConclusoes } from '../../../../../app/composicao'
 import '../styles/FiltroConclusoes.css'
 
 type Props = { periodo: TipoPeriodoConclusoes; aoMudar: (valor: TipoPeriodoConclusoes) => void }

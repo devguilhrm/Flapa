@@ -1,0 +1,36 @@
+import type { RespostaChecklist } from '../../preenchimento/domain/dados'
+import type { RepositorioExecucaoChecklist } from '../domain/execucao'
+import { calcularPendencias } from '../domain/pendencias'
+
+export function criarExecucaoChecklist<Arquivo>(
+  local: RepositorioExecucaoChecklist<Arquivo>,
+  http: RepositorioExecucaoChecklist<Arquivo>,
+) {
+  const fonte = (demonstrativo: boolean) => (demonstrativo ? local : http)
+  return {
+    async carregar(id: string, demonstrativo = false) {
+      const dados = await fonte(demonstrativo).carregar(id)
+      return { ...dados, pendencias: calcularPendencias(dados.checklist.grupos, dados.respostas) }
+    },
+    salvar(
+      revisao: string,
+      versao: number,
+      respostas: Record<string, RespostaChecklist>,
+      demonstrativo = false,
+    ) {
+      return fonte(demonstrativo).salvar(revisao, versao, respostas)
+    },
+    enviarEvidencia(
+      revisao: string,
+      item: string,
+      arquivo: Arquivo,
+      versao: number,
+      respostas: Record<string, RespostaChecklist>,
+      demonstrativo = false,
+    ) {
+      if (!respostas[item]?.condicao)
+        return Promise.reject(new Error('Selecione uma condição antes de anexar uma evidência.'))
+      return fonte(demonstrativo).enviarEvidencia(revisao, item, arquivo, versao, respostas)
+    },
+  }
+}

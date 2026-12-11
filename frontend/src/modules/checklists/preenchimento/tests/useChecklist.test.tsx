@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderHook, act, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useChecklist, rotulosResposta } from '../presentation/hooks/useChecklist'
+import { rotulosResposta, useChecklist } from '../presentation/hooks/useChecklist'
 
 const { listarEquipamentos, listarModelos, buscarRascunho, salvarRascunho } = vi.hoisted(() => ({
   listarEquipamentos: vi.fn(),
@@ -58,6 +58,27 @@ function criarWrapper(caminho = '/checklist') {
 }
 
 describe('useChecklist', () => {
+  it('não apresenta o resultado de um salvamento antigo após selecionar outro equipamento', async () => {
+    let concluir!: () => void
+    salvarRascunho.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          concluir = resolve
+        }),
+    )
+    const { result } = renderHook(() => useChecklist(), { wrapper: criarWrapper() })
+    let operacao!: Promise<void>
+    act(() => {
+      operacao = result.current.salvarRascunho()
+    })
+    act(() => result.current.definirEquipamentoId('2'))
+    await act(async () => {
+      concluir()
+      await operacao
+    })
+    expect(result.current.modelo?.id).toBe('modelo-2')
+    expect(result.current.aviso).toBe('')
+  })
   beforeEach(() => {
     vi.clearAllMocks()
 

@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { PaginaInspecaoCampo } from '../presentation/pages/PaginaInspecaoCampo'
-import { estadoInicialCampo } from '../domain/dados'
-import { pendenciasCampo } from '../domain/regras'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { consultarPendenciasCampo as pendenciasCampo } from '../../../../app/composicao/campo'
+import { estadoInicialCampo } from '../infrastructure/exemplos'
 import { chaveInspecaoCampo } from '../infrastructure/repositorio-local'
+import { PaginaInspecaoCampo } from '../presentation/pages/PaginaInspecaoCampo'
 
 function renderizar() {
   return render(

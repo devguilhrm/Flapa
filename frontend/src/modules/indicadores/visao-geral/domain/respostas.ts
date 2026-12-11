@@ -1,7 +1,4 @@
-import type {
-  ModeloChecklist,
-  RespostaChecklist,
-} from '../../../checklists/preenchimento/domain/dados'
+import type { ModeloChecklist, RespostaChecklist } from '../../../checklists/api/domain'
 
 export function resumoRespostas(
   modelo: ModeloChecklist,
