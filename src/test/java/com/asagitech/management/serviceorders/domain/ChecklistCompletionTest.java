@@ -41,4 +41,19 @@ class ChecklistCompletionTest {
             ChecklistCompletion.Condition.NONCONFORMING, "Vazamento", true);
     assertTrue(ChecklistCompletion.pending(rule, answer).isEmpty());
   }
+  @Test
+  void requiresJustificationForAllowedNotApplicable() {
+    var rule = new ChecklistCompletion.Item(item, true, true, false, false);
+    assertEquals(List.of("NOT_APPLICABLE_JUSTIFICATION_REQUIRED"), ChecklistCompletion.pending(rule,
+        new ChecklistCompletion.Answer(ChecklistCompletion.Condition.NOT_APPLICABLE, " ", false)));
+  }
+
+  @Test
+  void acceptsNotApplicableJustifiedByObservationOrVerifiedPhoto() {
+    var rule = new ChecklistCompletion.Item(item, true, true, false, false);
+    assertTrue(ChecklistCompletion.pending(rule,
+        new ChecklistCompletion.Answer(ChecklistCompletion.Condition.NOT_APPLICABLE, "Sem acessório", false)).isEmpty());
+    assertTrue(ChecklistCompletion.pending(rule,
+        new ChecklistCompletion.Answer(ChecklistCompletion.Condition.NOT_APPLICABLE, null, true)).isEmpty());
+  }
 }

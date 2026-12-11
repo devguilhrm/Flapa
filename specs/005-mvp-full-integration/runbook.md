@@ -1,0 +1,43 @@
+# Execução da integração em desenvolvimento
+
+O runtime ainda está em integração. Seleção de ator e diretório estão disponíveis; as demais telas não estão homologadas com a API. Não usar dados de exemplo como prova de persistência central.
+
+## Backend
+
+Java 25, PostgreSQL disponível e variáveis BANCO_URL/BANCO_USUARIO/BANCO_SENHA conforme `.env.example`. O arquivo de exemplo não é carregado automaticamente pelo Spring. No PowerShell, configure as variáveis no processo e execute:
+
+```powershell
+./mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=mvp-no-auth' '-Dspring-boot.run.arguments=--app.mvp.bootstrap.enabled=true'
+```
+
+O opt-in de bootstrap cadastra apenas Gestor MVP, Técnico MVP e Frente MVP. Pode ser repetido; não sobrescreve nomes, perfis nem reativa usuários existentes. Não cria equipamentos, inspeções ou métricas de exemplo. Conflitos de identidade/código preexistentes devem ser resolvidos explicitamente, sem substituir dados. Remova o argumento de bootstrap após a preparação inicial. A migration V13 acrescenta o perfil operacional em tabela separada e usuários antigos sem perfil explícito aparecem como técnicos.
+
+`GET /api/v1/mvp/directory` lista usuários ativos, perfil operacional e frentes, sem senha, token ou ator previamente escolhido. Nos contratos operacionais seguintes, enviar `X-Actor-Id` com o UUID selecionado. O nome de usuário e seu perfil são declaratórios; não comprovam identidade. O perfil autenticado existente continua separado.
+
+## Frontend
+
+Use Node 22 e instale dependências com `npm ci` dentro de `frontend`. Copie os valores necessários de `frontend/.env.example` para o arquivo local de ambiente; o padrão já usa `/api/v1` e proxy do Vite para `http://127.0.0.1:8080`. Rode `npm run dev` e abra a URL informada pelo Vite. Para demonstração isolada, configurar explicitamente `VITE_DATA_MODE=demo`; esse modo não é homologação da integração.
+
+A seleção operacional é salva por aba e revalidada no diretório central ao restaurar sessão. Um usuário sem frente vinculada não pode continuar. Falha de rede não apaga automaticamente a seleção salva. A saída remove o ator do transporte.
+
+## Verificações
+
+Backend: `./mvnw.cmd verify`. Frontend: `npm run lint`, `npm run build`, `npm run test:run`. Os testes não substituem o teste de navegador contra a API real nem validam implantação externa. Consulte `progress.md` para resultados observados e tarefas ainda pendentes.
+
+## Topologia, CORS e timeout
+
+O proxy Vite encaminha `/api` ao Spring e mantém uma origem no navegador. `API_PROXY_TARGET` é configuração do servidor de desenvolvimento; não é incorporada à aplicação publicada. `VITE_API_BASE_URL` é resolvida no build. Para publicação na mesma origem, mantenha `/api/v1` e configure o proxy reverso para o Spring, incluindo fallback SPA para navegação direta. Essa publicação ainda não foi homologada.
+
+Quando API e web usarem origens diferentes no perfil MVP, definir `HTTP_ALLOWED_ORIGINS` com origens exatas separadas por vírgula. Sem configuração, nenhuma origem cruzada é liberada. GET/POST/OPTIONS aceitam X-Actor-Id, Content-Type e Accept; os headers de paginação e Content-Disposition são expostos. Não são enviados cookies. O perfil autenticado mantém sua configuração separada.
+
+O cliente interrompe requisições sem resposta após 30 segundos. Timeout de escrita não comprova rollback: consulte o resultado pela identidade original antes de reenviar. Falha de rede e resposta HTML/JSON inválida geram erros operacionais tipados.
+
+## Teste de navegador versionado
+
+Com dependências frontend instaladas e Chrome disponível, execute na raiz:
+
+```powershell
+.\mvnw.cmd '-Dit.test=MvpBrowserE2E' verify
+```
+
+Se Node 22 não estiver no PATH, acrescente `-De2e.node=C:\caminho\node.exe`. O teste inicia Spring, PostgreSQL temporário e Vite, seleciona ator, cria referências/equipamento, recarrega, baixa e reativa. Banco temporário é encerrado ao final. Logs e capturas ficam em `target/e2e`, sem versionamento. Notificações estão desativadas nesse teste: ele não comprova Kafka, offline nem AC01–AC17 integralmente.

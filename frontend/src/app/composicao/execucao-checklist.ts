@@ -9,9 +9,7 @@ const local = criarExecucaoLocal({
   equipamento: (id) => cadastroEquipamentos.buscarPorId(id),
   modelo: (categoria) => checklistService.buscarModeloPorCategoria(categoria),
 })
-const http = criarExecucaoHttp((id, categoria) =>
-  checklistService.buscarFormularioVersao(id, categoria),
-)
+const http = criarExecucaoHttp()
 export const execucaoChecklistService = criarExecucaoChecklist(local, http)
 export type {
   DadosExecucaoChecklist,

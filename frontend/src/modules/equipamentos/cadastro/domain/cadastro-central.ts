@@ -1,0 +1,40 @@
+import type { Equipamento } from './dados'
+
+export type ReferenciaFrota = {
+  id: string
+  nome: string
+  fabricanteId?: string
+  categoriaId?: string
+}
+export type ReferenciasFrota = {
+  fabricantes: ReferenciaFrota[]
+  categorias: ReferenciaFrota[]
+  modelos: ReferenciaFrota[]
+  frentes: ReferenciaFrota[]
+}
+export type ComandoCadastroEquipamento = {
+  id: string
+  modeloId: string
+  frenteId: string
+  frota: string
+  versao?: number
+  patrimonio?: string | null
+  placa?: string | null
+  numeroSerie?: string | null
+  qrToken?: string | null
+}
+export type RepositorioCadastroCentral = {
+  cadastrarReferencia: (
+    tipo: 'manufacturers' | 'categories' | 'models',
+    id: string,
+    nome: string,
+    fabricanteId?: string,
+    categoriaId?: string,
+  ) => Promise<void>
+  listar: (frenteId: string, signal?: AbortSignal) => Promise<Equipamento[]>
+  referencias: (signal?: AbortSignal) => Promise<ReferenciasFrota>
+  criar: (comando: ComandoCadastroEquipamento) => Promise<void>
+  editar: (comando: ComandoCadastroEquipamento) => Promise<void>
+  transferir: (id: string, versao: number, frenteId: string) => Promise<void>
+  situacao: (id: string, versao: number, ativo: boolean, motivo: string) => Promise<void>
+}

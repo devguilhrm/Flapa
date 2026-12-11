@@ -49,7 +49,7 @@ POSTs de catálogo exigem `catalog:write`; GETs, `orders:read`. Um grupo possui 
 | POST `/service-orders/{id}/cancel` | `expectedVersion, reason` |
 | POST `/service-orders/{orderId}/revisions` | `id, checklistVersionId`; primeira revisão |
 | GET `/service-orders/revisions/{id}` | Versão, respostas, estado e hash |
-| GET `/service-orders/revisions/{id}/content` | Perguntas, metadados de arquivos e classificações da revisão |
+| GET `/service-orders/revisions/{id}/content` | Metadados do checklist (`checklist.id/number/name`), perguntas, arquivos e classificações da revisão; inclui versões arquivadas preservadas |
 | POST `/service-orders/revisions/{id}/answers` | `expectedVersion, responses` |
 | GET `/service-orders/revisions/{id}/pending` | Mapa de item para motivos impeditivos |
 | POST `/service-orders/revisions/{id}/rectifications` | `id, reason`; origem é o ID no caminho |

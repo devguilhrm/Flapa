@@ -1,0 +1,62 @@
+# Relatório da integração atual — Feature 005
+
+Data: 11/12/2026. Branch: `feature/005-full-mvp-integration`.
+
+## Resultado e limite do registro
+
+A integração está em andamento. Das 150 tarefas, 8 estão concluídas e 142 permanecem abertas, algumas com implementação parcial. Este relatório registra o estado preparado para commit por solicitação do usuário; não representa conclusão da feature nem homologação integral de AC01–AC17.
+
+As alterações acumuladas antes desta continuação foram preservadas. Os commits registram fatias do estado final; a validação descrita abaixo se refere ao conjunto integrado, sem alegar que cada commit intermediário foi executado isoladamente. A publicação no remoto não integra este registro.
+
+## Comportamentos presentes
+
+| Área | Implementação atual | Limite concreto |
+| --- | --- | --- |
+| Identidade operacional | Perfil `mvp-no-auth`, resolução de `X-Actor-Id`, diretório inicial, bootstrap opt-in, perfil e vínculos de frente; seleção sem senha no web | Ator declaratório; não comprova identidade. Isolamento integral dos rascunhos ainda pendente |
+| Perfil autenticado | Cadeia separada, principal validado preservado; cabeçalho declarado não substitui JWT | Autenticação produtiva não foi homologada nesta feature |
+| Transporte | JSON, corpo vazio/204, Blob, multipart, paginação Spring, cancelamento e descarte de contexto anterior, erros de campo, rede, resposta inválida e timeout | Timeout de escrita não comprova rollback; reconciliação durável por operação permanece pendente |
+| Topologia e CORS | Proxy de desenvolvimento para Spring em 8080, base configurável no build; CORS opt-in com origens exatas e exposição de headers | Deploy, proxy reverso e TLS externos não foram ensaiados |
+| Frota | Identificadores patrimônio/placa/série/QR no agregado e V14; consultas centrais com metadados; criação/edição, referências UUID, transferência, baixa e reativação consumidas pela tela | Filtros e resumos da tela ainda dependem da coleção carregada; histórico completo, datas, estados operacionais e demais aceites continuam abertos |
+| Revisões | Retomada pelo histórico e maior número; perguntas/regras/evidências da versão preservada; metadados `checklist.id/number/name` no conteúdo | Projeção de identificação, inspetor e demais dados da execução ainda incompleta |
+| Respostas e fotos | POST answers com `expectedVersion/responses`; condições centrais; multipart por item com UUID e versão sucessiva | Reconciliação de falha parcial/ACK, remoção, preview e download na jornada ainda pendentes |
+| Não aplicável | Núcleo exige observação ou foto verificada quando NA é permitido; requisitos web aceitam foto identificada como alternativa | Nome de arquivo demonstrativo não comprova foto persistida. Demais regras propostas não foram silenciosamente aprovadas |
+| Automação | E2E versionado de seleção/frota e workflow integrado Java 25/Node 22 | E2E cobre uma fatia; workflow remoto ainda não executado; não comprova notificações/offline |
+
+INT009–INT012, INT014–INT015 e INT017–INT018 estão concluídas em [tasks.md](tasks.md). O detalhamento do trabalho parcial está em [progress.md](progress.md). A matriz [screen-coverage.md](screen-coverage.md) foi corrigida onde descrevia como locais integrações já presentes, mas continua parcial.
+
+## Validação observada
+
+Ambiente: Java 25.0.5.0.3, Maven Wrapper 3.10.2 e Node 22.16.0. PostgreSQL e Kafka reais embarcados nos testes apropriados. O Node 18 original do PATH não foi apresentado como ambiente de aprovação.
+
+| Verificação | Resultado observado |
+| --- | --- |
+| `mvnw.cmd -o verify` após as alterações de backend | BUILD SUCCESS; 56 testes Surefire e 40 Failsafe, sem falhas, erros ou ignorados |
+| `mvnw.cmd -o -Dit.test=MvpBrowserE2E -De2e.node=<Node22> verify` | BUILD SUCCESS; 1 cenário de navegador, 57,238 s; seleção, referências, cadastro, recarga, baixa e reativação com Spring/PostgreSQL |
+| Testes web afetados após correção da justificativa demonstrativa | 57 aprovados em 8 arquivos |
+| Build e lint web | Aprovados com Node 22; tipagem, formatação e fiscalização arquitetural incluídas |
+| Suíte web completa para o commit | Resultado final registrado no fechamento abaixo |
+| Workflow remoto, deploy, Compose e restauração | Não executados/homologados |
+
+A primeira execução completa web após a regra de NA teve 336 aprovações e 1 falha: o nome do arquivo demonstrativo havia sido aceito como foto. Foi acrescentada regressão específica, confirmada a falha e corrigida a distinção entre nome e evidência identificada. Os 57 testes afetados passaram depois; o resultado completo final é registrado separadamente.
+
+As regressões de respostas/upload, retomada, metadados históricos, NA, rede, resposta HTML e timeout foram executadas antes da produção e falharam pelo comportamento esperado. CORS teve dois testes vermelhos por falta de headers antes da configuração. Essas evidências não reconstroem retroativamente o TDD das alterações herdadas.
+
+Logs locais: `target/feature005-final-backend.log`, `target/feature005-browser.log`, `target/feature005-cors-red-retry.log`, `target/feature005-cors-green.log`, `target/feature005-affected-final.log` e `target/feature005-commit-*`. Capturas e log E2E: `target/e2e/`. Esses artefatos temporários são ignorados pelo Git.
+
+## Trabalho ainda necessário
+
+O inventário campo a campo e as regras propostas de produto precisam ser consolidados antes das implementações dependentes. Permanecem os fluxos completos de publicação, agenda, inspeção de campo, classificação/conclusão, tratamento e liberação, documentos, notificações e preferências, home/radar centrais, offline durável e homologação cruzada.
+
+Ainda existem fontes demonstrativas nas composições operacionais. A existência de endpoints de backend ou de testes de componente não comprova que essas telas já estejam integradas. Não foram reduzidos os aceites para encerrar tarefas.
+
+Docker CLI disponível, mas o daemon `desktop-linux` não respondeu mesmo após tentativa de iniciar Docker Desktop. PostgreSQL/Kafka embarcados permitiram as verificações descritas; ambiente reproduzível em containers e restauração continuam sem comprovação. Não há promessa de RTO/RPO, push, APK ou implantação produtiva.
+
+## Documentação e versionamento
+
+Incluídos o ADR 005, a especificação/plano/tarefas/matrizes/runbook da feature, o contrato ampliado de conteúdo e os diagramas de estudo já presentes no workspace. Os PNGs em `docs/study-diagrams` são documentação permanente fornecida no trabalho acumulado; não são capturas temporárias da validação.
+
+Mensagens seguem [docs/commit-guide.md](../../docs/commit-guide.md): Conventional Commits em português, com Contexto, Alterações e Validação. Código, automação e documentação são separados por responsabilidade. Nenhum `.env` real, banco, dependência instalada, log ou artefato `target` integra os commits.
+
+## Fechamento das verificações para commit
+
+Em preenchimento após a suíte web completa. A feature permanece em andamento independentemente do resultado dos gates técnicos.

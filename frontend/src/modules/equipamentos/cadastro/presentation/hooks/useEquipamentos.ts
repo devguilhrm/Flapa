@@ -1,5 +1,10 @@
-import { useState, type FormEvent } from 'react'
-import { cadastroEquipamentos } from '../../../../../app/composicao/equipamentos'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  cadastroEquipamentos,
+  cadastroCentralEquipamentos,
+} from '../../../../../app/composicao/equipamentos'
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
+import type { ReferenciasFrota } from '../../domain/cadastro-central'
 import { consultarEquipamentos as consultarFrota } from '../../application/consultar'
 import type { Equipamento } from '../../domain/dados'
 import { filtrosVazios, type FiltrosEquipamentos } from '../../domain/filtros'
@@ -30,7 +35,52 @@ function consultarEquipamentos() {
 }
 
 export function useEquipamentos() {
-  const [consulta, definirConsulta] = useState(consultarEquipamentos)
+  const demonstracao = modoDemonstracao()
+  const [consulta, definirConsulta] = useState(() =>
+    demonstracao ? consultarEquipamentos() : { equipamentos: [] as Equipamento[], erro: '' },
+  )
+  const [referencias, definirReferencias] = useState<ReferenciasFrota>({
+    fabricantes: [],
+    categorias: [],
+    modelos: [],
+    frentes: [],
+  })
+  const [carregando, definirCarregando] = useState(!demonstracao)
+  const [salvando, definirSalvando] = useState(false)
+  const [tentativa, definirTentativa] = useState(0)
+  const montado = useRef(true)
+  const idCriacao = useRef('')
+  useEffect(() => {
+    montado.current = true
+    if (demonstracao)
+      return () => {
+        montado.current = false
+      }
+    const controller = new AbortController()
+    definirCarregando(true)
+    cadastroCentralEquipamentos
+      .consultar(controller.signal)
+      .then((resultado) => {
+        if (!controller.signal.aborted) {
+          definirConsulta({ equipamentos: resultado.equipamentos, erro: '' })
+          definirReferencias(resultado.referencias)
+        }
+      })
+      .catch((erro: unknown) => {
+        if (!controller.signal.aborted)
+          definirConsulta({
+            equipamentos: [],
+            erro: erro instanceof Error ? erro.message : 'Não foi possível consultar a API.',
+          })
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) definirCarregando(false)
+      })
+    return () => {
+      montado.current = false
+      controller.abort()
+    }
+  }, [demonstracao, tentativa])
   const equipamentos = consulta.equipamentos
   const [busca, definirBusca] = useState('')
   const [filtros, definirFiltros] = useState<FiltrosEquipamentos>({ ...filtrosVazios })
@@ -40,12 +90,14 @@ export function useEquipamentos() {
   const [rascunho, definirRascunho] = useState<RascunhoEquipamento>(rascunhoVazio)
   const [erroFormulario, definirErroFormulario] = useState('')
   const [aviso, definirAviso] = useState('')
+  const [erroAlteracao, definirErroAlteracao] = useState('')
 
   const visiveis = consultarFrota(equipamentos, busca, filtros)
   const selecionado = visiveis.find((item) => item.id === idSelecionado)
   const totalAtivos = equipamentos.filter((item) => item.ativo).length
 
   function abrirFormulario(id: string | null) {
+    if (!id) idCriacao.current = crypto.randomUUID()
     const equipamento = id ? equipamentos.find((item) => item.id === id) : undefined
     definirIdEmEdicao(id)
     definirRascunho(equipamento ? { ...equipamento } : { ...rascunhoVazio })
@@ -53,12 +105,19 @@ export function useEquipamentos() {
   }
 
   function atualizarRascunho(campo: keyof RascunhoEquipamento, valor: string | boolean) {
-    definirRascunho((atual) => ({ ...atual, [campo]: valor }))
+    definirRascunho((atual) => ({
+      ...atual,
+      [campo]: valor,
+      ...(!demonstracao && (campo === 'categoria' || campo === 'fabricante')
+        ? { modelo: '', modelo_id: null }
+        : {}),
+    }))
     definirErroFormulario('')
   }
 
   function salvarFormulario(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (!demonstracao) return salvarCentral()
     try {
       const equipamento = cadastroEquipamentos.salvarRascunho(rascunho, idEmEdicao ?? null)
       definirConsulta({ equipamentos: cadastroEquipamentos.listar(), erro: '' })
@@ -75,7 +134,95 @@ export function useEquipamentos() {
     }
   }
 
+  async function salvarCentral() {
+    if (salvando) return false
+    const anterior = equipamentos.find((item) => item.id === idEmEdicao)
+    const modelo = referencias.modelos.find((item) => item.id === rascunho.modelo_id)
+    const frenteId = rascunho.frente_atual_id
+    if (!modelo || !frenteId || !rascunho.frota.trim()) {
+      definirErroFormulario('Selecione modelo e frente válidos e informe a frota.')
+      return false
+    }
+    if (anterior && (anterior.frente_atual_id !== frenteId || anterior.ativo !== rascunho.ativo)) {
+      definirErroFormulario('Use as ações de transferência ou situação no detalhe do equipamento.')
+      return false
+    }
+    definirSalvando(true)
+    try {
+      const id = anterior?.id ?? idCriacao.current
+      await cadastroCentralEquipamentos.salvar({
+        id,
+        modeloId: modelo.id,
+        frenteId,
+        frota: rascunho.frota.trim(),
+        versao: anterior?.versao,
+        patrimonio: rascunho.patrimonio,
+        placa: rascunho.placa,
+        numeroSerie: rascunho.numeroSerie,
+        qrToken: rascunho.qr_token,
+      })
+      const resultado = await cadastroCentralEquipamentos.consultar()
+      if (!montado.current) return false
+      definirConsulta({ equipamentos: resultado.equipamentos, erro: '' })
+      definirReferencias(resultado.referencias)
+      definirIdSelecionado(id)
+      definirAviso('Cadastro confirmado no servidor.')
+      return true
+    } catch (erro) {
+      if (montado.current)
+        definirErroFormulario(
+          erro instanceof Error ? erro.message : 'Não foi possível salvar no servidor.',
+        )
+      return false
+    } finally {
+      if (montado.current) definirSalvando(false)
+    }
+  }
+
+  async function alterarCadastro(
+    operacao: 'situacao' | 'transferencia',
+    motivo: string,
+    frenteId?: string,
+  ) {
+    if (!selecionado?.versao || salvando) return false
+    definirSalvando(true)
+    definirErroAlteracao('')
+    try {
+      if (operacao === 'transferencia') {
+        if (!frenteId) throw new Error('Selecione a frente de destino.')
+        await cadastroCentralEquipamentos.transferir(selecionado.id, selecionado.versao, frenteId)
+      } else {
+        if (!motivo.trim()) throw new Error('Informe o motivo da mudança de situação.')
+        await cadastroCentralEquipamentos.alterarSituacao(
+          selecionado.id,
+          selecionado.versao,
+          !selecionado.ativo,
+          motivo.trim(),
+        )
+      }
+      const resultado = await cadastroCentralEquipamentos.consultar()
+      if (!montado.current) return false
+      definirConsulta({ equipamentos: resultado.equipamentos, erro: '' })
+      definirAviso('Alteração confirmada no servidor.')
+      return true
+    } catch (erro) {
+      if (montado.current)
+        definirErroAlteracao(
+          erro instanceof Error ? erro.message : 'Não foi possível concluir a alteração.',
+        )
+      return false
+    } finally {
+      if (montado.current) definirSalvando(false)
+    }
+  }
+
   return {
+    demonstracao,
+    referencias,
+    carregando,
+    salvando,
+    erroAlteracao,
+    alterarCadastro,
     equipamentos,
     busca,
     definirBusca,
@@ -98,7 +245,10 @@ export function useEquipamentos() {
     fecharFormulario: () => definirIdEmEdicao(undefined),
     fecharAviso: () => definirAviso(''),
     erroConsulta: consulta.erro,
-    recarregar: () => definirConsulta(consultarEquipamentos()),
+    recarregar: () =>
+      demonstracao
+        ? definirConsulta(consultarEquipamentos())
+        : definirTentativa((valor) => valor + 1),
     filtrosAberto,
     abrirFiltros: () => definirFiltrosAberto(true),
     fecharFiltros: () => definirFiltrosAberto(false),

@@ -4,8 +4,14 @@ import { destinoInicial } from '../../../../../app/navigation'
 import logo from '../../../../../assets/logo-sidebar.png'
 import { useSessao } from '../hooks/useSessao'
 import '../styles/LoginPagina.css'
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
+import { SelecaoOperacionalPagina } from './SelecaoOperacionalPagina'
 
 export function LoginPagina() {
+  return modoDemonstracao() ? <LoginDemonstracaoPagina /> : <SelecaoOperacionalPagina />
+}
+
+function LoginDemonstracaoPagina() {
   const { estado, usuario, entrar, recarregar } = useSessao()
   const [email, definirEmail] = useState('')
   const [senha, definirSenha] = useState('')

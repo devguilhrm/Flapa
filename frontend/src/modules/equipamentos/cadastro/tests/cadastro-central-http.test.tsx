@@ -1,0 +1,170 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { sessaoOperacional } from '../../../../app/composicao/sessao'
+import { PaginaEquipamentos } from '../presentation/pages/EquipamentosPagina'
+
+const frente = '00000000-0000-0000-0000-000000000503'
+const ator = '00000000-0000-0000-0000-000000000501'
+type Item = {
+  id: string
+  fleetNumber: string
+  modelId: string
+  modelName: string
+  categoryId: string
+  categoryName: string
+  manufacturerId: string
+  manufacturerName: string
+  workFrontId: string
+  workFrontName: string
+  active: boolean
+  version: number
+  assetNumber: string | null
+  licensePlate: string | null
+  serialNumber: string | null
+  qrToken: string | null
+}
+let itens: Item[]
+let conflito: boolean
+function resposta(body: unknown) {
+  return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
+}
+beforeEach(async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  itens = []
+  conflito = false
+  sessionStorage.clear()
+  localStorage.clear()
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value() {
+      this.setAttribute('open', '')
+    },
+  })
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value() {
+      this.removeAttribute('open')
+    },
+  })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (input: string, init?: RequestInit) => {
+      const url = new URL(input, 'http://localhost')
+      if (url.pathname.endsWith('mvp/directory'))
+        return resposta({
+          users: [
+            {
+              id: ator,
+              name: 'Gestor',
+              role: 'administrador',
+              workFronts: [{ id: frente, code: 'MVP', name: 'Frente MVP' }],
+            },
+          ],
+        })
+      expect(new Headers(init?.headers).get('X-Actor-Id')).toBe(ator)
+      if (url.pathname.endsWith('references/manufacturers'))
+        return resposta([{ id: 'fabricante', name: 'Fabricante real' }])
+      if (url.pathname.endsWith('references/categories'))
+        return resposta([{ id: 'categoria', name: 'Categoria real' }])
+      if (url.pathname.endsWith('references/models'))
+        return resposta([
+          {
+            id: 'modelo',
+            name: 'Modelo real',
+            manufacturerId: 'fabricante',
+            categoryId: 'categoria',
+          },
+        ])
+      if (url.pathname.endsWith('work-fronts'))
+        return resposta([{ id: frente, name: 'Frente MVP' }])
+      if (url.pathname.endsWith('catalog/equipment') && init?.method === 'POST') {
+        if (conflito)
+          return new Response(
+            JSON.stringify({ code: 'INTEGRITY_CONFLICT', detail: 'Placa já cadastrada.' }),
+            { status: 409 },
+          )
+        const dados = JSON.parse(String(init.body))
+        itens.push({
+          id: dados.id,
+          fleetNumber: dados.fleetNumber,
+          modelId: dados.modelId,
+          modelName: 'Modelo real',
+          categoryId: 'categoria',
+          categoryName: 'Categoria real',
+          manufacturerId: 'fabricante',
+          manufacturerName: 'Fabricante real',
+          workFrontId: frente,
+          workFrontName: 'Frente MVP',
+          active: true,
+          version: 1,
+          ...dados.identification,
+        })
+        return new Response(null, { status: 200 })
+      }
+      if (url.pathname.endsWith('catalog/equipment')) {
+        const offset = Number(url.searchParams.get('offset'))
+        const limite = Number(url.searchParams.get('limit'))
+        return new Response(JSON.stringify(itens.slice(offset, offset + limite)), {
+          headers: {
+            'X-Total-Count': String(itens.length),
+            'X-Limit': String(limite),
+            'X-Offset': String(offset),
+            'X-Has-Next': String(offset + limite < itens.length),
+          },
+        })
+      }
+      throw new Error(`Chamada inesperada: ${input}`)
+    }),
+  )
+  await sessaoOperacional.entrar(ator, frente)
+})
+afterEach(() => {
+  sessaoOperacional.sair()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+async function preencher() {
+  const pessoa = userEvent.setup()
+  render(<PaginaEquipamentos />)
+  await screen.findByText('Cadastros do servidor')
+  await pessoa.click(screen.getByRole('button', { name: /Novo equipamento/ }))
+  await pessoa.type(screen.getByRole('textbox', { name: 'Frota *' }), 'FL-API')
+  await pessoa.selectOptions(
+    screen.getByRole('combobox', { name: 'Categoria *' }),
+    'Categoria real',
+  )
+  await pessoa.selectOptions(
+    screen.getByRole('combobox', { name: 'Fabricante *' }),
+    'Fabricante real',
+  )
+  await pessoa.selectOptions(screen.getByRole('combobox', { name: 'Modelo *' }), 'modelo')
+  await pessoa.selectOptions(screen.getByRole('combobox', { name: 'Frente atual' }), frente)
+  await pessoa.type(screen.getByRole('textbox', { name: 'Placa' }), 'ABC1D23')
+  return pessoa
+}
+describe('Cadastro web com contrato central', () => {
+  it('usa referências por ID e só mostra sucesso depois do POST e da consulta central', async () => {
+    const pessoa = await preencher()
+    await pessoa.click(screen.getByRole('button', { name: 'Salvar equipamento' }))
+    expect(await screen.findByText('Cadastro confirmado no servidor.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const chamada = vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(JSON.parse(String(chamada?.[1]?.body))).toMatchObject({
+      modelId: 'modelo',
+      workFrontId: frente,
+      identification: { licensePlate: 'ABC1D23' },
+    })
+    expect(screen.getByRole('heading', { name: 'FL-API' })).toBeInTheDocument()
+    expect(localStorage.getItem('flapa-equipamentos-v1')).toBeNull()
+  })
+  it('mantém edição e modal quando o servidor recusa duplicidade', async () => {
+    conflito = true
+    const pessoa = await preencher()
+    await pessoa.click(screen.getByRole('button', { name: 'Salvar equipamento' }))
+    expect(await screen.findByText('Placa já cadastrada.')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Frota *' })).toHaveValue('FL-API')
+    expect(screen.queryByText('Cadastro confirmado no servidor.')).not.toBeInTheDocument()
+  })
+})

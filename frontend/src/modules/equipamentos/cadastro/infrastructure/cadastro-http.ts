@@ -1,0 +1,142 @@
+import { requisitarApi, requisitarPaginaApi } from '../../../../lib/api'
+import type {
+  ComandoCadastroEquipamento,
+  ReferenciaFrota,
+  RepositorioCadastroCentral,
+} from '../domain/cadastro-central'
+import type { Equipamento } from '../domain/dados'
+
+type EquipamentoDto = {
+  id: string
+  fleetNumber: string
+  modelId: string
+  modelName: string
+  categoryId: string
+  categoryName: string
+  manufacturerId: string
+  manufacturerName: string
+  workFrontId: string
+  workFrontName: string
+  active: boolean
+  version: number
+  assetNumber: string | null
+  licensePlate: string | null
+  serialNumber: string | null
+  qrToken: string | null
+}
+type ReferenciaDto = { id: string; name: string; manufacturerId?: string; categoryId?: string }
+function converter(item: EquipamentoDto): Equipamento {
+  return {
+    id: item.id,
+    frota: item.fleetNumber,
+    modelo_id: item.modelId,
+    modelo: item.modelName,
+    categoria: item.categoryName,
+    fabricante: item.manufacturerName,
+    frente_atual_id: item.workFrontId,
+    frenteAtual: item.workFrontName,
+    ativo: item.active,
+    versao: item.version,
+    patrimonio: item.assetNumber,
+    placa: item.licensePlate,
+    numeroSerie: item.serialNumber,
+    numero_serie: item.serialNumber,
+    qr_token: item.qrToken,
+  }
+}
+function corpo(comando: ComandoCadastroEquipamento) {
+  return {
+    id: comando.id,
+    modelId: comando.modeloId,
+    workFrontId: comando.frenteId,
+    fleetNumber: comando.frota,
+    expectedVersion: comando.versao,
+    identification: {
+      assetNumber: comando.patrimonio,
+      licensePlate: comando.placa,
+      serialNumber: comando.numeroSerie,
+      qrToken: comando.qrToken,
+    },
+  }
+}
+async function referencias(caminho: string, signal?: AbortSignal): Promise<ReferenciaFrota[]> {
+  const itens: ReferenciaFrota[] = []
+  for (let offset = 0; ; offset += 100) {
+    const pagina = await requisitarApi<ReferenciaDto[]>(
+      `${caminho}${caminho.includes('?') ? '&' : '?'}limit=100&offset=${offset}`,
+      { signal },
+    )
+    itens.push(
+      ...pagina.map((item) => ({
+        id: item.id,
+        nome: item.name,
+        fabricanteId: item.manufacturerId,
+        categoriaId: item.categoryId,
+      })),
+    )
+    if (pagina.length < 100) return itens
+  }
+}
+export const repositorioCadastroHttp: RepositorioCadastroCentral = {
+  async cadastrarReferencia(tipo, id, nome, fabricanteId, categoriaId) {
+    await requisitarApi(`catalog/${tipo}`, {
+      method: 'POST',
+      body: JSON.stringify({
+        id,
+        name: nome,
+        manufacturerId: fabricanteId,
+        categoryId: categoriaId,
+      }),
+    })
+  },
+  async listar(frenteId, signal) {
+    const itens: Equipamento[] = []
+    let offset = 0
+    for (;;) {
+      const pagina = await requisitarPaginaApi<EquipamentoDto>(
+        `catalog/equipment?${new URLSearchParams({ workFrontId: frenteId, includeInactive: 'true', limit: '100', offset: String(offset) })}`,
+        { signal },
+      )
+      itens.push(...pagina.itens.map(converter))
+      if (!pagina.temProxima) return itens
+      if (!pagina.itens.length)
+        throw new Error('A paginação da frota não avançou. Tente consultar novamente.')
+      offset += pagina.itens.length
+    }
+  },
+  async referencias(signal) {
+    const [fabricantes, categorias, modelos, frentes] = await Promise.all([
+      referencias('catalog/equipment/references/manufacturers', signal),
+      referencias('catalog/equipment/references/categories', signal),
+      referencias('catalog/equipment/references/models', signal),
+      requisitarApi<ReferenciaDto[]>('catalog/work-fronts', { signal }).then((itens) =>
+        itens.map((item) => ({ id: item.id, nome: item.name })),
+      ),
+    ])
+    return { fabricantes, categorias, modelos, frentes }
+  },
+  async criar(comando) {
+    await requisitarApi('catalog/equipment', {
+      method: 'POST',
+      body: JSON.stringify(corpo(comando)),
+    })
+  },
+  async editar(comando) {
+    await requisitarApi(`catalog/equipment/${comando.id}/edit`, {
+      method: 'POST',
+      body: JSON.stringify(corpo(comando)),
+    })
+  },
+  async transferir(id, versao, frenteId) {
+    await requisitarApi(`catalog/equipment/${id}/transfer`, {
+      method: 'POST',
+      body: JSON.stringify({ expectedVersion: versao, workFrontId: frenteId }),
+    })
+  },
+  async situacao(id, versao, ativo, motivo) {
+    await requisitarApi(`catalog/equipment/${id}/${ativo ? 'reactivate' : 'deactivate'}`, {
+      method: 'POST',
+      body: JSON.stringify({ expectedVersion: versao, reason: motivo }),
+    })
+  },
+}

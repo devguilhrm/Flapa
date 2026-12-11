@@ -29,7 +29,10 @@ public final class FleetResponses {
       @Schema(
               types = {"string", "null"},
               format = "uuid")
-          UUID categoryId) {}
+          UUID categoryId,
+      String categoryName, UUID manufacturerId, String manufacturerName,
+      UUID workFrontId, String workFrontName, boolean active, long version,
+      String assetNumber, String licensePlate, String serialNumber, String qrToken) {}
 
   @Schema(name = "FleetHistoryEvent")
   public record HistoryEvent(

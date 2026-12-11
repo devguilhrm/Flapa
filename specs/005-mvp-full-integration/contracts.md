@@ -1,0 +1,38 @@
+# Matriz de integração e contratos
+
+Prefixo comum `/api/v1`. Rotas nesta seção “Existente” foram localizadas no código; extensões são trabalho proposto, não endpoints disponíveis. Não reutilizar `specs/frontend-integration` como se já entregasse integração web: aquela feature melhorou contratos do backend.
+
+| Consumidor | Existente no Spring | Adaptação/extensionamento necessário |
+| --- | --- | --- |
+| Seleção operacional | `GET catalog/users`, `GET catalog/work-fronts`, POST de cadastro/vínculo | Bootstrap mínimo e diretório inicial sem Bearer no perfil MVP; usuário com perfil operacional e frentes; `X-Actor-Id` após escolha. |
+| Equipamentos | `GET/POST catalog/equipment`, detalhe, `references/{kind}`, history, allocations; POST edit/transfer/deactivate | DTO completo dos campos do cadastro, filtro/paginação; comando de reativação e consulta por QR; estados operacionais com semântica separada. |
+| Checklist | `POST catalog/checklists`; `GET catalog/equipment/{id}/checklists` e `/{version}` | Catálogo navegável por categoria/modelo; retorno com estrutura/regras e identificação de versão real; autoria e rascunho de publicação somente se a UI requerer. API de associação antiga deve ser removida/substituída com migração explícita. |
+| Ordens | `GET/POST service-orders`, detalhe, history, POST cancel | Projeção com código, responsável, revisão atual, contexto e tempos; início/conclusão observáveis; filtros de tela, enums, pesquisa e paginação documentados. |
+| Revisão | POST `service-orders/{orderId}/revisions`, GET `service-orders/revisions/{id}`, content, pending | Adaptador de execução usa histórico para selecionar revisão corrente e carrega conteúdo/pending. Content inclui `checklist: {id,number,name}` da versão preservada. Projeção completa de identificação/inspetor ainda pendente. |
+| Respostas | POST `service-orders/revisions/{id}/answers` | `{expectedVersion,responses}` conforme `RevisionDetails.Response`; converter condições, notas e IDs do domínio web; sem PUT legado. |
+| Fotos | POST `service-orders/revisions/{revisionId}/items/{itemId}/evidence`; GET `service-orders/evidence/{id}` | Multipart `id`, `expectedVersion`, `file`; retorno é revisão atualizada. Preview/download via Blob; remover/substituir no rascunho requer comando novo e incremento de versão. |
+| Medições/local/operador | Parte do conteúdo operacional ainda não equivale ao formulário web | Fazer matriz campo→tipo→obrigatoriedade→tabela/DTO; completar persistência e validação por categoria, tratamento de regressão/evento e horários centrais. |
+| Finalização | POST `service-orders/revisions/{id}/seal`, `/confirmations` | Selagem `{expectedVersion,findings}` com classificações UUID; confirmação `{hash,intention}`. Definir conclusão de negócio e retorno recuperável de cada etapa. |
+| Retificação | POST `service-orders/revisions/{sourceId}/rectifications` | `{id,reason}`; abrir revisão nova e preservar anterior/documento; não sobrescrever formulário confirmado. |
+| NC | GET `nonconformities`, detalhe; POST assign/submit/review | Mapear estados e versões; review com cycleId obrigatório; complementar filtros/página/histórico/ações e evidências onde a tela exigir. |
+| Agenda | GET/POST `schedule`; POST `/{id}/fulfill`, `/{id}/cancel` | Datas ISO e UUIDs reais; completar reprogramação, pedido/decisão, lista do técnico e atendimento idempotente vinculado à ordem. |
+| Liberação | Sem rota identificada | Contrato novo com decisão/motivo/ator/instante/versão e histórico; regra de impedimento por NC. |
+| PDF | POST `reports/revisions/{revisionId}`; GET `reports/{id}/file` | Descoberta do documento pelo detalhe/histórico; fetch binário; download/preview, erro e emissão idempotente. Documento de programação é extensão. |
+| Notificações | GET `notifications`; POST `/{id}/read` | Contador/paginação conforme necessidade, links para origem, consulta periódica com cancelamento; não exigir WebSocket para caixa funcional. |
+| Home/conclusões/panorama | GET `indicators` | Confrontar campos/denominadores por card com `DashboardResponses`; completar somente as projeções faltantes e detalhamento, respeitando frente histórica. |
+| Radar | GET `indicators/radar`; POST `.../records`; GET `.../records/{id}` | Formulário de totais mensais + causas + sourceReference; filtros [from,to) mensais e horizonHours; série/lacunas/Pareto/R(t)/origem, sem fixtures. |
+| Offline | POST `sync/devices`, `sync/operations` | Preparação/download incremental e compatibilidade dos comandos suportados precisam auditoria do codec; fila durável de edição/arquivos e ACK central. |
+| Preferências/admin | Cadastros de usuário/frente e referências; preferências web locais | Definir efeito real por controle; tema permanece local; avisos centrais por usuário só quando backend consumir preferência; resumo externo não entregue não pode anunciar sucesso. |
+
+## Requisitos transversais de DTO e UI
+
+- Criar inventário campo a campo antes do adaptador de cada fatia: JSON real, tipo TS, nulo, enum, unidade, origem e regra de edição. DTO de transporte permanece em infrastructure/api; contrato consumido fica no domínio proprietário.
+- Resposta vazia não equivale a falha de rede. Carregando, vazio, erro, conflito, pendência offline e sucesso central devem ser distinguíveis.
+- Cliente precisa suportar JSON, 204, multipart, binário, cabeçalhos de paginação e AbortSignal. Evitar retry indiscriminado de escrita.
+- Ordenação estável com desempate por UUID e filtros aplicados no servidor antes da paginação; busca por nome é busca, não identidade. Não consolidar várias frentes somando a mesma inspeção duas vezes.
+- `ApiError` deve ser validado com corpos reais, incluindo erros de cabeçalho/UUID, Bean Validation, arquivo grande, tipo inválido, HTTP não JSON e exceção técnica. Logs incluem correlação, sem bytes de imagem.
+- Catálogos necessários ao primeiro carregamento devem estar acessíveis antes de selecionar ator no modo MVP, limitados ao diretório operacional; não criar ciclo em que escolher usuário exige já enviar usuário desconhecido.
+
+## Decisões a consolidar durante as tarefas de contrato
+
+Não bloqueiam escrever o plano, mas devem ser resolvidas antes da implementação dependente: política de justificativa NA (observação e/ou foto), medição aplicável aos tipos reais, regras exatas de liberação crítica/alta, tratamento de resolução por reinspeção vinculada e origem dos dados legados. Propostas dos documentos anteriores são insumos, não aceite automático. Quando a escolha alterar regra observável, registrar decisão e exemplo na spec antes de codificar.

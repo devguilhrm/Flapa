@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { IconeFecharPopup } from '../../../../../components/feedback/IconePopup'
 import { Icone } from '../../../../../components/Icone'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import type { Equipamento } from '../../domain/dados'
+import type { ReferenciasFrota } from '../../domain/cadastro-central'
 import { useFechamentoModal } from '../hooks/useFechamentoModal'
 
 type Rascunho = Omit<Equipamento, 'id'>
@@ -11,8 +12,9 @@ type Props = {
   rascunho: Rascunho
   erro: string
   aoAlterar: (campo: keyof Rascunho, valor: string | boolean) => void
-  aoSalvar: (evento: FormEvent<HTMLFormElement>) => boolean
+  aoSalvar: (evento: FormEvent<HTMLFormElement>) => boolean | Promise<boolean>
   aoFechar: () => void
+  referencias?: ReferenciasFrota
 }
 
 export function FormularioEquipamento({
@@ -22,7 +24,15 @@ export function FormularioEquipamento({
   aoAlterar,
   aoSalvar,
   aoFechar,
+  referencias,
 }: Props) {
+  const [enviando, definirEnviando] = useState(false)
+  const fabricante = referencias?.fabricantes.find((item) => item.nome === rascunho.fabricante)
+  const categoria = referencias?.categorias.find((item) => item.nome === rascunho.categoria)
+  const modelos =
+    referencias?.modelos.filter(
+      (item) => item.fabricanteId === fabricante?.id && item.categoriaId === categoria?.id,
+    ) ?? []
   const { fechar, classeModal, fechando } = useFechamentoModal(aoFechar)
   const dialogo = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
@@ -81,11 +91,19 @@ export function FormularioEquipamento({
             evento.preventDefault()
             return
           }
-          if (aoSalvar(evento)) fechar()
+          const resultado = aoSalvar(evento)
+          if (resultado instanceof Promise) {
+            definirEnviando(true)
+            void resultado
+              .then((salvo) => {
+                if (salvo) fechar()
+              })
+              .finally(() => definirEnviando(false))
+          } else if (resultado) fechar()
         }}
       >
         <div className="equip-formulario-corpo">
-          <fieldset className="equip-grupo">
+          <fieldset className="equip-grupo" disabled={enviando}>
             <legend>
               <span>01</span> Identificação
             </legend>
@@ -107,28 +125,68 @@ export function FormularioEquipamento({
                   onChange={(evento) => aoAlterar('categoria', evento.target.value)}
                 >
                   <option value="">Selecione</option>
-                  <option>Escavadeira</option>
-                  <option>Carregadeira</option>
-                  <option>Caminhão</option>
+                  {referencias ? (
+                    referencias.categorias.map((item) => <option key={item.id}>{item.nome}</option>)
+                  ) : (
+                    <>
+                      <option>Escavadeira</option>
+                      <option>Carregadeira</option>
+                      <option>Caminhão</option>
+                    </>
+                  )}
                 </select>
               </label>
               <label>
                 Fabricante *
-                <input
-                  required
-                  maxLength={120}
-                  value={rascunho.fabricante}
-                  onChange={(evento) => aoAlterar('fabricante', evento.target.value)}
-                />
+                {referencias ? (
+                  <select
+                    required
+                    value={rascunho.fabricante}
+                    onChange={(evento) => aoAlterar('fabricante', evento.target.value)}
+                  >
+                    <option value="">Selecione</option>
+                    {referencias.fabricantes.map((item) => (
+                      <option key={item.id}>{item.nome}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    required
+                    maxLength={120}
+                    value={rascunho.fabricante}
+                    onChange={(evento) => aoAlterar('fabricante', evento.target.value)}
+                  />
+                )}
               </label>
               <label>
                 Modelo *
-                <input
-                  required
-                  maxLength={120}
-                  value={rascunho.modelo}
-                  onChange={(evento) => aoAlterar('modelo', evento.target.value)}
-                />
+                {referencias ? (
+                  <select
+                    required
+                    value={rascunho.modelo_id ?? ''}
+                    onChange={(evento) => {
+                      aoAlterar('modelo_id', evento.target.value)
+                      aoAlterar(
+                        'modelo',
+                        modelos.find((item) => item.id === evento.target.value)?.nome ?? '',
+                      )
+                    }}
+                  >
+                    <option value="">Selecione</option>
+                    {modelos.map((item) => (
+                      <option value={item.id} key={item.id}>
+                        {item.nome}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    required
+                    maxLength={120}
+                    value={rascunho.modelo}
+                    onChange={(evento) => aoAlterar('modelo', evento.target.value)}
+                  />
+                )}
               </label>
               <label>
                 Patrimônio
@@ -156,22 +214,46 @@ export function FormularioEquipamento({
               </label>
             </div>
           </fieldset>
-          <fieldset className="equip-grupo">
+          <fieldset className="equip-grupo" disabled={enviando}>
             <legend>
               <span>02</span> Localização e situação
             </legend>
             <div className="equip-grade-formulario">
               <label>
                 Frente atual
-                <input
-                  maxLength={160}
-                  value={rascunho.frenteAtual ?? ''}
-                  onChange={(evento) => aoAlterar('frenteAtual', evento.target.value)}
-                />
+                {referencias ? (
+                  <select
+                    required
+                    disabled={editando}
+                    value={rascunho.frente_atual_id ?? ''}
+                    onChange={(evento) => {
+                      aoAlterar('frente_atual_id', evento.target.value)
+                      aoAlterar(
+                        'frenteAtual',
+                        referencias.frentes.find((item) => item.id === evento.target.value)?.nome ??
+                          '',
+                      )
+                    }}
+                  >
+                    <option value="">Selecione</option>
+                    {referencias.frentes.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.nome}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    maxLength={160}
+                    value={rascunho.frenteAtual ?? ''}
+                    onChange={(evento) => aoAlterar('frenteAtual', evento.target.value)}
+                  />
+                )}
               </label>
               <label>
                 Situação cadastral
                 <select
+                  disabled={Boolean(referencias)}
                   value={rascunho.ativo ? 'ativo' : 'inativo'}
                   onChange={(evento) => aoAlterar('ativo', evento.target.value === 'ativo')}
                 >
@@ -192,13 +274,19 @@ export function FormularioEquipamento({
         </div>
         <footer className="equip-formulario-acoes">
           <span>
-            <Icone nome="campo" tamanho={16} /> Armazenamento neste dispositivo
+            <Icone nome="campo" tamanho={16} />{' '}
+            {referencias ? 'Armazenamento no servidor' : 'Armazenamento neste dispositivo'}
           </span>
-          <button type="button" className="equip-botao equip-botao-secundario" onClick={fechar}>
+          <button
+            type="button"
+            disabled={enviando}
+            className="equip-botao equip-botao-secundario"
+            onClick={fechar}
+          >
             Cancelar
           </button>
-          <button type="submit" className="equip-botao equip-botao-primario">
-            Salvar equipamento
+          <button type="submit" disabled={enviando} className="equip-botao equip-botao-primario">
+            {enviando ? 'Salvando…' : 'Salvar equipamento'}
           </button>
         </footer>
       </form>

@@ -1,5 +1,7 @@
 package com.asagitech.management.fleet.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.access.api.AccessPolicy;
 import com.asagitech.management.fleet.application.EquipmentService;
 import com.asagitech.management.fleet.application.FleetCatalogCommands;
@@ -28,10 +30,9 @@ public class FleetCatalogController {
       summary = "Cadastrar fabricante",
       description = "Requer escopo catalog:write e autorização contextual quando aplicável.")
   public void manufacturer(
-      @org.springframework.security.core.annotation.AuthenticationPrincipal
-          org.springframework.security.oauth2.jwt.Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody FleetCatalogCommands.NamedEntity value) {
-    access.actor(identity.getSubject());
+    access.actor(identity.subject());
     commands.createManufacturer(value);
   }
 
@@ -40,10 +41,9 @@ public class FleetCatalogController {
       summary = "Cadastrar categoria",
       description = "Requer escopo catalog:write e autorização contextual quando aplicável.")
   public void category(
-      @org.springframework.security.core.annotation.AuthenticationPrincipal
-          org.springframework.security.oauth2.jwt.Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody FleetCatalogCommands.NamedEntity value) {
-    access.actor(identity.getSubject());
+    access.actor(identity.subject());
     commands.createCategory(value);
   }
 
@@ -52,10 +52,9 @@ public class FleetCatalogController {
       summary = "Cadastrar modelo de equipamento",
       description = "Requer escopo catalog:write e autorização contextual quando aplicável.")
   public void model(
-      @org.springframework.security.core.annotation.AuthenticationPrincipal
-          org.springframework.security.oauth2.jwt.Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody FleetCatalogCommands.Model value) {
-    access.actor(identity.getSubject());
+    access.actor(identity.subject());
     commands.createModel(value);
   }
 
@@ -64,14 +63,13 @@ public class FleetCatalogController {
       summary = "Cadastrar equipamento com lotação inicial",
       description = "Requer escopo catalog:write e autorização contextual quando aplicável.")
   public void equipment(
-      @org.springframework.security.core.annotation.AuthenticationPrincipal
-          org.springframework.security.oauth2.jwt.Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody FleetCatalogCommands.Equipment value) {
     equipment.create(
-        identity.getSubject(),
+        identity.subject(),
         value.id(),
         value.modelId(),
         value.workFrontId(),
-        value.fleetNumber());
+        value.fleetNumber(), value.identification());
   }
 }
