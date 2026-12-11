@@ -1,50 +1,30 @@
-# Estrutura do Checklist
+# Preenchimento de checklist
 
-A rota `/checklist` é uma página React. O HTML de entrada da aplicação fica em `frontend/index.html`; a marcação dinâmica desta tela é JSX nos arquivos `.tsx`. Não há uma segunda página HTML para manter sincronizada.
+A rota `/checklist` é React; não existe um segundo HTML para manter sincronizado. A revisão por inspeção está em `checklists/execucao` e usa a rota `/inspecoes/:inspecaoId/checklist`.
 
-```text
-preenchimento/
-  domain/
-    dados.ts                    Tipos de modelos, grupos, itens e respostas
-    pendencias.ts               Regras puras de obrigatoriedade
-  application/
-    persistir.ts                Operações de persistência do rascunho
-  infrastructure/
-    compatibilidade.ts          Adaptação dos serviços compartilhados existentes
-  presentation/
-    pages/
-      ChecklistPagina.tsx       Composição das regiões e estados da página
-    components/
-      ContextoInspecao.tsx      Equipamento, modelo e progresso
-      NavegacaoGrupos.tsx       Roteiro desktop e seletor mobile
-      AreaRespostas.tsx         Perguntas, respostas, observações e evidências
-    hooks/
-      useChecklist.ts           Estado e interação do preenchimento
-    opcoes-resposta.ts           Rótulos e valores dos controles de resposta
-    styles/
-      checklist.css             Estrutura, superfícies, navegação e responsividade
-      checklist-formulario.css  Aparência dos itens, campos e evidências
-      checklist-movimento.css   Receitas de seleção e troca de grupo, com movimento reduzido
-  tests/                        Regras e interações verificáveis
-```
+## Responsabilidades
 
-## Separação por extensão
+- `domain/dados.ts`, `categoria.ts` e `contratos.ts`: modelo interno e portas.
+- `domain/requisitos.ts`: requisitos da resposta, com políticas explícitas de contexto; `pendencias.ts` traduz os requisitos em mensagens deste fluxo.
+- `domain/estado-grupo.ts`: projeção do estado de um grupo.
+- `application/consultar-modelos.ts`: consulta de modelos por contrato e acesso aos rascunhos pelas portas.
+- `application/responder.ts`: edição com identidade e horário injetados.
+- `application/persistir.ts`: operações de persistência do preenchimento.
+- `infrastructure/definicoes-http.ts`: DTOs e tradução HTTP de versões e categorias.
+- `infrastructure/modelos-exemplo.ts`: modelos demonstrativos.
+- `infrastructure/rascunhos-local.ts`: chaves e serialização dos rascunhos por modelo/equipamento.
+- `presentation`: página, seleção de equipamento, grupos, respostas, hooks e estilos.
 
-- `.html`: documento de entrada do Vite, em `frontend/index.html`.
-- `.tsx`: marcação e componentes React, com propriedades e eventos tipados.
-- `.ts`: tipos, regras, adaptadores, operações e hooks que não renderizam JSX.
-- `.css`: apresentação visual; não há blocos de CSS embutidos nos componentes. A largura da barra de progresso é um valor dinâmico calculado pela tela.
+`app/composicao/modelos-checklist.ts`, `execucao-checklist.ts`, `respostas-checklist.ts` e `preenchimento.ts` conectam as implementações. Os serviços globais e `infrastructure/compatibilidade.ts` foram removidos.
 
-O ponto de montagem dos adaptadores é `src/app/composicao/preenchimento.ts`. A apresentação usa os serviços montados ali; regras de pendências ficam no domínio. Os serviços antigos ainda atendem outros fluxos e não foram duplicados. A revisão em `/inspecoes/:inspecaoId/checklist` conserva sua apresentação própria.
+## Interface e preservação dos dados
 
-## Referência visual
+O HTML de entrada é `frontend/index.html`; JSX fica em TSX, regras/portas em TS e estilos em CSS. Os controles de resposta, observação e evidência mantêm o comportamento importado, os rascunhos preservam as chaves existentes e as operações antigas não apresentam sucesso na seleção nova após troca de equipamento/modo.
 
-As skills Design Taste e Responsive Design orientam a apresentação. A área Responder é a superfície principal; o contexto fica em uma faixa compacta. O roteiro usa cards com números azuis em uma coluna no desktop, uma grade em larguras intermediárias e um seletor compacto no celular. Container queries usam a largura disponível no conteúdo, considerando barra lateral e janela dividida no tablet.
+O domínio distingue evidência local por referência de nome e evidência HTTP por ID, conforme o contexto existente. Arquivos locais demonstrativos não comprovam upload central. O estado salvo usa a versão de revisão quando aplicável; conflito continua exigindo reconciliação.
 
-Transitions.dev está presente em CardResize (expansão de observações), SuccessCheck (confirmação após salvar) e no desenho do check de seleção. Os botões usam relevo por sombras, elevação de 2 px no hover e pressão no clique ou toque; “Só pendentes” permanece discreto. Os radios continuam nativos e navegáveis por teclado. A navegação dos cards mantém setas, Home e End. O movimento reduzido mostra o estado final sem animação nem deslocamentos. Não há nova biblioteca de UI instalada: a pessoa usuária esclareceu que “Elements UI” se refere às skills e ao estilo do projeto.
+A ordem dos CSS é intencional e foi verificada no navegador. Não reordene imports de estilos alfabeticamente. O manifesto global está em `src/styles/index.css`; os estilos desta apresentação ficam em `presentation/styles`.
 
-O painel de preenchimento centraliza título do grupo, pergunta, respostas e ações. A faixa de respostas ocupa até 660 px, com margens equilibradas. Limpar resposta usa tokens de erro e Adicionar observação compartilha os tokens de sucesso com Conforme. SVGs de orientação e obrigatoriedade ficam fora dos nomes acessíveis.
+## Verificação
 
-O roteiro atual usa AbasDeslizantes em uma barra arredondada acima do formulário, com fundo suave e cápsula branca ativa, conforme referência posterior. O CSS próprio fica em checklist-roteiro.css. Em telas estreitas as abas quebram em linhas; não há mais cards numerados nem seletor móvel.
-
-SeletorEquipamento.tsx concentra a seleção visual por combobox, sem acessar armazenamento ou API. Seu CSS em checklist-seletor.css usa Menu Dropdown com azul claro, cápsulas arredondadas e seleção explícita. O bloco do modelo usa petróleo da Home. Navegação: setas, Home/End, Enter/Espaço para confirmar, Escape/Tab ou clique externo para fechar. O foco permanece no acionador e movimento reduzido remove transições.
+Executar na pasta frontend: `npm run lint`, `npm run typecheck`, `npm run test:run` e `npm run build`. A suíte inclui regras de pendência, rascunho, troca de seleção, execução, upload e conflito de versão. Os resultados e limites da revisão estão em `specs/frontend-refactoring/final-report.md`, na raiz do FLAPA.

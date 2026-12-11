@@ -10,7 +10,7 @@ As convencoes Java/Maven do diretorio pai dizem respeito ao backend; neste proje
 
 ### Estado atual e destino
 
-Os fluxos produtivos estão em `src/modules/`, por capacidade. Os antigos diretórios globais `features`, `services`, `models` e `data` não contêm mais código produtivo. A refatoração continua: sua organização atual, evidências e tarefas abertas estão em [progresso](../specs/frontend-refactoring/progress.md) e [tarefas](../specs/frontend-refactoring/tasks.md).
+Os fluxos produtivos estão em `src/modules/`, por capacidade. Os antigos diretórios globais `features`, `services`, `models` e `data` não contêm mais código produtivo. A organização implementada e suas evidências estão em [encerramento](../specs/frontend-refactoring/final-report.md) e [tarefas](../specs/frontend-refactoring/tasks.md).
 
 O estado atual inclui contratos públicos em `modules/<área>/api`, composição por fluxo em `app/composicao`, adaptadores HTTP/locais de checklist e consultas/tratamento de inspeções fora dos hooks. Não há agregador `app/composicao.ts`. Preserve a ordem dos imports de CSS: organizar imports alfabeticamente alterou a cascata em uma verificação anterior. O manifesto global está em `styles/index.css`; a ordem dos estilos de cada componente também tem efeito observável.
 

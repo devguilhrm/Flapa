@@ -1,4 +1,6 @@
-# Progresso da execução — estado parcial solicitado para commit
+# Registro histórico do estado parcial de 10/12/2026
+
+A continuação foi encerrada em 11/12/2026. Consulte o [relatório final](final-report.md). As pendências listadas neste registro descrevem aquele momento, não o estado atual.
 
 Em 10/12/2026 o usuário pediu para commitar o trabalho realizado até este ponto. Isso autoriza uma entrega parcial antes de RF66. O trabalho continua na branch `feature-003`, no repositório FLAPA. Este registro não declara as 66 tarefas concluídas.
 

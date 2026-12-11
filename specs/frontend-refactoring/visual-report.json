@@ -1,0 +1,301 @@
+{
+  "reference": "HEAD anterior à refatoração arquivado em target/frontend-reference",
+  "clock": "2026-12-10T12:00:00-03:00",
+  "viewports": [
+    1440,
+    820,
+    390
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "records": [
+    {
+      "file": "campo-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "campo-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "campo-390-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "campo-390-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "campo-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "campo-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "checklist-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "checklist-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "checklist-390-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "checklist-390-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "checklist-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "checklist-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "equipamentos-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "equipamentos-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "equipamentos-390-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "equipamentos-390-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "equipamentos-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "equipamentos-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "home-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "home-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "home-390-dark.png",
+      "dimensions": [
+        407,
+        7592,
+        390,
+        7592
+      ]
+    },
+    {
+      "file": "home-390-light.png",
+      "dimensions": [
+        407,
+        7592,
+        390,
+        7592
+      ]
+    },
+    {
+      "file": "home-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "home-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "nc-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "nc-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "nc-390-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "nc-390-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "nc-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "nc-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ocorrencias-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ocorrencias-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ocorrencias-390-dark.png",
+      "dimensions": [
+        459,
+        6948,
+        390,
+        6962
+      ]
+    },
+    {
+      "file": "ocorrencias-390-light.png",
+      "dimensions": [
+        459,
+        6948,
+        390,
+        6962
+      ]
+    },
+    {
+      "file": "ocorrencias-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ocorrencias-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ordens-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ordens-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ordens-390-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ordens-390-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ordens-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "ordens-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "radar-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "radar-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "radar-390-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "radar-390-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "radar-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "radar-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "tecnico-1440-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "tecnico-1440-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "tecnico-390-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "tecnico-390-light.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "tecnico-820-dark.png",
+      "pixels": 0,
+      "percent": 0
+    },
+    {
+      "file": "tecnico-820-light.png",
+      "pixels": 0,
+      "percent": 0
+    }
+  ]
+}
