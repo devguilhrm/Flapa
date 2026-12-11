@@ -1,13 +1,14 @@
 package com.asagitech.management.synchronization.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.synchronization.api.SyncOperations;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.ObjectMapper;
 
@@ -37,8 +38,8 @@ public class SyncController {
   @io.swagger.v3.oas.annotations.Operation(
       summary = "Registrar dispositivo do usuário",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
-  public void register(@AuthenticationPrincipal Jwt identity, @Valid @RequestBody Device request) {
-    operations.register(identity.getSubject(), request.id(), request.description());
+  public void register(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @Valid @RequestBody Device request) {
+    operations.register(identity.subject(), request.id(), request.description());
   }
 
   @PostMapping("/operations")
@@ -48,9 +49,9 @@ public class SyncController {
           "Requer escopo orders:write e autorização contextual quando aplicável. HTTP 200 pode"
               + " conter state CONFLICT ou REJECTED; result é uma string JSON.")
   public SyncOperations.Receipt apply(
-      @AuthenticationPrincipal Jwt identity, @Valid @RequestBody Operation request) {
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @Valid @RequestBody Operation request) {
     return operations.apply(
-        identity.getSubject(),
+        identity.subject(),
         request.deviceId(),
         request.operationId(),
         request.dependsOn(),

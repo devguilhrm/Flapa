@@ -1,0 +1,110 @@
+package com.asagitech.management;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import java.io.IOException;
+import java.util.UUID;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.*;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest(properties = {"app.mvp.bootstrap.enabled=true", "app.http.allowed-origins=http://localhost:5173"})
+@AutoConfigureMockMvc
+@ActiveProfiles("mvp-no-auth")
+class MvpAccessApiIT {
+  static final EmbeddedPostgres DATABASE;
+  static {
+    try { DATABASE = EmbeddedPostgres.builder().start(); }
+    catch (IOException error) { throw new ExceptionInInitializerError(error); }
+  }
+  @DynamicPropertySource
+  static void database(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", () -> DATABASE.getJdbcUrl("postgres", "postgres"));
+    registry.add("spring.datasource.username", () -> "postgres");
+    registry.add("spring.datasource.password", () -> "");
+  }
+  @Autowired MockMvc http;
+  @Autowired JdbcClient jdbc;
+  @Autowired com.asagitech.management.access.adapters.out.persistence.MvpDirectoryBootstrap bootstrap;
+  UUID actor;
+  @Test void allowsConfiguredBrowserPreflightForActorAndMultipart() throws Exception {
+    http.perform(options("/api/v1/service-orders/revisions/revision/items/item/evidence")
+        .header("Origin", "http://localhost:5173")
+        .header("Access-Control-Request-Method", "POST")
+        .header("Access-Control-Request-Headers", "X-Actor-Id,Content-Type"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+  }
+  @Test void exposesPaginationToConfiguredOriginAndRejectsUnknownOrigin() throws Exception {
+    http.perform(get("/api/v1/catalog/work-fronts")
+        .header("X-Actor-Id", actor.toString()).header("Origin", "http://localhost:5173"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Access-Control-Expose-Headers", org.hamcrest.Matchers.containsString("X-Total-Count")));
+    http.perform(options("/api/v1/catalog/equipment")
+        .header("Origin", "http://unknown.invalid")
+        .header("Access-Control-Request-Method", "GET"))
+        .andExpect(status().isForbidden());
+  }
+  @Test void openApiDescribesDeclaredActorInsteadOfBearer() throws Exception {
+    http.perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.components.securitySchemes.bearerAuth").doesNotExist())
+        .andExpect(jsonPath("$.paths['/api/v1/service-orders'].post.parameters[0].name").value("X-Actor-Id"));
+  }
+  @Test void bootstrapProvidesAdministratorAndFront() throws Exception {
+    bootstrap.run(null);
+    bootstrap.run(null);
+    http.perform(get("/api/v1/mvp/directory"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.users[?(@.role == 'administrador')].name").value("Gestor MVP"));
+  }
+  @Test void directoryIsAvailableBeforeSelectingActor() throws Exception {
+    http.perform(get("/api/v1/mvp/directory"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.users[?(@.id == '" + actor + "')].role").value("tecnico"));
+  }
+  @BeforeEach void seed() {
+    actor = UUID.randomUUID();
+    jdbc.sql("insert into usuario values (?, ?, 'Técnico MVP', true)")
+        .params(actor, actor.toString()).update();
+  }
+  @AfterAll static void close() throws IOException { DATABASE.close(); }
+
+  @Test void acceptsDeclaredActorWithoutBearer() throws Exception {
+    http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isOk()).andExpect(content().json("[]"));
+  }
+  @Test void missingActorIsActionable() throws Exception {
+    http.perform(get("/api/v1/catalog/work-fronts"))
+        .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("ACTOR_REQUIRED"));
+  }
+  @Test void inactiveActorIsRejected() throws Exception {
+    jdbc.sql("update usuario set ativo = false where id = ?").param(actor).update();
+    http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("USER_INACTIVE"));
+  }
+  @Test void malformedActorIsActionable() throws Exception {
+    http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", "not-a-uuid"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fieldErrors[0].field").value("X-Actor-Id"));
+  }
+  @Test void actorsResolveTheirOwnFronts() throws Exception {
+    UUID front = UUID.randomUUID();
+    jdbc.sql("insert into frente_trabalho values (?, ?, 'Frente MVP')")
+        .params(front, front.toString()).update();
+    jdbc.sql("insert into usuario_frente values (?, ?)").params(actor, front).update();
+    http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(front.toString()));
+    UUID other = UUID.randomUUID();
+    jdbc.sql("insert into usuario values (?, ?, 'Outro', true)").params(other, other.toString()).update();
+    http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", other.toString()))
+        .andExpect(status().isOk()).andExpect(content().json("[]"));
+  }
+}

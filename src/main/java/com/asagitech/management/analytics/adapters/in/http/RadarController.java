@@ -1,5 +1,7 @@
 package com.asagitech.management.analytics.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.analytics.application.RadarService;
 import com.asagitech.management.analytics.domain.RadarMetrics.*;
 import io.swagger.v3.oas.annotations.Operation;
@@ -7,8 +9,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -39,9 +40,9 @@ public class RadarController {
       description =
           "Requer maintenance:supervise e acesso ao equipamento. UUID idempotente; uma amostra"
               + " imutavel por equipamento/mes.")
-  public Entry record(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Input input) {
+  public Entry record(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor jwt, @Valid @RequestBody Input input) {
     return service.record(
-        jwt.getSubject(),
+        jwt.subject(),
         new Sample(
             input.id(),
             input.equipmentId(),
@@ -57,8 +58,8 @@ public class RadarController {
   @Operation(
       summary = "Consultar origem da amostra do radar",
       description = "Requer orders:read e acesso a frente historica.")
-  public Entry get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-    return service.get(jwt.getSubject(), id);
+  public Entry get(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor jwt, @PathVariable UUID id) {
+    return service.get(jwt.subject(), id);
   }
 
   @GetMapping
@@ -68,12 +69,12 @@ public class RadarController {
           "Requer orders:read. Janela mensal [from,to), horizonte em horas; R(t) assume taxa"
               + " constante. Dados declarados, sem exemplos locais.")
   public Result calculate(
-      @AuthenticationPrincipal Jwt jwt,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor jwt,
       @RequestParam UUID workFrontId,
       @RequestParam String from,
       @RequestParam String to,
       @RequestParam(required = false) UUID equipmentId,
       @RequestParam(defaultValue = "24") double horizonHours) {
-    return service.calculate(jwt.getSubject(), workFrontId, equipmentId, from, to, horizonHours);
+    return service.calculate(jwt.subject(), workFrontId, equipmentId, from, to, horizonHours);
   }
 }

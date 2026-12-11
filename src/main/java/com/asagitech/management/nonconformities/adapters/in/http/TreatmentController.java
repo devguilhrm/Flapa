@@ -1,5 +1,7 @@
 package com.asagitech.management.nonconformities.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.nonconformities.adapters.in.http.TreatmentResponses.*;
 import com.asagitech.management.nonconformities.api.TreatmentCommands;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,8 +11,7 @@ import jakarta.validation.constraints.*;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Não conformidades")
@@ -48,14 +49,14 @@ public class TreatmentController {
           "Requer orders:read e acesso à frente histórica. Filtros são aplicados antes da"
               + " paginação.")
   public List<Details> list(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestParam UUID workFrontId,
       @RequestParam(required = false) UUID responsibleId,
       @RequestParam(required = false) String status,
       @RequestParam(defaultValue = "50") int limit,
       @RequestParam(defaultValue = "0") int offset) {
     return commands
-        .list(identity.getSubject(), workFrontId, responsibleId, status, limit, offset)
+        .list(identity.subject(), workFrontId, responsibleId, status, limit, offset)
         .stream()
         .map(row -> json.convertValue(row, Details.class))
         .toList();
@@ -65,8 +66,8 @@ public class TreatmentController {
   @Operation(
       summary = "Consultar não conformidade",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public Details get(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return json.convertValue(commands.get(identity.getSubject(), id), Details.class);
+  public Details get(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    return json.convertValue(commands.get(identity.subject(), id), Details.class);
   }
 
   @PostMapping("/{id}/assign")
@@ -75,12 +76,12 @@ public class TreatmentController {
       description =
           "Requer escopo maintenance:supervise e autorização contextual quando aplicável.")
   public Details assign(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID id,
       @Valid @RequestBody Assign request) {
     return json.convertValue(
         commands.assign(
-            identity.getSubject(),
+            identity.subject(),
             id,
             request.expectedVersion(),
             request.responsibleId(),
@@ -93,12 +94,12 @@ public class TreatmentController {
       summary = "Submeter intervenção para verificação",
       description = "Requer escopo maintenance:write e autorização contextual quando aplicável.")
   public Details submit(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID id,
       @Valid @RequestBody Submit request) {
     return json.convertValue(
         commands.submit(
-            identity.getSubject(),
+            identity.subject(),
             id,
             request.expectedVersion(),
             request.description(),
@@ -112,12 +113,12 @@ public class TreatmentController {
       description =
           "Requer escopo maintenance:supervise e autorização contextual quando aplicável.")
   public Details review(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID id,
       @Valid @RequestBody Review request) {
     return json.convertValue(
         commands.review(
-            identity.getSubject(),
+            identity.subject(),
             id,
             request.expectedVersion(),
             request.cycleId(),

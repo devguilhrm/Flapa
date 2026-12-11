@@ -1,5 +1,7 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.serviceorders.application.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -10,8 +12,7 @@ import java.io.IOException;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.*;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,7 +36,7 @@ public class EvidenceController {
           "Requer escopo orders:write e autorização contextual quando aplicável. Imagem de até 10"
               + " MB e 25 megapixels. Mesmo UUID com bytes e alvo iguais permite reenvio.")
   public RevisionDetails upload(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID revisionId,
       @PathVariable UUID itemId,
       @RequestParam UUID id,
@@ -43,7 +44,7 @@ public class EvidenceController {
       @RequestParam MultipartFile file)
       throws IOException {
     return evidence.upload(
-        identity.getSubject(),
+        identity.subject(),
         revisionId,
         itemId,
         expectedVersion,
@@ -69,8 +70,8 @@ public class EvidenceController {
         @Content(mediaType = "image/png", schema = @Schema(type = "string", format = "binary"))
       })
   public ResponseEntity<byte[]> download(
-      @AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    var file = evidence.download(identity.getSubject(), id);
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    var file = evidence.download(identity.subject(), id);
     return ResponseEntity.ok()
         .contentType(MediaType.parseMediaType(file.contentType()))
         .header(
