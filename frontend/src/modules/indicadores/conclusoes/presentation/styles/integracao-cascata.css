@@ -1,0 +1,64 @@
+/* Estilos do proprietário, extraídos sem alterar seletores ou valores. */
+
+.shell .secao-dados {
+  padding: 22px;
+  margin-bottom: 24px;
+}
+.shell .secao-dados {
+  min-width: 0;
+  overflow: hidden;
+}
+.secao-dados-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.secao-dados-cabecalho h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.secao-dados-cabecalho p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--flapa-texto-secundario);
+}
+@media (max-width: 600px) {
+  .shell .secao-dados {
+    padding: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .shell .secao-dados-cabecalho {
+    align-items: center;
+  }
+}
+@media (max-width: 600px) {
+  .shell .secao-dados-cabecalho h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 600px) {
+  .shell .secao-dados-cabecalho p {
+    font-size: 11px;
+  }
+}
+.shell .secao-dados {
+  overflow: visible;
+}
+.shell :is(.painel-lista-equipamentos, .secao-dados) {
+  container-type: inline-size;
+}
+@media (max-width: 767px) {
+  .shell .secao-dados {
+    padding: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .shell .secao-dados-cabecalho {
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,126 @@
+/* Estilos do proprietário, extraídos sem alterar seletores ou valores. */
+@supports (backdrop-filter: blur(16px)) {
+  .shell .agenda-vidro {
+    background: color-mix(in srgb, var(--flapa-superficie) 96%, transparent);
+  }
+}
+.shell .agenda-vidro {
+  padding: clamp(18px, 2vw, 26px);
+}
+.shell .agenda-cabecalho {
+  margin-bottom: 18px;
+}
+.shell .agenda-cabecalho h2 {
+  font-size: clamp(21px, 2vw, 25px);
+  letter-spacing: -0.035em;
+}
+.shell .agenda-sobretitulo {
+  margin-bottom: 5px;
+}
+.shell .agenda-acoes-cabecalho {
+  gap: 10px;
+}
+.shell .agenda-calendario {
+  border-color: var(--operacao-borda);
+  box-shadow: var(--operacao-sombra);
+}
+.shell .agenda-painel-resumo {
+  border-color: var(--operacao-borda);
+  border-radius: 16px;
+}
+.shell .agenda-estados > div {
+  border-radius: 12px;
+}
+.shell .agenda-item {
+  transition:
+    transform var(--operacao-transicao),
+    box-shadow var(--operacao-transicao);
+}
+.shell .agenda-icone-frota {
+  border-color: var(--operacao-borda);
+}
+.shell .agenda-conteudo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell .agenda-mini-grafico {
+  flex: none;
+  height: 174px;
+  min-height: 0;
+  margin-top: 0;
+}
+.shell .agenda-coluna {
+  min-width: 0;
+}
+.shell .agenda-coluna > small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 1000px) {
+  .shell .agenda-conteudo {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+}
+@media (min-width: 1000px) {
+  .shell .agenda-painel-resumo {
+    height: auto;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shell .agenda-item:hover {
+    transform: translateY(-2px) scale(1.006);
+    box-shadow: var(--operacao-sombra-ativa);
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-cabecalho {
+    align-items: start;
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-acoes-cabecalho {
+    width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-cabecalho,
+  .shell .agenda-acoes-cabecalho,
+  .shell .agenda-periodos,
+  .shell .agenda-painel-resumo,
+  .shell .agenda-programacao {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-estados > div {
+    min-width: 0;
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-estados dt {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-mini-grafico {
+    height: 160px;
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-filtros-grafico.t-tabs {
+    max-width: 100%;
+  }
+}
+@media (max-width: 390px) {
+  .shell .agenda-acoes-cabecalho {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 390px) {
+  .shell .agenda-calendario {
+    width: 52px;
+    padding: 7px;
+  }
+}

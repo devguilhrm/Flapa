@@ -29,43 +29,27 @@ export function criarExecucaoLocal(fontes: {
       return {
         inspecao: {
           id: inspecao.id,
-
           codigo: inspecao.codigo,
-
           equipamento: `${equipamento.frota} ${equipamento.fabricante} ${equipamento.modelo}`,
-
           categoria: equipamento.categoria,
-
           inspetor: inspecao.responsavel,
         },
-
         revisao: {
           id: `${inspecaoId}-revisao-1`,
-
           numero: 1,
-
           status:
             inspecao.situacao === 'CANCELADA' ? 'CANCELADA' : editavel ? 'RASCUNHO' : 'SELADA',
-
           versaoLock: rascunho.versaoLock,
-
           podeEditar: editavel,
         },
-
         checklist: {
           id: modelo.id,
-
           nome: modelo.nome,
-
           tipo: modelo.tipo,
-
           versao: modelo.versao,
-
           grupos: modelo.grupos,
         },
-
         respostas: rascunho.respostas,
-
         pendencias: {},
       }
     },
@@ -81,7 +65,6 @@ export function criarExecucaoLocal(fontes: {
       if (salvo.versaoLock !== versaoBase) {
         throw falha(
           409,
-
           'Este rascunho mudou em outra aba. Recarregue para conciliar as respostas.',
         )
       }
@@ -111,12 +94,9 @@ export function criarExecucaoLocal(fontes: {
 
       rascunho.respostas = {
         ...rascunho.respostas,
-
         [itemId]: {
           ...respostaAtual,
-
           evidenciaIds: [...(respostaAtual.evidenciaIds ?? []), id],
-
           evidenciaNome: [respostaAtual.evidenciaNome, arquivo.name].filter(Boolean).join(', '),
         },
       }

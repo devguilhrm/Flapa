@@ -7,13 +7,11 @@ export function buscarEquipamentos(equipamentos: Equipamento[], termo: string): 
       equipamento.frota,
       equipamento.patrimonio,
       equipamento.placa,
-
       equipamento.numeroSerie,
       equipamento.modelo,
       equipamento.fabricante,
       equipamento.categoria,
       equipamento.frenteAtual,
-
       equipamento.numero_serie,
       equipamento.numeroSerie,
       equipamento.fabricante,

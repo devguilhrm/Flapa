@@ -6,6 +6,14 @@ const root = path.resolve('src')
 const verificar = (file, source) => verificarArquivo(path.join(root, file), source, root)
 
 describe('Fronteiras arquiteturais fiscalizadas', () => {
+  it('rejeita adaptadores escondidos atrás de uma entrada pública de domínio', () => {
+    expect(
+      verificar(
+        'modules/inspecoes/api/domain.ts',
+        "export { repo } from '../registros/infrastructure/repo'",
+      ).erros.length,
+    ).toBeGreaterThan(0)
+  })
   it('rejeita React e armazenamento no domínio', () => {
     expect(
       verificar(

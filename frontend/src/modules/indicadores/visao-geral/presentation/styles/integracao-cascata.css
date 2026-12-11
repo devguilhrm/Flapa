@@ -1,0 +1,76 @@
+/* Estilos do proprietário, extraídos sem alterar seletores ou valores. */
+
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.eyebrow {
+  margin: 2px 0 7px;
+  color: var(--flapa-primaria-media);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+.page-heading h1 {
+  margin: 0;
+  color: var(--flapa-texto-forte);
+  font:
+    800 28px Manrope,
+    sans-serif;
+  letter-spacing: -0.8px;
+}
+@media (max-width: 650px) {
+  .page-heading {
+    flex-direction: column;
+  }
+}
+@media (max-width: 650px) {
+  .page-heading h1 {
+    font-size: 23px;
+  }
+}
+.shell .page-heading {
+  margin-bottom: 28px;
+  align-items: center;
+}
+.shell .page-heading h1 {
+  font-size: clamp(25px, 2.3vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+.shell .eyebrow {
+  margin-bottom: 9px;
+  letter-spacing: 1.4px;
+  font-size: 10px;
+}
+@media (max-width: 600px) {
+  .shell .page-heading {
+    align-items: stretch;
+  }
+}
+.shell .page-heading {
+  gap: 16px 24px;
+  margin-bottom: 22px;
+}
+.shell .page-heading > div {
+  min-width: 0;
+}
+.shell .page-heading h1 {
+  font-size: clamp(26px, 2.3vw, 32px);
+  letter-spacing: -0.035em;
+}
+.shell .page-heading .subtitle {
+  max-width: 60ch;
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .shell .page-heading {
+    align-items: stretch;
+  }
+}

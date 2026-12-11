@@ -87,43 +87,12 @@ button {
   opacity: 0.6;
   cursor: wait;
 }
-.square-button {
-  width: 31px;
-  height: 31px;
-  color: #5e7189;
-  background: var(--flapa-superficie);
-  border: 1px solid var(--flapa-borda);
-  border-radius: 8px;
-}
 
 .panel {
   background: var(--flapa-superficie);
   border: 1px solid var(--flapa-borda);
   border-radius: 11px;
   box-shadow: 0 2px 5px #1d365308;
-}
-
-.page-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-.eyebrow {
-  margin: 2px 0 7px;
-  color: var(--flapa-primaria-media);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.7px;
-}
-.page-heading h1 {
-  margin: 0;
-  color: var(--flapa-texto-forte);
-  font:
-    800 28px Manrope,
-    sans-serif;
-  letter-spacing: -0.8px;
 }
 .subtitle {
   margin: 8px 0 0;
@@ -149,12 +118,6 @@ button {
   border: 0;
   font-size: 18px;
 }
-.empty {
-  padding: 28px;
-  color: var(--flapa-texto-suave);
-  text-align: center;
-  font-size: 12px;
-}
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -172,12 +135,6 @@ button {
 }
 
 @media (max-width: 650px) {
-  .page-heading {
-    flex-direction: column;
-  }
-  .page-heading h1 {
-    font-size: 23px;
-  }
   .subtitle {
     font-size: 11px;
     line-height: 1.5;
@@ -306,24 +263,6 @@ html[data-tema='escuro'] .vazio-inspecoes,
 html[data-tema='escuro'] .vazio-inspecoes strong {
   color: #afbdcc;
 }
-html[data-tema='escuro'] .cartao-resumo-inspecao strong,
-html[data-tema='escuro'] .cabecalho-lista-inspecoes h2 {
-  color: #edf4fb;
-}
-html[data-tema='escuro'] .cartao-inspecao,
-html[data-tema='escuro'] .cartao-resumo-inspecao {
-  background: #1a2633;
-  border-color: #334354;
-}
-html[data-tema='escuro'] .detalhes-inspecao {
-  border-color: #334354;
-}
-html[data-tema='escuro'] .busca-inspecoes {
-  border-color: #46576a;
-}
-html[data-tema='escuro'] .busca-inspecoes input {
-  color: #edf4fb;
-}
 html[data-tema='escuro'] .filtro-inspecao {
   color: #dce8f4;
   background: #1a2633;
@@ -349,9 +288,6 @@ html[data-tema='escuro'] .situacao-aguardando_validacao {
 html[data-tema='escuro'] .situacao-concluida {
   color: #b8f0cc;
   background: #17452f;
-}
-html[data-tema='escuro'] .progresso-linha-inspecao > div {
-  background: #344354;
 }
 html[data-tema='escuro'] .aviso-demonstrativo-inspecoes {
   color: #ffe5a3;
@@ -406,13 +342,6 @@ html[data-tema='escuro'] .abas-configuracoes button {
 }
 html[data-tema='escuro'] .abas-configuracoes button[aria-selected='true'] {
   color: #a8d8fa;
-}
-html[data-tema='escuro'] .icone-configuracao {
-  color: #b9ddf6;
-  background: #243b50;
-}
-html[data-tema='escuro'] .barra-progresso {
-  background: #344354;
 }
 html[data-tema='escuro'] .fundo-modal {
   background: #050a10cc;

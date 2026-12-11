@@ -3,9 +3,7 @@ import type { RespostaChecklist } from '../domain/dados'
 export const rascunhosChecklistLocal = {
   salvarRascunho(
     modeloId: string,
-
     equipamentoId: string,
-
     respostas: Record<string, RespostaChecklist>,
   ): void {
     const chave = this.criarChaveRascunho(modeloId, equipamentoId)

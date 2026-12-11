@@ -3,7 +3,8 @@ import ts from 'typescript'
 
 function localizacao(file, root) {
   const parts = path.relative(root, file).split(path.sep)
-  return { parts, modulo: parts[0] === 'modules' ? parts[1] : null, camada: parts[3] }
+  const camada = parts[2] === 'api' ? parts[3]?.replace(/\.tsx?$/, '') : parts[3]
+  return { parts, modulo: parts[0] === 'modules' ? parts[1] : null, camada }
 }
 
 export function verificarArquivo(file, text, root) {
