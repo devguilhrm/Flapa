@@ -167,6 +167,7 @@ export function useExecucaoChecklist() {
         ...respostaAtual.current,
         [itemId]: {
           ...atuais,
+          id: atuais.id ?? evidencia.respostaId,
           evidenciaIds: [...(atuais.evidenciaIds ?? []), evidencia.id],
           evidenciaNome: [atuais.evidenciaNome, evidencia.nome].filter(Boolean).join(', '),
         },

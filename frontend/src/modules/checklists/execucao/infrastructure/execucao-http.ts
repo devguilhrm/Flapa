@@ -53,11 +53,7 @@ export function criarExecucaoHttp(
 
       const categoria = cadastro.categoria?.nome ?? ''
 
-      const checklist = await buscarFormulario(
-        revisao.versao_checklist_id,
-
-        categoria,
-      )
+      const checklist = await buscarFormulario(revisao.versao_checklist_id, categoria)
 
       const evidencias = await requisitarApi<EvidenciaApi[]>(
         `revisoes-inspecao/${revisao.id}/evidencias/`,
@@ -85,18 +81,12 @@ export function criarExecucaoHttp(
 
           return [
             resposta.item_id,
-
             {
               id: resposta.id,
-
               respondidaEm: resposta.respondida_em,
-
               condicao: resposta.condicao,
-
               observacao: resposta.observacao,
-
               evidenciaIds: anexos.map((evidencia) => evidencia.id),
-
               evidenciaNome: anexos.map((evidencia) => evidencia.nome).join(', '),
             },
           ]
@@ -108,46 +98,30 @@ export function criarExecucaoHttp(
       return {
         inspecao: {
           id: inspecao.id,
-
           codigo: inspecao.codigo,
-
           equipamento: [frota, cadastro.fabricante?.nome, cadastro.modelo?.nome]
 
             .filter(Boolean)
 
             .join(' '),
-
           categoria,
-
           inspetor: cadastro.inspetor?.nome ?? '',
         },
-
         revisao: {
           id: revisao.id,
-
           numero: revisao.numero,
-
           status: revisao.status as DadosExecucaoChecklist['revisao']['status'],
-
           versaoLock: revisao.versao_lock,
-
           podeEditar: editavel,
         },
-
         checklist: {
           id: checklist.id,
-
           nome: checklist.nome,
-
           tipo: checklist.tipo,
-
           versao: checklist.versao,
-
           grupos: checklist.grupos,
         },
-
         respostas,
-
         pendencias: {},
       }
     },
@@ -162,13 +136,9 @@ export function criarExecucaoHttp(
 
         .map(([itemId, resposta]) => ({
           id: resposta.id ?? crypto.randomUUID(),
-
           item_id: itemId,
-
           condicao: resposta.condicao,
-
           observacao: resposta.observacao,
-
           respondida_em: resposta.respondidaEm ?? new Date().toISOString(),
         }))
 
@@ -176,10 +146,8 @@ export function criarExecucaoHttp(
 
       const atualizada = await requisitarApi<{ versao_lock: number }>(
         `revisoes-inspecao/${revisaoId}/respostas/`,
-
         {
           method: 'PUT',
-
           body: JSON.stringify({ versao_base: versaoBase, respostas: lote }),
         },
       )
@@ -194,9 +162,9 @@ export function criarExecucaoHttp(
       respostas: Record<string, RespostaChecklist>,
     ) {
       const resposta = respostas[itemId]
-      const { versaoLock: versaoSalva } = await this.salvar(revisaoId, versaoBase, respostas)
-
-      if (!resposta.id) throw new Error('Não foi possível identificar a resposta salva.')
+      const respostaId = resposta.id ?? crypto.randomUUID()
+      const loteIdentificado = { ...respostas, [itemId]: { ...resposta, id: respostaId } }
+      const { versaoLock: versaoSalva } = await this.salvar(revisaoId, versaoBase, loteIdentificado)
 
       const dados = new FormData()
 
@@ -205,16 +173,14 @@ export function criarExecucaoHttp(
       dados.append('versao_base', String(versaoSalva))
 
       const evidencia = await requisitarApi<EvidenciaApi & { versao_lock: number }>(
-        `revisoes-inspecao/${revisaoId}/respostas/${resposta.id}/evidencias/`,
-
+        `revisoes-inspecao/${revisaoId}/respostas/${respostaId}/evidencias/`,
         { method: 'POST', body: dados },
       )
 
       return {
         id: evidencia.id,
-
+        respostaId,
         nome: evidencia.nome,
-
         versaoLock: evidencia.versao_lock,
       }
     },

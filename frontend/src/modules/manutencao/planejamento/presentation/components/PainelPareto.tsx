@@ -5,18 +5,21 @@ import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoG
 import { calcularPareto } from '../../domain/regras'
 import '../styles/PainelPareto.css'
 
-export function PainelPareto() {
+export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
   const [dimensao, definirDimensao] = useState<'causa' | 'equipamento'>('causa')
   const [selecionado, definirSelecionado] = useState<string | null>(null)
   const raiz = useRef<HTMLDivElement>(null)
-  const grupos = calcularPareto(falhasResolvidas, dimensao)
+  const amostra = equipamento
+    ? falhasResolvidas.filter((falha) => falha.equipamento === equipamento)
+    : falhasResolvidas
+  const grupos = calcularPareto(amostra, dimensao)
   const total = grupos.reduce((soma, grupo) => soma + grupo.quantidade, 0)
   const maximo = Math.max(1, ...grupos.map((grupo) => grupo.quantidade))
   const pontos = grupos
     .map((grupo, indice) => `${((indice + 0.5) / grupos.length) * 100},${100 - grupo.acumulado}`)
     .join(' ')
   const areaAcumulada = `0,100 ${pontos} 100,100`
-  useAnimacaoGrafico(raiz, dimensao, (finalizar) => {
+  useAnimacaoGrafico(raiz, `${dimensao}:${equipamento}`, (finalizar) => {
     if (!grupos.length) {
       finalizar()
       return

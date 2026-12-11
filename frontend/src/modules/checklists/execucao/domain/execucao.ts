@@ -13,5 +13,5 @@ export type RepositorioExecucaoChecklist<Arquivo> = {
     arquivo: Arquivo,
     versao: number,
     respostas: Record<string, RespostaChecklist>,
-  ): Promise<{ id: string; nome: string; versaoLock: number }>
+  ): Promise<{ id: string; nome: string; versaoLock: number; respostaId?: string }>
 }
