@@ -1,5 +1,7 @@
 package com.asagitech.management.checklists.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.checklists.application.ChecklistPublication;
 import com.asagitech.management.checklists.application.ChecklistService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,9 +24,8 @@ public class ChecklistController {
       summary = "Publicar checklist com grupos e itens",
       description = "Requer escopo catalog:write e autorização contextual quando aplicável.")
   public void checklist(
-      @org.springframework.security.core.annotation.AuthenticationPrincipal
-          org.springframework.security.oauth2.jwt.Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody ChecklistPublication.Checklist value) {
-    checklists.publish(identity.getSubject(), value);
+    checklists.publish(identity.subject(), value);
   }
 }

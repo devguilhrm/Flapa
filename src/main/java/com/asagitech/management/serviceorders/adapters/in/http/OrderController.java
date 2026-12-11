@@ -1,5 +1,7 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.serviceorders.adapters.in.http.OrderResponses.*;
 import com.asagitech.management.serviceorders.application.*;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,8 +11,7 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Ordens de serviço")
@@ -37,24 +38,24 @@ public class OrderController {
       summary = "Abrir ordem de serviço",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public OrderDetails create(
-      @AuthenticationPrincipal Jwt identity, @Valid @RequestBody CreateOrder request) {
-    return orders.create(identity.getSubject(), request.id(), request.equipmentId());
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @Valid @RequestBody CreateOrder request) {
+    return orders.create(identity.subject(), request.id(), request.equipmentId());
   }
 
   @GetMapping("/{id}")
   @Operation(
       summary = "Consultar ordem de serviço",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public OrderDetails get(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return orders.get(identity.getSubject(), id);
+  public OrderDetails get(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    return orders.get(identity.subject(), id);
   }
 
   @GetMapping("/{id}/history")
   @Operation(
       summary = "Consultar histórico da ordem",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public History history(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return json.convertValue(orders.history(identity.getSubject(), id), History.class);
+  public History history(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    return json.convertValue(orders.history(identity.subject(), id), History.class);
   }
 
   @GetMapping
@@ -62,7 +63,7 @@ public class OrderController {
       summary = "Listar ordens por frente",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public org.springframework.http.ResponseEntity<List<OrderDetails>> list(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestParam UUID workFrontId,
       @RequestParam(required = false) UUID equipmentId,
       @RequestParam(required = false)
@@ -73,7 +74,7 @@ public class OrderController {
       @RequestParam(defaultValue = "0") int offset) {
     var page =
         orders.search(
-            identity.getSubject(), workFrontId, equipmentId, status, from, to, limit, offset);
+            identity.subject(), workFrontId, equipmentId, status, from, to, limit, offset);
     return org.springframework.http.ResponseEntity.ok()
         .header("X-Total-Count", Long.toString(page.total()))
         .header("X-Limit", Integer.toString(page.limit()))
@@ -87,9 +88,9 @@ public class OrderController {
       summary = "Cancelar ordem com motivo e versão",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public OrderDetails cancel(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID id,
       @Valid @RequestBody CancelOrder request) {
-    return orders.cancel(identity.getSubject(), id, request.expectedVersion(), request.reason());
+    return orders.cancel(identity.subject(), id, request.expectedVersion(), request.reason());
   }
 }

@@ -1,5 +1,7 @@
 package com.asagitech.management.documents.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.documents.application.ReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -9,8 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.*;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Relatórios")
@@ -31,8 +32,8 @@ public class ReportController {
       summary = "Emitir PDF da revisão confirmada",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public ReportDetails generate(
-      @AuthenticationPrincipal Jwt identity, @PathVariable UUID revisionId) {
-    var report = reports.generate(identity.getSubject(), revisionId);
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID revisionId) {
+    var report = reports.generate(identity.subject(), revisionId);
     return new ReportDetails(report.id(), report.revisionId(), report.template(), report.hash());
   }
 
@@ -47,8 +48,8 @@ public class ReportController {
           @Content(
               mediaType = "application/pdf",
               schema = @Schema(type = "string", format = "binary")))
-  public ResponseEntity<byte[]> file(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    var report = reports.download(identity.getSubject(), id);
+  public ResponseEntity<byte[]> file(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    var report = reports.download(identity.subject(), id);
     return ResponseEntity.ok()
         .contentType(MediaType.APPLICATION_PDF)
         .cacheControl(CacheControl.noStore())

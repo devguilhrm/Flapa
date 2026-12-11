@@ -12,6 +12,17 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+  @Override
+  protected ResponseEntity<Object> handleServletRequestBindingException(
+      org.springframework.web.bind.ServletRequestBindingException error,
+      HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    if ("ACTOR_REQUIRED".equals(error.getMessage()))
+      return new ResponseEntity<>(new ApiError("ACTOR_REQUIRED",
+          "Informe um usuário operacional válido no cabeçalho X-Actor-Id.",
+          List.of(new ApiError.FieldError("X-Actor-Id", "Informe um UUID válido."))),
+          headers, HttpStatus.BAD_REQUEST);
+    return super.handleServletRequestBindingException(error, headers, status, request);
+  }
   @ExceptionHandler(BusinessException.class)
   ResponseEntity<ApiError> business(BusinessException error) {
     int status =

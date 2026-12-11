@@ -1,5 +1,7 @@
 package com.asagitech.management.scheduling.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.scheduling.application.*;
 import com.asagitech.management.scheduling.application.ScheduleRepository.Reservation;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,8 +11,7 @@ import jakarta.validation.constraints.*;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Agenda")
@@ -40,9 +41,9 @@ public class ScheduleController {
       summary = "Reservar equipamento e responsável",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public Reservation reserve(
-      @AuthenticationPrincipal Jwt identity, @Valid @RequestBody Reserve body) {
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @Valid @RequestBody Reserve body) {
     return service.reserve(
-        identity.getSubject(),
+        identity.subject(),
         body.id(),
         body.equipmentId(),
         body.responsibleId(),
@@ -55,10 +56,10 @@ public class ScheduleController {
       summary = "Vincular atendimento à ordem executada",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public Reservation fulfill(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID id,
       @Valid @RequestBody Fulfill body) {
-    return service.fulfill(identity.getSubject(), id, body.expectedVersion(), body.orderId());
+    return service.fulfill(identity.subject(), id, body.expectedVersion(), body.orderId());
   }
 
   @PostMapping("/{id}/cancel")
@@ -68,10 +69,10 @@ public class ScheduleController {
           "Requer escopo orders:write e autorização contextual. Reenvio da mesma"
               + " versão-base e motivo recupera o cancelamento preservado.")
   public Reservation cancel(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID id,
       @Valid @RequestBody Cancel body) {
-    return service.cancel(identity.getSubject(), id, body.expectedVersion(), body.reason());
+    return service.cancel(identity.subject(), id, body.expectedVersion(), body.reason());
   }
 
   @GetMapping
@@ -79,12 +80,12 @@ public class ScheduleController {
       summary = "Consultar agenda por frente e período",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public List<Reservation> list(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestParam UUID workFrontId,
       @RequestParam Instant from,
       @RequestParam Instant to,
       @RequestParam(defaultValue = "50") int limit,
       @RequestParam(defaultValue = "0") int offset) {
-    return service.list(identity.getSubject(), workFrontId, from, to, limit, offset);
+    return service.list(identity.subject(), workFrontId, from, to, limit, offset);
   }
 }

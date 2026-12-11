@@ -7,7 +7,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@Profile("!base")
+@Profile("!base & !mvp-no-auth")
 public class ApiSecurityConfiguration {
   @Bean
   SecurityFilterChain apiSecurity(

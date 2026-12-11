@@ -1,12 +1,13 @@
 package com.asagitech.management.checklists.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.checklists.adapters.in.http.ChecklistResponses.*;
 import com.asagitech.management.checklists.application.ChecklistQueries;
 import io.swagger.v3.oas.annotations.Operation;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -27,8 +28,8 @@ public class ChecklistQueryController {
   @Operation(
       summary = "Listar checklists compatíveis",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public List<Summary> checklists(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return queries.checklists(identity.getSubject(), id).stream()
+  public List<Summary> checklists(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    return queries.checklists(identity.subject(), id).stream()
         .map(row -> json.convertValue(row, Summary.class))
         .toList();
   }
@@ -38,7 +39,7 @@ public class ChecklistQueryController {
       summary = "Consultar perguntas do checklist",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public Details checklist(
-      @AuthenticationPrincipal Jwt identity, @PathVariable UUID id, @PathVariable UUID version) {
-    return json.convertValue(queries.checklist(identity.getSubject(), id, version), Details.class);
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id, @PathVariable UUID version) {
+    return json.convertValue(queries.checklist(identity.subject(), id, version), Details.class);
   }
 }

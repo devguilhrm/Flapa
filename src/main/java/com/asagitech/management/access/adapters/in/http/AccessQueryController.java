@@ -1,12 +1,13 @@
 package com.asagitech.management.access.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.access.adapters.in.http.AccessResponses.*;
 import com.asagitech.management.access.application.AccessDirectory;
 import io.swagger.v3.oas.annotations.Operation;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,8 +27,8 @@ public class AccessQueryController {
   @Operation(
       summary = "Listar frentes autorizadas",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public List<WorkFront> fronts(@AuthenticationPrincipal Jwt identity) {
-    return queries.workFronts(identity.getSubject()).stream()
+  public List<WorkFront> fronts(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity) {
+    return queries.workFronts(identity.subject()).stream()
         .map(row -> json.convertValue(row, WorkFront.class))
         .toList();
   }
@@ -36,8 +37,8 @@ public class AccessQueryController {
   @Operation(
       summary = "Listar responsáveis ativos da frente",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public List<User> users(@AuthenticationPrincipal Jwt identity, @RequestParam UUID workFrontId) {
-    return queries.users(identity.getSubject(), workFrontId).stream()
+  public List<User> users(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @RequestParam UUID workFrontId) {
+    return queries.users(identity.subject(), workFrontId).stream()
         .map(row -> json.convertValue(row, User.class))
         .toList();
   }

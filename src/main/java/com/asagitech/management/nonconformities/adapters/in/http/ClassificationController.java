@@ -1,11 +1,12 @@
 package com.asagitech.management.nonconformities.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.nonconformities.application.ClassificationCatalog;
 import io.swagger.v3.oas.annotations.Operation;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,8 +27,8 @@ public class ClassificationController {
       summary = "Cadastrar componente",
       description = "Requer escopo catalog:write e autorização contextual quando aplicável.")
   public void component(
-      @AuthenticationPrincipal Jwt identity, @RequestBody ClassificationCatalog.NamedEntity value) {
-    access.actor(identity.getSubject());
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @RequestBody ClassificationCatalog.NamedEntity value) {
+    access.actor(identity.subject());
     commands.createComponent(value);
   }
 
@@ -36,8 +37,8 @@ public class ClassificationController {
       summary = "Cadastrar tipo de defeito",
       description = "Requer escopo catalog:write e autorização contextual quando aplicável.")
   public void defect(
-      @AuthenticationPrincipal Jwt identity, @RequestBody ClassificationCatalog.NamedEntity value) {
-    access.actor(identity.getSubject());
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @RequestBody ClassificationCatalog.NamedEntity value) {
+    access.actor(identity.subject());
     commands.createDefectType(value);
   }
 }

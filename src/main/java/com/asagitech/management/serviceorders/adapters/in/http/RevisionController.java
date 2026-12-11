@@ -1,5 +1,7 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
+import com.asagitech.management.platform.api.HttpActor;
+
 import com.asagitech.management.serviceorders.adapters.in.http.OrderResponses.*;
 import com.asagitech.management.serviceorders.application.*;
 import com.asagitech.management.serviceorders.application.RevisionDetails.Response;
@@ -9,8 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Revisões")
@@ -38,11 +39,11 @@ public class RevisionController {
       summary = "Iniciar primeira revisão",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public RevisionDetails create(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID orderId,
       @Valid @RequestBody CreateRevision request) {
     return revisions.create(
-        identity.getSubject(), orderId, request.id(), request.checklistVersionId());
+        identity.subject(), orderId, request.id(), request.checklistVersionId());
   }
 
   public record Rectify(@NotNull UUID id, @NotBlank @Size(max = 4000) String reason) {}
@@ -52,18 +53,18 @@ public class RevisionController {
       summary = "Retificar última revisão selada",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public RevisionDetails rectify(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID sourceId,
       @Valid @RequestBody Rectify request) {
-    return revisions.rectify(identity.getSubject(), sourceId, request.id(), request.reason());
+    return revisions.rectify(identity.subject(), sourceId, request.id(), request.reason());
   }
 
   @GetMapping("/revisions/{id}")
   @Operation(
       summary = "Consultar revisão e respostas",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public RevisionDetails get(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return revisions.get(identity.getSubject(), id);
+  public RevisionDetails get(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    return revisions.get(identity.subject(), id);
   }
 
   @PostMapping("/revisions/{id}/answers")
@@ -71,19 +72,19 @@ public class RevisionController {
       summary = "Salvar lote de respostas com versão",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public RevisionDetails save(
-      @AuthenticationPrincipal Jwt identity,
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @PathVariable UUID id,
       @Valid @RequestBody SaveAnswers request) {
     return revisions.save(
-        identity.getSubject(), id, request.expectedVersion(), request.responses());
+        identity.subject(), id, request.expectedVersion(), request.responses());
   }
 
   @GetMapping("/revisions/{id}/content")
   @Operation(
       summary = "Consultar perguntas, evidências e classificações",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public Content content(@AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return json.convertValue(revisions.content(identity.getSubject(), id), Content.class);
+  public Content content(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    return json.convertValue(revisions.content(identity.subject(), id), Content.class);
   }
 
   @GetMapping("/revisions/{id}/pending")
@@ -91,7 +92,7 @@ public class RevisionController {
       summary = "Consultar pendências impeditivas da selagem",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
   public Map<UUID, List<String>> pending(
-      @AuthenticationPrincipal Jwt identity, @PathVariable UUID id) {
-    return revisions.pending(identity.getSubject(), id);
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+    return revisions.pending(identity.subject(), id);
   }
 }
