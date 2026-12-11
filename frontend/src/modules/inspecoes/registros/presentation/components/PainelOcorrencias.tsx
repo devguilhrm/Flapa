@@ -1,3 +1,4 @@
+import { Icone } from '../../../../../components/Icone'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type {
   CriticidadeNaoConformidade,
@@ -45,8 +46,9 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
         ocultarVerTodas
         acaoCabecalho={
           <label className="busca-inspecoes busca-cabecalho-ocorrencias">
-            <span aria-hidden="true">⌕</span>
+            <Icone nome="busca" tamanho={19} />
             <input
+              type="search"
               value={termoOcorrencia}
               onChange={(evento) => definirTermoOcorrencia(evento.target.value)}
               placeholder="Buscar frota, equipamento, defeito..."
@@ -125,7 +127,7 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
             </div>
 
             <div className="rodape-filtros-ocorrencias">
-              <span className="contagem-resultados-ocorrencias">
+              <span className="contagem-resultados-ocorrencias" role="status">
                 {ultimasOcorrencias.length}{' '}
                 {ultimasOcorrencias.length === 1
                   ? 'ocorrência encontrada'

@@ -1,5 +1,5 @@
 import '../../../../../components/status/selos-operacionais.css'
-import { IconeEquipamento } from '../../../../../components/Icone'
+import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { FiltroInspecao, useInspecoes } from '../hooks/useInspecoes'
 import { rotulosSituacao } from '../hooks/useInspecoes'
@@ -14,42 +14,45 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
       role="tabpanel"
       aria-labelledby="aba-registros"
     >
-      <section className="resumo-inspecoes" aria-label="Resumo de inspeções">
-        <article className="cartao-resumo-inspecao" data-situacao="">
-          <span>Total de registros</span>
-          <strong>{contagens.total}</strong>
-          <small>Inspeções registradas</small>
-        </article>
-        <article className="cartao-resumo-inspecao" data-situacao="EM_ANDAMENTO">
-          <span>Em execução</span>
-          <strong>{contagens.emAndamento}</strong>
-          <small>Inspeções iniciadas pelos técnicos</small>
-        </article>
-        <article className="cartao-resumo-inspecao" data-situacao="AGUARDANDO_VALIDACAO">
-          <span>Aguardando validação</span>
-          <strong>{contagens.aguardando}</strong>
-          <small>Para conferência</small>
-        </article>
-        <article className="cartao-resumo-inspecao" data-situacao="CONCLUIDA">
-          <span>Concluídas</span>
-          <strong>{contagens.concluidas}</strong>
-          <small>Inspeções finalizadas</small>
-        </article>
-        <article className="cartao-resumo-inspecao" data-situacao="CANCELADA">
-          <span>Canceladas</span>
-          <strong>{contagens.canceladas}</strong>
-          <small>Registros cancelados</small>
-        </article>
-      </section>
       <section className="painel-lista-inspecoes panel" aria-label="Lista de inspeções">
         <div className="cabecalho-lista-inspecoes">
           <div>
             <h2>Registros de inspeção</h2>
             <p>Busque por código, equipamento ou responsável.</p>
           </div>
+        </div>
+        <section className="resumo-inspecoes" aria-label="Resumo de inspeções">
+          <article className="cartao-resumo-inspecao" data-situacao="">
+            <span>Total de registros</span>
+            <strong>{contagens.total}</strong>
+            <small>Inspeções registradas</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="EM_ANDAMENTO">
+            <span>Em execução</span>
+            <strong>{contagens.emAndamento}</strong>
+            <small>Inspeções iniciadas pelos técnicos</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="AGUARDANDO_VALIDACAO">
+            <span>Aguardando validação</span>
+            <strong>{contagens.aguardando}</strong>
+            <small>Para conferência</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="CONCLUIDA">
+            <span>Concluídas</span>
+            <strong>{contagens.concluidas}</strong>
+            <small>Inspeções finalizadas</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="CANCELADA">
+            <span>Canceladas</span>
+            <strong>{contagens.canceladas}</strong>
+            <small>Registros cancelados</small>
+          </article>
+        </section>
+        <div className="controles-consulta-inspecoes">
           <label className="busca-inspecoes">
-            <span aria-hidden="true">⌕</span>
+            <Icone nome="busca" tamanho={19} />
             <input
+              type="search"
               value={termo}
               onChange={(evento) => definirTermo(evento.target.value)}
               placeholder="Buscar inspeção..."
@@ -67,6 +70,23 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
           opcoes={filtrosInspecao.map((item) => ({ valor: item.valor, rotulo: item.rotulo }))}
         />
 
+        <div className="recorte-inspecoes">
+          <span role="status">
+            {inspecoesVisiveis.length} resultado{inspecoesVisiveis.length === 1 ? '' : 's'}
+          </span>
+          {(termo || filtro !== 'TODAS') && (
+            <button
+              type="button"
+              className="botao-limpar-filtros"
+              onClick={() => {
+                definirTermo('')
+                definirFiltro('TODAS')
+              }}
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
         {inspecoesVisiveis.length ? (
           <div className="lista-cartoes-inspecoes">
             {inspecoesVisiveis.map((inspecao) => (

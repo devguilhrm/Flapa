@@ -15,8 +15,11 @@
 ## Consulta visual — documento de equipamentos (11/12/2026)
 
 - [x] Ler texto e sete imagens do documento, instruções locais, referências e skills aplicáveis.
-- [ ] Demonstrar falha de comportamento para quantidade anunciada e limpeza de filtros.
-- [ ] Reorganizar resumos, busca, abas e listas dos três painéis conforme Equipamentos/Home.
-- [ ] Animar altura com CardResize existente e respeitar movimento reduzido.
-- [ ] Verificar tratamento, filtros, tipagem, testes, formatação, arquitetura e build.
-- [ ] Registrar verificações visuais e limitações observadas.
+- [x] Demonstrar falha de comportamento para quantidade anunciada e limpeza de filtros: dois novos cenários falharam antes da implementação; os sete existentes passaram. O primeiro comando foi impedido por `spawn EPERM` e não foi contado como falha de negócio; a reexecução com subprocessos permitidos comprovou os cenários.
+- [x] Reorganizar resumos, busca, abas e listas dos três painéis conforme Equipamentos/Home, preservando arquivos, componentes e fluxos de tratamento.
+- [x] Animar altura com CardResize existente e respeitar movimento reduzido: no Chrome, altura passou de 1279 px por 1154/1047/962 px até 748 px; duração CSS de 300 ms. Movimento reduzido zerou as transições de altura e indicador.
+- [x] Verificar tratamento, filtros, tipagem, testes, formatação, arquitetura e build: 55 arquivos de testes e 310 testes aprovados; nove testes da página aprovados. Tipagem, build, Prettier e arquitetura (251 arquivos fiscalizados) aprovados.
+- [x] Registrar verificações visuais: Chrome headless na rota `/inspecoes`, com sessão demonstrativa isolada. Foram conferidos os três painéis nas larguras 320, 390, 768, 1024, 1280 e 1440 px, temas claro/escuro (36 combinações), sem rolagem horizontal. Controles principais medidos com pelo menos 44 px, foco único na cápsula de busca e setas alternando foco/seleção das abas. Capturas revisadas em celular e desktop; contraste de alertas/seleção escuros e largura da busca de ocorrências corrigidos.
+- [x] Conferir calendário após filtro sem resultados: popup coube em 390 px, Escape fechou e devolveu foco ao acionador; limpar filtros restaurou três ocorrências. A área com altura animada permite o calendário ultrapassar seus limites sem corte.
+
+Limites: validação com dados demonstrativos e armazenamento local; não houve homologação com API real, dispositivo físico ou leitor de tela. Backend, migrations e protocolo offline não foram alterados nesta fatia visual. O servidor de desenvolvimento já existente foi preservado.

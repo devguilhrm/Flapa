@@ -1,5 +1,5 @@
 import '../../../../../components/status/selos-operacionais.css'
-import { IconeEquipamento } from '../../../../../components/Icone'
+import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { SituacaoNaoConformidade, useInspecoes } from '../hooks/useInspecoes'
@@ -27,27 +27,6 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
       role="tabpanel"
       aria-labelledby="aba-nao-conformidades"
     >
-      <div className="resumo-nao-conformidades" aria-label="Resumo de não conformidades">
-        <article>
-          <span>Registros</span>
-          <strong>{contagensNC.total}</strong>
-        </article>
-        <article>
-          <span>Em aberto</span>
-          <strong>{contagensNC.abertas}</strong>
-        </article>
-        <article className={contagensNC.criticas ? 'resumo-critico' : ''}>
-          <span>Críticas abertas</span>
-          <strong>{contagensNC.criticas}</strong>
-        </article>
-      </div>
-
-      <p className="nota-seguranca-inspecoes" role="note">
-        <strong>Possível impedimento de uso:</strong> encaminhe a ocorrência à autoridade
-        responsável. O registro desta tela não libera o equipamento nem substitui o procedimento de
-        segurança aprovado.
-      </p>
-
       <section
         className="painel-lista-inspecoes panel"
         aria-label="Tratamento de não conformidades"
@@ -57,9 +36,33 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
             <h2>Tratamento de não conformidades</h2>
             <p>Origem, responsável, prazo, ações corretivas e verificação.</p>
           </div>
+        </div>
+        <div className="resumo-nao-conformidades" aria-label="Resumo de não conformidades">
+          <article>
+            <span>Registros</span>
+            <strong>{contagensNC.total}</strong>
+          </article>
+          <article>
+            <span>Em aberto</span>
+            <strong>{contagensNC.abertas}</strong>
+          </article>
+          <article className={contagensNC.criticas ? 'resumo-critico' : ''}>
+            <span>Críticas abertas</span>
+            <strong>{contagensNC.criticas}</strong>
+          </article>
+        </div>
+
+        <p className="nota-seguranca-inspecoes" role="note">
+          <strong>Possível impedimento de uso:</strong> encaminhe a ocorrência à autoridade
+          responsável. O registro desta tela não libera o equipamento nem substitui o procedimento
+          de segurança aprovado.
+        </p>
+
+        <div className="controles-consulta-inspecoes">
           <label className="busca-inspecoes">
-            <span aria-hidden="true">⌕</span>
+            <Icone nome="busca" tamanho={19} />
             <input
+              type="search"
               value={termoNaoConformidade}
               onChange={(evento) => definirTermoNaoConformidade(evento.target.value)}
               placeholder="Buscar equipamento, item ou defeito..."
@@ -81,6 +84,24 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
           }))}
         />
 
+        <div className="recorte-inspecoes">
+          <span role="status">
+            {naoConformidadesVisiveis.length} resultado
+            {naoConformidadesVisiveis.length === 1 ? '' : 's'}
+          </span>
+          {(termoNaoConformidade || filtroNaoConformidade !== 'TODAS') && (
+            <button
+              type="button"
+              className="botao-limpar-filtros"
+              onClick={() => {
+                definirTermoNaoConformidade('')
+                definirFiltroNaoConformidade('TODAS')
+              }}
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
         {naoConformidadesVisiveis.length ? (
           <div className="lista-nao-conformidades">
             {naoConformidadesVisiveis.map((item) => {

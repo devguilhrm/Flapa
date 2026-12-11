@@ -847,3 +847,437 @@
     flex: none;
   }
 }
+/* Consulta de ordens: referências de Equipamentos, Home e Radar, restritas a esta página. */
+.shell .pagina-inspecoes {
+  --consulta-azul: #2d6193;
+  --consulta-ativo: var(--flapa-primaria);
+  --consulta-indicador: var(--flapa-superficie);
+  --consulta-relevo: inset 0 1px 0 #ffffff45, 0 3px 5px -2px #173d6b30, 0 7px 12px -8px #173d6b66;
+}
+html[data-tema='escuro'] .shell .pagina-inspecoes {
+  --consulta-ativo: #bce1ff;
+  --consulta-indicador: #294c6a;
+  --flapa-superficie-suave: #1b2b3a;
+  --flapa-texto: #edf4fb;
+  --flapa-texto-secundario: #b4c6d8;
+  --flapa-texto-suave: #b4c6d8;
+  --flapa-foco: #9bc9ed;
+  --flapa-erro-texto: #ffb4ac;
+  --flapa-erro-fundo: #422b32;
+  --flapa-erro-fundo-suave: #38242d;
+  --flapa-erro-borda-forte: #99676c;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes {
+  container: consulta-ordens / inline-size;
+}
+/* O calendário de período precisa ultrapassar a altura da consulta sem ser cortado. */
+.shell .pagina-inspecoes .consulta-inspecoes-redimensionavel {
+  overflow: visible;
+}
+.shell .pagina-inspecoes .consulta-inspecoes-redimensionavel > .t-resize-content {
+  padding: 4px 4px 20px;
+}
+.shell .pagina-inspecoes :is(.painel-lista-inspecoes, .painel-aba-inspecoes .secao-dados) {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--flapa-borda);
+  border-radius: 20px;
+  background: var(--flapa-superficie);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.shell
+  .pagina-inspecoes
+  :is(.cabecalho-lista-inspecoes, .painel-aba-inspecoes .secao-dados-cabecalho) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 0;
+  margin: 0 0 20px;
+  border: 0;
+}
+.shell
+  .pagina-inspecoes
+  :is(.cabecalho-lista-inspecoes, .painel-aba-inspecoes .secao-dados-cabecalho)
+  h2 {
+  margin: 0;
+  font: 700 20px/1.4 var(--fonte-interface);
+  letter-spacing: -0.025em;
+}
+.shell
+  .pagina-inspecoes
+  :is(.cabecalho-lista-inspecoes, .painel-aba-inspecoes .secao-dados-cabecalho)
+  p {
+  margin: 6px 0 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.shell .pagina-inspecoes :is(.resumo-inspecoes, .resumo-nao-conformidades) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 16px;
+  background: var(--flapa-superficie-suave);
+}
+.shell .pagina-inspecoes :is(.cartao-resumo-inspecao, .resumo-nao-conformidades article) {
+  --resumo-cor: var(--consulta-azul);
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 118px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 12px;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  box-shadow: var(--consulta-relevo);
+}
+.shell .pagina-inspecoes .cartao-resumo-inspecao[data-situacao='AGUARDANDO_VALIDACAO'] {
+  --resumo-cor: #a06623;
+}
+.shell .pagina-inspecoes .cartao-resumo-inspecao[data-situacao='CONCLUIDA'] {
+  --resumo-cor: #2b8757;
+}
+.shell .pagina-inspecoes .cartao-resumo-inspecao[data-situacao='CANCELADA'] {
+  --resumo-cor: #8c98a8;
+}
+.shell .pagina-inspecoes .resumo-nao-conformidades .resumo-critico {
+  --resumo-cor: var(--flapa-erro-texto);
+}
+.shell .pagina-inspecoes :is(.cartao-resumo-inspecao, .resumo-nao-conformidades article) > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.shell
+  .pagina-inspecoes
+  :is(.cartao-resumo-inspecao, .resumo-nao-conformidades article)
+  > span::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--resumo-cor);
+}
+.shell .pagina-inspecoes :is(.cartao-resumo-inspecao, .resumo-nao-conformidades article) strong {
+  color: var(--flapa-texto);
+  font: 700 30px/1 var(--fonte-interface);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+.shell .pagina-inspecoes .cartao-resumo-inspecao small {
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.shell .pagina-inspecoes .controles-consulta-inspecoes {
+  margin-bottom: 18px;
+}
+.shell .pagina-inspecoes .busca-inspecoes {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 24px;
+  color: var(--flapa-texto-secundario);
+  background: var(--flapa-superficie-suave);
+  box-shadow: 0 2px 5px #17304c08;
+}
+.shell .pagina-inspecoes .busca-inspecoes > svg {
+  flex: none;
+}
+.shell .pagina-inspecoes .busca-inspecoes:focus-within {
+  outline: 2px solid var(--flapa-foco);
+  outline-offset: -1px;
+  border-color: var(--flapa-foco);
+}
+.shell .pagina-inspecoes .busca-inspecoes input[type='search'] {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--flapa-texto);
+  background: transparent;
+  font: 400 14px var(--fonte-interface);
+  box-shadow: none;
+}
+.shell .pagina-inspecoes .busca-inspecoes input[type='search']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.shell .pagina-inspecoes .busca-inspecoes input::placeholder {
+  color: var(--flapa-texto-secundario);
+  opacity: 1;
+}
+.shell .pagina-inspecoes :is(.abas-operacao, .filtros-operacao) {
+  --tabs-bar-bg: var(--flapa-superficie-suave);
+  --tabs-pill-bg: var(--consulta-indicador);
+  --tabs-text-active: var(--consulta-ativo);
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 18px;
+  border-radius: 28px;
+  gap: 4px;
+}
+.shell .pagina-inspecoes :is(.abas-operacao, .filtros-operacao) :is(.t-tab, .t-tabs-pill) {
+  border-radius: 22px;
+}
+.shell .pagina-inspecoes :is(.abas-operacao, .filtros-operacao) .t-tab {
+  flex: 1 1 auto;
+  padding-inline: 14px;
+}
+.shell .pagina-inspecoes .recorte-inspecoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-height: 44px;
+  margin-bottom: 12px;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+}
+.shell .pagina-inspecoes .recorte-inspecoes > [role='status'] {
+  color: var(--flapa-texto);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.shell .pagina-inspecoes .botao-limpar-filtros {
+  min-height: 44px;
+  border-radius: 22px;
+  color: var(--consulta-ativo);
+}
+.shell .pagina-inspecoes :is(.lista-cartoes-inspecoes, .lista-nao-conformidades) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 4px 4px 12px;
+}
+.shell .pagina-inspecoes :is(.cartao-inspecao, .cartao-nao-conformidade) {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--consulta-azul) 45%, var(--flapa-borda));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--consulta-azul) 5%, var(--flapa-superficie));
+  box-shadow: var(--consulta-relevo);
+  backdrop-filter: none;
+}
+.shell .pagina-inspecoes .cartao-inspecao .identidade-frota > svg,
+.shell .pagina-inspecoes .cabecalho-nao-conformidade .identidade-frota > svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 30px;
+  height: 30px;
+  padding: 12px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(145deg, #397eb7, #245889);
+}
+.shell .pagina-inspecoes .cartao-inspecao .identidade-frota {
+  align-items: center;
+}
+.shell .pagina-inspecoes .cartao-inspecao .tipo-inspecao {
+  margin: 0;
+}
+.shell .pagina-inspecoes .cartao-inspecao .nota-registro-inspecao {
+  margin: 0;
+  line-height: 1.5;
+}
+.shell .pagina-inspecoes .cartao-nao-conformidade.pode-impedir-uso {
+  border-color: var(--flapa-erro-borda-forte);
+}
+.shell
+  .pagina-inspecoes
+  .cartao-nao-conformidade
+  :is(.cabecalho-nao-conformidade, .detalhes-nao-conformidade, .rodape-cartao-nao-conformidade) {
+  padding: 0;
+}
+.shell .pagina-inspecoes .cartao-nao-conformidade .rodape-cartao-nao-conformidade {
+  padding-top: 14px;
+}
+.shell .pagina-inspecoes .cartao-nao-conformidade > .t-resize {
+  grid-column: 1 / -1;
+}
+.shell .pagina-inspecoes .botao-detalhes-nc {
+  border-radius: 22px;
+  color: var(--consulta-ativo);
+}
+@container consulta-ordens (max-width: 600px) {
+  .shell .pagina-inspecoes .resumo-inspecoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+  }
+  .shell .pagina-inspecoes .cartao-resumo-inspecao {
+    min-height: 108px;
+    padding: 12px;
+  }
+  .shell .pagina-inspecoes .cartao-resumo-inspecao:first-child {
+    grid-column: 1 / -1;
+  }
+}
+.shell .pagina-inspecoes .filtros-ocorrencias-bloco {
+  padding: 0 0 18px;
+  margin-bottom: 18px;
+}
+.shell .pagina-inspecoes .campo-filtro-ocorrencia select,
+.shell .pagina-inspecoes .campo-filtro-ocorrencia .home-filtro-gatilho {
+  min-height: 44px;
+  height: auto;
+  border-radius: 12px;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao-rolagem {
+  padding: 4px 4px 12px;
+  overflow: visible;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao {
+  display: block;
+  width: 100%;
+  white-space: normal;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao thead {
+  display: none;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao tbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--consulta-azul) 45%, var(--flapa-borda));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--consulta-azul) 5%, var(--flapa-superficie));
+  box-shadow: var(--consulta-relevo);
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao td {
+  grid-column: auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao td::before {
+  display: block;
+  margin-bottom: 5px;
+  content: attr(data-label);
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao td:nth-child(2) {
+  grid-column: 1 / -1;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao td:last-child::before {
+  display: none;
+}
+.shell .pagina-inspecoes .painel-aba-inspecoes .square-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+@container consulta-ordens (min-width: 800px) {
+  .shell .pagina-inspecoes .cartao-inspecao {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.75fr);
+    align-items: center;
+  }
+  .shell .pagina-inspecoes .cartao-inspecao .identidade-inspecao,
+  .shell .pagina-inspecoes .cartao-inspecao .nota-registro-inspecao {
+    grid-column: 1 / -1;
+  }
+  .shell .pagina-inspecoes .cartao-inspecao .tipo-inspecao {
+    grid-column: 1;
+  }
+  .shell .pagina-inspecoes .cartao-inspecao .detalhes-inspecao {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    padding: 0;
+    border: 0;
+  }
+  .shell .pagina-inspecoes .cartao-inspecao .progresso-linha-inspecao {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+  }
+  .shell .pagina-inspecoes .cartao-nao-conformidade {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .shell .pagina-inspecoes .cartao-nao-conformidade .rodape-cartao-nao-conformidade {
+    grid-column: 1 / -1;
+  }
+  .shell .pagina-inspecoes .filtros-ocorrencias-grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container consulta-ordens (min-width: 900px) {
+  .shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao tr {
+    grid-template-columns:
+      minmax(90px, 1fr) minmax(120px, 1.4fr) minmax(90px, 1fr) minmax(75px, 0.8fr)
+      auto minmax(100px, 1fr) auto;
+  }
+  .shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao td:nth-child(2) {
+    grid-column: auto;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shell
+    .pagina-inspecoes
+    :is(
+      .cartao-inspecao,
+      .cartao-nao-conformidade,
+      .painel-aba-inspecoes .tabela-secao tr,
+      .busca-inspecoes
+    ) {
+    transition:
+      translate var(--hover-dur) var(--hover-ease),
+      box-shadow var(--hover-dur) var(--hover-ease);
+  }
+  .shell
+    .pagina-inspecoes
+    :is(
+      .cartao-inspecao,
+      .cartao-nao-conformidade,
+      .painel-aba-inspecoes .tabela-secao tr,
+      .busca-inspecoes
+    ):hover {
+    transform: none;
+    translate: 0 -2px;
+    box-shadow: var(--consulta-relevo);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell
+    .pagina-inspecoes
+    :is(
+      .cartao-inspecao,
+      .cartao-nao-conformidade,
+      .resumo-nao-conformidades article,
+      .busca-inspecoes
+    ) {
+    transform: none;
+    translate: none;
+    transition: none;
+  }
+}

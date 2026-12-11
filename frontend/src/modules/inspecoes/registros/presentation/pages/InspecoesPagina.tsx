@@ -1,4 +1,5 @@
 import { RevelarCards } from '../../../../../components/feedback/EsqueletoCards'
+import { CardResize } from '../../../../../components/layout/CardResize'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { Perfil } from '../../../../acessos/api/domain'
 import { PainelDisponibilidade } from '../../../../manutencao/api/presentation/PainelDisponibilidade'
@@ -97,15 +98,17 @@ export function PaginaInspecoes({ perfil = 'administrador' }: { perfil?: Perfil 
         ]}
       />
 
-      {abaAtiva === 'inspecoes' && <RegistrosInspecoes estado={estado} />}
+      <CardResize className="consulta-inspecoes-redimensionavel">
+        {abaAtiva === 'inspecoes' && <RegistrosInspecoes estado={estado} />}
 
-      {perfil === 'administrador' && abaAtiva === 'ultimas-ocorrencias' && (
-        <PainelOcorrencias estado={estado} />
-      )}
+        {perfil === 'administrador' && abaAtiva === 'ultimas-ocorrencias' && (
+          <PainelOcorrencias estado={estado} />
+        )}
 
-      {perfil === 'administrador' && abaAtiva === 'nao-conformidades' && (
-        <PainelNaoConformidades estado={estado} />
-      )}
+        {perfil === 'administrador' && abaAtiva === 'nao-conformidades' && (
+          <PainelNaoConformidades estado={estado} />
+        )}
+      </CardResize>
     </main>
   )
 }

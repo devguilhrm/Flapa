@@ -119,3 +119,9 @@ Na identificação dos registros de Equipamentos, placas são compostas com elem
 ## Checklist reconstruído
 
 A rota /checklist usa modules/checklists/preenchimento/presentation, com classes check-*, contexto compacto, roteiro lateral no desktop e seletor no celular. Respostas e requisitos incompletos são contagens distintas. Observação conforme é opcional sob demanda. Feedback de persistência permanece no rodapé, sem deslocar foco nem rolagem. Arquivos demonstrativos guardam somente o nome. A revisão vinculada às inspeções conserva ChecklistPagina.css, ChecklistWorkspace.css e o formulário compartilhado anterior.
+
+## Consulta de ordens de serviço
+
+Os painéis de Inspeções, Tratamento de não conformidades e Últimas ocorrências seguem a consulta de Equipamentos, com título, busca em cápsula de 24 px, filtros com indicador deslizante e registros verticais de 16 px com relevo azul discreto. Resumos claros agrupam totais com pontos de situação, conforme a Home; no celular, o total ocupa a largura e os demais resumos se distribuem em duas colunas. As contagens gerais permanecem independentes da busca, e a quantidade de resultados anuncia o recorte atual. Limpar filtros restaura busca e situação.
+
+`CardResize` mede a consulta durante filtragem, tratamento e troca de seção e anima sua altura por 300 ms. O wrapper permite o popup de período ultrapassar seus limites. Movimento reduzido desativa as transições. Estilos ficam restritos a `.pagina-inspecoes`; os consumidores compartilhados da Home preservam sua apresentação. No tema escuro, seleção e alertas recebem cores locais de contraste. Aceites e evidências estão em [tarefas de ordens](../specs/service-orders/tasks.md).

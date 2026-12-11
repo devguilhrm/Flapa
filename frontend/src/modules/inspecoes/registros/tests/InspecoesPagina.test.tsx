@@ -34,7 +34,10 @@ describe('PaginaInspecoes', () => {
     expect(screen.getByText('Total de registros').closest('article')).toHaveTextContent('4')
     await usuario.click(within(lista).getByRole('button', { name: 'Limpar filtros' }))
     expect(within(lista).getByRole('status')).toHaveTextContent('4 resultados')
-    expect(within(lista).getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(lista).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     expect(within(lista).getByRole('searchbox', { name: 'Buscar inspeção' })).toHaveValue('')
   })
 
@@ -44,12 +47,20 @@ describe('PaginaInspecoes', () => {
     await usuario.click(screen.getByRole('tab', { name: /não conformidades/i }))
     const painel = screen.getByRole('region', { name: 'Tratamento de não conformidades' })
     await usuario.click(within(painel).getByRole('button', { name: 'Aguardando verificação' }))
-    await usuario.type(within(painel).getByRole('searchbox', { name: 'Buscar não conformidades' }), 'ausente')
+    await usuario.type(
+      within(painel).getByRole('searchbox', { name: 'Buscar não conformidades' }),
+      'ausente',
+    )
     expect(within(painel).getByRole('status')).toHaveTextContent('0 resultados')
     await usuario.click(within(painel).getByRole('button', { name: 'Limpar filtros' }))
     expect(within(painel).getByRole('status')).toHaveTextContent('3 resultados')
-    expect(within(painel).getByRole('searchbox', { name: 'Buscar não conformidades' })).toHaveValue('')
-    expect(within(painel).getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(painel).getByRole('searchbox', { name: 'Buscar não conformidades' })).toHaveValue(
+      '',
+    )
+    expect(within(painel).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('abre o tratamento da ocorrência selecionada na seção de resumo', async () => {
@@ -85,7 +96,7 @@ describe('PaginaInspecoes', () => {
 
     expect(screen.getByRole('heading', { name: 'Agenda da equipe' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Lista de inspeções' })).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: /buscar inspeção/i })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: /buscar inspeção/i })).toBeInTheDocument()
     expect(
       screen.getByRole('group', { name: 'Filtrar inspeções por situação' }),
     ).toBeInTheDocument()
@@ -95,7 +106,7 @@ describe('PaginaInspecoes', () => {
     const usuario = userEvent.setup()
     renderizarPagina()
     const lista = screen.getByRole('region', { name: 'Lista de inspeções' })
-    const busca = within(lista).getByRole('textbox', { name: /buscar inspeção/i })
+    const busca = within(lista).getByRole('searchbox', { name: /buscar inspeção/i })
 
     await usuario.type(busca, 'INS-024')
     expect(within(lista).getByText('INS-024')).toBeInTheDocument()
@@ -127,7 +138,7 @@ describe('PaginaInspecoes', () => {
     expect(screen.getByText('Em aberto').closest('article')).toHaveTextContent('3')
     expect(screen.getByText('Críticas abertas').closest('article')).toHaveTextContent('1')
 
-    const busca = screen.getByRole('textbox', { name: /buscar não conformidades/i })
+    const busca = screen.getByRole('searchbox', { name: /buscar não conformidades/i })
     await user.type(busca, 'lanterna')
     expect(screen.getByText('NC-023')).toBeInTheDocument()
     expect(screen.queryByText('NC-024')).not.toBeInTheDocument()
