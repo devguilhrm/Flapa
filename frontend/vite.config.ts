@@ -4,16 +4,19 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   test: {
+    // Mantém as verificações DOM e a instrumentação dentro do mesmo limite de recursos do CI.
+    maxWorkers: 2,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      include: [
-        'src/features/{checklists,inspecoes}/**/*.{ts,tsx}',
-        'src/modules/equipamentos/cadastro/{domain,application,infrastructure,presentation}/**/*.{ts,tsx}',
-        'src/services/checklists/modelos.ts',
-        'src/services/inspecoes/inspecoes.ts',
+      include: ['src/modules/**/*.{ts,tsx}', 'src/lib/**/*.ts', 'scripts/architecture-policy.mjs'],
+      exclude: [
+        '**/tests/**',
+        '**/*.test.*',
+        'src/modules/*/api/**',
+        '**/infrastructure/exemplos.ts',
       ],
     },
   },

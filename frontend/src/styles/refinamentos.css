@@ -17,75 +17,9 @@ body {
 .shell .content {
   padding: 28px clamp(14px, 2.3vw, 36px);
 }
-.shell .lista-cartoes-inspecoes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), min(100%, 300px)));
-  gap: 20px;
-  padding: 8px 22px 24px;
-}
-.shell .codigo-inspecao {
-  white-space: nowrap;
-  font-size: 12px;
-}
-.shell .detalhes-inspecao {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-  padding-block: 14px;
-  margin: 0;
-}
-.shell .detalhes-inspecao dd {
-  line-height: 1.5;
-}
-.shell .painel-lista-inspecoes {
-  overflow: visible;
-}
-.shell .secao-dados {
-  overflow: visible;
-}
-.shell :is(.painel-lista-equipamentos, .secao-dados) {
-  container-type: inline-size;
-}
-.shell :is(.tabela-secao, .tabela-equipamentos) th,
-.shell :is(.tabela-secao, .tabela-equipamentos) td {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 .shell .identidade-frota {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.shell .tabela-secao .selo-inspecao {
-  white-space: normal;
-}
-.shell .abas-operacao {
-  margin-bottom: 24px;
-  width: fit-content;
-  max-width: 100%;
-}
-.shell .filtros-operacao {
-  margin: 0 22px 22px;
-  width: fit-content;
-  max-width: calc(100% - 44px);
-}
-.shell .t-tabs .contagem-aba {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 20px;
-  background: #ffffff26;
-  font-size: 11px;
-}
-.shell .t-tab:not([data-ativo='true']) .contagem-aba {
-  background: var(--flapa-superficie);
-  color: var(--flapa-primaria);
-}
-.shell .t-tab .indice-aba {
-  opacity: 0.75;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
 }
 .shell
   :is(
@@ -153,28 +87,6 @@ body {
   .shell .sidebar-recolhida .brand .brand-nome {
     display: block;
   }
-  .shell .lista-cartoes-inspecoes {
-    grid-template-columns: 1fr;
-    padding: 8px 14px 18px;
-    gap: 18px;
-  }
-  .shell .cabecalho-lista-inspecoes {
-    gap: 16px;
-  }
-  .shell .cabecalho-lista-inspecoes .busca-inspecoes {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-  .shell .filtros-operacao {
-    margin-inline: 14px;
-    max-width: calc(100% - 28px);
-  }
-  .shell .secao-dados {
-    padding: 14px;
-  }
-  .shell .secao-dados-cabecalho {
-    align-items: flex-start;
-  }
 }
 html[data-tema='escuro'] .shell {
   --vidro-fundo: rgba(25, 43, 61, 0.96);
@@ -198,27 +110,6 @@ html[data-tema='escuro']
   .shell .rolagem-tabela-equipamentos {
     overflow: visible;
   }
-  .shell :is(.tabela-secao, .tabela-equipamentos) {
-    min-width: 0;
-    width: 100%;
-    white-space: normal;
-  }
-  .shell :is(.tabela-secao, .tabela-equipamentos) thead {
-    display: none;
-  }
-  .shell :is(.tabela-secao, .tabela-equipamentos) tbody {
-    display: grid;
-    gap: 14px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  }
-  .shell :is(.tabela-secao, .tabela-equipamentos) tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 16px;
-    border: 1px solid var(--flapa-borda);
-    border-radius: var(--raio-painel);
-  }
   .shell :is(.tabela-secao, .tabela-equipamentos) td,
   .shell .tabela-equipamentos td.code {
     display: flex;
@@ -231,14 +122,5 @@ html[data-tema='escuro']
     border: 0;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-  .shell :is(.tabela-secao, .tabela-equipamentos) td[data-label]::before {
-    content: attr(data-label);
-    margin-bottom: 4px;
-    font-size: 11px;
-    color: var(--flapa-texto-secundario);
-  }
-  .shell :is(.tabela-secao, .tabela-equipamentos) td:nth-child(2) {
-    grid-column: 1/-1;
   }
 }

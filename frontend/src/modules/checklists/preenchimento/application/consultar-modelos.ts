@@ -10,10 +10,8 @@ export function criarConsultaModelos(
     listarModelos(): ModeloChecklist[] {
       return modelos().map((modelo) => ({
         ...modelo,
-
         grupos: modelo.grupos.map((grupo) => ({
           ...grupo,
-
           itens: grupo.itens.map((item) => ({ ...item })),
         })),
       }))

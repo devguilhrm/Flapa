@@ -39,39 +39,23 @@ export const definicoesChecklistHttp = {
 
     return {
       id: formulario.id,
-
       nome: formulario.nome,
-
       tipo: formulario.tipo,
-
       categoria,
-
       versao: formulario.versao,
-
       status: 'PUBLICADO',
-
       grupos: formulario.grupos.map((grupo) => ({
         id: grupo.id,
-
         titulo: grupo.titulo,
-
         itens: grupo.itens.map((item) => ({
           id: item.id,
-
           grupo_id: grupo.id,
-
           codigo: item.codigo,
-
           descricao: item.descricao,
-
           instrucao: item.instrucao,
-
           obrigatorio: item.obrigatorio,
-
           permiteNa: item.permite_na,
-
           exigeObservacaoNc: item.exige_obs_nc,
-
           exigeEvidenciaNc: item.exige_evidencia_nc,
         })),
       })),
@@ -88,15 +72,12 @@ export const definicoesChecklistHttp = {
   },
   async cadastrarCategoriaChecklist(
     modeloChecklistId: string,
-
     categoriaId: string,
   ): Promise<ChecklistCategoria> {
     return requisitarApi<ChecklistCategoria>('checklist-categorias/', {
       method: 'POST',
-
       body: JSON.stringify({
         modelo_checklist_id: modeloChecklistId,
-
         categoria_id: categoriaId,
       }),
     })

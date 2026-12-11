@@ -8,3 +8,9 @@
 @import '../modules/equipamentos/cadastro/presentation/styles/integracao-global.css';
 @import '../modules/inspecoes/registros/presentation/styles/integracao-global.css';
 @import '../modules/indicadores/visao-geral/presentation/styles/integracao-global.css';
+@import '../modules/inspecoes/registros/presentation/styles/integracao-cascata.css';
+@import '../modules/indicadores/visao-geral/presentation/styles/integracao-cascata.css';
+@import '../modules/configuracoes/preferencias/presentation/styles/integracao-cascata.css';
+@import '../modules/checklists/execucao/presentation/styles/integracao-cascata.css';
+@import '../modules/indicadores/conclusoes/presentation/styles/integracao-cascata.css';
+@import '../modules/inspecoes/agenda/presentation/styles/integracao-cascata.css';

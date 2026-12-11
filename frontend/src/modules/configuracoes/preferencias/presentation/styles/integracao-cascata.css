@@ -1,0 +1,6 @@
+/* Estilos do proprietário, extraídos sem alterar seletores ou valores. */
+
+html[data-tema='escuro'] .icone-configuracao {
+  color: #b9ddf6;
+  background: #243b50;
+}

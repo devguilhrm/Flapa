@@ -1,0 +1,10 @@
+/* Estilos do proprietário, extraídos sem alterar seletores ou valores. */
+
+html[data-tema='escuro'] .barra-progresso {
+  background: #344354;
+}
+.shell .t-tab .indice-aba {
+  opacity: 0.75;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
