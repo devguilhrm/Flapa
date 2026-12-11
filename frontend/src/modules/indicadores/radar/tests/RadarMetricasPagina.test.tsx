@@ -19,6 +19,10 @@ describe('Radar de métricas', () => {
       'Escavadeira 203',
     )
     expect(screen.getByText('36', { selector: '.radar-resumo strong' })).toBeInTheDocument()
+    const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
+    expect(
+      within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Escavadeira 203' })).toBeInTheDocument()
     expect(
       screen.getByText(/Escavadeira 203 · Explore|Escavadeira 203/, {

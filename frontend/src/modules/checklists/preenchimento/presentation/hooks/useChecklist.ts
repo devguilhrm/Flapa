@@ -165,6 +165,7 @@ export function useChecklist() {
           ...atuais,
           [itemId]: {
             ...atuais[itemId],
+            id: atuais[itemId]?.id ?? evidencia.respostaId,
             evidenciaIds: [...(atuais[itemId]?.evidenciaIds ?? []), evidencia.id],
             evidenciaNome: evidencia.nome,
           },

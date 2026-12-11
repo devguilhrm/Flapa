@@ -132,7 +132,7 @@ export function RadarMetricasPagina() {
           “Indisponível” significa que não há base suficiente para calcular a métrica.
         </p>
       </section>
-      <PainelPareto />
+      <PainelPareto equipamento={equipamento} />
       <PainelConfiabilidade
         equipamentoSelecionado={equipamento}
         aoSelecionarEquipamento={definirEquipamento}
