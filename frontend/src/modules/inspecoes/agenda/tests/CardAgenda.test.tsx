@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CardAgenda } from '../presentation/components/CardAgenda'
 
 beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
   localStorage.removeItem('flapa-agenda-v1')
   localStorage.removeItem('flapa-agenda-exemplos-v1')
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -15,6 +16,7 @@ beforeEach(() => {
   }))
 })
 afterEach(() => {
+  vi.unstubAllEnvs()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })

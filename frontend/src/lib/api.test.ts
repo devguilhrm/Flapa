@@ -181,6 +181,39 @@ describe('Contrato de erro do cliente HTTP', () => {
 })
 
 describe('Falhas de transporte acionáveis', () => {
+  it('preserva cancelamento durante a leitura do corpo paginado', async () => {
+    const resposta = new Response('[]')
+    vi.spyOn(resposta, 'json').mockRejectedValue(new DOMException('Cancelado', 'AbortError'))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(resposta))
+    await expect(requisitarPaginaApi('service-orders')).rejects.toMatchObject({
+      name: 'AbortError',
+    })
+  })
+  it('recusa HTML de proxy em download sem apresentá-lo como arquivo', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response('<html>Proxy</html>', { headers: { 'Content-Type': 'text/html' } }),
+        ),
+    )
+    await expect(requisitarArquivoApi('reports/documento/file')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    })
+  })
+  it('tipa JSON inválido em lista como resposta inválida', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>Proxy</html>')))
+    await expect(requisitarPaginaApi('service-orders')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    })
+  })
+  it('tipa ausência de metadados da lista sem fabricar paginação', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('[]')))
+    await expect(requisitarPaginaApi('service-orders')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    })
+  })
   it('traduz falha de rede em mensagem operacional', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     await expect(requisitarApi('catalog/equipment')).rejects.toMatchObject({

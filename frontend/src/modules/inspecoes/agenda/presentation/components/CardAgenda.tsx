@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { animate, stagger } from 'animejs'
 import { useEffect, useRef, useState } from 'react'
 import {
+  agendaCentral,
   consultarAgenda,
   obterAlteracaoExemplo,
   removerAgendamento,
@@ -25,7 +26,10 @@ import {
   type PeriodoAgenda,
 } from '../../domain/dados'
 import { resumirAgenda } from '../../domain/regras'
+import { useConsultaAgendaCentral } from '../hooks/useConsultaAgendaCentral'
 import '../styles/CardAgenda.css'
+import { CancelamentoProgramacao } from './CancelamentoProgramacao'
+import { DecisaoCancelamento } from './DecisaoCancelamento'
 import { FormularioAgendamento } from './FormularioAgendamento'
 import { FormularioEdicaoExemplo } from './FormularioEdicaoExemplo'
 import SwipeRow from './SwipeRow'
@@ -55,13 +59,13 @@ const horario = (data: string) =>
   new Intl.DateTimeFormat('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'America/Sao_Paulo',
+    timeZone: 'America/Recife',
   }).format(new Date(data))
 const dataCurta = (dia: string) =>
   new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: 'short',
-    timeZone: 'America/Sao_Paulo',
+    timeZone: 'America/Recife',
   }).format(new Date(`${dia}T12:00:00-03:00`))
 
 export function CardAgenda({
@@ -89,6 +93,9 @@ export function CardAgenda({
   const [edicaoOriginal, definirEdicaoOriginal] = useState<Agendamento | null | undefined>()
   const [aviso, definirAviso] = useState<{ titulo: string; desfazer: () => void }>()
   const [removendo, definirRemovendo] = useState<string>()
+  const [cancelamento, definirCancelamento] = useState<Agendamento>()
+  const [erroComando, definirErroComando] = useState('')
+  const central = useConsultaAgendaCentral({ periodo, data, frente }, agora)
   const acao = useRef<HTMLButtonElement>(null)
   const raiz = useRef<HTMLDivElement>(null)
   const gestoAviso = useRef<number | undefined>(undefined)
@@ -109,10 +116,12 @@ export function CardAgenda({
     return () => window.clearTimeout(timer)
   }, [aviso])
 
-  let erro = ''
+  let erro = central.erro
   let resumo: ReturnType<typeof consultarAgenda> | undefined
   try {
-    resumo = consultarAgenda({ periodo, data, frente }, agora)
+    resumo = central.ativo
+      ? resumirAgenda(central.registros, { periodo, data, frente }, agora)
+      : consultarAgenda({ periodo, data, frente }, agora)
   } catch (falha) {
     erro = falha instanceof Error ? falha.message : 'Não foi possível consultar a agenda.'
   }
@@ -182,6 +191,37 @@ export function CardAgenda({
   }
 
   function mostrarSalvo(item: Agendamento) {
+    if (central.ativo) {
+      central.confirmar(item)
+      const anterior = edicao
+      if (anterior?.central) {
+        definirAviso({
+          titulo: 'Reprogramação confirmada no servidor.',
+          desfazer: () => {
+            void agendaCentral
+              .desfazerReprogramacao(item, anterior)
+              .then(central.confirmar)
+              .catch((falha: unknown) =>
+                definirErroComando(
+                  falha instanceof Error
+                    ? falha.message
+                    : 'Não foi possível reverter a reprogramação.',
+                ),
+              )
+          },
+        })
+      }
+      const dia = diaAgenda(new Date(item.programadaPara))
+      definirData(dia)
+      definirPeriodo(dia === hoje ? 'hoje' : 'data')
+      definirPagina(0)
+      definirEdicao(undefined)
+      definirSalvo({ item, criado: !anterior })
+      fecharFormulario()
+      central.atualizar()
+      aoSalvarAgendamento?.()
+      return
+    }
     if (edicao) {
       const anterior = edicao
       definirAviso({
@@ -239,6 +279,10 @@ export function CardAgenda({
   }
 
   function excluir(item: Agendamento, animar = true) {
+    if (central.ativo) {
+      definirCancelamento(item)
+      return
+    }
     if (removendo) return
     const anterior = item.exemplo ? obterAlteracaoExemplo(item.id) : undefined
     definirRemovendo(item.id)
@@ -266,6 +310,28 @@ export function CardAgenda({
     )
   }
 
+  function confirmarCancelamento(item: Agendamento) {
+    central.confirmar(item)
+    definirCancelamento(undefined)
+    definirErroComando('')
+    definirAviso({
+      titulo: 'Cancelamento confirmado no servidor.',
+      desfazer: () => {
+        void agendaCentral
+          .restaurar(item, 'Reversão do cancelamento pelo gestor.')
+          .then((restaurado) => {
+            central.confirmar(restaurado)
+            definirErroComando('')
+          })
+          .catch((falha: unknown) => {
+            definirErroComando(
+              falha instanceof Error ? falha.message : 'Não foi possível reverter o cancelamento.',
+            )
+          })
+      },
+    })
+  }
+
   return (
     <section id="agenda-inspecoes" className="agenda-widget" aria-label="Agenda de inspeções">
       <div className="agenda-vidro" ref={raiz}>
@@ -291,7 +357,7 @@ export function CardAgenda({
             </button>
             <div className="agenda-calendario" aria-hidden="true">
               <span>
-                {new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'America/Sao_Paulo' })
+                {new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'America/Recife' })
                   .format(new Date(`${dataCalendario}T12:00:00-03:00`))
                   .replace('.', '')}
               </span>
@@ -321,7 +387,8 @@ export function CardAgenda({
           <p className="agenda-confirmacao" role="status">
             {salvo.criado && <SuccessCheck key={salvo.item.id} />}
             <span>
-              Agendamento de {salvo.item.frota} salvo neste dispositivo para{' '}
+              Agendamento de {salvo.item.frota} salvo{' '}
+              {central.ativo ? 'no servidor' : 'neste dispositivo'} para{' '}
               {dataCurta(diaAgenda(new Date(salvo.item.programadaPara)))} às{' '}
               {horario(salvo.item.programadaPara)}.
             </span>
@@ -355,9 +422,24 @@ export function CardAgenda({
           </label>
         )}
 
+        {cancelamento && (
+          <CancelamentoProgramacao
+            key={cancelamento.id}
+            item={cancelamento}
+            aoConfirmar={confirmarCancelamento}
+            aoFechar={() => definirCancelamento(undefined)}
+          />
+        )}
+        {erroComando && <p role="alert">{erroComando}</p>}
+        {central.carregando && <p role="status">Consultando agenda central…</p>}
         {erro ? (
           <p className="agenda-vazio" role="alert">
             {erro}
+            {central.ativo && (
+              <button type="button" onClick={central.atualizar}>
+                Tentar novamente
+              </button>
+            )}
           </p>
         ) : (
           resumo && (
@@ -493,7 +575,7 @@ export function CardAgenda({
                         Limpar filtro
                       </button>
                     ) : (
-                      <small>Horário de Brasília</small>
+                      <small>Horário de Recife</small>
                     )}
                   </div>
                   <ul className="agenda-lista">
@@ -508,7 +590,8 @@ export function CardAgenda({
                           actions={[
                             {
                               id: 'delete',
-                              label: 'Remover',
+                              label: central.ativo ? 'Cancelar' : 'Remover',
+                              dismiss: central.ativo ? false : undefined,
                               icon: <HugeiconsIcon icon={Delete02Icon} size={20} />,
                             },
                           ]}
@@ -575,6 +658,13 @@ export function CardAgenda({
                                 <small>{item.frente}</small>
                               </div>
                             </div>
+                            {central.ativo && item.central?.pedidoCancelamento && (
+                              <DecisaoCancelamento
+                                key={item.central.pedidoCancelamento.id}
+                                item={item}
+                                aoConfirmar={central.confirmar}
+                              />
+                            )}
                           </Recolhivel>
                           <span className="agenda-item-acoes">
                             <button
@@ -599,7 +689,8 @@ export function CardAgenda({
                             </button>
                             <button
                               type="button"
-                              aria-label={`Remover inspeção de ${item.frota}`}
+                              aria-label={`${central.ativo ? 'Cancelar' : 'Remover'} inspeção de ${item.frota}`}
+                              disabled={central.ativo && item.situacao !== 'PENDENTE'}
                               onClick={() => excluir(item)}
                             >
                               <svg
@@ -704,7 +795,11 @@ export function CardAgenda({
           </div>
         )}
         <footer className="agenda-rodape">
-          <span>Agendamentos locais e exemplos</span>
+          <span>
+            {central.ativo
+              ? 'Programações da frente operacional'
+              : 'Agendamentos locais e exemplos'}
+          </span>
         </footer>
       </div>
     </section>

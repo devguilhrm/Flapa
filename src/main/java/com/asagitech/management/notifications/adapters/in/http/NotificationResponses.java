@@ -10,7 +10,15 @@ public final class NotificationResponses {
   @Schema(name = "NotificationsNotification")
   public record Notification(
       UUID id,
-      UUID orderId,
+      @Schema(
+              types = {"string", "null"},
+              format = "uuid")
+          UUID orderId,
+      @Schema(
+              types = {"string", "null"},
+              format = "uuid")
+          UUID scheduleId,
+      @Schema(types = {"string", "null"}) String reason,
       String type,
       Instant createdAt,
       @Schema(

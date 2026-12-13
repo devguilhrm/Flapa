@@ -1,10 +1,20 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { diaAgenda } from '../modules/inspecoes/agenda/domain/dados'
 import App from './App'
 import { TemaProvider } from './ThemeProvider'
+
+// O teste mede navegação; a compilação dos chunks lazy não faz parte do prazo da interação.
+beforeAll(async () => {
+  await Promise.all([
+    import('../modules/indicadores/visao-geral/presentation/pages/PaginaHome'),
+    import('../modules/indicadores/radar/presentation/pages/RadarMetricasPagina'),
+    import('../modules/inspecoes/registros/presentation/pages/InspecoesPagina'),
+    import('../modules/equipamentos/cadastro/presentation/pages/EquipamentosPagina'),
+  ])
+}, 30000)
 
 function montar(caminho: string) {
   vi.stubGlobal('matchMedia', () => ({
@@ -25,6 +35,7 @@ function montar(caminho: string) {
 }
 
 afterEach(() => {
+  cleanup()
   vi.unstubAllGlobals()
   sessionStorage.clear()
 })

@@ -1,9 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { InspecoesTecnicoPagina } from '../presentation/pages/InspecoesTecnicoPagina'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
+  localStorage.clear()
+})
+afterEach(() => vi.unstubAllEnvs())
 
 function montar() {
   return render(

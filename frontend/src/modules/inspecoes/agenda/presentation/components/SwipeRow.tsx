@@ -249,6 +249,16 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
     }
   }
   const commit = (a: SwipeAction, viaKey: boolean, v = 0) => {
+    if (a.dismiss === false) {
+      setOpen(false)
+      heading.current = 0
+      x.set(0)
+      spread.set(0)
+      landed.set(0)
+      onCommit?.(a)
+      a.onSelect?.()
+      return
+    }
     const leap = a === primary
     setPhase('committing')
     setSay(a.label)

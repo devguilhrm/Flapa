@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class ServiceOrderTest {
+
   @Test
   void refusesInconsistentStoredCancellation() {
     assertThrows(
@@ -24,6 +25,43 @@ class ServiceOrderTest {
   }
 
   private final Instant openedAt = Instant.parse("2026-12-06T03:00:00Z");
+
+  @Test
+  void executionRequiresResponsibleConfirmedRevisionAndPreservesCentralTimes() {
+    var actor = new UUID(0, 7);
+    var order = new ServiceOrder(new UUID(0, 1), new UUID(0, 2), openedAt);
+    order.start(1, actor, openedAt.plusSeconds(1));
+    assertThrows(
+        com.asagitech.management.platform.api.BusinessException.class,
+        () -> order.start(1, actor, openedAt.plusSeconds(2)));
+    assertThrows(
+        com.asagitech.management.platform.api.BusinessException.class,
+        () -> order.complete(2, new UUID(0, 8), openedAt.plusSeconds(2), true));
+    assertThrows(
+        com.asagitech.management.platform.api.BusinessException.class,
+        () -> order.complete(2, actor, openedAt.plusSeconds(2), false));
+    order.complete(2, actor, openedAt.plusSeconds(3), true);
+    assertEquals(ServiceOrder.Status.COMPLETED, order.status());
+    assertEquals(3, order.version());
+    var restored =
+        new ServiceOrder(
+            order.id(),
+            order.equipmentId(),
+            order.workFrontId(),
+            order.openedAt(),
+            order.status(),
+            order.version(),
+            null,
+            null,
+            order.responsibleId(),
+            order.startedAt(),
+            order.completedAt());
+    assertEquals(openedAt.plusSeconds(1), restored.startedAt());
+    assertEquals(openedAt.plusSeconds(3), restored.completedAt());
+    assertThrows(
+        com.asagitech.management.platform.api.BusinessException.class,
+        () -> restored.cancel(3, "Não apagar conclusão", openedAt.plusSeconds(4)));
+  }
 
   @Test
   void reconstitutesHistoryAndRejectsStaleCancellation() {

@@ -171,6 +171,7 @@ export function consultarGestaoInspecoes(
       .map(identificarCategoria)
   })()
   const contagens = {
+    emAberto: inspecoesDaFrente.filter((item) => item.situacao === 'EM_ABERTO').length,
     total: inspecoesDaFrente.length,
     emAndamento: inspecoesDaFrente.filter((item) => item.situacao === 'EM_ANDAMENTO').length,
     aguardando: inspecoesDaFrente.filter((item) => item.situacao === 'AGUARDANDO_VALIDACAO').length,
@@ -180,7 +181,9 @@ export function consultarGestaoInspecoes(
 
   const contagensNC = {
     total: ocorrenciasDaFrente.length,
-    abertas: ocorrenciasDaFrente.filter((item) => item.situacao !== 'RESOLVIDA').length,
+    abertas: ocorrenciasDaFrente.filter(
+      (item) => !['RESOLVIDA', 'CANCELADA'].includes(item.situacao),
+    ).length,
     criticas: ocorrenciasDaFrente.filter(
       (item) => item.criticidade === 'CRITICA' && item.situacao !== 'RESOLVIDA',
     ).length,

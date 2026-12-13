@@ -1,10 +1,14 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PaginaInspecoes } from '../presentation/pages/InspecoesPagina'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
+  localStorage.clear()
+})
+afterEach(() => vi.unstubAllEnvs())
 
 function renderizarPagina() {
   return render(

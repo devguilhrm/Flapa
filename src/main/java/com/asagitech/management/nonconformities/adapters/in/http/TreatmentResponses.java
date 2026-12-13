@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.*;
 
 public final class TreatmentResponses {
+
   private TreatmentResponses() {}
 
   public enum State {
@@ -13,14 +14,14 @@ public final class TreatmentResponses {
     IN_PROGRESS,
     AWAITING_REVIEW,
     COMPLETED,
-    CANCELLED
+    CANCELLED,
   }
 
   public enum Severity {
     LOW,
     MEDIUM,
     HIGH,
-    CRITICAL
+    CRITICAL,
   }
 
   @Schema(name = "NonconformitiesDetails")
@@ -50,7 +51,26 @@ public final class TreatmentResponses {
       @Schema(
               types = {"string", "null"},
               format = "uuid")
-          UUID cycleId) {}
+          UUID cycleId,
+      UUID orderId,
+      UUID equipmentId,
+      String fleetNumber,
+      String equipmentName,
+      String itemDescription,
+      String componentName,
+      String defectTypeName,
+      String responsibleName,
+      String actionDescription,
+      UUID executorId,
+      List<HistoryEvent> history) {}
+
+  public record HistoryEvent(
+      UUID id,
+      UUID actorId,
+      String actorName,
+      String action,
+      String observation,
+      Instant occurredAt) {}
 
   @Schema(name = "NonconformitiesClassification")
   public record Classification(UUID id, String name) {}

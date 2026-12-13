@@ -4,7 +4,13 @@ export type InspecaoPanorama = {
   frota: string
   responsavel: string
   frente: string
-  situacao: 'RASCUNHO' | 'EM_ANDAMENTO' | 'AGUARDANDO_VALIDACAO' | 'CONCLUIDA' | 'CANCELADA'
+  situacao:
+    | 'EM_ABERTO'
+    | 'RASCUNHO'
+    | 'EM_ANDAMENTO'
+    | 'AGUARDANDO_VALIDACAO'
+    | 'CONCLUIDA'
+    | 'CANCELADA'
   inicio?: Date
   conclusao?: Date
   exemplo?: boolean

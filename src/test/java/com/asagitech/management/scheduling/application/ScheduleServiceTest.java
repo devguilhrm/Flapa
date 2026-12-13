@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 class ScheduleServiceTest {
+
   @Test
   void repeatedCancellationReturnsPreservedResult() {
     var repository = mock(ScheduleRepository.class);
@@ -39,7 +40,11 @@ class ScheduleServiceTest {
             repository,
             access,
             transactions,
-            mock(com.asagitech.management.serviceorders.api.OrderScheduling.class));
+            mock(com.asagitech.management.serviceorders.api.OrderScheduling.class),
+            mock(com.asagitech.management.fleet.api.EquipmentAccess.class),
+            mock(com.asagitech.management.checklists.api.ChecklistDefinition.class),
+            mock(com.asagitech.management.nonconformities.api.TreatmentCommands.class),
+            mock(ScheduleChanges.class));
     assertEquals(row, service.cancel("ator", row.id(), 1, "Indisponível"));
     verify(repository, never()).cancel(any(), any());
     assertThrows(

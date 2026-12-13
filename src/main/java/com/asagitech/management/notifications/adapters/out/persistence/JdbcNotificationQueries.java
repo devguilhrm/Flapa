@@ -26,9 +26,13 @@ public class JdbcNotificationQueries implements NotificationQueries {
     UUID actor = access.actor(subject);
     return jdbc.sql(
             """
-            select n.id,n.ordem_servico_id as "orderId",n.tipo as type,n.criada_em as "createdAt",n.lida_em as "readAt"
-            from notificacao n join ordem_servico o on o.id=n.ordem_servico_id
-            join usuario_frente uf on uf.frente_trabalho_id=o.frente_trabalho_id and uf.usuario_id=n.destinatario_id
+            select n.id,n.ordem_servico_id as "orderId", n.agendamento_id as "scheduleId", n.motivo as reason,
+                   n.tipo as type,n.criada_em as "createdAt",n.lida_em as "readAt"
+            from notificacao n
+            left join ordem_servico o on o.id=n.ordem_servico_id
+            left join agendamento_ordem_servico a on a.id=n.agendamento_id
+            join usuario_frente uf on uf.frente_trabalho_id=coalesce(o.frente_trabalho_id,a.frente_trabalho_id)
+                and uf.usuario_id=n.destinatario_id
             where n.destinatario_id=? order by n.criada_em desc,n.id limit ? offset ?
             """)
         .params(actor, limit, offset)
@@ -42,8 +46,10 @@ public class JdbcNotificationQueries implements NotificationQueries {
         jdbc.sql(
                 """
                 update notificacao n set lida_em=coalesce(lida_em,now()) where n.id=? and n.destinatario_id=?
-                and exists(select 1 from ordem_servico o join usuario_frente uf on uf.frente_trabalho_id=o.frente_trabalho_id
-                where o.id=n.ordem_servico_id and uf.usuario_id=n.destinatario_id)
+                and exists(select 1 from usuario_frente uf where uf.usuario_id=n.destinatario_id
+                  and uf.frente_trabalho_id=coalesce(
+                    (select frente_trabalho_id from ordem_servico where id=n.ordem_servico_id),
+                    (select frente_trabalho_id from agendamento_ordem_servico where id=n.agendamento_id)))
                 """)
             .params(id, access.actor(subject))
             .update();

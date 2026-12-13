@@ -23,6 +23,13 @@ function urlApi(caminho: string): string {
   return `${API_BASE_URL}/${caminho.replace(/^\/+/, '')}`
 }
 
+function respostaInvalida(
+  status: number,
+  detalhe = 'O servidor retornou uma resposta inválida. Tente novamente.',
+): ErroApi {
+  return new ErroApi(status, detalhe, 'INVALID_RESPONSE')
+}
+
 /** Cliente HTTP compartilhado. Caminhos são relativos a /api/v1/. */
 async function executarRequisicao<T>(
   caminho: string,
@@ -100,17 +107,18 @@ export async function requisitarApi<T>(caminho: string, init: RequestInit = {}):
     try {
       return JSON.parse(texto) as T
     } catch {
-      throw new ErroApi(
-        resposta.status,
-        'O servidor retornou uma resposta inválida. Tente novamente.',
-        'INVALID_RESPONSE',
-      )
+      throw respostaInvalida(resposta.status)
     }
   })
 }
 
 export async function requisitarArquivoApi(caminho: string, init: RequestInit = {}): Promise<Blob> {
-  return executarRequisicao(caminho, init, (resposta) => resposta.blob())
+  return executarRequisicao(caminho, init, (resposta) => {
+    const tipo = resposta.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+    if (tipo === 'text/html' || tipo === 'application/xhtml+xml')
+      throw respostaInvalida(resposta.status)
+    return resposta.blob()
+  })
 }
 
 export type PaginaApi<T> = {
@@ -129,14 +137,30 @@ export async function requisitarPaginaApi<T>(
       const texto = resposta.headers.get(cabecalho)
       const valor = texto === null ? NaN : Number(texto)
       if (!Number.isSafeInteger(valor) || valor < minimo)
-        throw new Error(`Paginação inválida: ${cabecalho}.`)
+        throw respostaInvalida(
+          resposta.status,
+          `Paginação inválida: ${cabecalho}. Atualize a consulta.`,
+        )
       return valor
     }
-    const itens: unknown = await resposta.json()
-    if (!Array.isArray(itens)) throw new Error('A API não retornou uma lista paginada.')
+    let itens: unknown
+    try {
+      itens = await resposta.json()
+    } catch (erro) {
+      if (erro instanceof SyntaxError) throw respostaInvalida(resposta.status)
+      throw erro
+    }
+    if (!Array.isArray(itens))
+      throw respostaInvalida(
+        resposta.status,
+        'A API não retornou uma lista paginada. Atualize a consulta.',
+      )
     const temProxima = resposta.headers.get('X-Has-Next')
     if (temProxima !== 'true' && temProxima !== 'false')
-      throw new Error('Paginação inválida: X-Has-Next.')
+      throw respostaInvalida(
+        resposta.status,
+        'Paginação inválida: X-Has-Next. Atualize a consulta.',
+      )
     return {
       itens: itens as T[],
       total: inteiro('X-Total-Count', 0),

@@ -3,20 +3,21 @@ import { RevelarCards } from '../../../../../components/feedback/EsqueletoCards'
 import { IconeEquipamento } from '../../../../../components/Icone'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
 import { useAtribuicoesHoje } from '../hooks/useAtribuicoesHoje'
+import { PedidoCancelamento } from '../components/PedidoCancelamento'
 import '../styles/InspecoesTecnicoPagina.css'
 
 const formatarHorario = (data: string) =>
   new Intl.DateTimeFormat('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'America/Sao_Paulo',
+    timeZone: 'America/Recife',
   }).format(new Date(data))
 
 export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string }) {
-  const { estado, atualizar } = useAtribuicoesHoje(nomeUsuario)
+  const { estado, atualizar, substituir, demonstracao } = useAtribuicoesHoje(nomeUsuario)
   const hoje = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'full',
-    timeZone: 'America/Sao_Paulo',
+    timeZone: 'America/Recife',
   }).format(new Date())
   const registros = estado.tipo === 'pronto' ? estado.registros : []
 
@@ -50,12 +51,18 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
         <RevelarCards
           carregando={estado.tipo === 'carregando'}
           formato="lista"
-          rotulo="Consultando agenda deste dispositivo"
+          rotulo={
+            demonstracao ? 'Consultando agenda deste dispositivo' : 'Consultando agenda central'
+          }
         >
           {estado.tipo === 'erro' && (
             <div className="atribuicoes-estado" role="alert">
               <strong>Não foi possível ler a agenda.</strong>
-              <p>Confira o armazenamento deste navegador e tente novamente.</p>
+              <p>
+                {demonstracao
+                  ? 'Confira o armazenamento deste navegador e tente novamente.'
+                  : estado.mensagem}
+              </p>
               <button type="button" onClick={atualizar}>
                 Tentar novamente
               </button>
@@ -64,7 +71,11 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
           {estado.tipo === 'pronto' && registros.length === 0 && (
             <div className="atribuicoes-estado" role="status">
               <strong>Nenhuma inspeção atribuída para hoje.</strong>
-              <p>Peça ao administrador que agende a tarefa para {nomeUsuario} neste dispositivo.</p>
+              <p>
+                {demonstracao
+                  ? `Peça ao administrador que agende a tarefa para ${nomeUsuario} neste dispositivo.`
+                  : `Peça ao gestor que programe uma inspeção para ${nomeUsuario}.`}
+              </p>
             </div>
           )}
           {registros.length > 0 && (
@@ -94,9 +105,19 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
                       <dd>{item.frente}</dd>
                     </div>
                   </dl>
-                  <Link className="atribuicao-acao" to="/inspecao-campo">
+                  <Link
+                    className="atribuicao-acao"
+                    to={
+                      demonstracao
+                        ? '/inspecao-campo'
+                        : `/inspecao-campo?${new URLSearchParams({ programacaoId: item.id, equipamentoId: item.equipamentoId ?? '' })}`
+                    }
+                  >
                     Abrir inspeção de campo <span aria-hidden="true">→</span>
                   </Link>
+                  {!demonstracao && item.central && (
+                    <PedidoCancelamento registro={item} aoConfirmar={substituir} />
+                  )}
                 </article>
               ))}
             </div>
@@ -104,8 +125,9 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
         </RevelarCards>
       </section>
       <p className="atribuicoes-origem">
-        Agenda salva neste dispositivo. O fluxo de campo ainda não atualiza a situação do
-        agendamento automaticamente.
+        {demonstracao
+          ? 'Agenda salva neste dispositivo. O fluxo de campo ainda não atualiza a situação do agendamento automaticamente.'
+          : 'Agenda central da frente selecionada. Cada programação mantém sua própria identificação.'}
       </p>
     </main>
   )

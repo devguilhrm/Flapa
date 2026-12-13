@@ -1,0 +1,167 @@
+import { render, renderHook, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createElement, type ReactNode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, expect, it, vi } from 'vitest'
+import { sessaoOperacional } from '../../../../app/composicao/sessao'
+import { useInspecoes } from '../presentation/hooks/useInspecoes'
+import { PainelNaoConformidades } from '../presentation/components/PainelNaoConformidades'
+import { tratamentoCentral } from '../../../../app/composicao/ocorrencias'
+import { ErroApi } from '../../../../lib/erro-api'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+it('consulta inspeções centrais sem incluir registros demonstrativos', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'ator',
+    nome: 'Técnico real',
+    email: '',
+    perfil: 'tecnico',
+    frenteId: 'frente',
+  })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (!url.includes('service-orders?')) return new Response('[]')
+      return new Response(
+        JSON.stringify([
+          {
+            id: 'ordem-central',
+            equipmentId: 'equipamento-central',
+            workFrontId: 'frente',
+            createdBy: 'ator',
+            status: 'IN_PROGRESS',
+            version: 2,
+            openedAt: '2026-12-12T10:00:00Z',
+            responsibleId: 'ator',
+            startedAt: '2026-12-12T10:01:00Z',
+            completedAt: null,
+            context: {
+              fleetNumber: 'FL-REAL',
+              equipmentName: 'Máquina real',
+              manufacturerName: 'Fabricante real',
+              categoryName: 'Escavadeira',
+              workFrontName: 'Frente real',
+              authorName: 'Técnico real',
+              responsibleName: 'Técnico real',
+              checklistName: 'Inspeção real',
+              progress: 50,
+            },
+          },
+        ]),
+        {
+          headers: {
+            'X-Total-Count': '1',
+            'X-Limit': '100',
+            'X-Offset': '0',
+            'X-Has-Next': 'false',
+          },
+        },
+      )
+    }),
+  )
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(MemoryRouter, {}, children)
+  const { result } = renderHook(() => useInspecoes(), { wrapper })
+  await waitFor(() =>
+    expect(result.current.inspecoesVisiveis.map((item) => item.id)).toEqual(['ordem-central']),
+  )
+  expect(result.current.inspecoesVisiveis[0].equipamento?.frota).toBe('FL-REAL')
+  expect(result.current.inspecoesVisiveis[0].situacao).toBe('EM_ANDAMENTO')
+})
+
+it('recupera NC com origem e ciclo centrais, sem exemplos locais', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'ator',
+    nome: 'Gestor real',
+    email: '',
+    perfil: 'administrador',
+    frenteId: 'frente',
+  })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      async (url: string) =>
+        new Response(
+          JSON.stringify(
+            url.includes('nonconformities?')
+              ? [
+                  {
+                    id: 'nc-central',
+                    descricao: 'Vazamento central',
+                    criticidade: 'HIGH',
+                    situacao: 'AWAITING_REVIEW',
+                    versao: 3,
+                    responsavel_id: 'executor',
+                    prazo_conclusao_em: null,
+                    aberta_em: '2026-12-12T10:00:00Z',
+                    concluida_em: null,
+                    cycleId: 'ciclo-central',
+                    orderId: 'ordem-central',
+                    equipmentId: 'equipamento-central',
+                    fleetNumber: 'FL-REAL',
+                    equipmentName: 'Máquina real',
+                    itemDescription: 'Freio',
+                    componentName: 'Hidráulica',
+                    defectTypeName: 'Vazamento',
+                    responsibleName: 'Executor real',
+                    actionDescription: 'Reparo realizado',
+                    executorId: 'executor',
+                  },
+                ]
+              : [],
+          ),
+          {
+            headers: {
+              'X-Total-Count': '0',
+              'X-Limit': '100',
+              'X-Offset': '0',
+              'X-Has-Next': 'false',
+            },
+          },
+        ),
+    ),
+  )
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(MemoryRouter, {}, children)
+  const { result } = renderHook(() => useInspecoes(), { wrapper })
+  await waitFor(() =>
+    expect(result.current.naoConformidadesVisiveis.map((item) => item.id)).toEqual(['nc-central']),
+  )
+  expect(result.current.naoConformidadesVisiveis[0].situacao).toBe('AGUARDANDO_VERIFICACAO')
+  expect(result.current.naoConformidadesVisiveis[0].inspecaoCodigo).toBe('ordem-central')
+  const item = result.current.naoConformidadesVisiveis[0]
+  vi.spyOn(tratamentoCentral, 'obter').mockResolvedValue(item)
+  vi.spyOn(tratamentoCentral, 'responsaveis').mockResolvedValue([
+    { id: 'executor', nome: 'Executor real' },
+  ])
+  const decidir = vi
+    .spyOn(tratamentoCentral, 'decidir')
+    .mockRejectedValue(
+      new ErroApi(409, 'O ciclo foi alterado. Recarregue antes de decidir.', 'VERSION_CONFLICT'),
+    )
+  render(
+    <MemoryRouter>
+      <PainelNaoConformidades estado={{ ...result.current, idExpandido: 'nc-central' }} />
+    </MemoryRouter>,
+  )
+  const usuario = userEvent.setup()
+  await usuario.type(await screen.findByLabelText('Observação da decisão'), 'Correção conferida')
+  await usuario.click(screen.getByRole('button', { name: 'Aprovar ciclo' }))
+  await waitFor(() =>
+    expect(decidir).toHaveBeenCalledWith(
+      'nc-central',
+      3,
+      'ciclo-central',
+      true,
+      'Correção conferida',
+    ),
+  )
+  expect(await screen.findByRole('alert')).toHaveTextContent('O ciclo foi alterado')
+})

@@ -4,5 +4,5 @@ export interface RepositorioModoChecklist {
 }
 
 export interface RepositorioInspecoesRascunho {
-  listar(): Promise<Array<{ id: string; statusRevisao: string | null }>>
+  listar(frenteId: string): Promise<Array<{ id: string; statusRevisao: string | null }>>
 }

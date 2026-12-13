@@ -1,5 +1,13 @@
-/** Estados e dados usados pela lista demonstrativa da interface. */
+import type { Equipamento } from '../../../equipamentos/api/domain'
+
+export type ConsultaInspecoesCentral = {
+  equipamentos: Equipamento[]
+  inspecoes: InspecaoLista[]
+}
+
+/** Estados e dados usados pela lista de inspeções da interface. */
 export type SituacaoInspecao =
+  | 'EM_ABERTO'
   | 'RASCUNHO'
   | 'EM_ANDAMENTO'
   | 'AGUARDANDO_VALIDACAO'

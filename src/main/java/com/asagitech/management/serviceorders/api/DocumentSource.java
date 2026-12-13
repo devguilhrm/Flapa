@@ -8,7 +8,11 @@ import java.util.UUID;
  */
 public interface DocumentSource {
   record Snapshot(
-      UUID revisionId, UUID workFrontId, CanonicalManifest manifest, boolean confirmed) {}
+      UUID revisionId,
+      UUID workFrontId,
+      UUID ownerId,
+      CanonicalManifest manifest,
+      boolean confirmed) {}
 
   Snapshot source(UUID revisionId);
 }

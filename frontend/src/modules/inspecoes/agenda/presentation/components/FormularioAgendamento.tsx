@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { agendarInspecao } from '../../../../../app/composicao/agenda'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import type { PedidoAgenda } from '../../application/agendar'
+import { useAgendamentoCentral } from '../hooks/useAgendamentoCentral'
 import {
   diaAgenda,
   type Agendamento,
@@ -41,15 +42,20 @@ export function FormularioAgendamento({
     edicao?.equipamentoId ?? equipamentoInicial ?? '',
   )
   const [erro, definirErro] = useState('')
-  const categoria = equipamentos.find((item) => item.id === equipamentoId)?.categoria
-  const publicados = modelos.filter((item) => item.status === 'PUBLICADO')
-  const opcoes = equipamentos.filter(
-    (item) => item.ativo && publicados.some((modelo) => modelo.categoria === item.categoria),
+  const central = useAgendamentoCentral(equipamentoId, edicao)
+  const equipamentosDaTela = central.ativo ? central.equipamentos : equipamentos
+  const modelosDaTela = central.ativo ? central.modelos : modelos
+  const categoria = equipamentosDaTela.find((item) => item.id === equipamentoId)?.categoria
+  const publicados = modelosDaTela.filter((item) => item.status === 'PUBLICADO')
+  const opcoes = equipamentosDaTela.filter(
+    (item) =>
+      item.ativo &&
+      (central.ativo || publicados.some((modelo) => modelo.categoria === item.categoria)),
   )
   const compativeis = publicados.filter((item) => item.categoria === categoria)
   const hoje = diaAgenda(new Date())
 
-  function salvar(evento: FormEvent<HTMLFormElement>) {
+  async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const dados = new FormData(evento.currentTarget)
     try {
@@ -63,8 +69,10 @@ export function FormularioAgendamento({
         duracao: Number(dados.get('duracao')),
       }
       validarPedido?.(pedido)
-      const item = salvarAgendamento(pedido, equipamentos, modelos, new Date(), edicao)
-      aoSalvar(item)
+      const item = central.ativo
+        ? await central.salvar(pedido, String(dados.get('motivo') ?? ''))
+        : salvarAgendamento(pedido, equipamentos, modelos, new Date(), edicao)
+      if (item) aoSalvar(item)
     } catch (falha) {
       definirErro(falha instanceof Error ? falha.message : 'Não foi possível agendar a inspeção.')
     }
@@ -88,6 +96,8 @@ export function FormularioAgendamento({
           <small>{edicao.equipamento}</small>
         </p>
       )}
+      {central.carregando && <p role="status">Consultando referências centrais…</p>}
+      {central.erroConsulta && <p role="alert">{central.erroConsulta}</p>}
       {!opcoes.length && (
         <p role="status">
           Agende com um equipamento ativo e um checklist publicado para a categoria.
@@ -99,6 +109,7 @@ export function FormularioAgendamento({
           <select
             required
             value={equipamentoId}
+            disabled={central.salvando}
             onChange={(e) => definirEquipamento(e.target.value)}
           >
             <option value="">Selecione o equipamento</option>
@@ -112,13 +123,14 @@ export function FormularioAgendamento({
         <label>
           Checklist
           <select
-            key={equipamentoId}
+            key={equipamentoId + ':' + compativeis.map((item) => item.id).join(',')}
             name="checklist"
             required
-            disabled={!compativeis.length}
+            disabled={!compativeis.length || central.salvando}
             defaultValue={
               edicao
-                ? compativeis.find((item) => item.nome === edicao.checklist)?.id
+                ? (edicao.central?.checklistVersionId ??
+                  compativeis.find((item) => item.nome === edicao.checklist)?.id)
                 : compativeis.length === 1
                   ? compativeis[0].id
                   : ''
@@ -134,14 +146,31 @@ export function FormularioAgendamento({
         </label>
         <label>
           Inspetor
-          <input
-            name="inspetor"
-            required
-            maxLength={100}
-            autoComplete="off"
-            placeholder="Nome completo"
-            defaultValue={edicao?.inspetor ?? inspetorInicial}
-          />
+          {central.ativo ? (
+            <select
+              key={central.responsaveis.map((pessoa) => pessoa.id).join(',')}
+              name="inspetor"
+              required
+              defaultValue={edicao?.central?.responsavelId ?? inspetorInicial ?? ''}
+              disabled={central.salvando}
+            >
+              <option value="">Selecione um responsável</option>
+              {central.responsaveis.map((pessoa) => (
+                <option key={pessoa.id} value={pessoa.id}>
+                  {pessoa.nome}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              name="inspetor"
+              required
+              maxLength={100}
+              autoComplete="off"
+              placeholder="Nome completo"
+              defaultValue={edicao?.inspetor ?? inspetorInicial}
+            />
+          )}
         </label>
         <label>
           Operador
@@ -151,6 +180,7 @@ export function FormularioAgendamento({
             autoComplete="off"
             placeholder="Nome do operador"
             defaultValue={edicao?.operador ?? ''}
+            disabled={central.salvando}
           />
         </label>
         <label>
@@ -163,6 +193,7 @@ export function FormularioAgendamento({
               edicao ? diaAgenda(new Date(edicao.programadaPara)) : dia >= hoje ? dia : hoje
             }
             required
+            disabled={central.salvando}
           />
         </label>
         <label>
@@ -171,12 +202,13 @@ export function FormularioAgendamento({
             name="hora"
             type="time"
             required
+            disabled={central.salvando}
             defaultValue={
               edicao
                 ? new Intl.DateTimeFormat('en-GB', {
                     hour: '2-digit',
                     minute: '2-digit',
-                    timeZone: 'America/Sao_Paulo',
+                    timeZone: 'America/Recife',
                   }).format(new Date(edicao.programadaPara))
                 : horarioInicial
             }
@@ -187,13 +219,20 @@ export function FormularioAgendamento({
           <input
             name="duracao"
             type="number"
-            min="5"
-            max="480"
+            min={central.ativo ? 1 : 5}
+            max={central.ativo ? undefined : 480}
             defaultValue={edicao?.duracaoMinutos ?? duracaoInicial ?? 30}
             required
+            disabled={central.salvando}
           />
         </label>
       </div>
+      {edicao && central.ativo && (
+        <label>
+          Motivo da reprogramação
+          <textarea name="motivo" required maxLength={4000} disabled={central.salvando} />
+        </label>
+      )}
       <CardResize>
         {erro && (
           <p className="agenda-erro t-erro-formulario" role="alert">
@@ -202,11 +241,24 @@ export function FormularioAgendamento({
         )}
       </CardResize>
       <div className="agenda-form-acoes">
-        <button type="button" className="button secondary" onClick={aoCancelar}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={aoCancelar}
+          disabled={central.salvando}
+        >
           Cancelar
         </button>
-        <button type="submit" className="button primary" disabled={!opcoes.length}>
-          {edicao ? 'Salvar alterações' : 'Salvar agendamento'}
+        <button
+          type="submit"
+          className="button primary"
+          disabled={!opcoes.length || central.carregando || central.salvando}
+        >
+          {central.salvando
+            ? 'Salvando agendamento…'
+            : edicao
+              ? 'Salvar alterações'
+              : 'Salvar agendamento'}
         </button>
       </div>
     </form>

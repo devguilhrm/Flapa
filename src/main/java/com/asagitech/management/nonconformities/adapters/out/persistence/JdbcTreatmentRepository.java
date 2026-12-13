@@ -15,6 +15,24 @@ import org.springframework.stereotype.Repository;
 @Repository
 @Profile("!base")
 public class JdbcTreatmentRepository implements TreatmentRepository {
+
+  private static final String CONTEXT =
+      """
+      select n.*,o.frente_trabalho_id,o.id as "orderId",o.equipamento_id as "equipmentId",
+      e.frota as "fleetNumber",m.nome as "equipmentName",i.descricao as "itemDescription",
+      component.nome as "componentName",defect.nome as "defectTypeName",responsible.nome as "responsibleName",
+      latest_action.descricao as "actionDescription",latest_action.executada_por_id as "executorId",
+      (select c.id from ciclo_tratamento c where c.nao_conformidade_id=n.id and c.encerrado_em is null) as "cycleId"
+      from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
+      join item_checklist i on i.id=a.item_id
+      join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id
+      join equipamento e on e.id=o.equipamento_id join modelo_equipamento m on m.id=e.modelo_id
+      join componente component on component.id=n.componente_id join tipo_defeito defect on defect.id=n.tipo_defeito_id
+      left join usuario responsible on responsible.id=n.responsavel_id
+      left join lateral (select action.* from acao_corretiva action join ciclo_tratamento cycle
+        on cycle.id=action.ciclo_tratamento_id where cycle.nao_conformidade_id=n.id
+        order by cycle.numero desc,action.concluida_em desc,action.id limit 1) latest_action on true
+      """;
   private final JdbcClient jdbc;
   private final EventOutbox outbox;
 
@@ -36,33 +54,29 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
 
   @Override
   public Map<String, Object> get(UUID id) {
-    return jdbc
-        .sql(
-            """
-select n.*,o.frente_trabalho_id,
-(select c.id from ciclo_tratamento c where c.nao_conformidade_id=n.id and c.encerrado_em is null) as "cycleId" from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
-join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id where n.id=?
-""")
-        .param(id)
-        .query()
-        .listOfRows()
-        .stream()
-        .findFirst()
-        .orElseThrow(() -> missing());
+    var row =
+        jdbc.sql(CONTEXT + " where n.id=?").param(id).query().listOfRows().stream()
+            .findFirst()
+            .orElseThrow(() -> missing());
+    var result = new LinkedHashMap<>(row);
+    result.put(
+        "history",
+        jdbc.sql(
+                """
+                select h.id,h.ator_id as "actorId",u.nome as "actorName",h.acao as action,
+                h.observacao as observation,h.ocorrido_em as "occurredAt" from historico_nao_conformidade h
+                join usuario u on u.id=h.ator_id where h.nao_conformidade_id=? order by h.ocorrido_em,h.id
+                """)
+            .param(id)
+            .query()
+            .listOfRows());
+    return result;
   }
 
   @Override
   public List<Map<String, Object>> list(
       UUID front, UUID responsible, String status, int limit, int offset) {
-    var sql =
-        new StringBuilder(
-            """
-select n.*,o.frente_trabalho_id,
-(select c.id from ciclo_tratamento c where c.nao_conformidade_id=n.id and c.encerrado_em is null) as "cycleId"
-from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
-join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id
-where o.frente_trabalho_id=:front
-""");
+    var sql = new StringBuilder(CONTEXT + " where o.frente_trabalho_id=:front");
     if (responsible != null) sql.append(" and n.responsavel_id=:responsible");
     if (status != null) sql.append(" and n.situacao=:status");
     sql.append(" order by n.aberta_em,n.id limit :limit offset :offset");
@@ -136,18 +150,17 @@ where o.frente_trabalho_id=:front
                 .list());
     return jdbc.sql("select * from ciclo_tratamento where id=?")
         .param(cycle)
-        .query(
-            (row, index) ->
-                new TreatmentCycle(
-                    cycle,
-                    row.getObject("nao_conformidade_id", UUID.class),
-                    row.getTimestamp("submetido_em") == null
-                        ? null
-                        : row.getTimestamp("submetido_em").toInstant(),
-                    row.getTimestamp("encerrado_em") == null
-                        ? null
-                        : row.getTimestamp("encerrado_em").toInstant(),
-                    executors))
+        .query((row, index) ->
+            new TreatmentCycle(
+                cycle,
+                row.getObject("nao_conformidade_id", UUID.class),
+                row.getTimestamp("submetido_em") == null
+                    ? null
+                    : row.getTimestamp("submetido_em").toInstant(),
+                row.getTimestamp("encerrado_em") == null
+                    ? null
+                    : row.getTimestamp("encerrado_em").toInstant(),
+                executors))
         .optional()
         .orElse(null);
   }

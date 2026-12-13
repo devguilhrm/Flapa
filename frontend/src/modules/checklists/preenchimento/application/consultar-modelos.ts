@@ -1,10 +1,9 @@
-import type { DefinicoesChecklist, RepositorioRascunhosChecklist } from '../domain/contratos'
+import type { RepositorioRascunhosChecklist } from '../domain/contratos'
 import type { ModeloChecklist } from '../domain/dados'
 
 export function criarConsultaModelos(
   modelos: () => ModeloChecklist[],
   rascunhos: RepositorioRascunhosChecklist,
-  definicoes: DefinicoesChecklist,
 ) {
   return {
     listarModelos(): ModeloChecklist[] {
@@ -23,6 +22,5 @@ export function criarConsultaModelos(
     buscarRascunho: rascunhos.buscarRascunho.bind(rascunhos),
     excluirRascunho: rascunhos.excluirRascunho.bind(rascunhos),
     existeRascunho: rascunhos.existeRascunho.bind(rascunhos),
-    ...definicoes,
   }
 }

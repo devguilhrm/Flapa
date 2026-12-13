@@ -12,6 +12,7 @@ export type InspecaoApresentacao = InspecaoLista & {
 }
 
 export const rotulosSituacao: Record<SituacaoInspecao, string> = {
+  EM_ABERTO: 'Em aberto',
   RASCUNHO: 'Rascunho',
   EM_ANDAMENTO: 'Em andamento',
   AGUARDANDO_VALIDACAO: 'Aguardando validação',
@@ -20,6 +21,7 @@ export const rotulosSituacao: Record<SituacaoInspecao, string> = {
 }
 
 export const rotulosNaoConformidade: Record<SituacaoNaoConformidade, string> = {
+  CANCELADA: 'Cancelada',
   NOVA: 'Nova',
   ATRIBUIDA: 'Atribuída',
   EM_TRATAMENTO: 'Em tratamento',
@@ -41,6 +43,7 @@ export function lerAbaParametro(valor: string | null): AbaInspecoes {
 
 export function lerFiltroInspecao(valor: string | null): FiltroInspecao {
   switch (valor) {
+    case 'EM_ABERTO':
     case 'EM_ANDAMENTO':
     case 'AGUARDANDO_VALIDACAO':
     case 'CONCLUIDA':

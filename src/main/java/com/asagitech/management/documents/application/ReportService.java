@@ -6,6 +6,7 @@ import java.security.*;
 import java.util.*;
 
 public class ReportService {
+
   private static final String TEMPLATE = "service-order-v1";
   private final ReportRepository repository;
   private final ReportRenderer renderer;
@@ -19,7 +20,7 @@ public class ReportService {
 
   public ReportRepository.Report generate(String subject, UUID revisionId) {
     var source = repository.source(revisionId);
-    access.requireWorkFront(access.actor(subject), source.workFrontId());
+    authorize(subject, source);
     if (!source.confirmed())
       throw new BusinessException(
           BusinessException.Kind.INVALID,
@@ -39,8 +40,14 @@ public class ReportService {
 
   public ReportRepository.Report download(String subject, UUID id) {
     var report = repository.find(id);
-    access.requireWorkFront(
-        access.actor(subject), repository.source(report.revisionId()).workFrontId());
+    authorize(subject, repository.source(report.revisionId()));
     return report;
+  }
+
+  private void authorize(
+      String subject, com.asagitech.management.serviceorders.api.DocumentSource.Snapshot source) {
+    UUID actor = access.actor(subject);
+    access.requireWorkFront(actor, source.workFrontId());
+    access.requireOwnership(actor, source.ownerId());
   }
 }
