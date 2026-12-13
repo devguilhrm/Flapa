@@ -1198,18 +1198,25 @@ class ServiceOrderApiIT {
                         + actor
                         + "\",\"startsAt\":\"2026-12-10T10:00:00Z\",\"endsAt\":\"2026-12-10T11:00:00Z\"}"))
         .andExpect(status().isOk());
+    String orderPath = "/api/v1/service-orders/" + id;
     http.perform(
-            post("/api/v1/schedule/" + reservation + "/fulfill")
+            post(orderPath + "/start")
                 .with(writer)
                 .contentType("application/json")
-                .content("{\"expectedVersion\":1,\"orderId\":\"" + id + "\"}"))
+                .content("{\"expectedVersion\":1}"))
         .andExpect(status().isOk());
-    assertEquals(
-        id,
-        jdbc.sql("select ordem_servico_id from agendamento_ordem_servico where id=?")
-            .param(reservation)
-            .query(UUID.class)
-            .single());
+    http.perform(
+            post(orderPath + "/complete")
+                .with(writer)
+                .contentType("application/json")
+                .content("{\"expectedVersion\":2}"))
+        .andExpect(status().isOk());
+    String fulfillmentPath = "/api/v1/schedule/" + reservation + "/fulfill";
+    String fulfillment = "{\"expectedVersion\":1,\"orderId\":\"" + id + "\"}";
+    http.perform(
+            post(fulfillmentPath).with(writer).contentType("application/json").content(fulfillment))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("SCHEDULE_REPORT_REQUIRED"));
     String reportJson =
         http.perform(post("/api/v1/reports/revisions/" + revision).with(writer))
             .andExpect(status().isOk())
@@ -1221,6 +1228,17 @@ class ServiceOrderApiIT {
             .param(revision)
             .query(UUID.class)
             .single();
+    for (int attempt = 0; attempt < 2; attempt++) {
+      http.perform(
+              post(fulfillmentPath)
+                  .with(writer)
+                  .contentType("application/json")
+                  .content(fulfillment))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.orderId").value(id.toString()))
+          .andExpect(jsonPath("$.context.reportId").value(reportId.toString()))
+          .andExpect(jsonPath("$.version").value(2));
+    }
     var reader =
         jwt()
             .jwt(token -> token.subject("technician"))
