@@ -2,6 +2,8 @@
 
 Documento de consolidação das respostas recebidas em 10/12/2026. Não executa alterações de código, banco ou ambiente. O estado implementado continua sendo o das migrations V1–V12 e dos contratos existentes.
 
+Atualização de decisão em 12/12/2026: o usuário aceitou as propostas das seções 4, 5 e 7–12 na continuação da Feature 005. Nesses trechos, “proposta” passa a representar decisão aceita para implementação, conservando o texto original para rastreabilidade. PDF integra a entrega conforme a especificação da Feature 005. Infraestrutura de destino, carga, RTO/RPO e aceite formal externo continuam sem valores fornecidos; sua ausência não autoriza inventá-los. Para estado realmente implementado, consultar specs/005-mvp-full-integration/progress.md, tasks.md e migrations atuais.
+
 Documentos complementares: [regras em apresentação](business-rules-presentation.md) e [banco, infraestrutura e deploy](database-infrastructure-deployment.md).
 
 ## 1. Legenda e autoridade das decisões
