@@ -26,7 +26,7 @@ Backend: `./mvnw.cmd verify`. Frontend: `npm run lint`, `npm run build`, `npm ru
 
 ## Topologia, CORS e timeout
 
-O proxy Vite encaminha `/api` ao Spring e mantém uma origem no navegador. `API_PROXY_TARGET` é configuração do servidor de desenvolvimento; não é incorporada à aplicação publicada. `VITE_API_BASE_URL` é resolvida no build. Para publicação na mesma origem, mantenha `/api/v1` e configure o proxy reverso para o Spring, incluindo fallback SPA para navegação direta. Essa publicação ainda não foi homologada.
+O proxy Vite encaminha `/api` ao Spring e mantém uma origem no navegador. Usa `changeOrigin=false` para preservar o Host da chamada: a forma abreviada com target em string substituía Host e provocava 403 CORS em POST real do navegador. `API_PROXY_TARGET` é configuração do servidor de desenvolvimento; não é incorporada à aplicação publicada. `VITE_API_BASE_URL` é resolvida no build. Para publicação na mesma origem, mantenha `/api/v1` e configure o proxy reverso para o Spring, preservando Host e incluindo fallback SPA para navegação direta. Essa publicação ainda não foi homologada.
 
 Quando API e web usarem origens diferentes no perfil MVP, definir `HTTP_ALLOWED_ORIGINS` com origens exatas separadas por vírgula. Sem configuração, nenhuma origem cruzada é liberada. GET/POST/OPTIONS aceitam X-Actor-Id, Content-Type e Accept; os headers de paginação e Content-Disposition são expostos. Não são enviados cookies. O perfil autenticado mantém sua configuração separada.
 
@@ -40,4 +40,10 @@ Com dependências frontend instaladas e Chrome disponível, execute na raiz:
 .\mvnw.cmd '-Dit.test=MvpBrowserE2E' verify
 ```
 
-Se Node 22 não estiver no PATH, acrescente `-De2e.node=C:\caminho\node.exe`. O teste inicia Spring, PostgreSQL temporário e Vite, seleciona ator, cria referências/equipamento, recarrega, baixa e reativa. Banco temporário é encerrado ao final. Logs e capturas ficam em `target/e2e`, sem versionamento. Notificações estão desativadas nesse teste: ele não comprova Kafka, offline nem AC01–AC17 integralmente.
+Se Node 22 não estiver no PATH, acrescente `-De2e.node=C:\caminho\node.exe`. O teste inicia Spring, PostgreSQL temporário e Vite, seleciona ator, cria referências/equipamento, recarrega, baixa e reativa. Também abre contextos distintos de gestor/técnico para reservar, solicitar/decidir cancelamento e reprogramar, preservando os UUIDs. Prepara a execução pela API real e abre o checklist em modo API pelo controle da tela. Remove foto com motivo, perde deliberadamente a resposta após o commit central, reenvia sem duplicar, recarrega e envia a substituta pelo input de arquivo. Confere foco, layout em 390/768/1440 px, tema escuro, contraste da resposta e bloqueio de retirada após selagem. Emite PDF, retifica e confere identidade/hash do novo documento e do anterior baixado pela agenda. O alternador local/API ainda exige seleção explícita; não comprova fila offline. Esse preparo via API não homologa a tela de preenchimento de campo. Banco temporário é encerrado ao final. Logs e capturas ficam em `target/e2e`, sem versionamento. Notificações estão desativadas nesse teste: ele não comprova Kafka, offline nem AC01–AC17 integralmente.
+
+Em POSIX com Chromium do Playwright, use Node 22, execute
+`npx --no-install playwright install chromium` em frontend e configure
+`E2E_BROWSER_CHANNEL=chromium` ao executar `./mvnw -Dit.test=MvpBrowserE2E verify`.
+`PLAYWRIGHT_BROWSERS_PATH` pode apontar a um diretório de ferramentas temporário;
+use o mesmo valor na instalação e na execução. O CI usa esse canal explicitamente.

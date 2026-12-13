@@ -26,6 +26,7 @@ export type ProgramacaoDto = {
     checklistName: string | null
     operator: string
     nonconformityId: string | null
+    reportId: string | null
   }
 }
 export function converterProgramacao(item: ProgramacaoDto): Agendamento {
@@ -52,6 +53,7 @@ export function converterProgramacao(item: ProgramacaoDto): Agendamento {
       responsavelId: item.responsibleId,
       checklistVersionId: item.context.checklistVersionId,
       ordemId: item.orderId,
+      documentoId: item.context.reportId,
       pedidoCancelamento: item.cancellationRequest,
     },
   }

@@ -32,26 +32,28 @@ flowchart TD
 
 O diagrama destaca chamadas de negócio. Os consumidores também usam os contratos técnicos de `platform`; consultas de notificações/indicadores aplicam `AccessPolicy`. Não existe dependência Java de Tratamento para Execução. A origem da NC é validada no contrato transacional e por integridade relacional.
 
-## Escrita das 36 tabelas aplicadas
+## Escrita das 40 tabelas aplicadas (V21)
 
 | Proprietário | Tabelas | Escritores |
 |---|---|---|
-| Acesso | usuario, frente_trabalho, usuario_frente | JdbcAccessAdministration |
+| Acesso | usuario, frente_trabalho, usuario_frente, usuario_perfil_operacional | JdbcAccessAdministration e bootstrap opt-in do diretório MVP |
 | Frota | fabricante, categoria_equipamento, modelo_equipamento | JdbcFleetCatalogCommands |
 | Frota | equipamento, lotacao_equipamento, historico_equipamento | JdbcEquipmentRepository |
 | Checklists | modelo_checklist, versao_checklist, grupo_checklist, item_checklist | JdbcChecklistRepository |
 | Execução | ordem_servico, auditoria | JdbcOrderRepository |
-| Execução | revisao_ordem_servico, resposta_ordem_servico, evidencia_resposta | JdbcRevisionRepository; JdbcCompletionRepository sela a revisão |
+| Execução | revisao_ordem_servico, resposta_ordem_servico, evidencia_resposta, evidencia_removida | JdbcRevisionRepository; JdbcCompletionRepository sela a revisão |
 | Execução | confirmacao_manifesto | JdbcCompletionRepository |
 | Tratamento | componente, tipo_defeito | JdbcClassificationCatalog |
 | Tratamento | nao_conformidade, nao_conformidade_revisao, historico_nao_conformidade | JdbcNonconformityRegistration abre/vincula; JdbcTreatmentRepository trata e registra histórico |
 | Tratamento | ciclo_tratamento, acao_corretiva, validacao_correcao | JdbcTreatmentRepository |
-| Agenda | agendamento_ordem_servico | JdbcScheduleRepository |
+| Agenda | agendamento_ordem_servico, historico_agendamento, pedido_cancelamento_agendamento | JdbcScheduleRepository |
 | Documentos | relatorio_ordem_servico | JdbcReportRepository |
 | Sincronização | dispositivo, operacao_sincronizacao | JdbcSyncStore |
 | Notificações | evento_processado, notificacao | JdbcNotificationInbox; JdbcNotificationQueries altera somente leitura |
 | Indicadores | amostra_radar, causa_amostra_radar | JdbcRadarStore; dados mensais declarados e imutaveis |
 | Transporte durável | evento_saida | JdbcEventOutbox faz append por contrato; NotificationPublisher altera somente publicado_em/tentativas |
+
+O trigger V21 de evidencia_removida incrementa a versão da revisão e registra auditoria atomicamente, sob locks ordem → revisão. As três tabelas pertencem a Execução; o registro de retirada é imutável e não apaga bytes.
 
 Operações complementares dentro de um proprietário não representam dois donos do mesmo agregado. A abertura/vínculo de NC usa NonconformityRegistration na transação de selagem. Produtores não escrevem diretamente o transporte Kafka. FKs e triggers cruzados preservam integridade no banco único; não autorizam comandos de outro módulo a escrever essas tabelas.
 
@@ -60,7 +62,7 @@ Operações complementares dentro de um proprietário não representam dois dono
 - `EquipmentAccess.lockActive` bloqueia equipamento e retorna frente/categoria; abertura e reserva autorizam essa frente antes de persistir. `lock` preserva a ordem equipamento → reserva em transições da agenda. `current` permite a leitura consistente no contexto transacional do consumidor.
 - `ChecklistDefinition.eligible` valida publicação/categoria antes da revisão inicial. `items` lê regras inclusive de versões arquivadas que continuam pertencendo a revisões antigas. A API não transporta enums ou entidades do domínio de Execução.
 - `DocumentSource.source` retorna somente manifesto/hash preservados, frente histórica e presença de confirmação. ReportService revalida acesso e confirmação; PDFBox não acessa domínio de Execução.
-- `OrderScheduling.requireExecuted` bloqueia a ordem e comprova equipamento, frente histórica, estado OPEN e revisão selada antes de vincular atendimento. O trigger continua defendendo escrita SQL direta.
+- `OrderScheduling.requireExecuted` bloqueia a ordem e comprova equipamento, frente histórica, responsável, estado COMPLETED e revisão corrente selada/confirmada pelo executor. Quando a reserva fixa checklist, a versão deve coincidir. Retorna o ID da revisão elegível; `documents.api.RevisionReports` exige PDF já persistido dessa revisão. Agenda preserva o ID desse PDF no atendimento. O trigger V20 defende escrita SQL direta e impede substituir o atendimento histórico após retificação.
 - `NonconformityRegistration.register` abre/vincula classificação de origem na transação de selagem. Falha desfaz revisão, NC, histórico e outbox. O contrato não inicia uma transação autônoma.
 - Sync mantém transação externa do recibo e savepoint do comando. Após commit central, ACK pode ser recuperado pelo replay autorizado. Os tipos e hashes do protocolo v1 não mudaram.
 
@@ -78,7 +80,7 @@ São contratos de leitura locais ao banco único, não caminhos de escrita. Não
 | JdbcOrderRepository.find/search | Nomes de equipamento/modelo/fabricante/categoria, frente histórica, autor/responsável e revisão corrente/progresso | Consulta paginada sem N+1; frente autorizada antes da exposição. `lock` bloqueia apenas a ordem (`FOR UPDATE OF o`); não escreve cadastros nem checklist. Progresso é respostas/itens da versão preservada, não permissão de concluir. |
 | JdbcNonconformityRegistration | Resposta/revisão de origem e compatibilidade da retificação | Validar vínculo antes de escrever tabelas próprias; FKs/triggers e transação de selagem protegem a origem |
 | JdbcTreatmentRepository | Frente/ordem/equipamento da resposta de origem, descrição do item e identificações cadastrais | Contexto histórico de autorização e leitura do tratamento sem N+1 na lista; ação/ciclo/histórico são dados próprios. Mutações continuam em Tratamento; não altera Execução/Frota/Checklists. |
-| JdbcScheduleRepository | Nomes de equipamento/modelo/categoria, responsável, frente histórica e checklist selecionado | Projeção de reserva em uma consulta; escreve somente programação, pedido e histórico próprios. Exclusão por responsável protege concorrência no PostgreSQL. Elegibilidade e origem NC são validadas pelos contratos Java dos proprietários. |
+| JdbcScheduleRepository | Nomes de equipamento/modelo/categoria, responsável, frente histórica e checklist selecionado | Projeção de reserva em uma consulta; escreve somente programação, pedido e histórico próprios, inclusive FK do PDF que fundamenta o atendimento. Exclusão por responsável protege concorrência no PostgreSQL. Elegibilidade, execução, disponibilidade de documento e origem NC são validadas pelos contratos Java dos proprietários. |
 | JdbcNotificationInbox | Autor/responsáveis da ordem e usuários ativos na frente histórica | Contrato de seleção de destinatários dentro da inbox transacional; não escreve cadastro, ordem ou NC |
 | JdbcNotificationQueries | Ordem e associação atual à frente | Destinatário autenticado e autorização na leitura/marcação; não altera associação/ordem |
 | JdbcDashboardQuery | Fatos de ordens, revisões, NCs e agenda | Snapshot de leitura, filtros autorizados, frente histórica e fórmulas documentadas; sem escrita nem contagem multiplicada por anexos |
@@ -89,7 +91,7 @@ Esses contratos preservam joins e compatibilidade dos resultados existentes sem 
 
 As regras operacionais validam usuário ativo e frente além do escopo. Cadastro de classificações agora também revalida usuário ativo. Os endpoints administrativos de provisionamento de usuário/frente/associação preservam o contrato de bootstrap existente: JWT externo válido com catalog:write pode provisionar a identidade local inicial; não requerem identidade local prévia, evitando dependência circular. Essa exceção é restrita a AccessAdministration e não concede acesso aos fluxos operacionais.
 
-Não foram adicionados schema, migrations, dados artificiais ou dependências. A propriedade física e as proteções V1–V11 são preservadas; somente pacotes, contratos e composição foram reorganizados.
+Na reorganização original (ADR 002), não foram adicionados schema, migrations, dados artificiais ou dependências; as proteções V1–V11 foram preservadas. A Feature 005 evolui o schema por migrations novas, atualmente até V21, sem alterar as migrations aplicadas.
 
 ## Radar de metricas
 

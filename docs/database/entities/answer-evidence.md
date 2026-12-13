@@ -142,3 +142,12 @@ Este trabalho é documental. Não se afirma execução nova dos testes: resultad
 - [Propriedade e contratos entre módulos](../../context-map.md).
 - [Contrato HTTP e escopos](../../api-guide.md).
 - [Guia mestre para apresentação](../../guia-mestre-apresentacao-backend.md).
+
+
+## Retirada em rascunho (V21)
+
+`evidencia_removida` pertence a Execução e referencia a evidência original sem apagar seus bytes, nome ou hash. Registra `evidencia_id` (PK/FK), `ator_id` (FK), `versao_base` positiva, `motivo` obrigatório de até 4000 caracteres e `removida_em` central. Não há backfill: evidências anteriores permanecem ativas até comando explícito.
+
+`EvidenceService.remove` revalida acesso e alvo, exige revisão DRAFT e versão corrente. O trigger adquire locks ordem → revisão, incrementa a versão e grava auditoria na mesma transação. A retirada não aceita UPDATE/DELETE. Conteúdo ativo, pendências, cópia de retificação e manifesto ignoram a foto retirada; `removedEvidence` conserva sua trilha e download retorna 404.
+
+O POST `service-orders/revisions/{revisionId}/evidence/{id}/remove` recebe `{expectedVersion,reason}`. Reenvio pelo mesmo ator/base/motivo retorna o recibo original `{revisionId,version}` mesmo depois de novas edições ou selagem; corpo diferente conflita. O UUID retirado não pode ser reutilizado no upload. Substituição exige outra evidência com novo UUID. `SchedulingIntegrationIT.removesDraftEvidenceWithVersionAndKeepsBytesAndSealedHistory` comprova API, concorrência, bytes preservados, manifesto e escrita SQL direta no PostgreSQL.

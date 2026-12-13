@@ -18,7 +18,7 @@ class EvidenceServiceTest {
             "image/png",
             null,
             new byte[] {1, 2, 3});
-    var service = new EvidenceService(null, null, null);
+    var service = new EvidenceService(null, null, null, null);
     var error =
         assertThrows(
             BusinessException.class,

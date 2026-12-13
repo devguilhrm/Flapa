@@ -95,11 +95,13 @@ public class JdbcScheduleRepository implements ScheduleRepository {
 
   @Override
   public void fulfill(
-      com.asagitech.management.scheduling.domain.Reservation reservation, UUID orderId) {
+      com.asagitech.management.scheduling.domain.Reservation reservation,
+      UUID orderId,
+      UUID reportId) {
     jdbc.sql(
             "update agendamento_ordem_servico set"
-                + " situacao=?,ordem_servico_id=?,versao=? where id=?")
-        .params(reservation.status(), orderId, reservation.version(), reservation.id())
+                + " situacao=?,ordem_servico_id=?,relatorio_id=?,versao=? where id=?")
+        .params(reservation.status(), orderId, reportId, reservation.version(), reservation.id())
         .update();
   }
 
@@ -292,7 +294,8 @@ public class JdbcScheduleRepository implements ScheduleRepository {
             row.getObject("versao_checklist_id", UUID.class),
             row.getString("checklist_name"),
             row.getString("operador"),
-            row.getObject("nao_conformidade_id", UUID.class)));
+            row.getObject("nao_conformidade_id", UUID.class),
+            row.getObject("relatorio_id", UUID.class)));
   }
 
   private CancellationRequest mapRequest(ResultSet row) throws SQLException {

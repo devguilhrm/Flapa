@@ -72,18 +72,17 @@ join frente_trabalho f on f.id=o.frente_trabalho_id where r.id=?
             })
         .list();
     jdbc.sql(
-            """
+"""
 select e.id,e.sha256 from evidencia_resposta e join resposta_ordem_servico r on r.id=e.resposta_id
-where r.revisao_id=? order by e.id
+where r.revisao_id=? and not exists(select 1 from evidencia_removida removed where removed.evidencia_id=e.id) order by e.id
 """)
         .param(revisionId)
-        .query(
-            (row, index) -> {
-              fields.add("evidence");
-              fields.add(row.getString(1));
-              fields.add(row.getString(2));
-              return row.getString(1);
-            })
+        .query((row, index) -> {
+          fields.add("evidence");
+          fields.add(row.getString(1));
+          fields.add(row.getString(2));
+          return row.getString(1);
+        })
         .list();
     fields.add("sealed_by");
     fields.add(actorId.toString());

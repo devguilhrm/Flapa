@@ -18,6 +18,10 @@ erDiagram
     uuid ordem_servico_id
     text motivo_cancelamento
     int8 versao
+    uuid versao_checklist_id
+    varchar operador
+    uuid nao_conformidade_id
+    uuid relatorio_id
   }
   amostra_radar {
     uuid id PK
@@ -81,6 +85,10 @@ erDiagram
     varchar frota
     bool ativo
     int8 versao
+    varchar patrimonio
+    varchar placa
+    varchar numero_serie
+    varchar qr_token
   }
   evento_processado {
     varchar consumidor
@@ -97,6 +105,13 @@ erDiagram
     timestamptz criado_em
     timestamptz publicado_em
     int4 tentativas
+  }
+  evidencia_removida {
+    uuid evidencia_id PK
+    uuid ator_id
+    int8 versao_base
+    text motivo
+    timestamptz removida_em
   }
   evidencia_resposta {
     uuid id PK
@@ -121,6 +136,23 @@ erDiagram
     uuid versao_id
     varchar titulo
     int4 ordem
+  }
+  historico_agendamento {
+    uuid id PK
+    uuid agendamento_id
+    uuid ator_id
+    varchar acao
+    text motivo
+    int8 versao
+    timestamptz ocorrido_em
+    uuid equipamento_id
+    uuid frente_trabalho_id
+    uuid responsavel_id
+    timestamptz inicio_previsto
+    timestamptz fim_previsto
+    varchar situacao
+    uuid versao_checklist_id
+    varchar operador
   }
   historico_equipamento {
     uuid id PK
@@ -194,6 +226,8 @@ erDiagram
     varchar tipo
     timestamptz criada_em
     timestamptz lida_em
+    uuid agendamento_id
+    text motivo
   }
   operacao_sincronizacao {
     uuid dispositivo_id
@@ -216,6 +250,20 @@ erDiagram
     int8 versao
     text motivo_cancelamento
     timestamptz cancelada_em
+    uuid responsavel_id
+    timestamptz iniciada_em
+    timestamptz concluida_em
+  }
+  pedido_cancelamento_agendamento {
+    uuid id PK
+    uuid agendamento_id
+    uuid solicitante_id
+    text motivo
+    varchar situacao
+    timestamptz solicitado_em
+    uuid decisor_id
+    text motivo_decisao
+    timestamptz decidido_em
   }
   relatorio_ordem_servico {
     uuid id PK
@@ -263,6 +311,10 @@ erDiagram
     uuid usuario_id
     uuid frente_trabalho_id
   }
+  usuario_perfil_operacional {
+    uuid usuario_id PK
+    varchar perfil
+  }
   validacao_correcao {
     uuid id PK
     uuid ciclo_tratamento_id
@@ -282,8 +334,11 @@ erDiagram
   usuario ||--o{ acao_corretiva : "executada_por_id"
   equipamento ||--o{ agendamento_ordem_servico : "equipamento_id"
   frente_trabalho ||--o{ agendamento_ordem_servico : "frente_trabalho_id"
+  nao_conformidade |o--o{ agendamento_ordem_servico : "nao_conformidade_id"
   ordem_servico |o--o{ agendamento_ordem_servico : "ordem_servico_id"
+  relatorio_ordem_servico |o--o{ agendamento_ordem_servico : "relatorio_id"
   usuario ||--o{ agendamento_ordem_servico : "responsavel_id"
+  versao_checklist |o--o{ agendamento_ordem_servico : "versao_checklist_id"
   equipamento ||--o{ amostra_radar : "equipamento_id"
   frente_trabalho ||--o{ amostra_radar : "frente_trabalho_id"
   usuario ||--o{ amostra_radar : "registrada_por_id"
@@ -295,8 +350,16 @@ erDiagram
   usuario ||--o{ confirmacao_manifesto : "signatario_id"
   usuario ||--o{ dispositivo : "usuario_id"
   modelo_equipamento ||--o{ equipamento : "modelo_id"
+  evidencia_resposta ||--o{ evidencia_removida : "evidencia_id"
+  usuario ||--o{ evidencia_removida : "ator_id"
   resposta_ordem_servico ||--o{ evidencia_resposta : "resposta_id"
   versao_checklist ||--o{ grupo_checklist : "versao_id"
+  agendamento_ordem_servico ||--o{ historico_agendamento : "agendamento_id"
+  equipamento |o--o{ historico_agendamento : "equipamento_id"
+  frente_trabalho |o--o{ historico_agendamento : "frente_trabalho_id"
+  usuario ||--o{ historico_agendamento : "ator_id"
+  usuario |o--o{ historico_agendamento : "responsavel_id"
+  versao_checklist |o--o{ historico_agendamento : "versao_checklist_id"
   equipamento ||--o{ historico_equipamento : "equipamento_id"
   usuario ||--o{ historico_equipamento : "ator_id"
   nao_conformidade ||--o{ historico_nao_conformidade : "nao_conformidade_id"
@@ -313,12 +376,17 @@ erDiagram
   usuario |o--o{ nao_conformidade : "responsavel_id"
   nao_conformidade ||--o{ nao_conformidade_revisao : "nao_conformidade_id"
   resposta_ordem_servico ||--o{ nao_conformidade_revisao : "resposta_id"
-  ordem_servico ||--o{ notificacao : "ordem_servico_id"
+  agendamento_ordem_servico |o--o{ notificacao : "agendamento_id"
+  ordem_servico |o--o{ notificacao : "ordem_servico_id"
   usuario ||--o{ notificacao : "destinatario_id"
   dispositivo ||--o{ operacao_sincronizacao : "dispositivo_id"
   equipamento ||--o{ ordem_servico : "equipamento_id"
   frente_trabalho ||--o{ ordem_servico : "frente_trabalho_id"
   usuario ||--o{ ordem_servico : "criada_por_id"
+  usuario |o--o{ ordem_servico : "responsavel_id"
+  agendamento_ordem_servico ||--o{ pedido_cancelamento_agendamento : "agendamento_id"
+  usuario |o--o{ pedido_cancelamento_agendamento : "decisor_id"
+  usuario ||--o{ pedido_cancelamento_agendamento : "solicitante_id"
   revisao_ordem_servico ||--o{ relatorio_ordem_servico : "revisao_id"
   item_checklist ||--o{ resposta_ordem_servico : "item_id"
   revisao_ordem_servico ||--o{ resposta_ordem_servico : "revisao_id"
@@ -329,6 +397,7 @@ erDiagram
   versao_checklist ||--o{ revisao_ordem_servico : "versao_checklist_id"
   frente_trabalho ||--o{ usuario_frente : "frente_trabalho_id"
   usuario ||--o{ usuario_frente : "usuario_id"
+  usuario ||--o{ usuario_perfil_operacional : "usuario_id"
   ciclo_tratamento ||--o{ validacao_correcao : "ciclo_tratamento_id"
   usuario ||--o{ validacao_correcao : "validador_id"
   modelo_checklist ||--o{ versao_checklist : "modelo_checklist_id"

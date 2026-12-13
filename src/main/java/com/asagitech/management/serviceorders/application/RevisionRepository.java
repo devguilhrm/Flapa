@@ -29,4 +29,11 @@ public interface RevisionRepository {
   EvidenceFile evidence(UUID evidenceId);
 
   boolean evidenceExists(UUID evidenceId);
+
+  record EvidenceRemoval(UUID actorId, long baseVersion, String reason) {}
+
+  java.util.Optional<EvidenceRemoval> evidenceRemoval(UUID evidenceId);
+
+  /** Retirada, incremento da revisão e auditoria pertencem à mesma gravação atômica. */
+  void removeEvidence(UUID evidenceId, UUID actorId, long baseVersion, String reason);
 }

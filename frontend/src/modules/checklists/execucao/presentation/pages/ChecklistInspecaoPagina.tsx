@@ -16,6 +16,8 @@ export function PaginaChecklistInspecao() {
     pendenciasPorItem,
     atualizar,
     anexar,
+    removerEvidencia,
+    evidenciaOcupada,
     salvar,
     recarregarSemConflito,
     recarregando,
@@ -123,6 +125,8 @@ export function PaginaChecklistInspecao() {
         respostas={respostas}
         atualizar={atualizar}
         anexar={(id, evento) => void anexar(id, evento)}
+        removerEvidencia={removerEvidencia}
+        evidenciaOcupada={evidenciaOcupada}
         editavel={editavel}
         pendencias={pendenciasPorItem}
         observacaoRotulo="Observação obrigatória"

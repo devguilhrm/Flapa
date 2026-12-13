@@ -51,6 +51,11 @@ export function criarAgendaCentral(
       return repositorio.reservar(pedido)
     },
     obter: repositorio.obter,
+    async documento(item: Agendamento, signal?: AbortSignal) {
+      if (!item.central?.documentoId)
+        throw new Error('O atendimento ainda não possui documento vinculado. Consulte a inspeção.')
+      return repositorio.baixarDocumento(item.central.documentoId, signal)
+    },
     checklists: repositorio.checklists,
     reprogramar: repositorio.reprogramar,
     async desfazerReprogramacao(atualizado: Agendamento, anterior: Agendamento) {

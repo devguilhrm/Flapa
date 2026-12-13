@@ -1702,6 +1702,30 @@ class ServiceOrderApiIT {
     }
     assertEquals(
         2L, jdbc.sql("select count(*) from validacao_correcao").query(Long.class).single());
+    String confirmedHash =
+        jdbc.sql("select sha256 from revisao_ordem_servico where id=?")
+            .param(corrected)
+            .query(String.class)
+            .single();
+    http.perform(
+            post("/api/v1/service-orders/revisions/" + corrected + "/confirmations")
+                .with(writer)
+                .contentType("application/json")
+                .content(
+                    "{\"hash\":\"" + confirmedHash + "\",\"intention\":\"Confirmo a inspeção\"}"))
+        .andExpect(status().isOk());
+    http.perform(
+            post("/api/v1/service-orders/" + order + "/start")
+                .with(writer)
+                .contentType("application/json")
+                .content("{\"expectedVersion\":1}"))
+        .andExpect(status().isOk());
+    http.perform(
+            post("/api/v1/service-orders/" + order + "/complete")
+                .with(writer)
+                .contentType("application/json")
+                .content("{\"expectedVersion\":2}"))
+        .andExpect(status().isOk());
     http.perform(
             get("/api/v1/indicators")
                 .param("workFrontId", front.toString())

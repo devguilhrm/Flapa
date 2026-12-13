@@ -35,11 +35,11 @@ Hash comprova integridade de conteúdo, não identidade certificada. O PDF é um
 
 ## Cálculos centrais
 
-`JdbcDashboardQuery` executa as leituras em transação `REPEATABLE_READ`, depois de autorizar a frente. Resposta inclui versão da fórmula, janela, instante de apuração, unidade, contagens-base e razões. A população de ordens usa primeira selagem na janela; o conteúdo selecionado é a última revisão selada atual. Ordens canceladas saem dessa população. Fotos e retificações não multiplicam contagens.
+`JdbcDashboardQuery` executa as leituras em transação `REPEATABLE_READ`, depois de validar gestor e frente. A fórmula `flapa-v2` acompanha o ciclo explícito da Feature 005: a população usa OS COMPLETED com conclusão central em `[from,to)`; o conteúdo selecionado é a última revisão selada atual. Selagem sem conclusão e registros legados sem conclusão explícita não são contados como concluídos. Fotos e retificações não multiplicam contagens nem alteram a data central original da conclusão. A fórmula anterior `flapa-v1` usava a primeira selagem; clientes devem observar formulaVersion ao comparar resultados.
 
 | Indicador | Implementação/fórmula |
 |---|---|
-| IND01 | `completedOrders`: ordens distintas cuja primeira selagem está em `[from,to)` |
+| IND01 | `completedOrders`: ordens distintas COMPLETED com `concluida_em` em `[from,to)` |
 | IND02 | `ordersWithNonconformities` e razão sobre concluídas, pela última revisão selada |
 | IND03 | `conformityRatio = conformingAnswers / (conformingAnswers + nonconformingAnswers)`; NA excluído |
 | IND04 | NCs atualmente pendentes da frente; não limitadas pela coorte de abertura |
@@ -50,9 +50,9 @@ Hash comprova integridade de conteúdo, não identidade certificada. O PDF é um
 | IND09 | NCs da coorte que possuem ciclo de tratamento / tamanho da coorte; significa intervenção submetida neste contrato |
 | IND10 | NCs distintas abertas na janela por equipamento; desempate por frota e ID, máximo 100 grupos |
 | IND11 | Reservas por início na janela; atendimento vinculado à ordem por ID; atraso exige reserva ainda pendente e fim vencido |
-| IND12 | `activity`: ordens abertas sem selagem e NCs aguardando verificação; listas detalhadas nas APIs operacionais |
+| IND12 | `activity`: ordens IN_PROGRESS e NCs aguardando verificação; listas detalhadas nas APIs operacionais |
 | IND13 | Fatos do histórico da ordem e revisões; reconstrução temporal arbitrária não implementada |
-| IND14 | Top 3 por autor da primeira selagem; desempate por nome/ID; legado sem autor registrado aparece sem identificação |
+| IND14 | Top 3 por responsável da conclusão explícita na janela; desempate por nome/ID |
 | IND15 | NCs distintas por equipamento/componente/defeito na janela; limiar atual fixo em 2, informado na resposta; máximo 100 grupos |
 
 Resultados sem denominador ou duração observada são `null`, nunca zero artificial. Proporção é decimal, não porcentagem. O frontend formata unidades, filtros e gráficos; não substitui as fórmulas nem cria totais de exemplos locais.

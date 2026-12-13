@@ -24,6 +24,10 @@ Tipos e nulabilidade abaixo vêm do DBML aplicado. Ele é exportado do PostgreSQ
 | `ordem_servico_id` | `uuid` | Sim | Ordem estável relacionada ao registro. |
 | `motivo_cancelamento` | `text` | Sim | Justificativa de cancelamento; não apaga o registro. |
 | `versao` | `int8` | Não | Controle de concorrência do estado. Não confundir com número de revisão ou de publicação. |
+| `versao_checklist_id` | `uuid` | Sim | Versão escolhida para execução; null preserva reserva legada ainda sem seleção. |
+| `operador` | `varchar(160)` | Não | Nome declarado na programação. |
+| `nao_conformidade_id` | `uuid` | Sim | Origem de ocorrência no mesmo equipamento. |
+| `relatorio_id` | `uuid` | Sim | PDF preservado que fundamentou o atendimento; null nos atendimentos legados, sem backfill fictício. |
 
 ## 3. Relações e identidade
 
@@ -33,6 +37,9 @@ Esta tabela referencia:
 - `frente_trabalho_id` → [frente_trabalho.id](work-front.md).
 - `ordem_servico_id` → [ordem_servico.id](service-order.md).
 - `responsavel_id` → [usuario.id](user.md).
+- `versao_checklist_id` → [versao_checklist.id](checklist-version.md).
+- `nao_conformidade_id` → [nao_conformidade.id](nonconformity.md).
+- `relatorio_id` → [relatorio_ordem_servico.id](service-order-report.md).
 
 A chave e as unicidades devem ser lidas na migration. UUID não implica unicidade de mês, conteúdo ou associação. Nas tabelas de vínculo, uma chave composta representa o par, não duas identidades independentes.
 
@@ -113,6 +120,17 @@ Trace a chamada a partir da borda indicada na seção 4, encontre a validação/
 Migrations que mencionam a tabela; uma menção pode ser FK, trigger, leitura ou alteração — a lista não afirma que todas criam a tabela:
 
 - [V8__create_service_order_schedule.sql](../../../src/main/resources/db/migration/V8__create_service_order_schedule.sql).
+- [V16 — sobreposição por responsável, pedidos e histórico](../../../src/main/resources/db/migration/V16__schedule_changes_and_cancellation_requests.sql).
+- [V17 — checklist, operador e origem NC](../../../src/main/resources/db/migration/V17__schedule_execution_context.sql).
+- [V18 — snapshot de cada alteração](../../../src/main/resources/db/migration/V18__preserve_schedule_history_snapshot.sql).
+- [V20 — PDF do atendimento](../../../src/main/resources/db/migration/V20__preserve_schedule_fulfillment_report.sql).
+
+V20 não reescreve os atendimentos antigos. Novos atendimentos exigem mesma máquina,
+frente histórica, responsável e checklist escolhido, OS COMPLETED, revisão corrente
+selada e confirmada pelo executor e PDF dessa revisão. SQL direto que viole a regra
+é recusado. O vínculo atendido fica imutável; retificação posterior conserva o PDF
+que fundamentou a decisão. `SchedulingIntegrationIT` cobre replay, chamadas
+concorrentes, rollback de outra reserva, escrita direta e retificação posterior.
 
 A consistência vem da composição das regras da aplicação e do banco. Um índice não autoriza o usuário; um DTO validado não prova rollback; um lock só coordena quem participa do protocolo. Para entender o limite transacional, siga o caso de uso até TransactionRunner ou a transação do adaptador de leitura.
 

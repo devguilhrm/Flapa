@@ -64,7 +64,11 @@ Os fontes dos diagramas ficam em [architecture.mmd](diagrams/architecture.mmd) e
 
 PNG/JPEG são decodificados antes do aceite, limitados a 10 MB e 25 megapixels. SHA-256 é calculado no servidor. Para o MVP, bytes ficam em `bytea`: a gravação participa da mesma transação. Object storage e upload multipart resumível são evolução, não uma dependência disfarçada.
 
+A retirada de uma foto exige rascunho, versão corrente, motivo e ator autorizado. V21 mantém os bytes e registra evidencia_removida, versão e auditoria na mesma transação. Consultas ativas e manifesto excluem a foto retirada; download retorna 404. Replay recupera o recibo original, sem incorporar alterações posteriores. Outra imagem usa novo UUID; revisão selada não admite retirada.
+
 O manifesto usa campos UTF-8 com comprimento explícito e ordenação estável. O PDF usa o manifesto selado, exige confirmação, tem hash próprio e é persistido uma vez por revisão/template. Não representa assinatura com certificado digital. Caracteres fora da fonte PDF aparecem como código Unicode explícito, preservando a informação sem substituição silenciosa.
+
+Agenda exige execução concluída e PDF da revisão corrente confirmada para registrar atendimento. `OrderScheduling` comprova equipamento/frente/responsável/checklist; `RevisionReports` fornece o documento persistido pelo proprietário. A programação preserva `relatorio_id`, sem substituir o documento por efeito de retificação posterior. Novos atendimentos, histórico e outbox compartilham a transação; V20 protege também escrita direta. Atendimentos legados não recebem PDF inventado por backfill.
 
 ## Segurança
 

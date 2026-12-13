@@ -1,4 +1,40 @@
-# Relatório da integração atual — Feature 005
+# Relatório da integração — Feature 005
+
+## Estado em 13/12/2026
+
+Branch `feature/005-full-mvp-integration`, **15 tarefas concluídas e 135 abertas**.
+Não há entrega integral de AC01–AC17. A continuação concluiu INT039, INT052 e INT074;
+detalhes de implementação, testes vermelhos e limites em [progress.md](progress.md).
+
+Atendimento da agenda agora exige OS concluída, revisão corrente confirmada e PDF
+compatível. V20 preserva o documento usado no atendimento, inclusive após retificação,
+e protege escrita direta/concorrência/replay. A agenda oferece download real com ator.
+O proxy Vite preserva Host para evitar 403 CORS em gravações da mesma origem.
+Indicadores `flapa-v2` acompanham início/conclusão explícitos; técnico não consulta
+análise gerencial no perfil MVP. O radar mantém o ADR 003.
+
+V21 acrescenta retirada lógica de foto em rascunho, com motivo, ator, versão e
+auditoria atômicos, sem apagar bytes ou alterar conteúdo selado. Reenvio recupera
+recibo original, mesmo após alterações posteriores. A tela preserva conteúdo em
+conflito/perda do ACK e admite substituição por novo upload. Identificação central
+e contraste da resposta selecionada também foram corrigidos.
+
+Validações finais observadas: backend completo com 57 Surefire + 56 Failsafe, sem
+falhas, erros ou skips; frontend com 364 testes em 70 arquivos, tipagem/build e
+lint/arquitetura aprovados (284 arquivos); E2E real com duas sessões, Spring/PostgreSQL/Chromium,
+agenda, cancelamento, reprogramação e hashes dos documentos anterior/retificado.
+O cenário E2E final passou em 21,15 s (Maven total 24,058 s); também remove foto
+na tela após perder a resposta já persistida, reenvia, recarrega e envia substituta
+pelo input real, com checagens de foco, identificação, contraste e layout.
+
+O preenchimento técnico desse cenário foi preparado pela API: não comprova a tela
+de campo nem offline. Permanecem as tarefas abertas em [tasks.md](tasks.md),
+incluindo início por programação, jornadas completas de execução/NC/liberação,
+documentos/avisos, gráficos centrais, offline durável e homologação operacional.
+Registro consolidado para o commit solicitado pelo usuário; sem push. O registro
+abaixo é histórico; seus números não representam o estado atual.
+
+## Registro anterior de 11/12/2026
 
 Data: 11/12/2026. Branch: `feature/005-full-mvp-integration`.
 

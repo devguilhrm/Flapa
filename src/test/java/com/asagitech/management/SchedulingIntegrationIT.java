@@ -115,6 +115,307 @@ class SchedulingIntegrationIT {
   }
 
   @Test
+  void fulfillmentRequiresCompletedInspectionAndReportAndReplaysOnlyTheSameOrder()
+      throws Exception {
+    UUID schedule = new UUID(0, 920), next = new UUID(0, 921);
+    UUID order = new UUID(0, 922), revision = new UUID(0, 923);
+    UUID template = new UUID(0, 924), version = new UUID(0, 925);
+    UUID group = new UUID(0, 926), item = new UUID(0, 927);
+    postAs(
+            "/api/v1/catalog/checklists",
+            technician,
+            """
+            {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina",
+             "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01",
+             "description":"Estado","required":true,"allowsNotApplicable":false,
+             "observationRequired":false,"evidenceRequired":false}]}]}
+            """
+                .formatted(template, version, new UUID(0, 808), group, item))
+        .andExpect(status().isOk());
+    reserve(schedule, equipment, technician, "2026-12-14T10:00:00Z", "2026-12-14T11:00:00Z", 200);
+    reserve(next, equipment, technician, "2026-12-14T11:00:00Z", "2026-12-14T12:00:00Z", 200);
+    postAs(
+            "/api/v1/service-orders",
+            technician,
+            """
+            {"id":"%s","equipmentId":"%s"}
+            """
+                .formatted(order, equipment))
+        .andExpect(status().isOk());
+    String path = "/api/v1/service-orders/" + order;
+    postAs(
+            path + "/revisions",
+            technician,
+            """
+            {"id":"%s","checklistVersionId":"%s"}
+            """
+                .formatted(revision, version))
+        .andExpect(status().isOk());
+    String revisionPath = "/api/v1/service-orders/revisions/" + revision;
+    postAs(
+            revisionPath + "/answers",
+            technician,
+            """
+            {"expectedVersion":1,"responses":[{"itemId":"%s","condition":"CONFORMING"}]}
+            """
+                .formatted(item))
+        .andExpect(status().isOk());
+    var sealed =
+        postAs(revisionPath + "/seal", technician, "{\"expectedVersion\":2,\"findings\":[]}")
+            .andExpect(status().isOk())
+            .andReturn();
+    String hash = json.readTree(sealed.getResponse().getContentAsString()).path("hash").asString();
+    postAs(
+            revisionPath + "/confirmations",
+            technician,
+            """
+            {"hash":"%s","intention":"Confirmo a inspeção"}
+            """
+                .formatted(hash))
+        .andExpect(status().isOk());
+    indicators(manager)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.completedOrders").value(0))
+        .andExpect(jsonPath("$.activity.ordersInExecution").value(0));
+    String fulfillment =
+        """
+        {"expectedVersion":1,"orderId":"%s"}
+        """
+            .formatted(order);
+    String fulfillmentPath = "/api/v1/schedule/" + schedule + "/fulfill";
+    postAs(fulfillmentPath, other, fulfillment).andExpect(status().isForbidden());
+    postAs(fulfillmentPath, technician, fulfillment)
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("SCHEDULE_ORDER_INCOMPATIBLE"));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataIntegrityViolationException.class,
+        () ->
+            jdbc.sql(
+                    "update agendamento_ordem_servico set situacao='FULFILLED',ordem_servico_id=? where id=?")
+                .params(order, schedule)
+                .update());
+    postAs(path + "/start", technician, "{\"expectedVersion\":1}").andExpect(status().isOk());
+    indicators(manager)
+        .andExpect(jsonPath("$.activity.ordersInExecution").value(1))
+        .andExpect(jsonPath("$.completedOrders").value(0));
+    postAs(path + "/complete", technician, "{\"expectedVersion\":2}").andExpect(status().isOk());
+    postAs(fulfillmentPath, technician, fulfillment)
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("SCHEDULE_REPORT_REQUIRED"));
+    var generated =
+        postAs("/api/v1/reports/revisions/" + revision, technician, "{}")
+            .andExpect(status().isOk())
+            .andReturn();
+    String report =
+        json.readTree(generated.getResponse().getContentAsString()).path("id").asString();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        List.of(200, 200), competingCommands(fulfillmentPath, fulfillment, fulfillment));
+    for (int attempt = 0; attempt < 2; attempt++)
+      postAs(fulfillmentPath, technician, fulfillment)
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.version").value(2))
+          .andExpect(jsonPath("$.context.reportId").value(report));
+    postAs(
+            fulfillmentPath,
+            technician,
+            fulfillment.replace(order.toString(), new UUID(0, 928).toString()))
+        .andExpect(status().isConflict());
+    postAs("/api/v1/schedule/" + next + "/fulfill", technician, fulfillment)
+        .andExpect(status().isConflict());
+    http.perform(get("/api/v1/schedule/" + next).header("X-Actor-Id", manager.toString()))
+        .andExpect(jsonPath("$.status").value("RESERVED"))
+        .andExpect(jsonPath("$.version").value(1));
+    http.perform(
+            get("/api/v1/schedule/" + schedule + "/history")
+                .header("X-Actor-Id", manager.toString()))
+        .andExpect(jsonPath("$.length()").value(2))
+        .andExpect(jsonPath("$[1].action").value("FULFILLED"));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        1L,
+        jdbc.sql(
+                "select count(*) from evento_saida where agregado_id=? and tipo_evento='SCHEDULE_FULFILLED'")
+            .param(schedule)
+            .query(Long.class)
+            .single());
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataIntegrityViolationException.class,
+        () ->
+            jdbc.sql("update agendamento_ordem_servico set relatorio_id=null where id=?")
+                .param(schedule)
+                .update());
+    postAs(
+            revisionPath + "/rectifications",
+            technician,
+            """
+            {"id":"%s","reason":"Complemento posterior ao atendimento"}
+            """
+                .formatted(new UUID(0, 929)))
+        .andExpect(status().isOk());
+    http.perform(get("/api/v1/schedule/" + schedule).header("X-Actor-Id", manager.toString()))
+        .andExpect(jsonPath("$.context.reportId").value(report));
+    postAs(fulfillmentPath, technician, fulfillment).andExpect(status().isOk());
+    indicators(manager)
+        .andExpect(jsonPath("$.formulaVersion").value("flapa-v2"))
+        .andExpect(jsonPath("$.completedOrders").value(1))
+        .andExpect(jsonPath("$.activity.ordersInExecution").value(0))
+        .andExpect(jsonPath("$.productivity[0].actorId").value(technician.toString()));
+  }
+
+  @Test
+  void removesDraftEvidenceWithVersionAndKeepsBytesAndSealedHistory() throws Exception {
+    UUID order = new UUID(0, 940), revision = new UUID(0, 941), version = new UUID(0, 942);
+    UUID item = new UUID(0, 943), first = new UUID(0, 944), replacement = new UUID(0, 945);
+    postAs(
+            "/api/v1/catalog/checklists",
+            technician,
+            """
+            {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Evidências",
+             "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01",
+             "description":"Estado","required":true,"allowsNotApplicable":true,
+             "observationRequired":false,"evidenceRequired":false}]}]}
+            """
+                .formatted(new UUID(0, 946), version, new UUID(0, 808), new UUID(0, 947), item))
+        .andExpect(status().isOk());
+    postAs(
+            "/api/v1/service-orders",
+            technician,
+            """
+            {"id":"%s","equipmentId":"%s"}
+            """
+                .formatted(order, equipment))
+        .andExpect(status().isOk());
+    postAs(
+            "/api/v1/service-orders/" + order + "/revisions",
+            technician,
+            """
+            {"id":"%s","checklistVersionId":"%s"}
+            """
+                .formatted(revision, version))
+        .andExpect(status().isOk());
+    String path = "/api/v1/service-orders/revisions/" + revision;
+    postAs(
+            path + "/answers",
+            technician,
+            """
+            {"expectedVersion":1,"responses":[{"itemId":"%s","condition":"NOT_APPLICABLE"}]}
+            """
+                .formatted(item))
+        .andExpect(status().isOk());
+    var pixels = new java.awt.image.BufferedImage(2, 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
+    var image = new java.io.ByteArrayOutputStream();
+    javax.imageio.ImageIO.write(pixels, "png", image);
+    uploadEvidence(revision, item, first, 2, image.toByteArray()).andExpect(status().isOk());
+    String removePath = path + "/evidence/" + first + "/remove";
+    String command = "{\"expectedVersion\":3,\"reason\":\"Foto incorreta\"}";
+    postAs(removePath, other, command).andExpect(status().isForbidden());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        List.of(200, 200), competingCommands(technician, removePath, command, command));
+    for (int attempt = 0; attempt < 2; attempt++)
+      postAs(removePath, technician, command)
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.version").value(4));
+    postAs(removePath, technician, command.replace("Foto incorreta", "Outro motivo"))
+        .andExpect(status().isConflict());
+    http.perform(get(path + "/content").header("X-Actor-Id", technician.toString()))
+        .andExpect(jsonPath("$.evidence").isEmpty())
+        .andExpect(jsonPath("$.removedEvidence[0].reason").value("Foto incorreta"));
+    http.perform(
+            get("/api/v1/service-orders/evidence/" + first)
+                .header("X-Actor-Id", technician.toString()))
+        .andExpect(status().isNotFound());
+    org.junit.jupiter.api.Assertions.assertArrayEquals(
+        image.toByteArray(),
+        jdbc.sql("select conteudo from evidencia_resposta where id=?")
+            .param(first)
+            .query(byte[].class)
+            .single());
+    postAs(path + "/seal", technician, "{\"expectedVersion\":4,\"findings\":[]}")
+        .andExpect(status().isUnprocessableContent());
+    uploadEvidence(revision, item, first, 4, image.toByteArray())
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("EVIDENCE_REMOVED"));
+    uploadEvidence(revision, item, replacement, 4, image.toByteArray()).andExpect(status().isOk());
+    postAs(path + "/seal", technician, "{\"expectedVersion\":5,\"findings\":[]}")
+        .andExpect(status().isOk());
+    postAs(
+            path + "/evidence/" + replacement + "/remove",
+            technician,
+            "{\"expectedVersion\":6,\"reason\":\"Retirar foto selada\"}")
+        .andExpect(status().isConflict());
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataIntegrityViolationException.class,
+        () ->
+            jdbc.sql(
+                    "insert into evidencia_removida(evidencia_id,ator_id,versao_base,motivo) values(?,?,6,'SQL direto')")
+                .params(replacement, technician)
+                .update());
+    var preserved =
+        org.junit.jupiter.api.Assertions.assertThrows(
+            org.springframework.jdbc.UncategorizedSQLException.class,
+            () ->
+                jdbc.sql("update evidencia_removida set motivo='Alterado' where evidencia_id=?")
+                    .param(first)
+                    .update());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "P0001", preserved.getSQLException().getSQLState());
+    http.perform(
+            get("/api/v1/service-orders/evidence/" + replacement)
+                .header("X-Actor-Id", technician.toString()))
+        .andExpect(status().isOk())
+        .andExpect(content().bytes(image.toByteArray()));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        1L,
+        jdbc.sql("select count(*) from evidencia_removida where evidencia_id=?")
+            .param(first)
+            .query(Long.class)
+            .single());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        1L,
+        jdbc.sql("select count(*) from auditoria where ordem_servico_id=? and acao=?")
+            .params(order, "EvidenceRemoved:" + first)
+            .query(Long.class)
+            .single());
+    postAs(removePath, technician, command)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(4));
+    String manifest =
+        jdbc.sql("select manifesto from revisao_ordem_servico where id=?")
+            .param(revision)
+            .query(String.class)
+            .single();
+    org.junit.jupiter.api.Assertions.assertFalse(manifest.contains(first.toString()));
+    org.junit.jupiter.api.Assertions.assertTrue(manifest.contains(replacement.toString()));
+  }
+
+  private org.springframework.test.web.servlet.ResultActions uploadEvidence(
+      UUID revision, UUID item, UUID id, long version, byte[] bytes) throws Exception {
+    return http.perform(
+        multipart("/api/v1/service-orders/revisions/" + revision + "/items/" + item + "/evidence")
+            .file(
+                new org.springframework.mock.web.MockMultipartFile(
+                    "file", "estado.png", "image/png", bytes))
+            .param("id", id.toString())
+            .param("expectedVersion", Long.toString(version))
+            .header("X-Actor-Id", technician.toString()));
+  }
+
+  @Test
+  void operationalAnalyticsIsReservedForManagers() throws Exception {
+    indicators(technician).andExpect(status().isForbidden());
+    indicators(manager).andExpect(status().isOk());
+  }
+
+  private org.springframework.test.web.servlet.ResultActions indicators(UUID actor)
+      throws Exception {
+    return http.perform(
+        get("/api/v1/indicators")
+            .header("X-Actor-Id", actor.toString())
+            .param("workFrontId", front.toString())
+            .param("from", java.time.Instant.now().minusSeconds(86400).toString())
+            .param("to", java.time.Instant.now().plusSeconds(86400).toString()));
+  }
+
+  @Test
   void refusesInspectorOverlapAcrossDifferentEquipmentButAllowsAdjacentIntervals()
       throws Exception {
     reserve(
@@ -185,13 +486,18 @@ class SchedulingIntegrationIT {
   }
 
   private List<Integer> competingCommands(String path, String left, String right) throws Exception {
+    return competingCommands(manager, path, left, right);
+  }
+
+  private List<Integer> competingCommands(UUID actor, String path, String left, String right)
+      throws Exception {
     var start = new CyclicBarrier(2);
     try (var workers = Executors.newFixedThreadPool(2)) {
       java.util.function.Function<String, Callable<Integer>> submit =
           body ->
               () -> {
                 start.await(10, TimeUnit.SECONDS);
-                return postAs(path, manager, body).andReturn().getResponse().getStatus();
+                return postAs(path, actor, body).andReturn().getResponse().getStatus();
               };
       var first = workers.submit(submit.apply(left));
       var second = workers.submit(submit.apply(right));

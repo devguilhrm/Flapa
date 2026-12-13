@@ -4,6 +4,7 @@ import static com.asagitech.management.platform.api.BusinessException.Kind.*;
 
 import com.asagitech.management.access.api.AccessPolicy;
 import com.asagitech.management.checklists.api.ChecklistDefinition;
+import com.asagitech.management.documents.api.RevisionReports;
 import com.asagitech.management.fleet.api.EquipmentAccess;
 import com.asagitech.management.nonconformities.api.TreatmentCommands;
 import com.asagitech.management.platform.api.*;
@@ -18,6 +19,7 @@ public class ScheduleService {
   private final AccessPolicy access;
   private final TransactionRunner transactions;
   private final OrderScheduling orders;
+  private final RevisionReports reports;
   private final EquipmentAccess fleet;
   private final ChecklistDefinition checklists;
   private final TreatmentCommands nonconformities;
@@ -28,6 +30,7 @@ public class ScheduleService {
       AccessPolicy access,
       TransactionRunner transactions,
       OrderScheduling orders,
+      RevisionReports reports,
       EquipmentAccess fleet,
       ChecklistDefinition checklists,
       TreatmentCommands nonconformities,
@@ -36,6 +39,7 @@ public class ScheduleService {
     this.access = access;
     this.transactions = transactions;
     this.orders = orders;
+    this.reports = reports;
     this.fleet = fleet;
     this.checklists = checklists;
     this.nonconformities = nonconformities;
@@ -108,7 +112,8 @@ public class ScheduleService {
                   checklistVersion,
                   null,
                   operator == null ? "" : operator.strip(),
-                  nonconformityId));
+                  nonconformityId,
+                  null));
       row.toDomain();
       repository.insert(row);
       return changes.record(id, actor, 1, "RESERVED", "Inspeção programada.");
@@ -118,11 +123,24 @@ public class ScheduleService {
   public Reservation fulfill(String subject, UUID id, long version, UUID orderId) {
     return transactions.execute(() -> {
       var row = lock(subject, id);
+      UUID actor = access.actor(subject);
+      access.requireOwnership(actor, row.responsibleId());
+      if (row.status().equals("FULFILLED")
+          && row.version() == version + 1
+          && Objects.equals(row.orderId(), orderId)) return row;
       row.toDomain().requireVersion(version);
       var fulfilled = row.toDomain().fulfill();
-      orders.requireExecuted(orderId, row.equipmentId(), row.workFrontId());
-      repository.fulfill(fulfilled, orderId);
-      return repository.find(id, false).orElseThrow();
+      UUID revision =
+          orders.requireExecuted(
+              orderId,
+              row.equipmentId(),
+              row.workFrontId(),
+              row.responsibleId(),
+              row.context().checklistVersionId());
+      UUID report = reports.requireAvailable(revision);
+      repository.fulfill(fulfilled, orderId, report);
+      return changes.record(
+          id, actor, fulfilled.version(), "FULFILLED", "Inspeção concluída com PDF emitido.");
     });
   }
 

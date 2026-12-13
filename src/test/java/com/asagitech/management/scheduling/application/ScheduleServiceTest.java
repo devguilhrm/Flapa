@@ -41,6 +41,7 @@ class ScheduleServiceTest {
             access,
             transactions,
             mock(com.asagitech.management.serviceorders.api.OrderScheduling.class),
+            mock(com.asagitech.management.documents.api.RevisionReports.class),
             mock(com.asagitech.management.fleet.api.EquipmentAccess.class),
             mock(com.asagitech.management.checklists.api.ChecklistDefinition.class),
             mock(com.asagitech.management.nonconformities.api.TreatmentCommands.class),

@@ -12,6 +12,7 @@ import {
 } from '../../../../../app/composicao/execucao-checklist'
 import { preferenciasConfiguracao } from '../../../../../app/composicao/preferencias'
 import type { RespostaChecklist } from '../../../preenchimento/domain/dados'
+import { evidenciasDaResposta, retirarEvidencia } from '../../domain/evidencias'
 
 const ESPERA_AUTOSALVAMENTO_MS = 900
 
@@ -37,12 +38,14 @@ export function useExecucaoChecklist() {
   const [estado, definirEstado] = useState<EstadoSalvamento>('Salvo')
 
   const [erro, definirErro] = useState('')
+  const [evidenciaOcupada, definirEvidenciaOcupada] = useState(false)
 
   const [recarregando, definirRecarregando] = useState(false)
 
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const respostaAtual = useRef(respostas)
+  const respostasRecebidas = useRef(respostas)
 
   const salvando = useRef(false)
 
@@ -68,6 +71,7 @@ export function useExecucaoChecklist() {
       versaoAtual.current = carregado.revisao.versaoLock
       definirRespostas(carregado.respostas)
       respostaAtual.current = carregado.respostas
+      respostasRecebidas.current = carregado.respostas
       conflitoAtivo.current = false
       definirEstado('Salvo')
     } catch (falha) {
@@ -96,24 +100,26 @@ export function useExecucaoChecklist() {
       return
     }
     const leitura = leituraAtual.current
+    const conteudoEnviado = respostaAtual.current
     salvando.current = true
     definirEstado('Salvando')
     try {
       const resultado = await execucaoChecklistService.salvar(
         dados.revisao.id,
         versaoAtual.current,
-        respostaAtual.current,
+        conteudoEnviado,
         modoDemo,
       )
       if (leitura !== leituraAtual.current) return
       versaoAtual.current = resultado.versaoLock
+      respostasRecebidas.current = conteudoEnviado
       definirDados((atual) =>
         atual
           ? { ...atual, revisao: { ...atual.revisao, versaoLock: resultado.versaoLock } }
           : atual,
       )
       definirErro('')
-      definirEstado('Salvo')
+      definirEstado(respostaAtual.current === conteudoEnviado ? 'Salvo' : 'Alterações pendentes')
     } catch (falha) {
       if (leitura !== leituraAtual.current) return
       const conflito = statusDoErro(falha) === 409
@@ -128,7 +134,7 @@ export function useExecucaoChecklist() {
         if (!conflitoAtivo.current) void salvar()
       }
     }
-  }, [dados, estado, modoDemo])
+  }, [dados, modoDemo])
 
   function atualizar(itemId: string, alteracao: Partial<RespostaChecklist>) {
     const novas = editorRespostas.atualizar(respostaAtual.current, itemId, alteracao)
@@ -143,16 +149,21 @@ export function useExecucaoChecklist() {
   }
 
   async function anexar(itemId: string, evento: ChangeEvent<HTMLInputElement>) {
+    const entrada = evento.target
     const arquivo = evento.target.files?.[0]
-    if (!arquivo || !dados) return
+    if (!arquivo || !dados || salvando.current || conflitoAtivo.current) return
     const leitura = leituraAtual.current
+    const conteudoEnviado = respostaAtual.current
+    salvando.current = true
+    definirEvidenciaOcupada(true)
+    if (temporizador.current) clearTimeout(temporizador.current)
     try {
       const evidencia = await execucaoChecklistService.enviarEvidencia(
         dados.revisao.id,
         itemId,
         arquivo,
         versaoAtual.current,
-        respostaAtual.current,
+        conteudoEnviado,
         modoDemo,
       )
       if (leitura !== leituraAtual.current) return
@@ -170,18 +181,97 @@ export function useExecucaoChecklist() {
           id: atuais.id ?? evidencia.respostaId,
           evidenciaIds: [...(atuais.evidenciaIds ?? []), evidencia.id],
           evidenciaNome: [atuais.evidenciaNome, evidencia.nome].filter(Boolean).join(', '),
+          evidencias: [...evidenciasDaResposta(atuais), { id: evidencia.id, nome: evidencia.nome }],
         },
       }
+      const alteradoDuranteEnvio = respostaAtual.current !== conteudoEnviado
+      if (!alteradoDuranteEnvio) respostasRecebidas.current = novas
       respostaAtual.current = novas
       definirRespostas(novas)
-      definirEstado('Salvo')
+      definirEstado(alteradoDuranteEnvio ? 'Alterações pendentes' : 'Salvo')
       definirErro('')
+      entrada.value = ''
     } catch (falha) {
       if (leitura !== leituraAtual.current) return
       const conflito = statusDoErro(falha) === 409
       conflitoAtivo.current = conflito
       definirEstado(conflito ? 'Conflito de versão' : 'Falha ao salvar')
       definirErro(falha instanceof Error ? falha.message : 'Falha ao enviar evidência.')
+    } finally {
+      if (leitura === leituraAtual.current) {
+        salvando.current = false
+        definirEvidenciaOcupada(false)
+        if (pendente.current && !conflitoAtivo.current) {
+          pendente.current = false
+          void salvar()
+        }
+      }
+    }
+  }
+
+  async function removerEvidencia(item: string, evidencia: string, motivo: string) {
+    if (!dados?.revisao.podeEditar || salvando.current || conflitoAtivo.current) return false
+    const leitura = leituraAtual.current
+    const conteudoInicial = respostaAtual.current
+    salvando.current = true
+    definirEvidenciaOcupada(true)
+    if (temporizador.current) clearTimeout(temporizador.current)
+    try {
+      if (conteudoInicial !== respostasRecebidas.current) {
+        const salvo = await execucaoChecklistService.salvar(
+          dados.revisao.id,
+          versaoAtual.current,
+          conteudoInicial,
+          modoDemo,
+        )
+        if (leitura !== leituraAtual.current) return false
+        versaoAtual.current = salvo.versaoLock
+        respostasRecebidas.current = conteudoInicial
+        definirDados((atual) =>
+          atual ? { ...atual, revisao: { ...atual.revisao, versaoLock: salvo.versaoLock } } : atual,
+        )
+      }
+      const resultado = await execucaoChecklistService.removerEvidencia(
+        dados.revisao.id,
+        evidencia,
+        versaoAtual.current,
+        motivo,
+        modoDemo,
+      )
+      if (leitura !== leituraAtual.current) return false
+      const alteradoDuranteEnvio = respostaAtual.current !== conteudoInicial
+      versaoAtual.current = resultado.versaoLock
+      definirDados((atual) =>
+        atual
+          ? { ...atual, revisao: { ...atual.revisao, versaoLock: resultado.versaoLock } }
+          : atual,
+      )
+      const novas = {
+        ...respostaAtual.current,
+        [item]: retirarEvidencia(respostaAtual.current[item], evidencia),
+      }
+      if (!alteradoDuranteEnvio) respostasRecebidas.current = novas
+      respostaAtual.current = novas
+      definirRespostas(novas)
+      definirErro('')
+      definirEstado(alteradoDuranteEnvio ? 'Alterações pendentes' : 'Salvo')
+      return true
+    } catch (falha) {
+      if (leitura !== leituraAtual.current) return false
+      const conflito = statusDoErro(falha) === 409
+      conflitoAtivo.current = conflito
+      definirEstado(conflito ? 'Conflito de versão' : 'Falha ao salvar')
+      definirErro(falha instanceof Error ? falha.message : 'Falha ao retirar evidência.')
+      return false
+    } finally {
+      if (leitura === leituraAtual.current) {
+        salvando.current = false
+        definirEvidenciaOcupada(false)
+        if (pendente.current && !conflitoAtivo.current) {
+          pendente.current = false
+          void salvar()
+        }
+      }
     }
   }
 
@@ -221,6 +311,8 @@ export function useExecucaoChecklist() {
     pendenciasPorItem,
     atualizar,
     anexar,
+    removerEvidencia,
+    evidenciaOcupada,
     salvar,
     recarregarSemConflito,
     recarregando,

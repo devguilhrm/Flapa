@@ -35,4 +35,5 @@ export type RespostaChecklist = {
   observacao: string
   evidenciaNome?: string
   evidenciaIds?: string[]
+  evidencias?: { id: string; nome: string }[]
 }

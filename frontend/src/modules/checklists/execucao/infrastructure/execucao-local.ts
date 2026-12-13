@@ -5,6 +5,7 @@ import { falha } from '../application/erro-revisao'
 import type { DadosExecucaoChecklist } from '../domain/dados'
 import type { RepositorioExecucaoChecklist } from '../domain/execucao'
 import { gravarRascunho, lerRascunho } from './rascunho-local'
+import { evidenciasDaResposta, retirarEvidencia } from '../domain/evidencias'
 
 export function criarExecucaoLocal(fontes: {
   inspecoes(): InspecaoLista[]
@@ -98,12 +99,30 @@ export function criarExecucaoLocal(fontes: {
           ...respostaAtual,
           evidenciaIds: [...(respostaAtual.evidenciaIds ?? []), id],
           evidenciaNome: [respostaAtual.evidenciaNome, arquivo.name].filter(Boolean).join(', '),
+          evidencias: [...evidenciasDaResposta(respostaAtual), { id, nome: arquivo.name }],
         },
       }
 
       gravarRascunho(inspecaoId, rascunho)
 
       return { id, nome: arquivo.name, versaoLock }
+    },
+    async removerEvidencia(revisao, evidencia, versao) {
+      const inspecaoId = revisao.replace(/-revisao-1$/, '')
+      const rascunho = lerRascunho(inspecaoId)
+      if (rascunho.versaoLock !== versao)
+        throw falha(409, 'O rascunho mudou. Recarregue para conciliar.')
+      const alvo = Object.entries(rascunho.respostas).find(([, resposta]) =>
+        resposta.evidenciaIds?.includes(evidencia),
+      )
+      if (!alvo) throw falha(404, 'Evidência não encontrada neste rascunho.')
+      rascunho.respostas = {
+        ...rascunho.respostas,
+        [alvo[0]]: retirarEvidencia(alvo[1], evidencia),
+      }
+      rascunho.versaoLock++
+      gravarRascunho(inspecaoId, rascunho)
+      return { versaoLock: rascunho.versaoLock }
     },
   }
 }

@@ -17,6 +17,7 @@ export type RepositorioAgendaCentral = {
     signal?: AbortSignal,
   ): Promise<Agendamento[]>
   obter(id: string, signal?: AbortSignal): Promise<Agendamento>
+  baixarDocumento(id: string, signal?: AbortSignal): Promise<Uint8Array>
   equipamentos(frenteId: string, signal?: AbortSignal): Promise<EquipamentoAgenda[]>
   responsaveis(frenteId: string, signal?: AbortSignal): Promise<ResponsavelAgenda[]>
   checklists(
