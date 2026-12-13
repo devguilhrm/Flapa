@@ -36,7 +36,7 @@ As rotas compartilham componentes e possuem variantes por perfil; a matriz não 
 
 - [ ] INT001 — Inventariar campos e ações de cada rota React, inclusive modais/abas, confrontando DTO/tabela/endpoint; entregar matriz campo a campo e lista de controles sem efeito. Aceite: nenhuma ação visível sem destino ou decisão explícita.
 - [ ] INT002 — Consolidar regras observáveis de NA/NC, publicação por técnico, medição por categoria, liberação alta/crítica e reinspeção vinculada, distinguindo respostas aceitas e propostas. Aceite: exemplos de sucesso/recusa registrados antes das tarefas dependentes; ambiguidades relevantes encaminhadas ao usuário.
-- [ ] INT003 — Fixar mapa de estados de inspeção, revisão, NC, programação, equipamento e documento, com responsáveis/tempos. Aceite: nenhuma tradução ambígua OPEN→concluída; fechamento sem validação genérica do gestor.
+- [x] INT003 — Fixar mapa de estados de inspeção, revisão, NC, programação, equipamento e documento, com responsáveis/tempos. Aceite: nenhuma tradução ambígua OPEN→concluída; fechamento sem validação genérica do gestor. Evidência: state-model.md, ServiceOrderTest e ServiceOrderApiIT.startsInspectionOnceAndRequiresConfirmedRevisionBeforeCompletion; OPEN/IN_PROGRESS/COMPLETED são estados distintos. A implementação das outras fatias continua nas tarefas próprias.
 - [ ] INT004 — Documentar DTOs reais, enums, nulabilidade, erros, paginação e unidades de todas as fatias. Aceite: matriz descreve também o que falta, sem rotas fictícias tratadas como existentes.
 - [ ] INT005 — Mapear suporte real do codec sync e idempotência dos comandos HTTP; definir lacunas e versões de protocolo. Aceite: tabela comando/dependência/ID/resultado/replay/conflito.
 - [ ] INT006 — Criar roteiro de homologação com usuários/frentes/equipamentos/checklists e >50 registros. Aceite: seed determinístico separado de produção, sem importar exemplos do navegador automaticamente.
@@ -71,7 +71,7 @@ As rotas compartilham componentes e possuem variantes por perfil; a matriz não 
 
 ## P3 — Checklist real e versionamento
 
-- [ ] INT029 — Substituir endpoints antigos de formulário/categoria por consultas canônicas. Aceite: nenhuma chamada produtiva a `versoes-checklist` ou `checklist-categorias` sem servidor correspondente.
+- [x] INT029 — Substituir endpoints antigos de formulário/categoria por consultas canônicas. Aceite: nenhuma chamada produtiva a `versoes-checklist` ou `checklist-categorias` sem servidor correspondente. Evidência: consumidores pesquisados; adaptador legado sem consumidor removido; retomada usa service-orders com frente/paginação/contexto. rascunhos-http.test.ts reproduziu incompatibilidade results/revisao_atual e passou no contrato central. Catálogo/publicação e tela permanecem em INT030–INT035.
 - [ ] INT030 — Completar catálogo consultável para tela de checklist e seleção por equipamento/categoria. Aceite: modelo/grupos/itens/regras/versão chegam do servidor, sem união silenciosa com exemplos.
 - [ ] INT031 — Integrar publicação e autoria permitida ao técnico conforme regra aceita. Aceite: publicação inválida é rejeitada, replay idêntico não gera versão nova e próxima publicação não altera execução existente.
 - [ ] INT032 — Tratar rascunho de definição somente na extensão necessária à tela, separado de rascunho de respostas. Aceite: edição não altera conteúdo publicado; status e retomada inequívocos.
@@ -82,8 +82,8 @@ As rotas compartilham componentes e possuem variantes por perfil; a matriz não 
 ## P4 — Agenda e planejamento
 
 - [ ] INT036 — Implementar adaptador de agenda central e retirar combinação de exemplos/localStorage da operação. Aceite: reserva do gestor aparece em outra sessão no período correto de Recife.
-- [ ] INT037 — Integrar criação de reserva por equipamento/técnico UUID e intervalo. Aceite: conflito por equipamento ou pessoa é comprovado sob concorrência; intervalos contíguos obedecem regra aceita.
-- [ ] INT038 — Implementar reprogramação versionada e auditada preservando ID. Aceite: mudança concorrente conflita, “desfazer” é novo comando válido e não restauração cega de estado local.
+- [x] INT037 — Integrar criação de reserva por equipamento/técnico UUID e intervalo. O formulário envia os UUIDs e aguarda resposta. ServiceOrderApiIT.concurrentReservationsRejectOverlapAndKeepSeparateIdentities cobre disputa de equipamento. SchedulingIntegrationIT.concurrentReservationsOfDifferentMachinesShareOneInspector cobre o técnico em duas máquinas. Intervalos contíguos são aceitos.
+- [x] INT038 — Implementar reprogramação versionada e auditada preservando ID. SchedulingIntegrationIT.concurrentEditsKeepOneVersionAndAllowVersionedUndo comprova uma única edição concorrente, conflito da outra e nova versão ao desfazer. A migration V18 preserva os valores de cada alteração. agendamento-central.test.tsx cobre seleção dos UUIDs após carregamento e envio de equipamento, responsável, checklist, operador, intervalo e motivo.
 - [ ] INT039 — Implementar pedido de cancelamento pelo técnico e decisão pelo gestor, com motivo e notificação. Aceite: pedido deixa programação pendente até decisão, sem cancelamento antecipado.
 - [ ] INT040 — Integrar cancelamento da programação e distinguir cancelamento de ordem iniciada. Aceite: tela confirma efeito central e preserva relação/histórico/versão.
 - [ ] INT041 — Integrar agenda pessoal por responsávelId e frente, início da execução e atendimento por programaçãoId. Aceite: duas reservas no mesmo dia não se confundem e repetir atendimento não cria segunda OS.
