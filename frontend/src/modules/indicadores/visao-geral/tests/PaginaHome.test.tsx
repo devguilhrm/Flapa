@@ -1,17 +1,23 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { diaAgenda } from '../../../inspecoes/agenda/domain/dados'
 import { PaginaHome } from '../presentation/pages/PaginaHome'
 
 beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
   localStorage.clear()
   sessionStorage.clear()
   vi.stubGlobal(
     'matchMedia',
     vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
   )
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
 })
 
 function renderizar() {

@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { servicoEquipamentos } from '../../../../../app/composicao/equipamentos'
-import { inspecoesService } from '../../../../../app/composicao/inspecoes'
+import {
+  inspecoesService,
+  consultarInspecoesCentrais,
+} from '../../../../../app/composicao/inspecoes'
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
+import type { ConsultaInspecoesCentral } from '../../domain/dados'
+import type { NaoConformidade } from '../../../ocorrencias/domain/dados'
 import {
   ocorrenciasService,
+  tratamentoCentral,
   type AtualizacaoTratamento,
   type CriticidadeNaoConformidade,
   type SituacaoNaoConformidade,
@@ -30,11 +37,50 @@ import {
 } from '../../domain/consulta'
 
 export function useInspecoes() {
+  const demonstracao = modoDemonstracao()
+  const [central, definirCentral] = useState<ConsultaInspecoesCentral>({
+    equipamentos: [],
+    inspecoes: [],
+  })
+  const [carregando, definirCarregando] = useState(!demonstracao)
+  const [erroConsulta, definirErroConsulta] = useState('')
+  const [tentativa, definirTentativa] = useState(0)
+  useEffect(() => {
+    if (demonstracao) return
+    const controller = new AbortController()
+    definirCarregando(true)
+    definirErroConsulta('')
+    void Promise.all([
+      consultarInspecoesCentrais(controller.signal),
+      tratamentoCentral.listar(controller.signal),
+    ])
+      .then(([resultado, ocorrencias]) => {
+        if (!controller.signal.aborted) {
+          definirCentral(resultado)
+          definirNaoConformidades(ocorrencias)
+        }
+      })
+      .catch((erro: unknown) => {
+        if (!controller.signal.aborted)
+          definirErroConsulta(
+            erro instanceof Error ? erro.message : 'Não foi possível consultar inspeções.',
+          )
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) definirCarregando(false)
+      })
+    return () => controller.abort()
+  }, [demonstracao, tentativa])
   const [parametros] = useSearchParams()
-  const equipamentos = useMemo(() => servicoEquipamentos.listar(), [])
+  const equipamentosDemo = useMemo(
+    () => (demonstracao ? servicoEquipamentos.listar() : []),
+    [demonstracao],
+  )
+  const equipamentos = demonstracao ? equipamentosDemo : central.equipamentos
   const registrosDoServico = useMemo(
-    () => inspecoesService.listar().map(adaptarInspecaoDoServico),
-    [],
+    () =>
+      demonstracao ? inspecoesService.listar().map(adaptarInspecaoDoServico) : central.inspecoes,
+    [demonstracao, central.inspecoes],
   )
   const [abaAtiva, definirAbaAtiva] = useState<AbaInspecoes>(() =>
     lerAbaParametro(parametros.get('aba')),
@@ -59,7 +105,9 @@ export function useInspecoes() {
   const [dataInicioOcorrencia, definirDataInicioOcorrencia] = useState('')
   const [dataFimOcorrencia, definirDataFimOcorrencia] = useState('')
 
-  const [naoConformidades, definirNaoConformidades] = useState(() => ocorrenciasService.listar())
+  const [naoConformidades, definirNaoConformidades] = useState(() =>
+    demonstracao ? ocorrenciasService.listar() : [],
+  )
   const [aviso, definirAviso] = useState('')
   const [erroTratamento, definirErroTratamento] = useState('')
   const [idExpandido, definirIdExpandido] = useState<string | undefined>(
@@ -83,10 +131,10 @@ export function useInspecoes() {
     contagensNC,
   } = consultarGestao({
     equipamentos,
-    demonstrativas: inspecoesDemonstrativas,
+    demonstrativas: demonstracao ? inspecoesDemonstrativas : [],
     registrosDoServico,
     naoConformidades,
-    frente,
+    frente: demonstracao ? frente : null,
     termo,
     filtro,
     termoNaoConformidade,
@@ -147,6 +195,18 @@ export function useInspecoes() {
   }
 
   return {
+    demonstracao,
+    carregando,
+    erroConsulta,
+    recarregar: () => definirTentativa((valor) => valor + 1),
+    atualizarRegistroCentral: (registro: NaoConformidade) => {
+      definirNaoConformidades((atuais) =>
+        atuais.map((item) => (item.id === registro.id ? registro : item)),
+      )
+      definirAviso(
+        'Tratamento confirmado no servidor. A liberação do equipamento é uma decisão separada.',
+      )
+    },
     abaAtiva,
     definirAbaAtiva,
     inspecoesVisiveis,

@@ -1,13 +1,20 @@
 package com.asagitech.management.serviceorders.domain;
 
+import static com.asagitech.management.platform.api.BusinessException.Kind.*;
+
+import com.asagitech.management.platform.api.BusinessException;
+import com.asagitech.management.platform.api.InvalidTransitionException;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
 public final class ServiceOrder {
+
   public enum Status {
     OPEN,
-    CANCELLED
+    IN_PROGRESS,
+    COMPLETED,
+    CANCELLED,
   }
 
   private final UUID id;
@@ -18,6 +25,9 @@ public final class ServiceOrder {
   private Status status = Status.OPEN;
   private String cancellationReason;
   private Instant cancelledAt;
+  private UUID responsibleId;
+  private Instant startedAt;
+  private Instant completedAt;
 
   public ServiceOrder(UUID id, UUID equipmentId, Instant openedAt) {
     this(id, equipmentId, null, openedAt, Status.OPEN, 1, null, null);
@@ -33,6 +43,32 @@ public final class ServiceOrder {
       long version,
       String cancellationReason,
       Instant cancelledAt) {
+    this(
+        id,
+        equipmentId,
+        workFrontId,
+        openedAt,
+        status,
+        version,
+        cancellationReason,
+        cancelledAt,
+        null,
+        null,
+        null);
+  }
+
+  public ServiceOrder(
+      UUID id,
+      UUID equipmentId,
+      UUID workFrontId,
+      Instant openedAt,
+      Status status,
+      long version,
+      String cancellationReason,
+      Instant cancelledAt,
+      UUID responsibleId,
+      Instant startedAt,
+      Instant completedAt) {
     this.id = Objects.requireNonNull(id);
     this.equipmentId = Objects.requireNonNull(equipmentId);
     this.openedAt = Objects.requireNonNull(openedAt);
@@ -51,21 +87,76 @@ public final class ServiceOrder {
     this.version = version;
     this.cancellationReason = cancellationReason;
     this.cancelledAt = cancelledAt;
+    this.responsibleId = responsibleId;
+    this.startedAt = startedAt;
+    this.completedAt = completedAt;
+    if ((startedAt == null) != (responsibleId == null)
+        || (startedAt != null && startedAt.isBefore(openedAt))
+        || ((status == Status.IN_PROGRESS || status == Status.COMPLETED) && startedAt == null)
+        || (status == Status.COMPLETED) != (completedAt != null)
+        || (completedAt != null && completedAt.isBefore(startedAt)))
+      throw new IllegalArgumentException("Execução persistida inconsistente.");
+  }
+
+  public void start(long expectedVersion, UUID actor, Instant instant) {
+    requireVersion(expectedVersion);
+    if (status != Status.OPEN)
+      throw new InvalidTransitionException("A inspeção não está em aberto.");
+    if (instant.isBefore(openedAt))
+      throw new IllegalArgumentException("Início anterior à abertura.");
+    responsibleId = Objects.requireNonNull(actor);
+    startedAt = instant;
+    status = Status.IN_PROGRESS;
+    version++;
+  }
+
+  public void complete(long expectedVersion, UUID actor, Instant instant, boolean confirmed) {
+    requireVersion(expectedVersion);
+    if (status != Status.IN_PROGRESS || !Objects.equals(responsibleId, actor))
+      throw new BusinessException(
+          CONFLICT,
+          "EXECUTOR_CONFLICT",
+          "Somente o responsável pela execução pode concluir a inspeção em andamento.");
+    if (!confirmed)
+      throw new BusinessException(
+          INVALID,
+          "REVISION_NOT_CONFIRMED",
+          "Sele e confirme a revisão corrente antes de concluir.");
+    if (instant.isBefore(startedAt))
+      throw new IllegalArgumentException("Conclusão anterior ao início.");
+    completedAt = instant;
+    status = Status.COMPLETED;
+    version++;
+  }
+
+  private void requireVersion(long expectedVersion) {
+    if (version != expectedVersion)
+      throw new BusinessException(
+          CONFLICT, "VERSION_CONFLICT", "A inspeção foi alterada. Recarregue os dados.");
+  }
+
+  public UUID responsibleId() {
+    return responsibleId;
+  }
+
+  public Instant startedAt() {
+    return startedAt;
+  }
+
+  public Instant completedAt() {
+    return completedAt;
   }
 
   public void cancel(long expectedVersion, String reason, Instant instant) {
-    if (version != expectedVersion || status != Status.OPEN)
-      throw new com.asagitech.management.platform.api.BusinessException(
-          com.asagitech.management.platform.api.BusinessException.Kind.CONFLICT,
-          "VERSION_CONFLICT",
-          "A ordem foi alterada. Recarregue os dados.");
+    if (version != expectedVersion || status == Status.CANCELLED || status == Status.COMPLETED)
+      throw new BusinessException(
+          CONFLICT, "VERSION_CONFLICT", "A ordem foi alterada. Recarregue os dados.");
     cancel(reason, instant);
   }
 
   public void cancel(String reason, Instant cancelledAt) {
-    if (status != Status.OPEN) {
-      throw new com.asagitech.management.platform.api.InvalidTransitionException(
-          "A ordem de serviço já foi cancelada.");
+    if (status == Status.CANCELLED || status == Status.COMPLETED) {
+      throw new InvalidTransitionException("A ordem de serviço já foi cancelada.");
     }
     if (reason == null || reason.isBlank()) {
       throw new IllegalArgumentException("Informe o motivo do cancelamento.");

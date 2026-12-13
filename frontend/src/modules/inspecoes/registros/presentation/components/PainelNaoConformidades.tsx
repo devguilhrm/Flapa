@@ -5,6 +5,7 @@ import { AbasDeslizantes } from '../../../../../components/navigation/AbasDesliz
 import type { SituacaoNaoConformidade, useInspecoes } from '../hooks/useInspecoes'
 import { rotulosCriticidade, rotulosNaoConformidade } from '../hooks/useInspecoes'
 import { filtrosNaoConformidade } from './opcoes'
+import { TratamentoCentral } from '../../../ocorrencias/presentation/components/TratamentoCentral'
 
 export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof useInspecoes> }) {
   const {
@@ -157,7 +158,13 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
                   </div>
 
                   <CardResize>
-                    {expandido && (
+                    {expandido && !estado.demonstracao && (
+                      <TratamentoCentral
+                        inicial={item}
+                        aoAtualizar={estado.atualizarRegistroCentral}
+                      />
+                    )}
+                    {expandido && estado.demonstracao && (
                       <div className="detalhe-tratamento-nc">
                         {item.podeImpedirUso && (
                           <div className="encaminhamento-autoridade">

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { criarAgendamento } from '../application/agendar'
 import { criarConsultaAgenda } from '../application/consultar'
-import type { Agendamento, FiltroAgenda } from '../domain/dados'
+import { diaAgenda, type Agendamento, type FiltroAgenda } from '../domain/dados'
 import { intervaloAgenda, resumirAgenda } from '../domain/regras'
 import { repositorioAgendaExemplo } from '../infrastructure/repositorio-exemplo'
 
 const filtro: FiltroAgenda = { periodo: 'hoje', data: '', frente: '' }
+
+it('usa o dia de Recife inclusive quando São Paulo estava em horário de verão', () => {
+  expect(diaAgenda(new Date('2018-12-01T02:30:00Z'))).toBe('2018-11-30')
+})
 const base: Agendamento = {
   id: '1',
   frota: 'EXC-042',

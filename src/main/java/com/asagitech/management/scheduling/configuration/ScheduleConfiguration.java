@@ -8,12 +8,25 @@ import org.springframework.context.annotation.*;
 @Configuration
 @Profile("!base")
 public class ScheduleConfiguration {
+
   @Bean
   ScheduleService schedule(
       ScheduleRepository repository,
       AccessPolicy access,
       TransactionRunner transactions,
-      com.asagitech.management.serviceorders.api.OrderScheduling orders) {
-    return new ScheduleService(repository, access, transactions, orders);
+      com.asagitech.management.serviceorders.api.OrderScheduling orders,
+      com.asagitech.management.fleet.api.EquipmentAccess fleet,
+      com.asagitech.management.checklists.api.ChecklistDefinition checklists,
+      com.asagitech.management.nonconformities.api.TreatmentCommands nonconformities,
+      com.asagitech.management.platform.api.EventOutbox outbox) {
+    return new ScheduleService(
+        repository,
+        access,
+        transactions,
+        orders,
+        fleet,
+        checklists,
+        nonconformities,
+        new ScheduleChanges(repository, access, outbox));
   }
 }

@@ -1,10 +1,14 @@
 import { renderHook } from '@testing-library/react'
 import { createElement, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useInspecoes } from '../presentation/hooks/useInspecoes'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
+  localStorage.clear()
+})
+afterEach(() => vi.unstubAllEnvs())
 
 describe('Lógica de inspeções', () => {
   it('consolida registros e ocorrências do dispositivo', () => {

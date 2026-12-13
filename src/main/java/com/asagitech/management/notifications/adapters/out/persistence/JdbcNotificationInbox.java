@@ -21,7 +21,8 @@ public class JdbcNotificationInbox implements NotificationInbox {
   @Override
   public void receive(NotificationEvent event) {
     Objects.requireNonNull(event.eventId());
-    Objects.requireNonNull(event.orderId());
+    if ((event.orderId() == null) == (event.scheduleId() == null))
+      throw new IllegalArgumentException("O evento deve identificar uma origem.");
     Objects.requireNonNull(event.actorId());
     Objects.requireNonNull(event.type());
     transactions.execute(() -> {
@@ -32,6 +33,10 @@ public class JdbcNotificationInbox implements NotificationInbox {
               .param(event.eventId())
               .update();
       if (inserted == 0) return null;
+      if (event.scheduleId() != null) {
+        deliverSchedule(event);
+        return null;
+      }
       jdbc.sql(
               """
               insert into notificacao(id,evento_id,destinatario_id,ordem_servico_id,tipo)
@@ -54,5 +59,26 @@ public class JdbcNotificationInbox implements NotificationInbox {
           .update();
       return null;
     });
+  }
+
+  private void deliverSchedule(NotificationEvent event) {
+    var recipients = Objects.requireNonNull(event.recipientIds());
+    if (recipients.isEmpty()) return;
+    jdbc.sql(
+            """
+            insert into notificacao (id, evento_id, destinatario_id, agendamento_id, tipo, motivo)
+            select gen_random_uuid(), :event, u.id, a.id, :type, :reason
+            from agendamento_ordem_servico a
+            join usuario_frente f on f.frente_trabalho_id=a.frente_trabalho_id
+            join usuario u on u.id=f.usuario_id and u.ativo
+            where a.id=:schedule and u.id in (:recipients)
+            on conflict (evento_id, destinatario_id) do nothing
+            """)
+        .param("event", event.eventId())
+        .param("type", event.type())
+        .param("reason", event.reason())
+        .param("schedule", event.scheduleId())
+        .param("recipients", recipients)
+        .update();
   }
 }

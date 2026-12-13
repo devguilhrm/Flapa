@@ -1,4 +1,6 @@
 import { criarAgendamento } from '../../modules/inspecoes/agenda/application/agendar'
+import { criarAgendaCentral } from '../../modules/inspecoes/agenda/application/agenda-central'
+import { agendaHttp } from '../../modules/inspecoes/agenda/infrastructure/agenda-http'
 import { criarAlteracoesAgenda } from '../../modules/inspecoes/agenda/application/alterar'
 import { criarConsultaAgenda } from '../../modules/inspecoes/agenda/application/consultar'
 import { criarConsultaAtribuicoesHoje } from '../../modules/inspecoes/agenda/application/consultar-atribuicoes'
@@ -18,6 +20,10 @@ import {
   ordensExemplo,
 } from '../../modules/manutencao/planejamento/infrastructure/exemplos'
 import { repositorioOrdensLocal } from '../../modules/manutencao/planejamento/infrastructure/repositorio-local'
+import { sessaoOperacional } from './sessao'
+
+export const agendaCentral = criarAgendaCentral(agendaHttp, () => sessaoOperacional.atual())
+
 export const mantenedoresManutencao = mantenedores
 export const falhasResolvidasManutencao = falhasResolvidas
 const listarInspecoesDaEquipe = () => {

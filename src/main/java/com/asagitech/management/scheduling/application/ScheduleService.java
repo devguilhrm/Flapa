@@ -3,101 +3,333 @@ package com.asagitech.management.scheduling.application;
 import static com.asagitech.management.platform.api.BusinessException.Kind.*;
 
 import com.asagitech.management.access.api.AccessPolicy;
+import com.asagitech.management.checklists.api.ChecklistDefinition;
+import com.asagitech.management.fleet.api.EquipmentAccess;
+import com.asagitech.management.nonconformities.api.TreatmentCommands;
 import com.asagitech.management.platform.api.*;
 import com.asagitech.management.scheduling.application.ScheduleRepository.Reservation;
+import com.asagitech.management.serviceorders.api.OrderScheduling;
 import java.time.Instant;
 import java.util.*;
 
 public class ScheduleService {
+
   private final ScheduleRepository repository;
   private final AccessPolicy access;
   private final TransactionRunner transactions;
-  private final com.asagitech.management.serviceorders.api.OrderScheduling orders;
+  private final OrderScheduling orders;
+  private final EquipmentAccess fleet;
+  private final ChecklistDefinition checklists;
+  private final TreatmentCommands nonconformities;
+  private final ScheduleChanges changes;
 
   public ScheduleService(
       ScheduleRepository repository,
       AccessPolicy access,
       TransactionRunner transactions,
-      com.asagitech.management.serviceorders.api.OrderScheduling orders) {
+      OrderScheduling orders,
+      EquipmentAccess fleet,
+      ChecklistDefinition checklists,
+      TreatmentCommands nonconformities,
+      ScheduleChanges changes) {
     this.repository = repository;
     this.access = access;
     this.transactions = transactions;
     this.orders = orders;
+    this.fleet = fleet;
+    this.checklists = checklists;
+    this.nonconformities = nonconformities;
+    this.changes = changes;
   }
 
   public Reservation reserve(
-      String subject, UUID id, UUID equipment, UUID responsible, Instant start, Instant end) {
+      String subject,
+      UUID id,
+      UUID equipment,
+      UUID responsible,
+      Instant start,
+      Instant end,
+      UUID checklistVersion,
+      String operator,
+      UUID nonconformityId) {
     if (!start.isBefore(end))
       throw new IllegalArgumentException("Fim deve ser posterior ao início.");
-    return transactions.execute(
-        () -> {
-          UUID front = repository.lockEquipmentFront(equipment);
-          access.requireWorkFront(access.actor(subject), front);
-          access.requireWorkFront(responsible, front);
-          var previous = repository.find(id, false);
-          if (previous.isPresent()) {
-            var row = previous.get();
-            if (!row.equipmentId().equals(equipment)
-                || !row.responsibleId().equals(responsible)
-                || !row.startsAt().equals(start)
-                || !row.endsAt().equals(end))
-              throw new BusinessException(
-                  CONFLICT, "IDEMPOTENCY_CONFLICT", "Reserva já utilizada.");
-            return row;
-          }
-          var row =
-              new Reservation(
-                  id, equipment, front, responsible, start, end, "RESERVED", null, null, 1);
-          row.toDomain();
-          repository.insert(row);
-          return row;
-        });
+    return transactions.execute(() -> {
+      UUID actor = access.actor(subject);
+      access.requireManager(actor);
+      var equipmentContext = fleet.lockActive(equipment);
+      UUID front = equipmentContext.workFrontId();
+      access.requireWorkFront(actor, front);
+      access.requireWorkFront(responsible, front);
+      var previous = repository.find(id, false);
+      if (previous.isPresent()) {
+        var row = previous.get();
+        if (!row.equipmentId().equals(equipment)
+            || !row.responsibleId().equals(responsible)
+            || !row.startsAt().equals(start)
+            || !row.endsAt().equals(end)
+            || !Objects.equals(row.context().checklistVersionId(), checklistVersion)
+            || !Objects.equals(row.context().operator(), operator == null ? "" : operator.strip())
+            || !Objects.equals(row.context().nonconformityId(), nonconformityId))
+          throw new BusinessException(CONFLICT, "IDEMPOTENCY_CONFLICT", "Reserva já utilizada.");
+        return row;
+      }
+      if (checklistVersion != null
+          && !checklists.eligible(checklistVersion, equipmentContext.categoryId()))
+        throw new BusinessException(
+            INVALID,
+            "CHECKLIST_INELIGIBLE",
+            "Selecione um checklist publicado compatível com o equipamento.");
+      if (operator != null && operator.length() > 160)
+        throw new IllegalArgumentException("Nome do operador excede 160 caracteres.");
+      if (nonconformityId != null
+          && !equipment.equals(nonconformities.get(subject, nonconformityId).get("equipmentId")))
+        throw new BusinessException(
+            INVALID, "NONCONFORMITY_INCOMPATIBLE", "A NC pertence a outro equipamento.");
+      var row =
+          new Reservation(
+              id,
+              equipment,
+              front,
+              responsible,
+              start,
+              end,
+              "RESERVED",
+              null,
+              null,
+              1,
+              null,
+              new ScheduleRepository.Context(
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  checklistVersion,
+                  null,
+                  operator == null ? "" : operator.strip(),
+                  nonconformityId));
+      row.toDomain();
+      repository.insert(row);
+      return changes.record(id, actor, 1, "RESERVED", "Inspeção programada.");
+    });
   }
 
   public Reservation fulfill(String subject, UUID id, long version, UUID orderId) {
-    return transactions.execute(
-        () -> {
-          var row = lock(subject, id);
-          row.toDomain().requireVersion(version);
-          var fulfilled = row.toDomain().fulfill();
-          orders.requireExecuted(orderId, row.equipmentId(), row.workFrontId());
-          repository.fulfill(fulfilled, orderId);
-          return repository.find(id, false).orElseThrow();
-        });
+    return transactions.execute(() -> {
+      var row = lock(subject, id);
+      row.toDomain().requireVersion(version);
+      var fulfilled = row.toDomain().fulfill();
+      orders.requireExecuted(orderId, row.equipmentId(), row.workFrontId());
+      repository.fulfill(fulfilled, orderId);
+      return repository.find(id, false).orElseThrow();
+    });
   }
 
   public Reservation cancel(String subject, UUID id, long version, String reason) {
     if (reason == null || reason.isBlank()) throw new IllegalArgumentException("Informe o motivo.");
-    return transactions.execute(
-        () -> {
-          var row = lock(subject, id);
-          if (row.status().equals("CANCELLED")
-              && row.version() == version + 1
-              && reason.strip().equals(row.cancellationReason())) return row;
-          row.toDomain().requireVersion(version);
-          var cancelled = row.toDomain().cancel(reason);
-          repository.cancel(cancelled, reason.strip());
-          return repository.find(id, false).orElseThrow();
-        });
+    return transactions.execute(() -> {
+      UUID actor = access.actor(subject);
+      access.requireManager(actor);
+      var row = lock(subject, id);
+      if (row.status().equals("CANCELLED")
+          && row.version() == version + 1
+          && reason.strip().equals(row.cancellationReason())) return row;
+      row.toDomain().requireVersion(version);
+      var cancelled = row.toDomain().cancel(reason);
+      if (row.cancellationRequest() != null && row.cancellationRequest().state().equals("PENDING"))
+        repository.decideCancellation(
+            cancelled, row.cancellationRequest().id(), actor, true, reason.strip());
+      else repository.cancel(cancelled, reason.strip());
+      return changes.record(id, actor, cancelled.version(), "CANCELLED", reason.strip());
+    });
   }
 
   private Reservation lock(String subject, UUID id) {
     var row =
         repository
             .find(id, true)
-            .orElseThrow(
-                () ->
-                    new BusinessException(
-                        NOT_FOUND, "SCHEDULE_NOT_FOUND", "Reserva não encontrada."));
+            .orElseThrow(() ->
+                new BusinessException(NOT_FOUND, "SCHEDULE_NOT_FOUND", "Reserva não encontrada."));
     access.requireWorkFront(access.actor(subject), row.workFrontId());
     return row;
   }
 
+  public Reservation restore(String subject, UUID id, long version, String reason) {
+    requireReason(reason);
+    return transactions.execute(() -> {
+      UUID actor = access.actor(subject);
+      access.requireManager(actor);
+      var row = lock(subject, id);
+      if (row.status().equals("RESERVED")
+          && row.version() == version + 1
+          && repository.matchesChange(id, version + 1, "RESTORED", reason.strip())) return row;
+      row.toDomain().requireVersion(version);
+      var equipment = fleet.lockActive(row.equipmentId());
+      if (!equipment.workFrontId().equals(row.workFrontId()))
+        throw new BusinessException(
+            CONFLICT,
+            "SCHEDULE_FRONT_CHANGED",
+            "O equipamento mudou de frente. Crie uma nova programação.");
+      access.requireWorkFront(row.responsibleId(), row.workFrontId());
+      var restored = row.toDomain().restore();
+      repository.restore(restored);
+      return changes.record(id, actor, restored.version(), "RESTORED", reason.strip());
+    });
+  }
+
+  public Reservation get(String subject, UUID id) {
+    var row =
+        repository
+            .find(id, false)
+            .orElseThrow(() ->
+                new BusinessException(NOT_FOUND, "SCHEDULE_NOT_FOUND", "Reserva não encontrada."));
+    UUID actor = access.actor(subject);
+    access.requireWorkFront(actor, row.workFrontId());
+    if (!access.manages(actor) && !actor.equals(row.responsibleId()))
+      throw new BusinessException(
+          FORBIDDEN, "SCHEDULE_FORBIDDEN", "A programação pertence a outro responsável.");
+    return row;
+  }
+
+  public List<ScheduleRepository.HistoryEvent> history(String subject, UUID id) {
+    get(subject, id);
+    return repository.history(id);
+  }
+
+  public Reservation reschedule(
+      String subject,
+      UUID id,
+      long version,
+      UUID responsible,
+      Instant start,
+      Instant end,
+      String reason,
+      ScheduleExecution requested) {
+    requireReason(reason);
+    return transactions.execute(() -> {
+      UUID actor = access.actor(subject);
+      access.requireManager(actor);
+      var row =
+          repository
+              .lockForChange(id, requested == null ? null : requested.equipmentId())
+              .orElseThrow(() ->
+                  new BusinessException(
+                      NOT_FOUND, "SCHEDULE_NOT_FOUND", "Reserva não encontrada."));
+      access.requireWorkFront(actor, row.workFrontId());
+      access.requireWorkFront(responsible, row.workFrontId());
+      var current =
+          new ScheduleExecution(
+              row.equipmentId(), row.context().checklistVersionId(), row.context().operator());
+      var execution = requested == null ? current : requested;
+      if (row.version() == version + 1
+          && execution.equals(current)
+          && row.responsibleId().equals(responsible)
+          && row.startsAt().equals(start)
+          && row.endsAt().equals(end)
+          && repository.matchesChange(id, version + 1, "RESCHEDULED", reason.strip())) return row;
+      row.toDomain().requireVersion(version);
+      var machine = fleet.lockActive(execution.equipmentId());
+      if (!row.workFrontId().equals(machine.workFrontId()))
+        throw new BusinessException(
+            CONFLICT,
+            "SCHEDULE_FRONT_CHANGED",
+            "Selecione um equipamento da frente da programação.");
+      if (row.context().nonconformityId() != null
+          && !execution.equipmentId().equals(current.equipmentId()))
+        throw new BusinessException(
+            INVALID,
+            "NONCONFORMITY_INCOMPATIBLE",
+            "A NC da programação pertence ao equipamento original.");
+      if (execution.checklistVersionId() != null
+          && !checklists.eligible(execution.checklistVersionId(), machine.categoryId()))
+        throw new BusinessException(
+            INVALID,
+            "CHECKLIST_INELIGIBLE",
+            "Selecione um checklist publicado compatível com o equipamento.");
+      var changed = row.toDomain().reschedule(execution.equipmentId(), start, end);
+      repository.reschedule(changed, responsible, execution);
+      return changes.record(id, actor, changed.version(), "RESCHEDULED", reason.strip());
+    });
+  }
+
+  public Reservation requestCancellation(
+      String subject, UUID id, UUID requestId, long version, String reason) {
+    requireReason(reason);
+    return transactions.execute(() -> {
+      var row = lock(subject, id);
+      UUID actor = access.actor(subject);
+      if (!actor.equals(row.responsibleId()))
+        throw new BusinessException(
+            FORBIDDEN, "EXECUTOR_FORBIDDEN", "Somente o responsável pode solicitar cancelamento.");
+      var existing = repository.request(requestId, id);
+      if (existing.isPresent()) {
+        if (existing.get().requestedBy().equals(actor)
+            && existing.get().reason().equals(reason.strip())
+            && repository.matchesChange(id, version + 1, "CANCELLATION_REQUESTED", reason.strip()))
+          return row;
+        throw new BusinessException(
+            CONFLICT, "IDEMPOTENCY_CONFLICT", "Solicitação já utilizada com outro conteúdo.");
+      }
+      row.toDomain().requireVersion(version);
+      var changed = row.toDomain().requestCancellation();
+      repository.requestCancellation(id, requestId, actor, reason.strip(), changed.version());
+      return changes.record(id, actor, changed.version(), "CANCELLATION_REQUESTED", reason.strip());
+    });
+  }
+
+  public Reservation decideCancellation(
+      String subject, UUID id, UUID requestId, long version, boolean approved, String reason) {
+    requireReason(reason);
+    return transactions.execute(() -> {
+      UUID actor = access.actor(subject);
+      access.requireManager(actor);
+      var row = lock(subject, id);
+      var request =
+          repository
+              .request(requestId, id)
+              .orElseThrow(() ->
+                  new BusinessException(
+                      NOT_FOUND, "CANCELLATION_REQUEST_NOT_FOUND", "Solicitação não encontrada."));
+      String action = approved ? "CANCELLATION_APPROVED" : "CANCELLATION_REJECTED";
+      if (!request.state().equals("PENDING")) {
+        if (Objects.equals(request.decidedBy(), actor)
+            && Objects.equals(request.decisionReason(), reason.strip())
+            && request.state().equals(approved ? "APPROVED" : "REJECTED")
+            && repository.matchesChange(id, version + 1, action, reason.strip())) return row;
+        throw new BusinessException(
+            CONFLICT, "CANCELLATION_ALREADY_DECIDED", "A solicitação já foi decidida.");
+      }
+      row.toDomain().requireVersion(version);
+      var changed = row.toDomain().decideCancellation(approved, reason.strip());
+      repository.decideCancellation(changed, requestId, actor, approved, reason.strip());
+      return changes.record(id, actor, changed.version(), action, reason.strip());
+    });
+  }
+
+  private void requireReason(String reason) {
+    if (reason == null || reason.isBlank() || reason.length() > 4000)
+      throw new IllegalArgumentException("Informe um motivo de até 4000 caracteres.");
+  }
+
   public List<Reservation> list(
-      String subject, UUID front, Instant from, Instant to, int limit, int offset) {
+      String subject,
+      UUID front,
+      Instant from,
+      Instant to,
+      UUID responsible,
+      int limit,
+      int offset) {
     if (!from.isBefore(to) || limit < 1 || limit > 100 || offset < 0)
       throw new IllegalArgumentException("Filtros inválidos.");
-    access.requireWorkFront(access.actor(subject), front);
-    return repository.list(front, from, to, limit, offset);
+    UUID actor = access.actor(subject);
+    access.requireWorkFront(actor, front);
+    if (!access.manages(actor)) {
+      if (responsible != null && !responsible.equals(actor))
+        throw new BusinessException(
+            FORBIDDEN, "SCHEDULE_FORBIDDEN", "Consulte sua própria agenda.");
+      responsible = actor;
+    }
+    return repository.list(front, from, to, responsible, limit, offset);
   }
 }

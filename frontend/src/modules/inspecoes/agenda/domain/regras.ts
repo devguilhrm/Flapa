@@ -50,7 +50,7 @@ export function resumirAgenda(itens: Agendamento[], filtro: FiltroAgenda, agora:
           new Intl.DateTimeFormat('en-GB', {
             hour: '2-digit',
             hourCycle: 'h23',
-            timeZone: 'America/Sao_Paulo',
+            timeZone: 'America/Recife',
           }).format(new Date(item.programadaPara)),
         )
         return h >= hora && h < hora + 4

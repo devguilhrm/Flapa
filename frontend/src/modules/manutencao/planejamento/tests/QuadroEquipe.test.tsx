@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { QuadroEquipe } from '../presentation/components/QuadroEquipe'
 
 describe('quadro da equipe', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   it('recolhe uma faixa inteira e preserva o estado independente da tag do compromisso', async () => {
     const usuario = userEvent.setup()
     render(
@@ -115,6 +117,7 @@ describe('quadro da equipe', () => {
   })
 
   it('sugere profissionais do setor livres durante a janela completa', async () => {
+    vi.stubEnv('VITE_DATA_MODE', 'demo')
     const usuario = userEvent.setup()
     render(
       <QuadroEquipe

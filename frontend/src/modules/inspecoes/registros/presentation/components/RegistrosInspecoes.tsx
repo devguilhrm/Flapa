@@ -4,6 +4,7 @@ import { AbasDeslizantes } from '../../../../../components/navigation/AbasDesliz
 import type { FiltroInspecao, useInspecoes } from '../hooks/useInspecoes'
 import { rotulosSituacao } from '../hooks/useInspecoes'
 import { filtrosInspecao } from './opcoes'
+import { Link } from 'react-router-dom'
 
 export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useInspecoes> }) {
   const { contagens, inspecoesVisiveis, termo, definirTermo, filtro, definirFiltro } = estado
@@ -14,6 +15,15 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
       role="tabpanel"
       aria-labelledby="aba-registros"
     >
+      {estado.carregando && <p role="status">Carregando inspeções centrais…</p>}
+      {estado.erroConsulta && (
+        <div role="alert">
+          <p>{estado.erroConsulta}</p>
+          <button type="button" onClick={estado.recarregar}>
+            Tentar novamente
+          </button>
+        </div>
+      )}
       <section className="resumo-inspecoes" aria-label="Resumo de inspeções">
         <article className="cartao-resumo-inspecao" data-situacao="">
           <span>Total de registros</span>
@@ -26,9 +36,9 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
           <small>Inspeções iniciadas pelos técnicos</small>
         </article>
         <article className="cartao-resumo-inspecao" data-situacao="AGUARDANDO_VALIDACAO">
-          <span>Aguardando validação</span>
-          <strong>{contagens.aguardando}</strong>
-          <small>Para conferência</small>
+          <span>{estado.demonstracao ? 'Aguardando validação' : 'Em aberto'}</span>
+          <strong>{estado.demonstracao ? contagens.aguardando : contagens.emAberto}</strong>
+          <small>{estado.demonstracao ? 'Para conferência' : 'Ainda não iniciadas'}</small>
         </article>
         <article className="cartao-resumo-inspecao" data-situacao="CONCLUIDA">
           <span>Concluídas</span>
@@ -64,7 +74,11 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
           rotulo="Filtrar inspeções por situação"
           valor={filtro}
           aoAlterar={(valor) => definirFiltro(valor as FiltroInspecao)}
-          opcoes={filtrosInspecao.map((item) => ({ valor: item.valor, rotulo: item.rotulo }))}
+          opcoes={filtrosInspecao.map((item) =>
+            !estado.demonstracao && item.valor === 'AGUARDANDO_VALIDACAO'
+              ? { valor: 'EM_ABERTO', rotulo: 'Em aberto' }
+              : { valor: item.valor, rotulo: item.rotulo },
+          )}
         />
 
         {inspecoesVisiveis.length ? (
@@ -93,6 +107,9 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
                   </span>
                 </h3>
                 <p className="tipo-inspecao">{inspecao.titulo}</p>
+                {!estado.demonstracao && (
+                  <Link to={`/inspecoes/${inspecao.id}/checklist`}>Abrir inspeção</Link>
+                )}
                 <dl className="detalhes-inspecao">
                   <div>
                     <dt>Responsável</dt>

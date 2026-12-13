@@ -1,7 +1,6 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
 import com.asagitech.management.platform.api.HttpActor;
-
 import com.asagitech.management.serviceorders.adapters.in.http.OrderResponses.*;
 import com.asagitech.management.serviceorders.application.*;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,7 +10,6 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
-
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Ordens de serviço")
@@ -19,10 +17,31 @@ import org.springframework.web.bind.annotation.*;
 @Profile("!base")
 @RequestMapping("/api/v1/service-orders")
 public class OrderController {
+
   public record CreateOrder(@NotNull UUID id, @NotNull UUID equipmentId) {}
 
   public record CancelOrder(
       @Positive long expectedVersion, @NotBlank @Size(max = 2000) String reason) {}
+
+  public record Execution(@Positive long expectedVersion) {}
+
+  @PostMapping("/{id}/start")
+  @Operation(summary = "Iniciar inspeção com responsável e horário central")
+  public OrderDetails start(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor actor,
+      @PathVariable UUID id,
+      @Valid @RequestBody Execution command) {
+    return orders.start(actor.subject(), id, command.expectedVersion());
+  }
+
+  @PostMapping("/{id}/complete")
+  @Operation(summary = "Concluir inspeção após confirmação da revisão corrente")
+  public OrderDetails complete(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor actor,
+      @PathVariable UUID id,
+      @Valid @RequestBody Execution command) {
+    return orders.complete(actor.subject(), id, command.expectedVersion());
+  }
 
   private final OrderService orders;
 
@@ -38,7 +57,8 @@ public class OrderController {
       summary = "Abrir ordem de serviço",
       description = "Requer escopo orders:write e autorização contextual quando aplicável.")
   public OrderDetails create(
-      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @Valid @RequestBody CreateOrder request) {
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
+      @Valid @RequestBody CreateOrder request) {
     return orders.create(identity.subject(), request.id(), request.equipmentId());
   }
 
@@ -46,7 +66,9 @@ public class OrderController {
   @Operation(
       summary = "Consultar ordem de serviço",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public OrderDetails get(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+  public OrderDetails get(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
+      @PathVariable UUID id) {
     return orders.get(identity.subject(), id);
   }
 
@@ -54,7 +76,9 @@ public class OrderController {
   @Operation(
       summary = "Consultar histórico da ordem",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public History history(@io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id) {
+  public History history(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
+      @PathVariable UUID id) {
     return json.convertValue(orders.history(identity.subject(), id), History.class);
   }
 
