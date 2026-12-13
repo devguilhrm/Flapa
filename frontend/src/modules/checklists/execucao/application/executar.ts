@@ -32,5 +32,15 @@ export function criarExecucaoChecklist<Arquivo>(
         return Promise.reject(new Error('Selecione uma condição antes de anexar uma evidência.'))
       return fonte(demonstrativo).enviarEvidencia(revisao, item, arquivo, versao, respostas)
     },
+    removerEvidencia(
+      revisao: string,
+      evidencia: string,
+      versao: number,
+      motivo: string,
+      demonstrativo = false,
+    ) {
+      if (!motivo.trim()) return Promise.reject(new Error('Informe o motivo da remoção.'))
+      return fonte(demonstrativo).removerEvidencia(revisao, evidencia, versao, motivo.trim())
+    },
   }
 }

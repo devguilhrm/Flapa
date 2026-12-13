@@ -58,7 +58,8 @@ public interface ScheduleRepository {
       UUID checklistVersionId,
       String checklistName,
       String operator,
-      UUID nonconformityId) {}
+      UUID nonconformityId,
+      UUID reportId) {}
 
   record CancellationRequest(
       UUID id,
@@ -118,7 +119,10 @@ public interface ScheduleRepository {
 
   void insert(Reservation reservation);
 
-  void fulfill(com.asagitech.management.scheduling.domain.Reservation reservation, UUID orderId);
+  void fulfill(
+      com.asagitech.management.scheduling.domain.Reservation reservation,
+      UUID orderId,
+      UUID reportId);
 
   void cancel(com.asagitech.management.scheduling.domain.Reservation reservation, String reason);
 

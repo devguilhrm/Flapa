@@ -1,4 +1,42 @@
 /* Composição da área de trabalho, comum ao checklist livre e à revisão de inspeção. */
+.checklist-execucao .remocao-evidencia {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.checklist-execucao .remocao-evidencia fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 4px;
+}
+.checklist-execucao .remocao-evidencia label {
+  display: grid;
+  flex-basis: 100%;
+  gap: 6px;
+  color: var(--flapa-texto);
+}
+.checklist-execucao .remocao-evidencia textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 10px;
+  font: inherit;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  border: 1px solid var(--flapa-borda);
+  border-radius: 4px;
+  resize: vertical;
+}
+.checklist-execucao .remocao-evidencia button {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .shell .pagina-checklist.pagina-operacional {
   width: min(100%, 1280px);
   max-width: 1280px;
@@ -96,7 +134,6 @@
 }
 .shell .pagina-checklist.pagina-operacional .opcao-resposta {
   min-height: 48px;
-  background: var(--flapa-superficie);
   border-radius: 4px;
   font-size: 13px;
   white-space: normal;

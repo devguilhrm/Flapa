@@ -1,10 +1,11 @@
 package com.asagitech.management;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,6 +31,10 @@ class MvpBrowserE2E {
   @AfterAll static void close() throws IOException { DATABASE.close(); }
   @Test void operationalFrontendUsesRealBackendAndDatabase() throws Exception {
     Files.createDirectories(Path.of("target/e2e"));
+    javax.imageio.ImageIO.write(
+        new java.awt.image.BufferedImage(2, 2, java.awt.image.BufferedImage.TYPE_INT_RGB),
+        "png",
+        Path.of("target/e2e/evidence.png").toFile());
     Process process = new ProcessBuilder(System.getProperty("e2e.node", "node"),
         "e2e/operational-flow.mjs", "http://127.0.0.1:" + port)
         .directory(Path.of("frontend").toFile()).redirectErrorStream(true)

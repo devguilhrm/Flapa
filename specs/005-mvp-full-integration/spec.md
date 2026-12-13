@@ -49,6 +49,26 @@ OIDC/JWT produtivo, prova de identidade, certificado digital, APK nativo, push e
 
 ## Regras do contrato
 
+Atendimento da programação (INT041/INT074): `POST schedule/{id}/fulfill` recebe
+`expectedVersion/orderId`. Exige responsável compatível, mesma máquina/frente,
+inspeção `COMPLETED`, revisão corrente selada e confirmada pelo executor e PDF
+persistido dessa revisão. Se a reserva fixou checklist, a revisão deve usá-lo.
+Sem PDF retorna `409 SCHEDULE_REPORT_REQUIRED`, sem alterar reserva, histórico ou
+outbox. O atendimento preserva `context.reportId`; uma retificação futura não
+troca o documento que fundamentou o atendimento. Reenvio do mesmo comando
+recupera a versão atendida; outra OS ou versão conflita. Uma OS não atende duas
+reservas, mesmo no mesmo dia. Técnico só atende programação própria; gestor pode
+registrar atendimento da execução do responsável. Histórico e evento de
+atendimento são gravados na mesma transação. Não se infere atendimento por data.
+
+Indicadores operacionais (INT083/UI004): fórmula `flapa-v2` usa conclusão explícita
+da OS (`COMPLETED`, `completedAt`) para população e produtividade; somente
+`IN_PROGRESS` entra em execução. Selagem sozinha não conclui inspeção. Retificação
+preserva a data da conclusão e a identidade da OS; a última revisão selada fornece
+as respostas. Atendimento conta o fato `FULFILLED` preservado, sem exigir o estado
+antigo OPEN da OS. Consulta analítica exige gestor no perfil MVP; o perfil JWT
+conserva a política de escopos existente. NCs conservam população e prazo próprios.
+
 1. API canônica em `/api/v1`, nomes JSON do Spring em inglês/camelCase. Adaptadores convertem para o domínio português do frontend; não criar uma segunda API legada em português.
 2. IDs UUID estáveis: usuário, frente, equipamento, programação, ordem, revisão, item, evidência, NC, ciclo, documento e operação. Nunca correlacionar por nome, frota formatada ou data aproximada.
 3. Horário central em UTC, apresentação e interpretação de dias em `America/Recife`. Janela temporal [início,fim), fim exclusivo. Meses do radar usam YYYY-MM. Horas em duas casas e quilômetros inteiros na apresentação; precisão de persistência explicitada por tipo de medição.
@@ -61,6 +81,24 @@ OIDC/JWT produtivo, prova de identidade, certificado digital, APK nativo, push e
 10. RB01 e RB10 têm exceção temporária de autenticação apenas no perfil MVP. Regras de existência/atividade do ator, referências, frente histórica, integridade e segregação executor/verificador permanecem. A escolha de ator é declaratória.
 
 ## Aceites observáveis
+
+Remoção de evidência (INT052): POST
+`service-orders/revisions/{revisionId}/evidence/{evidenceId}/remove` recebe
+`expectedVersion/reason`. Somente rascunho editável e alvo da mesma revisão;
+autoria/frente são revalidadas. A operação incrementa a versão e registra ator,
+motivo e horário central. Os bytes permanecem preservados: a evidência deixa de compor o
+conteúdo ativo, pendências, manifesto e cópias por retificação. Download operacional
+retorna 404 para a evidência retirada. Reenvio da mesma versão-base/ator/motivo
+recupera o resultado sem novo evento; outro corpo conflita. Reenvio do upload com
+ID retirado não ressuscita conteúdo. A revisão selada conserva os seus arquivos;
+alteração posterior exige retificação, que recebe novos IDs de evidência.
+
+O recibo da retirada é `{revisionId,version}`, com a versão produzida pelo comando,
+inclusive quando a revisão foi alterada/selada depois. O cliente não usa replay para
+adotar silenciosamente uma versão posterior. Só retira a foto da tela após ACK;
+perda de resposta permite reenviar o mesmo alvo/versão-base/motivo. Respostas locais
+pendentes são gravadas antes da retirada; uma falha de transporte, sozinha, não
+constitui nova edição das respostas. Conflito preserva conteúdo e motivo.
 
 | ID | Cenário de aceite |
 | --- | --- |

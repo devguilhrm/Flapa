@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import check from '../../../../../assets/inspecao-campo/imgCheck2.svg'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
@@ -8,6 +8,8 @@ import type {
   RespostaChecklist,
 } from '../../../preenchimento/domain/dados'
 import { estadoGrupo } from '../../../preenchimento/domain/estado-grupo'
+import { evidenciasDaResposta } from '../../domain/evidencias'
+import { RemocaoEvidencia } from './RemocaoEvidencia'
 
 const rotulos: Record<CondicaoResposta, string> = {
   CONFORME: 'Conforme',
@@ -19,6 +21,8 @@ export function FormularioChecklist({
   respostas,
   atualizar,
   anexar,
+  removerEvidencia,
+  evidenciaOcupada = false,
   editavel = true,
   pendencias = {},
   observacaoRotulo = 'Observação necessária',
@@ -27,11 +31,32 @@ export function FormularioChecklist({
   respostas: Record<string, RespostaChecklist>
   atualizar: (id: string, alteracao: Partial<RespostaChecklist>) => void
   anexar: (id: string, evento: ChangeEvent<HTMLInputElement>) => void
+  removerEvidencia?: (item: string, evidencia: string, motivo: string) => Promise<boolean>
+  evidenciaOcupada?: boolean
   editavel?: boolean
   pendencias?: Record<string, string[]>
   observacaoRotulo?: string
 }) {
   const [grupoAtivo, definirGrupoAtivo] = useState(grupos[0]?.id ?? '')
+  const camposEvidencia = useRef(new Map<string, HTMLInputElement>())
+  const remocaoSolicitada = useRef<{ item: string; evidencia: string } | null>(null)
+  useLayoutEffect(() => {
+    const retirada = remocaoSolicitada.current
+    if (
+      !retirada ||
+      evidenciaOcupada ||
+      evidenciasDaResposta(respostas[retirada.item] ?? { observacao: '' }).some(
+        (arquivo) => arquivo.id === retirada.evidencia,
+      )
+    )
+      return
+    camposEvidencia.current.get(retirada.item)?.focus()
+    remocaoSolicitada.current = null
+  }, [respostas, evidenciaOcupada])
+  function referenciarCampo(item: string, campo: HTMLInputElement | null) {
+    if (campo) camposEvidencia.current.set(item, campo)
+    else camposEvidencia.current.delete(item)
+  }
   const ativo = grupos.some((grupo) => grupo.id === grupoAtivo) ? grupoAtivo : grupos[0]?.id
   return (
     <div className="formulario-checklist-campo">
@@ -141,9 +166,10 @@ export function FormularioChecklist({
                           <label className="campo-evidencia">
                             Anexar evidência (opcional)
                             <input
+                              ref={(campo) => referenciarCampo(item.id, campo)}
                               type="file"
-                              accept="image/*,video/*"
-                              disabled={!editavel}
+                              accept="image/png,image/jpeg"
+                              disabled={!editavel || evidenciaOcupada}
                               onChange={(evento) => anexar(item.id, evento)}
                             />
                           </label>
@@ -180,9 +206,10 @@ export function FormularioChecklist({
                               ? 'Anexar evidência obrigatória'
                               : 'Anexar evidência'}
                             <input
+                              ref={(campo) => referenciarCampo(item.id, campo)}
                               type="file"
-                              accept="image/*,video/*"
-                              disabled={!editavel}
+                              accept="image/png,image/jpeg"
+                              disabled={!editavel || evidenciaOcupada}
                               onChange={(evento) => anexar(item.id, evento)}
                             />
                           </label>
@@ -199,6 +226,21 @@ export function FormularioChecklist({
                         </div>
                       )}
                     </CardResize>
+                    {editavel &&
+                      removerEvidencia &&
+                      evidenciasDaResposta(resposta).map((arquivo) => (
+                        <RemocaoEvidencia
+                          key={arquivo.id}
+                          arquivo={arquivo}
+                          ocupado={evidenciaOcupada}
+                          remover={async (id, motivo) => {
+                            remocaoSolicitada.current = { item: item.id, evidencia: id }
+                            const retirada = await removerEvidencia(item.id, id, motivo)
+                            if (!retirada) remocaoSolicitada.current = null
+                            return retirada
+                          }}
+                        />
+                      ))}
                   </article>
                 )
               })}

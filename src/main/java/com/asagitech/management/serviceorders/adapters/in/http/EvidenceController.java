@@ -1,18 +1,18 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
 import com.asagitech.management.platform.api.HttpActor;
-
 import com.asagitech.management.serviceorders.application.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import java.io.IOException;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.*;
-
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,6 +25,19 @@ public class EvidenceController {
 
   public EvidenceController(EvidenceService evidence) {
     this.evidence = evidence;
+  }
+
+  public record Remove(@Positive long expectedVersion, @NotBlank @Size(max = 4000) String reason) {}
+
+  @PostMapping("/revisions/{revisionId}/evidence/{id}/remove")
+  @Operation(summary = "Retirar evidência do rascunho preservando bytes e histórico")
+  public EvidenceService.RemovalResult remove(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor actor,
+      @PathVariable UUID revisionId,
+      @PathVariable UUID id,
+      @Valid @RequestBody Remove command) {
+    return evidence.remove(
+        actor.subject(), revisionId, id, command.expectedVersion(), command.reason());
   }
 
   @PostMapping(

@@ -1,5 +1,6 @@
 package com.asagitech.management.documents.adapters.out.persistence;
 
+import com.asagitech.management.documents.api.RevisionReports;
 import com.asagitech.management.documents.application.ReportRepository;
 import com.asagitech.management.platform.api.*;
 import java.sql.*;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @Profile("!base")
-public class JdbcReportRepository implements ReportRepository {
+public class JdbcReportRepository implements ReportRepository, RevisionReports {
   private final JdbcClient jdbc;
   private final com.asagitech.management.serviceorders.api.DocumentSource sources;
 
@@ -46,6 +47,21 @@ public class JdbcReportRepository implements ReportRepository {
                     BusinessException.Kind.NOT_FOUND,
                     "REPORT_NOT_FOUND",
                     "Relatório não encontrado."));
+  }
+
+  @Override
+  public UUID requireAvailable(UUID revisionId) {
+    return jdbc.sql(
+            "select id from relatorio_ordem_servico where revisao_id=?"
+                + " order by gerado_em desc,id limit 1")
+        .param(revisionId)
+        .query(UUID.class)
+        .optional()
+        .orElseThrow(() ->
+            new BusinessException(
+                BusinessException.Kind.CONFLICT,
+                "SCHEDULE_REPORT_REQUIRED",
+                "Emita o PDF da revisão concluída antes de atender a programação."));
   }
 
   @Override

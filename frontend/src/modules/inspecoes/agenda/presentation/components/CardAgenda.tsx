@@ -30,6 +30,7 @@ import { useConsultaAgendaCentral } from '../hooks/useConsultaAgendaCentral'
 import '../styles/CardAgenda.css'
 import { CancelamentoProgramacao } from './CancelamentoProgramacao'
 import { DecisaoCancelamento } from './DecisaoCancelamento'
+import { DocumentoProgramacao } from './DocumentoProgramacao'
 import { FormularioAgendamento } from './FormularioAgendamento'
 import { FormularioEdicaoExemplo } from './FormularioEdicaoExemplo'
 import SwipeRow from './SwipeRow'
@@ -664,6 +665,9 @@ export function CardAgenda({
                                 item={item}
                                 aoConfirmar={central.confirmar}
                               />
+                            )}
+                            {central.ativo && (
+                              <DocumentoProgramacao key={item.central?.documentoId} item={item} />
                             )}
                           </Recolhivel>
                           <span className="agenda-item-acoes">

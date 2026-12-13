@@ -28,10 +28,12 @@ public class JdbcDashboardQuery implements DashboardQuery {
   public Map<String, Object> calculate(String subject, UUID front, Instant from, Instant to) {
     if (!from.isBefore(to) || Duration.between(from, to).toDays() > 3660)
       throw new IllegalArgumentException("Informe uma janela de até dez anos.");
-    access.requireWorkFront(access.actor(subject), front);
+    UUID actor = access.actor(subject);
+    access.requireManager(actor);
+    access.requireWorkFront(actor, front);
     Instant now = clock.instant();
     var result = new LinkedHashMap<String, Object>();
-    result.put("formulaVersion", "flapa-v1");
+    result.put("formulaVersion", "flapa-v2");
     result.put("calculatedAt", now);
     result.put("workFrontId", front);
     result.put("fromInclusive", from);
@@ -42,9 +44,8 @@ public class JdbcDashboardQuery implements DashboardQuery {
                 """
                 with population as (
                   select o.id,(select r.id from revisao_ordem_servico r where r.ordem_servico_id=o.id and r.situacao='SEALED' order by r.numero desc limit 1) as revision_id
-                  from ordem_servico o where o.frente_trabalho_id=:front and o.situacao<>'CANCELLED'
-                  and (select min(selada_em) from revisao_ordem_servico where ordem_servico_id=o.id)>=:start
-                  and (select min(selada_em) from revisao_ordem_servico where ordem_servico_id=o.id)<:end
+                  from ordem_servico o where o.frente_trabalho_id=:front and o.situacao='COMPLETED'
+                  and o.concluida_em>=:start and o.concluida_em<:end
                 )
                 select (select count(*) from population) as "completedOrders",
                   (select count(*) from population p where exists(select 1 from resposta_ordem_servico a where a.revisao_id=p.revision_id and a.condicao='NONCONFORMING')) as "ordersWithNonconformities",
@@ -110,9 +111,9 @@ public class JdbcDashboardQuery implements DashboardQuery {
         jdbc.sql(
                 """
                 select count(*) filter(where a.situacao<>'CANCELLED') as total,
-                  count(*) filter(where a.situacao='FULFILLED' and o.situacao='OPEN') as fulfilled,
+                  count(*) filter(where a.situacao='FULFILLED') as fulfilled,
                   count(*) filter(where a.situacao='RESERVED' and a.fim_previsto<?) as overdue
-                from agendamento_ordem_servico a left join ordem_servico o on o.id=a.ordem_servico_id
+                from agendamento_ordem_servico a
                 where a.frente_trabalho_id=? and a.inicio_previsto>=? and a.inicio_previsto<?
                 """)
             .params(Timestamp.from(now), front, Timestamp.from(from), Timestamp.from(to))
@@ -137,14 +138,10 @@ public class JdbcDashboardQuery implements DashboardQuery {
         "productivity",
         jdbc.sql(
                 """
-                with first_seal as (
-                  select distinct on (ordem_servico_id) ordem_servico_id,selada_em,selada_por_id from revisao_ordem_servico
-                  where situacao='SEALED' order by ordem_servico_id,numero
-                )
-                select r.selada_por_id as "actorId",u.nome as name,count(*) as count from first_seal r
-                join ordem_servico o on o.id=r.ordem_servico_id left join usuario u on u.id=r.selada_por_id
-                where o.frente_trabalho_id=? and o.situacao<>'CANCELLED' and r.selada_em>=? and r.selada_em<?
-                group by r.selada_por_id,u.nome order by count(*) desc,u.nome nulls last,r.selada_por_id limit 3
+                select o.responsavel_id as "actorId",u.nome as name,count(*) as count
+                from ordem_servico o join usuario u on u.id=o.responsavel_id
+                where o.frente_trabalho_id=? and o.situacao='COMPLETED' and o.concluida_em>=? and o.concluida_em<?
+                group by o.responsavel_id,u.nome order by count(*) desc,u.nome,o.responsavel_id limit 3
                 """)
             .params(front, Timestamp.from(from), Timestamp.from(to))
             .query()
@@ -153,8 +150,7 @@ public class JdbcDashboardQuery implements DashboardQuery {
         "activity",
         jdbc.sql(
                 """
-                select (select count(*) from ordem_servico o where o.frente_trabalho_id=? and o.situacao='OPEN'
-                    and not exists(select 1 from revisao_ordem_servico r where r.ordem_servico_id=o.id and r.situacao='SEALED')) as "ordersInExecution",
+                select (select count(*) from ordem_servico o where o.frente_trabalho_id=? and o.situacao='IN_PROGRESS') as "ordersInExecution",
                   (select count(*) from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
                     join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id
                     where o.frente_trabalho_id=? and n.situacao='AWAITING_REVIEW') as "awaitingReview"

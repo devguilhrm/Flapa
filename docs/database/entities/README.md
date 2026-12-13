@@ -1,6 +1,6 @@
 # Entidades do banco — da tabela ao código
 
-Coleção didática das **36 tabelas de negócio/infraestrutura do modelo aplicado**. O controle interno `flyway_schema_history` não integra essa contagem. Não foram criadas entidades Java nem alteradas migrations para produzir a documentação.
+Coleção didática do modelo aplicado, atualmente com **40 tabelas de negócio/infraestrutura até V21**. As páginas originais de 36 tabelas são complementadas abaixo pelos registros de perfil, agenda e retirada de evidência. O controle interno `flyway_schema_history` não integra essa contagem. Não foram criadas entidades Java nem alteradas migrations para produzir a documentação.
 
 ## Como usar
 
@@ -13,6 +13,7 @@ Escolha a tabela abaixo. Leia seu significado e campos, siga os arquivos na orde
 | `access` | [frente_trabalho](work-front.md) | Escopo organizacional |
 | `access` | [usuario](user.md) | Identidade local |
 | `access` | [usuario_frente](user-work-front.md) | Associação de autorização |
+| `access` | [usuario_perfil_operacional](../../../specs/005-mvp-full-integration/spec.md) | Perfil declaratório MVP (V13) |
 | `analytics` | [amostra_radar](radar-sample.md) | Fato mensal declarado |
 | `analytics` | [causa_amostra_radar](radar-sample-cause.md) | Detalhamento do Pareto |
 | `checklists` | [grupo_checklist](checklist-group.md) | Parte da versão |
@@ -38,9 +39,12 @@ Escolha a tabela abaixo. Leia seu significado e campos, siga os arquivos na orde
 | `notifications` | [notificacao](notification.md) | Entrega interna por destinatário |
 | `platform` | [evento_saida](outbox-event.md) | Transporte durável |
 | `scheduling` | [agendamento_ordem_servico](service-order-schedule.md) | Reserva por identidade |
+| `scheduling` | [historico_agendamento](service-order-schedule.md) | Trilha imutável (V16/V18) |
+| `scheduling` | [pedido_cancelamento_agendamento](service-order-schedule.md) | Pedido e decisão (V16) |
 | `serviceorders` | [auditoria](service-order-audit.md) | Trilha da ordem |
 | `serviceorders` | [confirmacao_manifesto](manifest-confirmation.md) | Concordância autenticada |
 | `serviceorders` | [evidencia_resposta](answer-evidence.md) | Arquivo de execução |
+| `serviceorders` | [evidencia_removida](answer-evidence.md#retirada-em-rascunho-v21) | Retirada lógica com ator, motivo e versão |
 | `serviceorders` | [ordem_servico](service-order.md) | Agregado de execução |
 | `serviceorders` | [resposta_ordem_servico](service-order-answer.md) | Filho da revisão |
 | `serviceorders` | [revisao_ordem_servico](service-order-revision.md) | Agregado de conteúdo |

@@ -1,4 +1,5 @@
-import { requisitarApi, requisitarPaginaApi } from '../../../../lib/api'
+import { requisitarApi, requisitarArquivoApi, requisitarPaginaApi } from '../../../../lib/api'
+import { ErroApi } from '../../../../lib/erro-api'
 import type { RepositorioAgendaCentral } from '../domain/contratos'
 import type { Agendamento } from '../domain/dados'
 import { converterProgramacao, type ProgramacaoDto } from './api/programacao'
@@ -21,6 +22,20 @@ async function comando(path: string, body: unknown) {
   )
 }
 export const agendaHttp: RepositorioAgendaCentral = {
+  async baixarDocumento(id, signal) {
+    const arquivo = await requisitarArquivoApi(`reports/${encodeURIComponent(id)}/file`, { signal })
+    const bytes = new Uint8Array(await arquivo.arrayBuffer())
+    if (
+      arquivo.type.split(';')[0] !== 'application/pdf' ||
+      new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-'
+    )
+      throw new ErroApi(
+        200,
+        'O servidor não retornou um PDF válido. Tente novamente.',
+        'INVALID_RESPONSE',
+      )
+    return bytes
+  },
   async listar(frenteId, inicio, fim, responsavelId, signal) {
     const resultado: Agendamento[] = []
     for (let offset = 0; ; offset += 100) {

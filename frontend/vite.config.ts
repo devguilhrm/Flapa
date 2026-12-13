@@ -26,7 +26,12 @@ export default defineConfig(({ mode }) => ({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': loadEnv(mode, '.', '').API_PROXY_TARGET || 'http://127.0.0.1:8080',
+      '/api': {
+        target: loadEnv(mode, '.', '').API_PROXY_TARGET || 'http://127.0.0.1:8080',
+        // O navegador usa a origem do Vite. Preservar Host evita que o Spring
+        // trate essa chamada de mesma origem como uma gravação CORS externa.
+        changeOrigin: false,
+      },
     },
   },
 }))

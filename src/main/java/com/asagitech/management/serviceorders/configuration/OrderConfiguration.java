@@ -29,8 +29,11 @@ public class OrderConfiguration {
 
   @Bean
   EvidenceService evidenceService(
-      RevisionRepository repository, RevisionService revisions, TransactionRunner transactions) {
-    return new EvidenceService(repository, revisions, transactions);
+      RevisionRepository repository,
+      RevisionService revisions,
+      TransactionRunner transactions,
+      AccessPolicy access) {
+    return new EvidenceService(repository, revisions, transactions, access);
   }
 
   @Bean

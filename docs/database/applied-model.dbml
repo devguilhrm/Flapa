@@ -20,11 +20,18 @@ Table agendamento_ordem_servico {
   ordem_servico_id uuid
   motivo_cancelamento text
   versao int8 [not null]
+  versao_checklist_id uuid
+  operador varchar [not null]
+  nao_conformidade_id uuid
+  relatorio_id uuid
 }
 Ref: agendamento_ordem_servico.equipamento_id > equipamento.id
 Ref: agendamento_ordem_servico.frente_trabalho_id > frente_trabalho.id
+Ref: agendamento_ordem_servico.nao_conformidade_id > nao_conformidade.id
 Ref: agendamento_ordem_servico.ordem_servico_id > ordem_servico.id
+Ref: agendamento_ordem_servico.relatorio_id > relatorio_ordem_servico.id
 Ref: agendamento_ordem_servico.responsavel_id > usuario.id
+Ref: agendamento_ordem_servico.versao_checklist_id > versao_checklist.id
 Table amostra_radar {
   id uuid [pk, not null]
   equipamento_id uuid [not null]
@@ -100,6 +107,10 @@ Table equipamento {
   frota varchar [not null]
   ativo bool [not null]
   versao int8 [not null]
+  patrimonio varchar
+  placa varchar
+  numero_serie varchar
+  qr_token varchar
 }
 Ref: equipamento.modelo_id > modelo_equipamento.id
 Table evento_processado {
@@ -121,6 +132,15 @@ Table evento_saida {
   publicado_em timestamptz
   tentativas int4 [not null]
 }
+Table evidencia_removida {
+  evidencia_id uuid [pk, not null]
+  ator_id uuid [not null]
+  versao_base int8 [not null]
+  motivo text [not null]
+  removida_em timestamptz [not null]
+}
+Ref: evidencia_removida.evidencia_id > evidencia_resposta.id
+Ref: evidencia_removida.ator_id > usuario.id
 Table evidencia_resposta {
   id uuid [pk, not null]
   resposta_id uuid [not null]
@@ -147,6 +167,29 @@ Table grupo_checklist {
   ordem int4 [not null]
 }
 Ref: grupo_checklist.versao_id > versao_checklist.id
+Table historico_agendamento {
+  id uuid [pk, not null]
+  agendamento_id uuid [not null]
+  ator_id uuid [not null]
+  acao varchar [not null]
+  motivo text [not null]
+  versao int8 [not null]
+  ocorrido_em timestamptz [not null]
+  equipamento_id uuid
+  frente_trabalho_id uuid
+  responsavel_id uuid
+  inicio_previsto timestamptz
+  fim_previsto timestamptz
+  situacao varchar
+  versao_checklist_id uuid
+  operador varchar
+}
+Ref: historico_agendamento.agendamento_id > agendamento_ordem_servico.id
+Ref: historico_agendamento.equipamento_id > equipamento.id
+Ref: historico_agendamento.frente_trabalho_id > frente_trabalho.id
+Ref: historico_agendamento.ator_id > usuario.id
+Ref: historico_agendamento.responsavel_id > usuario.id
+Ref: historico_agendamento.versao_checklist_id > versao_checklist.id
 Table historico_equipamento {
   id uuid [pk, not null]
   equipamento_id uuid [not null]
@@ -234,11 +277,14 @@ Table notificacao {
   id uuid [pk, not null]
   evento_id uuid [not null]
   destinatario_id uuid [not null]
-  ordem_servico_id uuid [not null]
+  ordem_servico_id uuid
   tipo varchar [not null]
   criada_em timestamptz [not null]
   lida_em timestamptz
+  agendamento_id uuid
+  motivo text
 }
+Ref: notificacao.agendamento_id > agendamento_ordem_servico.id
 Ref: notificacao.ordem_servico_id > ordem_servico.id
 Ref: notificacao.destinatario_id > usuario.id
 Table operacao_sincronizacao {
@@ -266,10 +312,28 @@ Table ordem_servico {
   versao int8 [not null]
   motivo_cancelamento text
   cancelada_em timestamptz
+  responsavel_id uuid
+  iniciada_em timestamptz
+  concluida_em timestamptz
 }
 Ref: ordem_servico.equipamento_id > equipamento.id
 Ref: ordem_servico.frente_trabalho_id > frente_trabalho.id
 Ref: ordem_servico.criada_por_id > usuario.id
+Ref: ordem_servico.responsavel_id > usuario.id
+Table pedido_cancelamento_agendamento {
+  id uuid [pk, not null]
+  agendamento_id uuid [not null]
+  solicitante_id uuid [not null]
+  motivo text [not null]
+  situacao varchar [not null]
+  solicitado_em timestamptz [not null]
+  decisor_id uuid
+  motivo_decisao text
+  decidido_em timestamptz
+}
+Ref: pedido_cancelamento_agendamento.agendamento_id > agendamento_ordem_servico.id
+Ref: pedido_cancelamento_agendamento.decisor_id > usuario.id
+Ref: pedido_cancelamento_agendamento.solicitante_id > usuario.id
 Table relatorio_ordem_servico {
   id uuid [pk, not null]
   revisao_id uuid [not null]
@@ -329,6 +393,11 @@ Table usuario_frente {
 }
 Ref: usuario_frente.frente_trabalho_id > frente_trabalho.id
 Ref: usuario_frente.usuario_id > usuario.id
+Table usuario_perfil_operacional {
+  usuario_id uuid [pk, not null]
+  perfil varchar [not null]
+}
+Ref: usuario_perfil_operacional.usuario_id > usuario.id
 Table validacao_correcao {
   id uuid [pk, not null]
   ciclo_tratamento_id uuid [not null]

@@ -4,7 +4,17 @@ import { criarExecucaoHttp } from '../infrastructure/execucao-http'
 afterEach(() => vi.unstubAllGlobals())
 it('retoma a revisão histórica com perguntas, regras, evidências e pendências centrais', async () => {
   const dados: Record<string, unknown> = {
-    'service-orders/os': { id: 'os', equipmentId: 'equipamento', createdBy: 'ator' },
+    'service-orders/os': {
+      id: 'os',
+      equipmentId: 'equipamento',
+      createdBy: 'ator',
+      context: {
+        fleetNumber: 'FL-REAL',
+        equipmentName: 'Modelo real',
+        categoryName: 'Trator',
+        responsibleName: 'Ana real',
+      },
+    },
     'service-orders/os/history': {
       revisions: [
         { id: 'anterior', number: 1, status: 'SEALED', version: 5 },
@@ -45,6 +55,11 @@ it('retoma a revisão histórica com perguntas, regras, evidências e pendência
   })
   vi.stubGlobal('fetch', transporte)
   const resultado = await criarExecucaoHttp().carregar('os')
+  expect(resultado.inspecao).toMatchObject({
+    equipamento: 'FL-REAL Modelo real',
+    categoria: 'Trator',
+    inspetor: 'Ana real',
+  })
   expect(resultado.revisao).toEqual({
     id: 'atual',
     numero: 2,

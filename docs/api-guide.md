@@ -77,6 +77,8 @@ Upload multipart: POST `/service-orders/revisions/{revisionId}/items/{itemId}/ev
 
 GET `/service-orders/evidence/{id}` baixa os bytes mediante nova autorização. Guarde hash e identificador do servidor, não um caminho de banco.
 
+POST `/service-orders/revisions/{revisionId}/evidence/{id}/remove` recebe `{expectedVersion,reason}` e retorna `{revisionId,version}`. Exige rascunho, versão corrente e motivo; incrementa versão e preserva ator/histórico/bytes. Reenvio pelo mesmo ator/base/motivo recupera o recibo original, inclusive após selagem; comando diferente conflita. Content retorna evidências ativas e `removedEvidence` separadamente. Download retirado retorna 404. Para substituir, envie nova foto com UUID novo; o UUID retirado não pode ser reutilizado. Não há retirada em revisão selada.
+
 POST `/reports/revisions/{revisionId}` exige `orders:write`, revisão selada e confirmada; retorna `id, revisionId, template, hash`. GET `/reports/{id}/file` exige `orders:read` e a frente histórica; retorna PDF e `X-Content-SHA256`. Reemissão do mesmo template recupera os bytes persistidos.
 
 ## Não conformidades
@@ -97,9 +99,9 @@ A projeção de NC desta versão usa nomes relacionais legíveis: `situacao, ver
 
 ## Agenda, painel e notificações
 
-POST `/schedule`: `id, equipmentId, responsibleId, startsAt, endsAt`. POST `/schedule/{id}/cancel`: `expectedVersion, reason`. POST `/schedule/{id}/fulfill`: `expectedVersion, orderId`. GET `/schedule`: `workFrontId, from, to, limit, offset`. Escrita exige `orders:write`; leitura, `orders:read`. Atendimento requer ordem do mesmo equipamento/frente e revisão selada. Dois serviços no mesmo dia continuam distintos por seus UUIDs. Reservas do mesmo equipamento não podem se sobrepor.
+POST `/schedule`: `id, equipmentId, responsibleId, startsAt, endsAt`, com `checklistVersionId/operator/nonconformityId` opcionais. POST `/schedule/{id}/cancel`: `expectedVersion, reason`. POST `/schedule/{id}/fulfill`: `expectedVersion, orderId`. GET `/schedule`: `workFrontId, from, to, responsibleId, limit, offset`. Escrita exige `orders:write`; leitura, `orders:read` no perfil JWT. Atendimento exige OS COMPLETED do mesmo equipamento/frente/responsável, checklist compatível quando fixado, revisão corrente selada/confirmada pelo executor e PDF emitido. Ausência do PDF retorna 409 SCHEDULE_REPORT_REQUIRED. O resultado preserva context.reportId, inclusive após retificação. Mesma versão-base/OS recupera atendimento; histórico/outbox não duplicam. Dois serviços no mesmo dia continuam distintos por seus UUIDs. Equipamento e responsável não podem ter sobreposição; intervalos são [início,fim).
 
-GET `/indicators?workFrontId=<uuid>&from=<instant>&to=<instant>` exige `orders:read`. Janela `[from,to)` de até dez anos. Consulte [fórmulas](algorithms.md). Horas são decimais, proporções ficam entre 0 e 1 e denominador zero retorna `null`.
+GET `/indicators?workFrontId=<uuid>&from=<instant>&to=<instant>` exige `orders:read` no perfil JWT e gestor no perfil MVP. Janela `[from,to)` de até dez anos. A fórmula `flapa-v2` conta conclusão central explícita e execução IN_PROGRESS; primeira selagem sozinha não comprova conclusão. Atendimento usa o fato FULFILLED e produtividade usa o responsável da conclusão. Consulte [fórmulas](algorithms.md). Horas são decimais, proporções ficam entre 0 e 1 e denominador zero retorna `null`.
 
 GET `/notifications?limit=50&offset=0` e POST `/notifications/{id}/read` usam `orders:read`. Destinatário e frente são verificados. Marcar lida novamente preserva o instante original. Notificação não é confirmação de push entregue.
 

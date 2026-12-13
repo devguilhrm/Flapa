@@ -3,6 +3,7 @@ import type { RespostaChecklist } from '../../preenchimento/domain/dados'
 import { falha } from '../application/erro-revisao'
 import type { DadosExecucaoChecklist } from '../domain/dados'
 import type { RepositorioExecucaoChecklist } from '../domain/execucao'
+import { converterIdentificacaoInspecao, type OrdemExecucaoDto } from './api/inspecao'
 
 type Condition = 'CONFORMING' | 'NONCONFORMING' | 'NOT_APPLICABLE'
 type RevisionDto = {
@@ -33,9 +34,7 @@ type ContentDto = {
 export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
   return {
     async carregar(inspecaoId: string): Promise<DadosExecucaoChecklist> {
-      const order = await requisitarApi<{ id: string; status: string }>(
-        `service-orders/${inspecaoId}`,
-      )
+      const order = await requisitarApi<OrdemExecucaoDto>(`service-orders/${inspecaoId}`)
       const history = await requisitarApi<HistoryDto>(`service-orders/${inspecaoId}/history`)
       const summary = history.revisions.reduce<HistoryDto['revisions'][number] | undefined>(
         (latest, revision) => (!latest || revision.number > latest.number ? revision : latest),
@@ -82,13 +81,14 @@ export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
               observacao: answer.observation ?? '',
               evidenciaIds: files.map((file) => file.id),
               evidenciaNome: files.map((file) => file.name).join(', '),
+              evidencias: files.map((file) => ({ id: file.id, nome: file.name })),
             },
           ]
         }),
       )
       const cancelled = order.status === 'CANCELLED'
       return {
-        inspecao: { id: order.id, codigo: order.id, equipamento: '', categoria: '', inspetor: '' },
+        inspecao: converterIdentificacaoInspecao(order),
         revisao: {
           id: revision.id,
           numero: summary.number,
@@ -128,6 +128,13 @@ export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
         { method: 'POST', body: JSON.stringify({ expectedVersion: versaoBase, responses }) },
       )
       return { versaoLock: atualizada.version }
+    },
+    async removerEvidencia(revisao, evidencia, versao, motivo) {
+      const resultado = await requisitarApi<{ version: number }>(
+        `service-orders/revisions/${revisao}/evidence/${evidencia}/remove`,
+        { method: 'POST', body: JSON.stringify({ expectedVersion: versao, reason: motivo }) },
+      )
+      return { versaoLock: resultado.version }
     },
     async enviarEvidencia(
       revisaoId: string,

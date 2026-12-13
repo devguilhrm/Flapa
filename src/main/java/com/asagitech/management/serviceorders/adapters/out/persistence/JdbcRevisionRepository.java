@@ -120,6 +120,7 @@ public class JdbcRevisionRepository implements RevisionRepository {
             select gen_random_uuid(),target.id,e.nome_original,e.tipo_conteudo,e.sha256,e.conteudo,e.criada_em
             from evidencia_resposta e join resposta_ordem_servico old on old.id=e.resposta_id
             join resposta_ordem_servico target on target.item_id=old.item_id and target.revisao_id=? where old.revisao_id=?
+            and not exists(select 1 from evidencia_removida removed where removed.evidencia_id=e.id)
             """)
         .params(id, sourceId)
         .update();
@@ -195,7 +196,8 @@ public class JdbcRevisionRepository implements RevisionRepository {
     var answers = new LinkedHashMap<UUID, ChecklistCompletion.Answer>();
     jdbc.sql(
             """
-            select r.*, exists(select 1 from evidencia_resposta e where e.resposta_id=r.id) as evidencia
+            select r.*, exists(select 1 from evidencia_resposta e where e.resposta_id=r.id
+                and not exists(select 1 from evidencia_removida removed where removed.evidencia_id=e.id)) as evidencia
             from resposta_ordem_servico r where revisao_id=?
             """)
         .param(id)
@@ -285,7 +287,20 @@ public class JdbcRevisionRepository implements RevisionRepository {
         jdbc.sql(
                 """
                 select e.id,a.item_id as "itemId",e.nome_original as name,e.tipo_conteudo as "contentType",e.sha256 as hash
-                from evidencia_resposta e join resposta_ordem_servico a on a.id=e.resposta_id where a.revisao_id=? order by e.id
+                from evidencia_resposta e join resposta_ordem_servico a on a.id=e.resposta_id where a.revisao_id=?
+                and not exists(select 1 from evidencia_removida removed where removed.evidencia_id=e.id) order by e.id
+                """)
+            .param(id)
+            .query()
+            .listOfRows(),
+        "removedEvidence",
+        jdbc.sql(
+                """
+                select removed.evidencia_id as id,removed.ator_id as "actorId",removed.motivo as reason,
+                    removed.versao_base as "baseVersion",removed.removida_em as "removedAt"
+                from evidencia_removida removed join evidencia_resposta e on e.id=removed.evidencia_id
+                join resposta_ordem_servico a on a.id=e.resposta_id where a.revisao_id=?
+                order by removed.removida_em,removed.evidencia_id
                 """)
             .param(id)
             .query()
@@ -321,5 +336,23 @@ public class JdbcRevisionRepository implements RevisionRepository {
         .optional()
         .orElseThrow(() ->
             new BusinessException(NOT_FOUND, "EVIDENCE_NOT_FOUND", "Evidência não encontrada."));
+  }
+
+  @Override
+  public Optional<EvidenceRemoval> evidenceRemoval(UUID id) {
+    return jdbc.sql(
+            "select ator_id,versao_base,motivo from evidencia_removida where evidencia_id=?")
+        .param(id)
+        .query((row, index) ->
+            new EvidenceRemoval(row.getObject(1, UUID.class), row.getLong(2), row.getString(3)))
+        .optional();
+  }
+
+  @Override
+  public void removeEvidence(UUID id, UUID actor, long version, String reason) {
+    jdbc.sql(
+            "insert into evidencia_removida(evidencia_id,ator_id,versao_base,motivo) values(?,?,?,?)")
+        .params(id, actor, version, reason)
+        .update();
   }
 }

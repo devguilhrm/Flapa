@@ -1,5 +1,152 @@
 # Progresso de implementação — Feature 005
 
+## 13/12/2026 — consolidação para commit: evidências e verificação final
+
+Atualização solicitada pelo usuário para registrar e commitar o trabalho executado
+na branch `feature/005-full-mvp-integration`. Nesta continuação foram concluídas
+**INT039, INT052 e INT074**. Estado acumulado conferido em tasks.md:
+**15 tarefas concluídas e 135 abertas, de 150**. A Feature 005 continua em andamento.
+As seções abaixo são históricas; suas contagens e observações sobre ausência de
+commit correspondem ao momento de cada registro.
+
+### Remoção e substituição de evidências — INT052
+
+O teste HTTP reproduziu 404 antes do novo comando. POST
+`/api/v1/service-orders/revisions/{revisionId}/evidence/{id}/remove` exige
+`expectedVersion`, motivo e ator autorizado. V21 registra a retirada lógica em
+`evidencia_removida`, incrementa a revisão e grava auditoria atomicamente, com
+locks ordem → revisão. Não apaga bytes ou hash nem transforma dados antigos.
+Revisão selada bloqueia a operação; conteúdo ativo, pendências, manifesto e cópia
+de retificação excluem evidências retiradas. Content preserva removedEvidence
+com ator, versão-base, motivo e horário central; download retirado retorna 404.
+
+Reenvio com mesmo ator/base/motivo devolve `{revisionId,version}` original, inclusive
+depois da selagem. A regressão demonstrou recibo variando de 4 para 6 quando a
+resposta trazia a revisão corrente; o recibo agora é imutável e não incorpora
+edições posteriores. Outro corpo conflita; o UUID retirado não pode ressuscitar no
+upload. Nova foto exige outro UUID. PostgreSQL comprovou duas chamadas simultâneas
+idênticas, uma auditoria, bytes preservados, impedimento de escrita SQL inválida e
+imutabilidade da retirada. NA perde a justificativa quando sua única foto é retirada
+e volta a impedir selagem até receber justificativa válida.
+
+Na tela, motivo/confirmar/cancelar usam o comando central e preservam foto/conteúdo
+até o ACK. Conflito mantém o motivo e a edição. Escritas de arquivo são coordenadas
+com salvamento de respostas; alterações durante a requisição continuam pendentes.
+A regressão de perda do ACK demonstrou envio indevido de respostas no retry; o
+controle de alterações passou a preservar o mesmo comando/base no reenvio.
+Metadados individuais evitam dividir nomes por vírgula. Input aceita PNG/JPEG e
+limpa a seleção somente após sucesso, permitindo selecionar o mesmo arquivo de
+novo. Foco retorna ao input após retirada confirmada, ou ao botão após cancelar.
+O modo local continua demonstrativo; não foi entregue fila offline durável.
+
+### Contexto e interface do checklist
+
+O adaptador descartava a identificação central já disponível na OS; teste
+reproduziu campos vazios. DTO/conversão em infrastructure/api agora apresentam
+frota/equipamento, categoria e responsável, sem inferir executor pelo autor.
+O navegador reproduziu texto branco em fundo branco na resposta selecionada;
+removida a declaração de fundo que anulava a cor do estado. Capturas em
+390/768/1440 px e tema escuro foram revisadas, sem rolagem horizontal no cenário.
+Isso não encerra a homologação visual de todas as telas.
+
+### Evidência integrada e verificações observadas
+
+- Backend final: `./mvnw -o -Daether.syncContext.named.factory=noop verify`,
+  **57 testes Surefire + 56 Failsafe**, zero falhas, erros ou skips, BUILD SUCCESS.
+  Inclui arquitetura, PostgreSQL com V1–V21 e Kafka embarcado.
+  Log local: `target/feature005-commit-verify.log`.
+- Frontend final com Node 22.16.0: `npm run test:run`, **364 testes em 70 arquivos**
+  aprovados; typecheck, lint e build aprovados. Fiscalização arquitetural:
+  **284 arquivos**. Logs locais: `target/feature005-commit-web-tests.log`,
+  `feature005-commit-typecheck.log`, `feature005-commit-lint.log` e
+  `feature005-commit-build.log`, todos em target.
+- E2E Spring/PostgreSQL/Chromium: **1 cenário aprovado**, zero falhas/erros/skips,
+  21,15 s (Maven total 24,058 s), em `target/feature005-checklist-final-browser.log`.
+  Duas sessões cobrem agenda/pedido/decisão/reprogramação. Checklist em modo API
+  remove foto após resposta perdida com commit real, reenvia sem duplicar,
+  recarrega e envia substituta pelo input; valida foco, identificação, contraste
+  e bloqueio após selagem. Confirma PDF original/retificado com IDs e hashes
+  distintos e preserva o PDF do atendimento. O preparo da OS/respostas e a
+  finalização usam API; isso não comprova todas as etapas da tela de campo.
+  Notificações estão desativadas nesse E2E; Kafka é verificado na suíte backend.
+- Modelo aplicado reexportado do PostgreSQL e diagrama validado: **40 tabelas e
+  71 FKs**. Guia de estrutura regenerado com 158 arquivos Java produtivos.
+  Inventário automático: **459 controles/eventos, 282 arquivos alcançáveis e
+  74 fronteiras**; inventário de código não equivale a homologação.
+
+Contratos, spec, matriz de telas, runbook, documentação de arquitetura/propriedade
+e modelos aplicados acompanham a implementação. Logs, capturas, dependências e
+ferramentas em target/node_modules não entram no commit. A alteração preexistente
+de permissão executável de `mvnw` é preservada fora deste commit. Nenhum push foi
+solicitado ou executado.
+
+Continuam abertas as demais tarefas, incluindo início pela programação (INT041),
+jornada completa de execução/campo, NC/liberação, documentos/avisos, indicadores
+web, fila offline durável e homologação operacional. INT072/UI037 e UI028 não foram
+encerradas por evidência parcial. O alternador local/API ainda exige seleção
+explícita no cenário de execução. Não há declaração de MVP pronto.
+
+## 13/12/2026 — atendimento da agenda, PDF preservado e indicadores de execução
+
+Leitura de progress/spec/plan/tasks/contratos, AGENTS da raiz e frontend, regras consolidadas,
+ADRs, arquitetura/context-map e quatro diagramas de estudo. Branch preservada:
+`feature/005-full-mvp-integration`; a alteração preexistente do modo de execução de
+`mvnw` foi mantida. Não houve commit/push nem delegação.
+
+TDD de atendimento: o contrato existente falhou com INTEGRITY_CONFLICT em vez de
+SCHEDULE_REPORT_REQUIRED; a nova regressão reproduziu 200 para outro técnico onde
+esperava 403. Agora a programação exige OS COMPLETED compatível com máquina,
+frente, responsável e checklist escolhido, revisão corrente confirmada pelo executor
+e PDF persistido. `RevisionReports` é contrato de Documentos consumido pela Agenda;
+Execução retorna a revisão elegível pelo contrato `OrderScheduling`. Não há escrita
+em tabelas de outro proprietário nos adaptadores Java.
+
+V20 conserva o ID do PDF que fundamentou o atendimento. Não atribui documentos a
+registros legados por backfill. Escrita SQL direta inválida e alteração de atendimento
+histórico são recusadas. Replay e duas chamadas concorrentes idênticas preservam
+versão, um histórico e um evento; outra reserva não pode reutilizar a OS. Retificação
+posterior mantém o documento do atendimento original. DBML aplicado foi exportado
+do PostgreSQL com as 20 migrations e diagrama validado (39 tabelas/69 FKs).
+
+Agenda web consulta o PDF por Blob com ator, permite abrir/salvar e revoga a URL ao
+sair. Os testes de interação falharam pela ausência do botão antes da produção;
+depois, 25 testes da agenda passaram. Falha de download mantém ação disponível e
+não fabrica link. A edição, o pedido e a decisão existentes ganharam prova no
+navegador real, em contextos separados de gestor/técnico. O teste também revelou
+403 CORS no POST de cadastro via proxy Vite: a configuração em string trocava Host.
+`changeOrigin=false` preserva a mesma origem; a allowlist central não foi ampliada.
+
+TDD dos indicadores: consulta por técnico retornou 200 em vez de 403; revisão
+somente selada retornou uma concluída em vez de zero. `flapa-v2` conta a conclusão
+central explícita, IN_PROGRESS como execução, atendimento FULFILLED e produtividade
+pelo responsável da conclusão. Retificação mantém uma OS na população. A regressão
+de NC passou a completar o ciclo de inspeção e confirmar a revisão corrente antes
+de consultar essa população. Fórmulas e contrato foram atualizados; radar não mudou.
+
+Verificação backend observada: `./mvnw -o -Daether.syncContext.named.factory=noop
+verify` passou com **57 Surefire e 55 Failsafe**, zero falhas/erros/skips, incluindo
+PostgreSQL e Kafka embarcados. Relatórios preservados em target/surefire-reports e
+target/failsafe-reports. A opção de locks evita escrita no cache Maven somente-leitura
+do sandbox; não altera o pom nem a configuração de CI.
+
+Frontend em Node 22.16.0 local: suíte completa confirmada com **358 testes em 69
+arquivos** (`target/feature005-final-web-tests.log`); build/tipagem aprovados e
+lint/arquitetura aprovados com 281 arquivos. E2E de frota/agenda passou com Spring,
+PostgreSQL e Chromium reais (1 cenário, 27,650 s): reserva, pedido/decisão,
+reprogramação, sessões distintas, recarga e PDF com hash central. A execução de
+inspeção nesse cenário foi preparada pela API, portanto não homologa o preenchimento
+de campo. Confirmação final do E2E ampliado: BUILD SUCCESS em 23,814 s no Maven,
+com retificação, PDF substituto de identidade/hash distintos, validação dos bytes
+de ambos os documentos e conciliação de completedOrders/schedule.fulfilled.
+Log preservado: `target/feature005-final-browser.log`; o cenário teve zero
+falhas/erros/skips. Lint final preservado em `target/feature005-final-lint.log`.
+
+INT039 e INT074 concluídas. Acumulado: **14 tarefas concluídas, 136 abertas**.
+INT041 continua aberta para início da inspeção pela programação; INT072/UI037
+continuam abertas para a jornada completa de documentos/retificação. Restam as demais
+fatias documentadas: campo real, NC/liberação, documentos/avisos, indicadores web,
+offline durável e homologação operacional. Não há declaração de MVP pronto.
+
 ## Reprogramação e disputas de agenda
 
 O formulário de edição recupera os IDs salvos depois de carregar as opções, exige o motivo e envia os dados de execução. O comando HTTP mantém compatibilidade com clientes que enviam apenas responsável e intervalo. O histórico preserva os campos registrados a partir da V18. Eventos anteriores continuam consultáveis com snapshot nulo.
