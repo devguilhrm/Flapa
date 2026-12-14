@@ -1,6 +1,8 @@
 import { chromium, expect } from '@playwright/test'
 import { createServer } from 'vite'
 import { mkdir } from 'node:fs/promises'
+import { createServer as createHttpServer } from 'node:http'
+import { once } from 'node:events'
 import { verifyScheduling } from './scheduling-flow.mjs'
 
 const backend = process.argv[2]
@@ -12,11 +14,13 @@ await mkdir(saida, { recursive: true })
 // Vite no mesmo processo: falha do Node também fecha a porta, sem filho órfão.
 process.env.API_PROXY_TARGET = backend
 process.env.VITE_DATA_MODE = 'api'
-const vite = await createServer({server:{host:'127.0.0.1',port:porta,strictPort:true}})
+const vite = await createServer({server:{middlewareMode:true,hmr:false}})
+const servidor = createHttpServer(vite.middlewares)
 let browser
 try {
-  await vite.listen()
-  const endereco=vite.httpServer?.address()
+  servidor.listen(porta, '127.0.0.1')
+  await once(servidor, 'listening')
+  const endereco=servidor.address()
   if(!endereco || typeof endereco==='string') throw new Error('O frontend de teste não abriu uma porta TCP.')
   const origem=`http://127.0.0.1:${endereco.port}`
   console.log('Frontend isolado do teste:',origem)
@@ -114,5 +118,7 @@ try {
   }
 } finally {
   await browser?.close()
+  servidor.closeAllConnections()
+  await new Promise((resolve, reject) => servidor.close(error => error ? reject(error) : resolve()))
   await vite.close()
 }
