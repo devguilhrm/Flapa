@@ -44,11 +44,6 @@ public class JdbcRevisionRepository implements RevisionRepository {
             .param(orderId)
             .query(UUID.class)
             .single();
-    boolean eligible =
-        checklists.eligible(checklistVersionId, fleet.current(equipmentId).categoryId());
-    if (!eligible)
-      throw new BusinessException(
-          INVALID, "CHECKLIST_INELIGIBLE", "Checklist incompatível com o equipamento.");
     if (jdbc.sql("select exists(select 1 from revisao_ordem_servico where id=?)")
         .param(id)
         .query(Boolean.class)
@@ -60,6 +55,13 @@ public class JdbcRevisionRepository implements RevisionRepository {
       }
       return existing;
     }
+    // Elegibilidade atual rege novas execuções; o replay recupera a revisão
+    // preservada mesmo depois de uma nova publicação arquivar seu checklist.
+    boolean eligible =
+        checklists.eligible(checklistVersionId, fleet.current(equipmentId).categoryId());
+    if (!eligible)
+      throw new BusinessException(
+          INVALID, "CHECKLIST_INELIGIBLE", "Checklist incompatível com o equipamento.");
     if (jdbc.sql("select exists(select 1 from revisao_ordem_servico where ordem_servico_id=?)")
         .param(orderId)
         .query(Boolean.class)

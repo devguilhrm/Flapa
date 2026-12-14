@@ -863,6 +863,13 @@ class ServiceOrderApiIT {
         .andExpect(content().string(org.hamcrest.Matchers.containsString("Verificar freio")))
         .andExpect(jsonPath("$.checklist.id").value(first.toString()))
         .andExpect(jsonPath("$.checklist.number").value(1));
+    http.perform(post("/api/v1/service-orders/" + oldOrder + "/revisions")
+        .with(jwt().jwt(t -> t.subject("technician"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_orders:write")))
+        .contentType("application/json")
+        .content("{\"id\":\"" + oldRevision + "\",\"checklistVersionId\":\"" + first + "\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(oldRevision.toString()));
     assertEquals(
         "ARCHIVED",
         jdbc.sql("select situacao from versao_checklist where id=?")

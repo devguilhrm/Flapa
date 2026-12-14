@@ -43,8 +43,6 @@ public class PreparationService {
       var order = orders.get(subject, initial.orderId());
       // Serializa leituras entre OSs distintas antes de adquirir os locks da revisão.
       fleet.lock(order.equipmentId());
-      repository.lock(revisionId);
-      var revision = revisions.get(subject, revisionId);
       UUID actor = access.actor(subject);
       var previous = preparations.find(id);
       if (previous.isPresent()) {
@@ -59,6 +57,10 @@ public class PreparationService {
               "Identidade já utilizada por outro comando.");
         return new Receipt(revisionId, id, baseVersion + 1);
       }
+      // Um recibo confirmado permanece recuperável após cancelamento; só novos
+      // comandos precisam adquirir o lock que exige uma OS ainda editável.
+      repository.lock(revisionId);
+      var revision = revisions.get(subject, revisionId);
       revision.toDomain().requireEditable(baseVersion);
       preparations
           .readingSequence(order.equipmentId(), order.id(), revisionId)
