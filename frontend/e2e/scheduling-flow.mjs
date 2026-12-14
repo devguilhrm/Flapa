@@ -23,32 +23,31 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
   const machines = await api(`catalog/equipment?workFrontId=${front}`)
   const equipment = machines.find((machine) => machine.fleetNumber === 'FL-E2E')
   expect(equipment).toBeTruthy()
-  const version = randomUUID(),
-    item = randomUUID(),
-    checklistModel = randomUUID()
-  await api('catalog/checklists', technician, {
-    modelId: checklistModel,
-    versionId: version,
-    categoryId: equipment.categoryId,
-    name: 'Checklist E2E agenda',
-    groups: [
-      {
-        id: randomUUID(),
-        title: 'Geral',
-        items: [
-          {
-            id: item,
-            code: '01',
-            description: 'Estado geral',
-            required: true,
-            allowsNotApplicable: false,
-            observationRequired: false,
-            evidenceRequired: false,
-          },
-        ],
-      },
-    ],
-  })
+  await pagina.goto(`${origem}/checklists/catalogo`)
+  await pagina.getByRole('button', { name: 'Novo checklist', exact: true }).click()
+  await pagina.getByLabel('Nome do checklist', { exact: true }).fill('Checklist E2E agenda')
+  await pagina.getByRole('button', { name: 'Salvar rascunho de definição', exact: true }).click()
+  await expect(pagina.getByText('Rascunho salvo no servidor.', { exact: true })).toBeVisible()
+  await pagina.reload()
+  await pagina.getByRole('button', { name: 'Retomar Checklist E2E agenda', exact: true }).click()
+  await expect(pagina.getByLabel('Nome do checklist', { exact: true })).toHaveValue('Checklist E2E agenda')
+  await pagina.getByRole('combobox', { name: 'Categoria do checklist', exact: true }).selectOption(equipment.categoryId)
+  await pagina.getByLabel('Título do grupo 1', { exact: true }).fill('Geral')
+  await pagina.getByLabel('Código da pergunta 1 do grupo 1', { exact: true }).fill('01')
+  await pagina.getByLabel('Descrição da pergunta 1 do grupo 1', { exact: true }).fill('Estado geral')
+  await pagina.getByLabel('Exigir observação em NC — pergunta 1, grupo 1', { exact: true }).uncheck()
+  for (const width of [390, 768, 1440]) {
+    await pagina.setViewportSize({ width, height: 1000 })
+    expect(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
+    await pagina.screenshot({ path: fileURLToPath(new URL(`../../target/e2e/catalog-publication-${width}.png`, import.meta.url)), fullPage: true })
+  }
+  const [publication] = await Promise.all([
+    pagina.waitForRequest(request => request.url().endsWith('/catalog/checklists') && request.method() === 'POST'),
+    pagina.getByRole('button', { name: 'Publicar versão', exact: true }).click(),
+  ])
+  await expect(pagina.getByText('Versão publicada no servidor.', { exact: true })).toBeVisible()
+  const published = publication.postDataJSON()
+  const version = published.versionId, item = published.groups[0].items[0].id, checklistModel = published.modelId
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Recife' }).format(new Date())
   await pagina.goto(origem)
   const agenda = pagina.getByRole('region', { name: 'Agenda de inspeções' })
@@ -161,7 +160,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     )
     await technicianPage.getByLabel('Conforme', { exact: true }).check()
     await technicianPage
-      .getByLabel('Observação (opcional)', { exact: true })
+      .getByRole('textbox', { name: 'Observação (opcional)', exact: true })
       .fill('Conferido no E2E')
     expect((await (await answerAck).json()).version).toBe(2)
     const picture = await readFile(new URL('../../target/e2e/evidence.png', import.meta.url))
@@ -463,7 +462,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     expect(rectificationRequests[1]).toBe(rectificationRequests[0])
     const rectified = createdRectification.id
     await expect(technicianPage.getByLabel('Local', { exact: true })).toHaveValue('Pátio Norte E2E')
-    const editableObservation = technicianPage.getByLabel('Observação (opcional)', { exact: true })
+    const editableObservation = technicianPage.getByRole('textbox', { name: 'Observação (opcional)', exact: true })
     await expect(editableObservation).toBeVisible()
     await expect(editableObservation).toBeEnabled()
     await Promise.all([
@@ -487,10 +486,10 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await technicianPage.reload()
     await technicianPage.getByRole('link', { name: 'Consultar revisão 1', exact: true }).click()
     await expect(technicianPage.getByText(/REVISÃO 1/)).toBeVisible()
-    await expect(technicianPage.getByLabel('Observação (opcional)', { exact: true })).toHaveValue(
+    await expect(technicianPage.getByRole('textbox', { name: 'Observação (opcional)', exact: true })).toHaveValue(
       'Conferido no E2E',
     )
-    await expect(technicianPage.getByLabel('Observação (opcional)', { exact: true })).toBeDisabled()
+    await expect(technicianPage.getByRole('textbox', { name: 'Observação (opcional)', exact: true })).toBeDisabled()
     await expect(
       technicianPage.getByRole('button', { name: 'Retificar revisão', exact: true }),
     ).toHaveCount(0)
@@ -611,29 +610,18 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       ),
     ).toHaveLength(1)
     // Nova publicação arquiva a versão original, sem mudar as perguntas da execução/retificação.
-    await api('catalog/checklists', technician, {
-      modelId: checklistModel,
-      versionId: randomUUID(),
-      categoryId: equipment.categoryId,
-      name: 'Checklist E2E agenda',
-      groups: [
-        {
-          id: randomUUID(),
-          title: 'Grupo novo',
-          items: [
-            {
-              id: randomUUID(),
-              code: '02',
-              description: 'Pergunta da nova publicação',
-              required: true,
-              allowsNotApplicable: false,
-              observationRequired: false,
-              evidenceRequired: false,
-            },
-          ],
-        },
-      ],
-    })
+    await technicianPage.goto(`${origem}/checklists/catalogo`)
+    await technicianPage.getByRole('button', { name: 'Consultar Checklist E2E agenda, versão 1', exact: true }).click()
+    await technicianPage.getByRole('button', { name: 'Preparar próxima versão', exact: true }).click()
+    await technicianPage.getByLabel('Título do grupo 1', { exact: true }).fill('Grupo novo')
+    await technicianPage.getByLabel('Código da pergunta 1 do grupo 1', { exact: true }).fill('02')
+    await technicianPage.getByLabel('Descrição da pergunta 1 do grupo 1', { exact: true }).fill('Pergunta da nova publicação')
+    const [nextPublication] = await Promise.all([
+      technicianPage.waitForRequest(request => request.url().endsWith('/catalog/checklists') && request.method() === 'POST'),
+      technicianPage.getByRole('button', { name: 'Publicar versão', exact: true }).click(),
+    ])
+    const latestPublishedVersion = nextPublication.postDataJSON().versionId
+    await expect(technicianPage.getByText('Versão publicada no servidor.', { exact: true })).toBeVisible()
     await technicianPage.goto(`${origem}/inspecoes/${ncExecution.orderId}/checklist`)
     await expect(
       technicianPage.getByRole('heading', { name: '01 Estado geral', exact: true }),
@@ -667,6 +655,15 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       path: fileURLToPath(new URL('../../target/e2e/rectified-existing-nc.png', import.meta.url)),
       fullPage: true,
     })
+    const latestSchedule = await api('schedule', manager, {
+      id: randomUUID(), equipmentId: equipment.id, responsibleId: technician,
+      checklistVersionId: latestPublishedVersion,
+      startsAt: `${today}T16:00:00-03:00`, endsAt: `${today}T16:30:00-03:00`,
+    })
+    await technicianPage.goto(`${origem}/inspecao-campo?programacaoId=${latestSchedule.id}`)
+    await technicianPage.getByRole('button', { name: 'Iniciar inspeção', exact: true }).click()
+    await expect(technicianPage.getByRole('heading', { name: '01 Pergunta da nova publicação', exact: true })).toBeVisible()
+    await expect(technicianPage.getByRole('heading', { name: '01 Estado geral', exact: true })).toHaveCount(0)
     const managerOrder = await api('service-orders', manager, { id: randomUUID(), equipmentId: equipment.id })
     const deniedOrder = technicianPage.waitForResponse(response=>response.url().endsWith(`/service-orders/${managerOrder.id}`))
     await technicianPage.goto(`${origem}/inspecoes/${managerOrder.id}/checklist`)
