@@ -23,7 +23,7 @@ public class JdbcChecklistRepository implements ChecklistRepository {
     return value.strip();
   }
 
-  public void store(Checklist checklist, ChecklistVersion version) {
+  public void store(Checklist checklist, ChecklistVersion version, UUID author, java.time.Instant instant) {
     String fingerprint =
         version.publicationFingerprint(
             checklist.modelId(), checklist.categoryId(), checklist.name());
@@ -92,6 +92,8 @@ public class JdbcChecklistRepository implements ChecklistRepository {
     jdbc.sql("update versao_checklist set situacao='PUBLISHED' where id=?")
         .param(checklist.versionId())
         .update();
+    jdbc.sql("insert into publicacao_checklist(versao_id,autor_id,publicada_em) values (?,?,?)")
+        .params(checklist.versionId(), author, java.sql.Timestamp.from(instant)).update();
     return;
   }
 }

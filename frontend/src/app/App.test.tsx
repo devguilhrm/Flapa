@@ -139,15 +139,25 @@ describe('Rotas por perfil', () => {
 
   it('permite ao técnico abrir a própria revisão por URL sem liberar telas administrativas', async () => {
     sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
-    vi.spyOn(execucaoChecklistService,'carregar').mockResolvedValue({
-      inspecao:{id:'propria',codigo:'OS',equipamento:'FL-1',categoria:'Trator',inspetor:'Técnico FLAPA'},
-      revisao:{id:'revisao',numero:1,status:'RASCUNHO',versaoLock:1,podeEditar:true},
-      checklist:{id:'modelo',nome:'Inspeção própria',tipo:'',versao:1,grupos:[]},respostas:{},pendencias:{},
+    vi.spyOn(execucaoChecklistService, 'carregar').mockResolvedValue({
+      inspecao: {
+        id: 'propria',
+        codigo: 'OS',
+        equipamento: 'FL-1',
+        categoria: 'Trator',
+        inspetor: 'Técnico FLAPA',
+      },
+      revisao: { id: 'revisao', numero: 1, status: 'RASCUNHO', versaoLock: 1, podeEditar: true },
+      checklist: { id: 'modelo', nome: 'Inspeção própria', tipo: '', versao: 1, grupos: [] },
+      respostas: {},
+      pendencias: {},
     })
     montar('/inspecoes/propria/checklist')
-    expect(await screen.findByRole('heading',{name:'Inspeção própria',level:1})).toBeInTheDocument()
-    expect(screen.queryByRole('link',{name:'Configurações'})).not.toBeInTheDocument()
-    expect(screen.queryByRole('link',{name:'Radar de métricas'})).not.toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Inspeção própria', level: 1 }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Configurações' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Radar de métricas' })).not.toBeInTheDocument()
   })
 
   it('mostra as tarefas de hoje e ação de campo nas Inspeções do técnico', async () => {
@@ -202,4 +212,238 @@ describe('Rotas por perfil', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha inválidos.')
     expect(sessionStorage.getItem('flapa:usuario-demonstracao')).toBeNull()
   })
+})
+
+it('técnico acessa catálogo corporativo e publicação pelo menu', async () => {
+  sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      async (_url: string) =>
+        new Response(JSON.stringify([]), {
+          headers: {
+            'X-Total-Count': '0',
+            'X-Limit': '20',
+            'X-Offset': '0',
+            'X-Has-Next': 'false',
+          },
+        }),
+    ),
+  )
+  montar('/checklists/catalogo')
+  expect(
+    await screen.findByRole('heading', { name: 'Catálogo de checklists', level: 1 }),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Publicar checklist' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Novo checklist' })).toBeInTheDocument()
+})
+
+it('publica pelo catálogo sem perder o comando após resposta perdida', async () => {
+  sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
+  const commands: string[] = []
+  const transport = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.includes('references/categories'))
+      return new Response(JSON.stringify([{ id: 'categoria', name: 'Escavadeira' }]))
+    if (url.endsWith('/catalog/checklists') && init?.method === 'POST') {
+      commands.push(String(init.body))
+      if (commands.length === 1) throw new TypeError('Resposta perdida')
+      return new Response(null, { status: 200 })
+    }
+    return new Response('[]', {
+      headers: {
+        'X-Total-Count': '0',
+        'X-Limit': '20',
+        'X-Offset': '0',
+        'X-Has-Next': 'false',
+      },
+    })
+  })
+  vi.stubGlobal('fetch', transport)
+  montar('/checklists/catalogo')
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Novo checklist' }))
+  await user.type(screen.getByLabelText('Nome do checklist'), 'Inspeção diária')
+  await user.selectOptions(screen.getByLabelText('Categoria do checklist'), 'categoria')
+  await user.type(screen.getByLabelText('Título do grupo 1'), 'Segurança')
+  await user.type(screen.getByLabelText('Código da pergunta 1 do grupo 1'), '01')
+  await user.type(screen.getByLabelText('Descrição da pergunta 1 do grupo 1'), 'Freio')
+  await user.click(screen.getByRole('button', { name: 'Publicar versão' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('conexão')
+  expect(screen.getByLabelText('Nome do checklist')).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Reenviar publicação' }))
+  expect(await screen.findByText('Versão publicada no servidor.')).toBeInTheDocument()
+  expect(commands).toHaveLength(2)
+  expect(commands[0]).toBe(commands[1])
+  expect(JSON.parse(commands[0])).toMatchObject({
+    name: 'Inspeção diária',
+    categoryId: 'categoria',
+    groups: [{ title: 'Segurança', items: [{ code: '01', description: 'Freio' }] }],
+  })
+})
+
+it('salva definição incompleta e retoma o rascunho central após recarregar a página', async () => {
+  sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
+  let salvo: unknown = null
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('checklist-drafts') && init?.method === 'POST') {
+        const pedido = JSON.parse(String(init.body))
+        expect(pedido.expectedVersion).toBe(0)
+        salvo = {
+          id: url.split('/').at(-1),
+          version: 1,
+          definition: pedido.definition,
+          updatedAt: '2026-12-14T10:00:00Z',
+        }
+        return new Response(JSON.stringify(salvo))
+      }
+      if (url.includes('checklist-drafts'))
+        return new Response(JSON.stringify(salvo ? [salvo] : []))
+      return new Response('[]', {
+        headers: { 'X-Total-Count': '0', 'X-Limit': '20', 'X-Offset': '0', 'X-Has-Next': 'false' },
+      })
+    }),
+  )
+  const tela = montar('/checklists/catalogo')
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Novo checklist' }))
+  await user.type(screen.getByLabelText('Nome do checklist'), 'Preparação incompleta')
+  await user.click(screen.getByRole('button', { name: 'Salvar rascunho de definição' }))
+  expect(await screen.findByText('Rascunho salvo no servidor.')).toBeInTheDocument()
+  tela.unmount()
+  montar('/checklists/catalogo')
+  await user.click(await screen.findByRole('button', { name: 'Retomar Preparação incompleta' }))
+  expect(screen.getByLabelText('Nome do checklist')).toHaveValue('Preparação incompleta')
+  expect(screen.getByLabelText('Nome do checklist')).toBeEnabled()
+})
+
+it('compara conflito de definição e só reenvia a edição local após escolha explícita', async () => {
+  sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
+  const draft = {
+    id: 'rascunho',
+    version: 1,
+    definition: {
+      modelId: 'modelo',
+      versionId: 'versao',
+      categoryId: '',
+      name: 'Original',
+      groups: [],
+    },
+    updatedAt: '2026-12-14T10:00:00Z',
+  }
+  const enviados: { expectedVersion: number }[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('checklist-drafts/rascunho') && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body))
+        enviados.push(body)
+        if (enviados.length === 1)
+          return new Response(
+            JSON.stringify({ code: 'VERSION_CONFLICT', detail: 'Outra sessão alterou.' }),
+            { status: 409 },
+          )
+        return new Response(JSON.stringify({ ...draft, version: 3, definition: body.definition }))
+      }
+      if (url.endsWith('checklist-drafts/rascunho'))
+        return new Response(
+          JSON.stringify({
+            ...draft,
+            version: 2,
+            definition: { ...draft.definition, name: 'Central' },
+          }),
+        )
+      if (url.includes('checklist-drafts')) return new Response(JSON.stringify([draft]))
+      return new Response('[]', {
+        headers: { 'X-Total-Count': '0', 'X-Limit': '20', 'X-Offset': '0', 'X-Has-Next': 'false' },
+      })
+    }),
+  )
+  montar('/checklists/catalogo')
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Retomar Original' }))
+  await user.clear(screen.getByLabelText('Nome do checklist'))
+  await user.type(screen.getByLabelText('Nome do checklist'), 'Local')
+  await user.click(screen.getByRole('button', { name: 'Salvar rascunho de definição' }))
+  await screen.findByText('Outra sessão alterou.')
+  expect(enviados).toHaveLength(1)
+  await user.click(screen.getByRole('button', { name: 'Comparar com rascunho central' }))
+  expect((await screen.findByLabelText<HTMLTextAreaElement>('Definição central')).value).toContain(
+    'Central',
+  )
+  expect(screen.getByLabelText<HTMLTextAreaElement>('Definição local preservada').value).toContain(
+    'Local',
+  )
+  await user.click(screen.getByRole('button', { name: 'Conservar edição local' }))
+  expect(enviados).toHaveLength(1)
+  expect(screen.getByLabelText('Nome do checklist')).toHaveValue('Local')
+  await user.click(screen.getByRole('button', { name: 'Salvar rascunho de definição' }))
+  await screen.findByText('Rascunho salvo no servidor.')
+  expect(enviados.map((item) => item.expectedVersion)).toEqual([1, 2])
+})
+
+it('permite corrigir publicação rejeitada sem perder a definição e usa novo comando', async () => {
+  sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
+  const definition = {
+    modelId: 'modelo',
+    versionId: 'versao',
+    categoryId: 'categoria',
+    name: 'Rotina',
+    groups: [
+      {
+        id: 'grupo',
+        title: 'Geral',
+        items: [
+          {
+            id: 'item',
+            code: '01',
+            description: 'Freio',
+            required: true,
+            allowsNotApplicable: false,
+            observationRequired: true,
+            evidenceRequired: false,
+          },
+        ],
+      },
+    ],
+  }
+  const pedidos: { versionId: string }[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('references/categories'))
+        return new Response(JSON.stringify([{ id: 'categoria', name: 'Escavadeira' }]))
+      if (url.includes('checklist-drafts'))
+        return new Response(
+          JSON.stringify([
+            { id: 'draft', version: 1, definition, updatedAt: '2026-12-14T10:00:00Z' },
+          ]),
+        )
+      if (url.endsWith('/catalog/checklists') && init?.method === 'POST') {
+        pedidos.push(JSON.parse(String(init.body)))
+        return pedidos.length === 1
+          ? new Response(
+              JSON.stringify({ code: 'INVALID_REQUEST', detail: 'Definição rejeitada.' }),
+              { status: 422 },
+            )
+          : new Response(null, { status: 200 })
+      }
+      return new Response('[]', {
+        headers: { 'X-Total-Count': '0', 'X-Limit': '20', 'X-Offset': '0', 'X-Has-Next': 'false' },
+      })
+    }),
+  )
+  montar('/checklists/catalogo')
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Retomar Rotina' }))
+  await user.click(screen.getByRole('button', { name: 'Publicar versão' }))
+  await screen.findByText('Definição rejeitada.')
+  await user.click(screen.getByRole('button', { name: 'Corrigir publicação rejeitada' }))
+  expect(screen.getByLabelText('Nome do checklist')).toBeEnabled()
+  expect(screen.getByLabelText('Nome do checklist')).toHaveValue('Rotina')
+  expect(pedidos).toHaveLength(1)
+  await user.click(screen.getByRole('button', { name: 'Publicar versão' }))
+  await screen.findByText('Versão publicada no servidor.')
+  expect(pedidos[0].versionId).not.toBe(pedidos[1].versionId)
 })

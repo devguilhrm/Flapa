@@ -15,6 +15,11 @@ const PaginaEquipamentos = lazy(() =>
     (modulo) => ({ default: modulo.PaginaEquipamentos }),
   ),
 )
+const CatalogoChecklistPagina = lazy(() =>
+  import('../modules/checklists/publicacao/presentation/pages/CatalogoChecklistPagina').then(
+    (modulo) => ({ default: modulo.CatalogoChecklistPagina }),
+  ),
+)
 const PaginaChecklist = lazy(() =>
   import('../modules/checklists/preenchimento/presentation/pages/ChecklistPagina').then(
     (modulo) => ({ default: modulo.PaginaChecklist }),
@@ -132,6 +137,14 @@ function Rotas() {
             element={
               <Acesso perfis={['administrador']}>
                 <PaginaChecklist />
+              </Acesso>
+            }
+          />
+          <Route
+            path="checklists/catalogo"
+            element={
+              <Acesso perfis={['administrador', 'tecnico']}>
+                <CatalogoChecklistPagina />
               </Acesso>
             }
           />

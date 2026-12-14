@@ -1,0 +1,106 @@
+.catalogo-checklist {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  color: var(--flapa-texto);
+}
+.catalogo-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+.catalogo-checklist .panel {
+  padding: 20px;
+}
+.catalogo-formulario,
+.catalogo-formulario fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.catalogo-checklist label {
+  display: grid;
+  gap: 6px;
+}
+.catalogo-checklist input:not([type='checkbox']),
+.catalogo-checklist select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  color: inherit;
+  background: var(--flapa-superficie);
+  border: 1px solid var(--flapa-borda);
+  border-radius: 4px;
+}
+.catalogo-checklist button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font: 600 14px var(--fonte-interface);
+  cursor: pointer;
+}
+.catalogo-checklist button:not(.primary) {
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  border: 1px solid var(--flapa-borda);
+  border-radius: 6px;
+}
+.catalogo-checklist button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.catalogo-formulario > fieldset {
+  border: 0;
+  padding: 0;
+}
+.catalogo-formulario > h2,
+.catalogo-formulario > p {
+  margin: 0;
+}
+.catalogo-checklist .catalogo-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.catalogo-grupo {
+  display: grid;
+  gap: 12px;
+}
+.catalogo-pergunta {
+  padding: 12px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 6px;
+  grid-template-columns: 1fr 1fr;
+}
+.catalogo-pergunta > button {
+  grid-column: 1 / -1;
+}
+.catalogo-acoes,
+.catalogo-checklist nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.catalogo-filtros {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+}
+.catalogo-checklist ul {
+  display: grid;
+  gap: 12px;
+  padding-left: 24px;
+}
+@media (max-width: 650px) {
+  .catalogo-cabecalho {
+    flex-direction: column;
+  }
+  .catalogo-filtros {
+    grid-template-columns: 1fr;
+  }
+  .catalogo-pergunta {
+    grid-template-columns: 1fr;
+  }
+}

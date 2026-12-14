@@ -11,16 +11,22 @@ public class ChecklistService {
   private final ChecklistRepository repository;
   private final TransactionRunner transactions;
   private final AccessPolicy access;
+  private final java.time.Clock clock;
 
   public ChecklistService(
-      ChecklistRepository repository, TransactionRunner transactions, AccessPolicy access) {
+      ChecklistRepository repository, TransactionRunner transactions, AccessPolicy access, java.time.Clock clock) {
     this.repository = repository;
     this.transactions = transactions;
     this.access = access;
+    this.clock = clock;
   }
 
   public void publish(String subject, Checklist checklist) {
-    access.actor(subject);
+    var author = access.actor(subject);
+    if (checklist == null || checklist.modelId() == null || checklist.versionId() == null
+        || checklist.categoryId() == null || checklist.name() == null
+        || checklist.name().isBlank() || checklist.name().length() > 120)
+      throw new IllegalArgumentException("Informe modelo, versão, categoria e nome do checklist.");
     if (checklist.groups() == null
         || checklist.groups().isEmpty()
         || checklist.groups().size() > 100)
@@ -51,7 +57,7 @@ public class ChecklistService {
     version.publish();
     transactions.execute(
         () -> {
-          repository.store(checklist, version);
+          repository.store(checklist, version, author, clock.instant());
           return null;
         });
   }
