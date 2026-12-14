@@ -20,9 +20,11 @@ function autosalvamentoAtivo() {
   return preferenciasConfiguracao.carregar().salvarRascunhoAutomaticamente
 }
 
-export function useExecucaoChecklist() {
-  const { inspecaoId = '' } = useParams()
-  const [modoDemo, definirModoDemo] = useState(preferenciaModoChecklist.carregar)
+export function useExecucaoChecklist(id?: string, central = false) {
+  const parametros = useParams()
+  const inspecaoId = id ?? parametros.inspecaoId ?? ''
+  const [modoLocal, definirModoDemo] = useState(preferenciaModoChecklist.carregar)
+  const modoDemo = central ? false : modoLocal
 
   useEffect(() => {
     const atualizarModo = (evento: Event) =>

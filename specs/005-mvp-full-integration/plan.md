@@ -2,26 +2,29 @@
 
 Branch: `feature/005-full-mvp-integration`, derivada de `feature-003`. Implementação em andamento; evidências e limitações em [progress.md](progress.md). A refatoração anterior é a base arquitetural e visual preservada.
 
-Revisão de cobertura: [tasks.md](tasks.md) contém 150 tarefas, INT001–INT110 e UI001–UI040. Os grupos UI detalham cada superfície do frontend e são obrigatórios dentro das respectivas fatias, antes da homologação P11. O inventário `screen-coverage.md` será produzido em UI001, com rastreabilidade campo/ação→contrato→persistência/derivação→teste; o encerramento UI040 bloqueia INT110. Não há autorização para eliminar controles a fim de ocultar contrato ausente.
+## Organização e diagnóstico
+
+[tasks.md](tasks.md) acompanha MVP01–MVP09. O [detalhamento original](tasks-detailed.md) conserva os aceites INT/UI e a [matriz](task-mapping.md) cobre seus 150 IDs. A reformulação preserva decisões aceitas, evidência e critérios AC01–AC17.
+
+| Feature | Diagnóstico do reaproveitamento e esforço residual | Dependências |
+| --- | --- | --- |
+| MVP01 Preparar a operação | Acesso declaratório, catálogo, frota e publicação existentes. Completar as telas e regras residuais. Esforço alto. | MVP09 transversal |
+| MVP02 Programar o trabalho | Agenda e decisões centrais com testes API/E2E. Início e retomada pela programação integrados nesta continuação. Finalização web com PDF/atendimento integrada; planejamento residual. Esforço médio. | Preparação mínima de MVP01 |
+| MVP03 Executar a inspeção | OS, revisões, respostas, evidências e formulário compartilhado aproveitáveis. Campo programado integrado ao início e à retomada centrais. Classificação e finalização web integradas; preparação completa e medições residuais. Esforço alto. | MVP01 e MVP02 quando programada |
+| MVP04 Corrigir e liberar | Atribuição/submissão/verificação e consulta NC existentes. Faltam evidências, reinspeção e liberação. Esforço alto. | MVP03 |
+| MVP05 Confirmar e documentar | PDF, retificação e atendimento preservado têm cobertura API/E2E. Confirmação, emissão e download pela tela integrados; retificação visual e PDF de programação residuais. Esforço médio. | MVP03 e dados pertinentes de MVP04 |
+| MVP06 Acompanhar por avisos | Outbox/Kafka/inbox e avisos da agenda existentes. Caixa web e eventos restantes pendentes. Esforço médio/alto. | Fatos MVP02–MVP05 |
+| MVP07 Trabalhar sem conexão | Servidor de sync e recibos existentes. Cliente web durável pendente. Esforço alto. | Contratos MVP01–MVP03 e MVP05 |
+| MVP08 Consultar resultados | Projeções centrais e fórmulas testadas. Completar painéis web, entrada de amostras e origem. Esforço alto. | Fatos confiáveis MVP02–MVP05 |
+| MVP09 Homologar e operar | CI, runbook, inventário e E2E parcial existentes. Cobertura integral e restauração pendentes. Esforço transversal alto. | Cada feature em validação |
+
+O diagnóstico inicial encontrou PaginaInspecaoCampo carregando equipamentosCampo/gruposCampo e salvando estado local enquanto a agenda enviava programacaoId pela URL. O incremento executado conecta esse ID à abertura e à retomada da OS/revisão central e reutiliza o formulário de execução. A continuação integrou classificação e finalização web com recuperação por etapa. O trabalho residual de execução inclui preparação completa, medições e demais aceites de campo. Evidência do início e da retomada está em progress.md.
 
 ## Estratégia de entrega
 
-Fatias verticais: contrato + teste vermelho + backend mínimo + adaptador/caso de uso web + tela + teste HTTP/PostgreSQL e navegador real. Não fazer primeiro uma troca global de todos os repositórios: o frontend possui contratos síncronos locais que exigem migração cuidadosa para operações assíncronas.
+Marco A valida preparação, programação, execução, tratamento/liberação e documento online, com avisos necessários à jornada. Marco B valida continuidade em campo e avisos sob falha. Marco C encerra análises e homologação do escopo contratado. Offline e notificações permanecem no escopo aprovado.
 
-| Fase | Resultado verificável | Dependências | Tarefas |
-| --- | --- | --- | --- |
-| P0 | Contratos por campo, regras consolidadas e ambiente preparado | Esta documentação | INT001–INT008 |
-| P1 | API sem Bearer, ator selecionável e transporte correto | P0 | INT009–INT018 |
-| P2 | Frota e catálogo real recuperáveis em outra sessão | P1 | INT019–INT028 |
-| P3 | Checklist publicado e execução vinculada à versão | P2 | INT029–INT035 |
-| P4 | Agenda central, atribuição, reprogramação e decisão | P2/P3 | INT036–INT043 |
-| P5 | Inspeção real com início, respostas, fotos e conclusão | P3/P4 | INT044–INT058 |
-| P6 | Tratamento de NC e liberação separados e auditáveis | P5 | INT059–INT068 |
-| P7 | PDF de revisão confirmada e retificação | P5/P6 | INT069–INT074 |
-| P8 | Notificações centrais com replay e leitura | P5/P6 | INT075–INT081 |
-| P9 | Análise e radar conciliados com fontes centrais | P2/P4/P5/P6 | INT082–INT090 |
-| P10 | Offline web com arquivos, ACK e conflito | P1/P3/P5; contrato preparado desde P0 | INT091–INT099 |
-| P11 | Homologação integrada, operação e entrega | Todas | INT100–INT110 |
+Executar fatias com contrato, teste vermelho, caso de uso, adaptador/tela e cenário integrado. Preservar UUIDs sob retry e distinguir duas reservas do mesmo dia. Usar evidência histórica como base e executar checks afetados quando alterar comportamento. Reorganização de itens conserva pendências funcionais. Os níveis de esforço consideram as lacunas observadas, sem estimar prazo ou contar agrupamento como código entregue.
 
 ## Desenho e preservação de responsabilidades
 

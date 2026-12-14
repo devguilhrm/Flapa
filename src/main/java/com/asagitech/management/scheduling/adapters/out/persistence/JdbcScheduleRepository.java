@@ -44,6 +44,41 @@ public class JdbcScheduleRepository implements ScheduleRepository {
   }
 
   @Override
+  public Optional<Execution> execution(UUID id) {
+    return jdbc.sql("select * from execucao_agendamento where agendamento_id=?")
+        .param(id)
+        .query((row, index) ->
+            new Execution(
+                row.getObject("ordem_servico_id", UUID.class),
+                row.getObject("revisao_id", UUID.class),
+                row.getObject("versao_checklist_id", UUID.class),
+                row.getObject("ator_id", UUID.class),
+                row.getLong("versao_base")))
+        .optional();
+  }
+
+  @Override
+  public void start(UUID id, Execution execution) {
+    jdbc.sql("update agendamento_ordem_servico set versao=versao+1 where id=? and versao=?")
+        .params(id, execution.baseVersion())
+        .update();
+    jdbc.sql(
+            """
+            insert into execucao_agendamento
+            (agendamento_id, ordem_servico_id, revisao_id, versao_checklist_id, ator_id, versao_base)
+            values (?, ?, ?, ?, ?, ?)
+            """)
+        .params(
+            id,
+            execution.orderId(),
+            execution.revisionId(),
+            execution.checklistVersionId(),
+            execution.actorId(),
+            execution.baseVersion())
+        .update();
+  }
+
+  @Override
   public Optional<Reservation> find(UUID id, boolean lock) {
     return lock ? lockForChange(id, null) : readReservation(id, false);
   }

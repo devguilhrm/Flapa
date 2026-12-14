@@ -1,12 +1,18 @@
 import { EsqueletoCards } from '../../../../../components/feedback/EsqueletoCards'
+import { useSearchParams } from 'react-router-dom'
 import { IconeEquipamento } from '../../../../../components/Icone'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
 import { FormularioChecklist } from '../components/FormularioChecklist'
 import { useExecucaoChecklist } from '../hooks/useExecucaoChecklist'
+import { useConclusaoChecklist } from '../hooks/useConclusaoChecklist'
+import { ConclusaoChecklist } from '../components/ConclusaoChecklist'
 import '../styles/ChecklistPagina.css'
 import '../styles/ChecklistInspecaoPagina.css'
 import '../styles/ChecklistWorkspace.css'
-export function PaginaChecklistInspecao() {
+export function PaginaChecklistInspecao({
+  inspecaoId,
+  central = false,
+}: { inspecaoId?: string; central?: boolean } = {}) {
   const {
     dados,
     respostas,
@@ -22,7 +28,14 @@ export function PaginaChecklistInspecao() {
     recarregarSemConflito,
     recarregando,
     modoDemo,
-  } = useExecucaoChecklist()
+  } = useExecucaoChecklist(inspecaoId, central)
+  const [parametros] = useSearchParams()
+  const conclusao = useConclusaoChecklist(
+    dados,
+    respostas,
+    parametros.get('programacaoId') ?? undefined,
+    recarregarSemConflito,
+  )
   if (erro && !dados)
     return (
       <main className="pagina-checklist pagina-operacional">
@@ -38,8 +51,9 @@ export function PaginaChecklistInspecao() {
       </main>
     )
 
-  const editavel =
+  const revisaoEditavel =
     dados.revisao.podeEditar && !['SELADA', 'CANCELADA'].includes(dados.revisao.status)
+  const editavel = revisaoEditavel && !conclusao.aberto
   const total = grupos.reduce((soma, grupo) => soma + grupo.total, 0)
   const respondidos = grupos.reduce((soma, grupo) => soma + grupo.respondidos, 0)
   const progresso = total ? Math.round((respondidos / total) * 100) : 0
@@ -91,7 +105,7 @@ export function PaginaChecklistInspecao() {
           )}
         </div>
       )}
-      {!editavel && (
+      {!revisaoEditavel && (
         <div className="notice checklist-bloqueio" role="status">
           Esta revisão está somente para consulta ({dados.revisao.status.toLocaleLowerCase('pt-BR')}
           ).
@@ -142,6 +156,13 @@ export function PaginaChecklistInspecao() {
           </button>
         )}
       </footer>
+      {!modoDemo && dados.revisao.status !== 'CANCELADA' && (
+        <ConclusaoChecklist
+          estado={conclusao}
+          dados={dados}
+          habilitado={estado === 'Salvo' && !evidenciaOcupada && quantidadePendencias === 0}
+        />
+      )}
     </main>
   )
 }

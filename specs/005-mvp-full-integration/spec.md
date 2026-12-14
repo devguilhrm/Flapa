@@ -2,6 +2,14 @@
 
 Estado: implementação em andamento; aceites ainda não homologados integralmente. Criada em 11/12/2026 na branch `feature/005-full-mvp-integration`, derivada de `feature-003`. Continuação da refatoração em [frontend-refactoring](../frontend-refactoring/final-report.md), sem reabrir suas tarefas concluídas.
 
+## Entregas por marcos
+
+MVP03/MVP05 — conclusão pela tela. Após salvar as respostas, o usuário revisa o conteúdo, classifica cada NC com componente/tipo/criticidade e descrição e confirma a intenção. A interface coordena selagem, confirmação do hash recebido, conclusão da OS, emissão do PDF e atendimento da programação quando vinculada. Sucesso só é apresentado após concluir essas etapas. Falha conserva o comando de selagem e seus UUIDs para reenvio. Retomar após falha de PDF não repete a conclusão já persistida. Revisão selada consultada após recarga permite retomar confirmação/documento sem reabrir respostas.
+
+A execução usa nove features em [tasks.md](tasks.md), com dependências e diagnóstico em [plan.md](plan.md). O Marco A valida a operação online, o Marco B valida offline/avisos e o Marco C encerra análises e homologação do escopo completo. Cada marco informa capacidades efetivamente demonstradas. A [matriz](task-mapping.md) conserva os 150 IDs e aceites do [detalhamento original](tasks-detailed.md). A reorganização preserva as decisões aceitas e o trabalho residual.
+
+MVP02/MVP03 — início pela programação. `POST /api/v1/schedule/{id}/start` recebe `expectedVersion/checklistVersionId`. O responsável selecionado inicia a própria tarefa, incluindo gestor quando responsável. O servidor abre OS e revisão e inicia a OS na mesma transação do vínculo/histórico/outbox. Checklist fixado na agenda é obrigatório, e a escolha para reserva sem versão deve ser publicada e compatível. A programação continua RESERVED até atendimento por documento e sua versão é incrementada ao iniciar. Reenvio recupera os IDs da execução, e outra reserva recebe outra OS. `GET /{id}/execution` retorna o vínculo ou 204 quando ainda não iniciou. A V22 preserva esse vínculo e recusa alteração dos dados da reserva ou cancelamento isolado após o início. O cancelamento da OS é tratado por seu comando próprio. A jornada web carrega o formulário central com os IDs recebidos, inclusive após recarga. Medições, preparação completa e finalização de campo seguem nos aceites residuais de MVP03.
+
 ## Objetivo e decisão de escopo
 
 O atendimento de uma reserva exige OS concluída no equipamento e na frente da programação, revisão corrente confirmada e PDF preservado dessa revisão. Falta de PDF retorna 409 com código `SCHEDULE_REPORT_REQUIRED`. O resultado guarda o documento que comprovou o atendimento. Repetir o mesmo comando conserva a versão da reserva e o vínculo original, inclusive depois de uma retificação.

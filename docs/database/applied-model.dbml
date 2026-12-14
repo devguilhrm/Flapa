@@ -151,6 +151,19 @@ Table evidencia_resposta {
   criada_em timestamptz [not null]
 }
 Ref: evidencia_resposta.resposta_id > resposta_ordem_servico.id
+Table execucao_agendamento {
+  agendamento_id uuid [pk, not null]
+  ordem_servico_id uuid [not null]
+  revisao_id uuid [not null]
+  versao_checklist_id uuid [not null]
+  ator_id uuid [not null]
+  versao_base int8 [not null]
+}
+Ref: execucao_agendamento.agendamento_id > agendamento_ordem_servico.id
+Ref: execucao_agendamento.ordem_servico_id > ordem_servico.id
+Ref: execucao_agendamento.revisao_id > revisao_ordem_servico.id
+Ref: execucao_agendamento.ator_id > usuario.id
+Ref: execucao_agendamento.versao_checklist_id > versao_checklist.id
 Table fabricante {
   id uuid [pk, not null]
   nome varchar [not null]

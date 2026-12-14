@@ -122,6 +122,14 @@ erDiagram
     bytea conteudo
     timestamptz criada_em
   }
+  execucao_agendamento {
+    uuid agendamento_id PK
+    uuid ordem_servico_id
+    uuid revisao_id
+    uuid versao_checklist_id
+    uuid ator_id
+    int8 versao_base
+  }
   fabricante {
     uuid id PK
     varchar nome
@@ -353,6 +361,11 @@ erDiagram
   evidencia_resposta ||--o{ evidencia_removida : "evidencia_id"
   usuario ||--o{ evidencia_removida : "ator_id"
   resposta_ordem_servico ||--o{ evidencia_resposta : "resposta_id"
+  agendamento_ordem_servico ||--o{ execucao_agendamento : "agendamento_id"
+  ordem_servico ||--o{ execucao_agendamento : "ordem_servico_id"
+  revisao_ordem_servico ||--o{ execucao_agendamento : "revisao_id"
+  usuario ||--o{ execucao_agendamento : "ator_id"
+  versao_checklist ||--o{ execucao_agendamento : "versao_checklist_id"
   versao_checklist ||--o{ grupo_checklist : "versao_id"
   agendamento_ordem_servico ||--o{ historico_agendamento : "agendamento_id"
   equipamento |o--o{ historico_agendamento : "equipamento_id"

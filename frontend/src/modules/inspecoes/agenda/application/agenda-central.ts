@@ -27,6 +27,8 @@ export function criarAgendaCentral(
     )
   }
   return {
+    consultarExecucao: repositorio.consultarExecucao,
+    iniciar: repositorio.iniciar,
     listar,
     pessoal: (agora: Date, signal?: AbortSignal) =>
       listar({ periodo: 'hoje', data: '', frente: '' }, agora, signal, true),

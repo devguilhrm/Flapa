@@ -16,10 +16,14 @@ function renderizar() {
 }
 
 beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
   localStorage.clear()
   Object.defineProperty(window, 'scrollTo', { value: vi.fn(), configurable: true })
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
 
 describe('Inspeção de campo demonstrativa', () => {
   it('informa quando o navegador recusa a gravação local', async () => {

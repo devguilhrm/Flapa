@@ -30,6 +30,29 @@ public class ScheduleController {
 
   public record Fulfill(@Positive long expectedVersion, @NotNull UUID orderId) {}
 
+  public record Start(@Positive long expectedVersion, @NotNull UUID checklistVersionId) {}
+
+  @PostMapping("/{id}/start")
+  @Operation(summary = "Iniciar inspeção vinculada à programação")
+  public ScheduleRepository.Execution start(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor actor,
+      @PathVariable UUID id,
+      @Valid @RequestBody Start command) {
+    return service.start(
+        actor.subject(), id, command.expectedVersion(), command.checklistVersionId());
+  }
+
+  @GetMapping("/{id}/execution")
+  @Operation(summary = "Consultar execução iniciada pela programação")
+  public org.springframework.http.ResponseEntity<ScheduleRepository.Execution> execution(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor actor,
+      @PathVariable UUID id) {
+    return service
+        .execution(actor.subject(), id)
+        .map(org.springframework.http.ResponseEntity::ok)
+        .orElseGet(() -> org.springframework.http.ResponseEntity.noContent().build());
+  }
+
   public record Cancel(@Positive long expectedVersion, @NotBlank @Size(max = 4000) String reason) {}
 
   public record Execution(
