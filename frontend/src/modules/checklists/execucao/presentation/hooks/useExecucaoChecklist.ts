@@ -3,7 +3,7 @@ import { calcularPendencias } from '../../domain/pendencias'
 import { statusDoErro } from '../../../../../lib/erros'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { preferenciaModoChecklist } from '../../../../../app/composicao/checklists'
 import {
   execucaoChecklistService,
@@ -14,6 +14,9 @@ import { preferenciasConfiguracao } from '../../../../../app/composicao/preferen
 import type { RespostaChecklist } from '../../../preenchimento/domain/dados'
 import { evidenciasDaResposta, retirarEvidencia } from '../../domain/evidencias'
 
+import { registrarPreparacao } from '../../../../../app/composicao/preparacao-checklist'
+import type { PedidoPreparacao, PreparacaoInspecao } from '../../domain/preparacao'
+
 const ESPERA_AUTOSALVAMENTO_MS = 900
 
 function autosalvamentoAtivo() {
@@ -22,6 +25,8 @@ function autosalvamentoAtivo() {
 
 export function useExecucaoChecklist(id?: string, central = false) {
   const parametros = useParams()
+  const [consulta] = useSearchParams()
+  const revisaoSelecionada = consulta.get('revisaoId') ?? undefined
   const inspecaoId = id ?? parametros.inspecaoId ?? ''
   const [modoLocal, definirModoDemo] = useState(preferenciaModoChecklist.carregar)
   const modoDemo = central ? false : modoLocal
@@ -41,6 +46,9 @@ export function useExecucaoChecklist(id?: string, central = false) {
 
   const [erro, definirErro] = useState('')
   const [evidenciaOcupada, definirEvidenciaOcupada] = useState(false)
+
+  const preparoPendente = useRef<PedidoPreparacao | null>(null)
+  const [preparacaoBloqueada, definirPreparacaoBloqueada] = useState(false)
 
   const [recarregando, definirRecarregando] = useState(false)
 
@@ -64,10 +72,14 @@ export function useExecucaoChecklist(id?: string, central = false) {
     salvando.current = false
     pendente.current = false
     definirErro('')
+    preparoPendente.current = null
+    definirPreparacaoBloqueada(false)
     definirDados(null)
     definirRespostas({})
     try {
-      const carregado = await execucaoChecklistService.carregar(inspecaoId, modoDemo)
+      const carregado = revisaoSelecionada
+        ? await execucaoChecklistService.carregar(inspecaoId, modoDemo, revisaoSelecionada)
+        : await execucaoChecklistService.carregar(inspecaoId, modoDemo)
       if (leitura !== leituraAtual.current) return
       definirDados(carregado)
       versaoAtual.current = carregado.revisao.versaoLock
@@ -80,7 +92,7 @@ export function useExecucaoChecklist(id?: string, central = false) {
       if (leitura !== leituraAtual.current) return
       definirErro(falha instanceof Error ? falha.message : 'Falha ao carregar a inspeção.')
     }
-  }, [inspecaoId, modoDemo])
+  }, [inspecaoId, modoDemo, revisaoSelecionada])
 
   useEffect(() => {
     void carregar()
@@ -96,7 +108,7 @@ export function useExecucaoChecklist(id?: string, central = false) {
   )
 
   const salvar = useCallback(async () => {
-    if (!dados?.revisao.podeEditar || conflitoAtivo.current) return
+    if (!dados?.revisao.podeEditar || conflitoAtivo.current || preparoPendente.current) return
     if (salvando.current) {
       pendente.current = true
       return
@@ -139,6 +151,7 @@ export function useExecucaoChecklist(id?: string, central = false) {
   }, [dados, modoDemo])
 
   function atualizar(itemId: string, alteracao: Partial<RespostaChecklist>) {
+    if (preparoPendente.current) return
     const novas = editorRespostas.atualizar(respostaAtual.current, itemId, alteracao)
     respostaAtual.current = novas
     definirRespostas(novas)
@@ -153,7 +166,8 @@ export function useExecucaoChecklist(id?: string, central = false) {
   async function anexar(itemId: string, evento: ChangeEvent<HTMLInputElement>) {
     const entrada = evento.target
     const arquivo = evento.target.files?.[0]
-    if (!arquivo || !dados || salvando.current || conflitoAtivo.current) return
+    if (!arquivo || !dados || salvando.current || conflitoAtivo.current || preparoPendente.current)
+      return
     const leitura = leituraAtual.current
     const conteudoEnviado = respostaAtual.current
     salvando.current = true
@@ -212,7 +226,13 @@ export function useExecucaoChecklist(id?: string, central = false) {
   }
 
   async function removerEvidencia(item: string, evidencia: string, motivo: string) {
-    if (!dados?.revisao.podeEditar || salvando.current || conflitoAtivo.current) return false
+    if (
+      !dados?.revisao.podeEditar ||
+      salvando.current ||
+      conflitoAtivo.current ||
+      preparoPendente.current
+    )
+      return false
     const leitura = leituraAtual.current
     const conteudoInicial = respostaAtual.current
     salvando.current = true
@@ -277,6 +297,71 @@ export function useExecucaoChecklist(id?: string, central = false) {
     }
   }
 
+  async function salvarPreparacao(id: string, conteudo: PreparacaoInspecao) {
+    if (!dados?.revisao.podeEditar || salvando.current || conflitoAtivo.current) return false
+    const leitura = leituraAtual.current
+    salvando.current = true
+    definirEvidenciaOcupada(true)
+    if (temporizador.current) clearTimeout(temporizador.current)
+    try {
+      if (!preparoPendente.current && respostaAtual.current !== respostasRecebidas.current) {
+        const enviadas = respostaAtual.current
+        const salvas = await execucaoChecklistService.salvar(
+          dados.revisao.id,
+          versaoAtual.current,
+          enviadas,
+          modoDemo,
+        )
+        if (leitura !== leituraAtual.current) return false
+        versaoAtual.current = salvas.versaoLock
+        respostasRecebidas.current = enviadas
+      }
+      if (!preparoPendente.current)
+        preparoPendente.current = {
+          id,
+          revisaoId: dados.revisao.id,
+          versaoBase: versaoAtual.current,
+          conteudo,
+        }
+      definirPreparacaoBloqueada(true)
+      const resultado = await registrarPreparacao(preparoPendente.current)
+      if (leitura !== leituraAtual.current) return false
+      versaoAtual.current = resultado.versao
+      definirDados((atual) =>
+        atual
+          ? {
+              ...atual,
+              preparacao: conteudo,
+              revisao: { ...atual.revisao, versaoLock: resultado.versao },
+            }
+          : atual,
+      )
+      preparoPendente.current = null
+      definirPreparacaoBloqueada(false)
+      definirErro('')
+      definirEstado(
+        respostaAtual.current === respostasRecebidas.current ? 'Salvo' : 'Alterações pendentes',
+      )
+      return true
+    } catch (falha) {
+      if (leitura !== leituraAtual.current) return false
+      const conflito = statusDoErro(falha) === 409
+      conflitoAtivo.current = conflito
+      definirEstado(conflito ? 'Conflito de versão' : 'Falha ao salvar')
+      definirErro(falha instanceof Error ? falha.message : 'Falha ao salvar preparação.')
+      throw falha
+    } finally {
+      if (leitura === leituraAtual.current) {
+        salvando.current = false
+        definirEvidenciaOcupada(false)
+        if (pendente.current && !conflitoAtivo.current && !preparoPendente.current) {
+          pendente.current = false
+          void salvar()
+        }
+      }
+    }
+  }
+
   const pendenciasPorItem = useMemo(
     () => calcularPendencias(dados?.checklist.grupos ?? [], respostas, 'edicao'),
     [dados, respostas],
@@ -316,6 +401,8 @@ export function useExecucaoChecklist(id?: string, central = false) {
     removerEvidencia,
     evidenciaOcupada,
     salvar,
+    salvarPreparacao,
+    preparacaoBloqueada,
     recarregarSemConflito,
     recarregando,
     modoDemo,

@@ -273,6 +273,19 @@ erDiagram
     text motivo_decisao
     timestamptz decidido_em
   }
+  preparacao_revisao {
+    uuid id PK
+    uuid revisao_id
+    uuid ator_id
+    int8 versao_base
+    varchar local_execucao
+    varchar operador
+    varchar observacao
+    numeric horimetro
+    numeric quilometragem
+    timestamptz observada_em
+    timestamptz recebida_em
+  }
   relatorio_ordem_servico {
     uuid id PK
     uuid revisao_id
@@ -400,6 +413,8 @@ erDiagram
   agendamento_ordem_servico ||--o{ pedido_cancelamento_agendamento : "agendamento_id"
   usuario |o--o{ pedido_cancelamento_agendamento : "decisor_id"
   usuario ||--o{ pedido_cancelamento_agendamento : "solicitante_id"
+  revisao_ordem_servico ||--o{ preparacao_revisao : "revisao_id"
+  usuario ||--o{ preparacao_revisao : "ator_id"
   revisao_ordem_servico ||--o{ relatorio_ordem_servico : "revisao_id"
   item_checklist ||--o{ resposta_ordem_servico : "item_id"
   revisao_ordem_servico ||--o{ resposta_ordem_servico : "revisao_id"

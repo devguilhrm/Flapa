@@ -1,6 +1,14 @@
 # Relatório da integração — Feature 005
 
-## Estado em 13/12/2026
+## Estado corrente — preparação e consulta de fotos (13/12/2026)
+
+Branch `feature/005-full-mvp-integration`: **19 aceites concluídos e 131 abertos**, duas entregas principais concluídas de 27. INT051 encerrou consulta/download de foto central, inclusive em revisão selada. V23 acrescentou preparação com contexto, leituras decimais exatas, sequência temporal, recibo imutável e preservação em manifesto/retificação. INT053/INT054 permanecem parciais para configuração por modelo, correção formal e projeção global da última leitura. Retificação visual ainda está pendente.
+
+Verificação observada: **60 Surefire + 63 Failsafe**, sem falhas/erros/skips; Failsafe inclui 62 integrações e um E2E real. Frontend: **377 testes em 74 arquivos**, tipagem, lint/arquitetura (307 arquivos) e build aprovados. E2E comprova preparação após resposta perdida, round-trip em duas sessões, imagem baixada com hash do arquivo aceito e os fluxos de agenda/NC/PDF anteriores. Modelo aplicado com 42 tabelas/78 FKs. Detalhes e logs em [progress.md](progress.md).
+
+Trabalho novo permanece local, sem commit/push. Não representa entrega integral de AC01–AC17. As contagens e limitações abaixo são registros históricos.
+
+## Registro anterior de 13/12/2026
 
 Branch `feature/005-full-mvp-integration`, **15 tarefas concluídas e 135 abertas**.
 Não há entrega integral de AC01–AC17. A continuação concluiu INT039, INT052 e INT074;

@@ -1,5 +1,132 @@
 # Progresso de implementação — Feature 005
 
+## 14/12/2026 — checkpoint solicitado: retificação web, histórico e validações pendentes
+
+Atualização solicitada pelo usuário após a continuação da Feature 005. Branch
+`feature/005-full-mvp-integration`, baseada no HEAD `06c7a8c`. As alterações desta
+continuação permanecem locais, sem commit ou push. Este registro descreve o
+estado atual; as aprovações da seção anterior pertencem ao incremento de
+preparação/consulta de fotos, antes das alterações adicionais de retificação.
+
+**Estado de aceite mantido: 19 concluídos e 131 abertos; duas entregas principais
+concluídas de 27.** INT051 foi encerrada na etapa anterior deste mesmo trabalho.
+INT053/INT054 continuam parciais. INT072/UI028 e a entrega principal de retificação
+não foram encerradas: a validação integrada ainda não terminou.
+
+### Funcionalidades implementadas desde o último pedido de continuidade
+
+- Preparação central com local, operador, observação, horímetro, hodômetro e
+  instante declarado; V23 preserva comando UUID, ator, versão-base, recebimento
+  central, auditoria e recibo. Leituras exatas são mantidas como BigDecimal no
+  backend e texto decimal no frontend/JSON de leitura, sem perda de precisão.
+  Manifesto/PDF e herança da preparação na retificação foram integrados.
+- Consulta de fotos em rascunho/revisão selada com ator, preview, abrir/salvar,
+  validação de MIME/assinatura PNG/JPEG, cancelamento e revogação de URLs.
+  Recarga e igualdade dos bytes baixados foram demonstradas no E2E anterior.
+- Retificação pela interface com motivo obrigatório, UUID/origem estáveis,
+  congelamento do comando após envio, retry e descarte/recarga explícitos em
+  conflito. Os testes verificam foco no motivo e retorno ao botão ao cancelar.
+- Histórico por UUID na URL, seleção somente entre revisões da OS autorizada,
+  consulta histórica em somente leitura e retorno à revisão atual. A região de
+  documentos permite consultar/emitir e baixar o PDF da revisão escolhida pelo
+  contrato existente; limpa suas URLs e consultas ao desmontar.
+- Retificação carrega as NCs da origem e preserva todas as identidades e
+  classificações quando a resposta continua NC. A classificação existente fica
+  protegida; a retificação não resolve a NC nem cria outra automaticamente.
+  Isso passou nos testes frontend; a prova completa desse trecho no navegador
+  continua pendente.
+- O estado de conclusão/PDF é reiniciado ao mudar de revisão. Resultados tardios
+  da revisão anterior são descartados, evitando apresentar seu documento como
+  conclusão da nova revisão.
+- A rota `/inspecoes/:inspecaoId/checklist` passou a admitir técnico e gestor.
+  O E2E revelou que o guard antigo redirecionava o técnico para campo sem
+  programação. A regressão de navegação reproduziu essa falha e passou após o
+  ajuste. As telas administrativas continuam com seus guards; autorização de
+  autoria/frente permanece no backend.
+- O harness E2E passou a aguardar a conclusão da seleção operacional antes de
+  navegar. Ganhou captura da sessão técnica em falha e usa Vite no mesmo
+  processo Node, com fechamento explícito, evitando filho órfão após interrupção.
+  Um Vite órfão da própria execução foi identificado e encerrado. A tentativa
+  de usar porta zero ainda caiu no padrão 5173 desta versão do Vite; isolamento
+  por porta efêmera efetiva continua pendente de ajuste.
+
+A documentação de preparação inclui ADR 006, contrato HTTP, propriedade das
+42 tabelas/78 FKs, página da entidade e guia de 165 fontes Java. O inventário
+anterior desta continuação registrou 489 controles/eventos e 85 fronteiras;
+precisa ser regenerado após fechar as adições posteriores de retificação.
+
+### Evidência realmente observada
+
+| Verificação | Resultado e alcance |
+|---|---|
+| Suíte completa do incremento preparação/fotos | 60 Surefire + 63 Failsafe, zero falhas/erros/skips; inclui 62 integrações e 1 E2E. `target/mvp-preparation-preview-backend-e2e.log` |
+| Frontend completo antes da retificação adicional | 377 testes em 74 arquivos aprovados. `target/mvp-preparation-preview-full-web.log` |
+| Build/lint do incremento preparação/fotos | Aprovados, arquitetura com 307 arquivos. Logs `target/mvp-preparation-preview-{build,lint}.log`; não constituem aprovação do conjunto posterior |
+| Testes selecionados de checklist/retificação/histórico/foco | 56 testes em 13 arquivos aprovados. `target/mvp-rectification-final-selected.log` |
+| Tipagem após implementar retificação/histórico | Aprovada. `target/mvp-rectification-final-typecheck.log` |
+| Rotas por perfil após corrigir acesso do técnico | 10 testes aprovados. `target/mvp-technician-revision-route-green.log` |
+| Última execução integrada | **BUILD FAILURE**: seis testes arquiteturais passaram; os dois cenários Failsafe selecionados falharam. `target/mvp-rectification-and-receipt-red.log` |
+
+Os vermelhos de retificação/histórico demonstraram controles ausentes, geração de
+novas identidades para NC existente, resultado do PDF anterior mantido na revisão
+nova e falta de foco. As correções passaram nas suítes selecionadas. A regressão
+de rota também foi confirmada antes da alteração de produção.
+
+### Falhas abertas e ponto exato de retomada
+
+1. **Recibo da preparação após cancelar a OS:** o novo cenário
+   `InspectionPreparationIT.recoversCommittedReceiptAfterCancellationAndKeepsItsReadings`
+   espera recuperar HTTP 200/versão original e recebeu **409**. O comando já está
+   persistido, mas `PreparationService.record` bloqueia a revisão — e recusa OS
+   cancelada — antes de procurar seu recibo. A correção de produção ainda não foi
+   aplicada. Preservar revalidação de autorização e recusar novos comandos na OS
+   cancelada ao ajustar a ordem da recuperação.
+2. **E2E da retificação ainda falha na edição:** o fluxo criou a retificação após
+   perda de resposta persistida, reenviou o mesmo corpo e abriu a revisão 2.
+   Parou ao localizar `getByLabel('Observação (opcional)', {exact:true})` antes de
+   editar. A captura e a árvore acessível mostram o textbox com o conteúdo
+   herdado; confirmar o seletor pelo papel/nome acessível e reexecutar o cenário.
+   A causa final dessa localização ainda não foi comprovada nem corrigida.
+   Evidências: `target/e2e/node.log` e `target/e2e/scheduling-failure.png`.
+3. Depois desses ajustes, concluir o E2E de edição/confirmação do novo PDF,
+   consulta do documento anterior, pergunta de versão arquivada, conservação da
+   NC existente e recusa 403 para inspeção alheia. Esses passos estão no script,
+   mas não foram todos alcançados pela última execução.
+4. Validar a porta efetivamente dinâmica do Vite, revisar os waits sem promises
+   rejeitadas fora do fluxo e confirmar fechamento dos recursos. Depois rodar
+   as verificações afetadas, suíte frontend completa, tipagem, lint/build e
+   atualizar inventário, contratos e aceites conforme os resultados finais.
+
+Não houve execução de CI remoto, deploy, restauração, offline durável ou
+homologação integral do MVP. Logs/capturas/ferramentas em target e dependências
+locais não integram versionamento. O checkpoint contém implementação em andamento
+com regressões abertas; não deve ser apresentado como conjunto integralmente verde.
+
+## 13/12/2026 — MVP03: preparação central, precisão e consulta de fotos
+
+Continuação após leitura do progresso completo, planejamento MVP01–MVP09, matriz/detalhamento, AGENTS da raiz/frontend, regras e consolidações de negócio, ADRs, arquitetura/contextos e quatro diagramas de estudo. Branch inicial limpa, `feature/005-full-mvp-integration`, HEAD 06c7a8c. Trabalho novo ainda sem commit ou push.
+
+INT051 concluída. Estado corrente da matriz: **19 aceites concluídos e 131 abertos; duas entregas principais concluídas de 27**. INT053/INT054 continuam parciais: o incremento implementa os dados/leituras declarados, sem fingir que configuração obrigatória por modelo, reset formal ou projeção global da última leitura estão completos.
+
+Preparação agora registra local, operador, observação geral, horímetro, hodômetro e instante declarado no rascunho central. V23 preserva cada comando UUID, ator, versão-base e recebimento central. Incremento de revisão e auditoria são atômicos. Mesma identidade/conteúdo recupera o recibo original, inclusive após selagem; outra carga conflita. Retificação herda a preparação de origem até receber conteúdo próprio. Manifesto/PDF incluem o conteúdo existente, sem alterar hashes históricos nem fabricar leituras para legado. ADR 006 documenta snapshots e limites.
+
+Horas são BigDecimal com duas casas e km inteiros não negativos. Borda de leitura e frontend usam decimais textuais: o navegador demonstrou round-trip exato de 9007199254740993 km. CHECKs PostgreSQL validam precisão sem typmod que arredonde silenciosamente. Horário declarado usa UTC no contrato e Recife na entrada; recebimento vem do relógio central. Não há teto operacional arbitrário além da capacidade numérica documentada.
+
+TDD HTTP reproduziu 404 antes do contrato. Sequência valida antecessor/sucessor pelo evento declarado, com locks equipamento → ordem → revisão. A regressão adicional da própria OS reproduziu **200 em vez de 422**; a consulta/trigger passaram a incluir também o histórico da revisão corrente. Leituras de OS cancelada continuam preservadas. Cinco cenários de InspectionPreparationIT passaram, cobrindo autorização, replay, imutabilidade/SQL direto, retificação, precisão, chegada invertida e duas OSs concorrentes. InspectionPreparationTest cobre capacidade e comparação em Java puro. Uma falha inicial de compilação da fixture e outra de sockets do sandbox foram corrigidas antes de registrar o vermelho de negócio.
+
+Na tela, preparação coordena a mesma versão de respostas/fotos, conserva o comando após começar envio e mantém campos diante de erro/conflito. Alteração pendente impede concluir. Reenvio após perda de resposta não adota versão posterior; recarga/descarte são explícitos. A aplicabilidade por modelo ainda não é inferida por categoria; os campos são declarados opcionais até completar essa política.
+
+Consulta de imagem foi precedida por testes vermelhos pela ausência do controle. Agora rascunho e revisão selada recuperam bytes por ID com ator, verificam MIME/assinatura PNG/JPEG, mostram preview e oferecem abrir/salvar. Erro permite retry sem link fictício. Navegação/retirada da região abortam consulta e revogam URL; retorno tardio é descartado. O modo demo não apresenta download central. Quatro testes de interação verificam essas garantias, inclusive HTML anunciado como PNG.
+
+Verificações finais observadas deste incremento:
+
+- `./mvnw -o -Daether.syncContext.named.factory=noop '-Dit.test=*IT,MvpBrowserE2E' -De2e.node=<Node22> verify`: **60 Surefire e 63 Failsafe**, zero falhas/erros/skips, BUILD SUCCESS; inclui **62 integrações e 1 E2E** com Spring/PostgreSQL/Chromium, além de Kafka embarcado nos testes correspondentes. Log: `target/mvp-preparation-preview-backend-e2e.log`. Total Maven 2 min 23 s; E2E 49,95 s.
+- E2E em duas sessões inclui perda da resposta após preparação persistida, replay idêntico, recarga, valores exatos e consulta de imagem selada com bytes/hash iguais ao PNG aceito. O cenário também preserva as verificações anteriores de agenda, NC, PDF e retificação pela API. Uma expectativa antiga de versão, anterior à nova gravação, foi atualizada; não foi tratada como falha produtiva. Retificação visual ainda é a próxima fatia.
+- Frontend completo: **377 testes em 74 arquivos**, aprovados, `target/mvp-preparation-preview-full-web.log`. Tipagem/build e lint aprovados; fiscalização arquitetural de **307 arquivos** em `target/mvp-preparation-preview-lint.log`; build em `target/mvp-preparation-preview-build.log`.
+- Modelo exportado/validado: **42 tabelas e 78 FKs**; guia com 165 fontes Java produtivos. Inventário de código regenerado: **489 controles/eventos e 85 fronteiras**. Esses números não equivalem a homologação integral das telas.
+
+Permanecem abertas as capacidades residuais da matriz, incluindo retificação visual/documentos anteriores, aplicabilidade dos medidores, preparo avulso, correção/liberação, avisos, análises e offline durável. Não há declaração de MVP pronto. Logs/capturas/ferramentas em target permanecem locais e não integram versionamento.
+
 ## 13/12/2026 — estado consolidado para versionamento
 
 Este registro acompanha o commit solicitado pelo usuário na branch `feature/005-full-mvp-integration`. O conjunto inclui o superprompt de integração, o planejamento em nove features/27 entregas, a matriz dos 150 aceites originais e a fatia integrada de início, retomada e conclusão da inspeção programada. Os registros seguintes preservam a evolução e as verificações de cada incremento; suas contagens históricas não substituem o estado atual.

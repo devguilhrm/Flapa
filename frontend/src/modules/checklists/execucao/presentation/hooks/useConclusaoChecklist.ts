@@ -39,7 +39,34 @@ export function useConclusaoChecklist(
   const emAndamento = useRef(false)
   const montado = useRef(true)
   const urlDocumento = useRef<string | null>(null)
-  const precisaClassificar = aberto && anomalias.length > 0
+  const contexto = useRef(0)
+  const revisaoAtiva = useRef<string | null>(null)
+  const precisaClassificar = aberto && anomalias.some((anomalia) => !anomalia.existente)
+
+  useEffect(() => {
+    const id = dados?.revisao.id
+    if (!id || id === revisaoAtiva.current) return
+    revisaoAtiva.current = id
+    contexto.current += 1
+    pedido.current = null
+    emAndamento.current = false
+    definirAberto(false)
+    definirAnomalias([])
+    definirConcordou(false)
+    definirIniciada(false)
+    definirEnviando(false)
+    definirErro('')
+    definirResultado(null)
+    definirComponentes([])
+    definirDefeitos([])
+    definirErroCatalogo('')
+    definirCarregandoCatalogo(false)
+    definirBaixando(false)
+    if (urlDocumento.current) {
+      URL.revokeObjectURL(urlDocumento.current)
+      urlDocumento.current = null
+    }
+  }, [dados?.revisao.id])
 
   useEffect(() => {
     montado.current = true
@@ -81,14 +108,22 @@ export function useConclusaoChecklist(
         ? []
         : Object.entries(respostas)
             .filter(([, resposta]) => resposta.condicao === 'NAO_CONFORME')
-            .map(([itemId, resposta]) => ({
-              id: crypto.randomUUID(),
-              itemId,
-              componenteId: '',
-              tipoDefeitoId: '',
-              gravidade: '',
-              descricao: resposta.observacao,
-            })),
+            .flatMap(([itemId, resposta]) => {
+              const existentes =
+                dados.anomaliasExistentes?.filter((anomalia) => anomalia.itemId === itemId) ?? []
+              return existentes.length
+                ? existentes
+                : [
+                    {
+                      id: crypto.randomUUID(),
+                      itemId,
+                      componenteId: '',
+                      tipoDefeitoId: '',
+                      gravidade: '' as const,
+                      descricao: resposta.observacao,
+                    },
+                  ]
+            }),
     )
     definirConcordou(false)
     definirErro('')
@@ -101,7 +136,7 @@ export function useConclusaoChecklist(
   ) {
     if (pedido.current) return
     definirAnomalias((atuais) =>
-      atuais.map((item) => (item.id === id ? { ...item, ...alteracao } : item)),
+      atuais.map((item) => (item.id === id && !item.existente ? { ...item, ...alteracao } : item)),
     )
   }
 
@@ -117,21 +152,25 @@ export function useConclusaoChecklist(
         intencao: 'Confirmo o conteúdo desta revisão e sua conclusão.',
         programacaoId,
       }
+    const contextoEnviado = contexto.current
+    const comando = pedido.current
     emAndamento.current = true
     definirIniciada(true)
     definirEnviando(true)
     definirErro('')
     try {
-      const recebido = await concluirChecklist(pedido.current)
-      if (montado.current) definirResultado(recebido)
+      const recebido = await concluirChecklist(comando)
+      if (montado.current && contextoEnviado === contexto.current) definirResultado(recebido)
     } catch (falha) {
-      if (montado.current)
+      if (montado.current && contextoEnviado === contexto.current)
         definirErro(
           falha instanceof Error ? falha.message : 'Não foi possível concluir a inspeção.',
         )
     } finally {
-      emAndamento.current = false
-      if (montado.current) definirEnviando(false)
+      if (contextoEnviado === contexto.current) {
+        emAndamento.current = false
+        if (montado.current) definirEnviando(false)
+      }
     }
   }
 
@@ -153,11 +192,12 @@ export function useConclusaoChecklist(
 
   async function baixar() {
     if (!resultado || baixando) return
+    const contextoBaixado = contexto.current
     definirBaixando(true)
     definirErro('')
     try {
       const bytes = await baixarDocumentoConclusao(resultado.documento.id)
-      if (!montado.current) return
+      if (!montado.current || contextoBaixado !== contexto.current) return
       if (urlDocumento.current) URL.revokeObjectURL(urlDocumento.current)
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
       urlDocumento.current = url
@@ -166,10 +206,10 @@ export function useConclusaoChecklist(
       link.download = `inspecao-${dados?.inspecao.codigo ?? resultado.documento.id}.pdf`
       link.click()
     } catch (falha) {
-      if (montado.current)
+      if (montado.current && contextoBaixado === contexto.current)
         definirErro(falha instanceof Error ? falha.message : 'Não foi possível baixar o documento.')
     } finally {
-      if (montado.current) definirBaixando(false)
+      if (montado.current && contextoBaixado === contexto.current) definirBaixando(false)
     }
   }
 

@@ -16,10 +16,10 @@ export interface RepositorioConclusaoChecklist {
   selar(revisaoId: string, versao: number, anomalias: AnomaliaConclusao[]): Promise<string>
   confirmar(revisaoId: string, hash: string, intencao: string): Promise<void>
   concluir(ordemId: string, versao: number): Promise<void>
-  emitirDocumento(revisaoId: string): Promise<DocumentoConclusao>
+  emitirDocumento(revisaoId: string, signal?: AbortSignal): Promise<DocumentoConclusao>
   atender(programacaoId: string, ordemId: string): Promise<void>
   classificacoes(
     signal?: AbortSignal,
   ): Promise<{ componentes: ClassificacaoConclusao[]; defeitos: ClassificacaoConclusao[] }>
-  baixarDocumento(id: string): Promise<Uint8Array>
+  baixarDocumento(id: string, signal?: AbortSignal): Promise<Uint8Array>
 }

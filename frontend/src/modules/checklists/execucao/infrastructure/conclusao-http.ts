@@ -11,8 +11,8 @@ import {
   type RevisaoConclusaoDto,
 } from './api/conclusao'
 
-async function enviar<T>(caminho: string, corpo: unknown): Promise<T> {
-  return requisitarApi<T>(caminho, { method: 'POST', body: JSON.stringify(corpo) })
+async function enviar<T>(caminho: string, corpo: unknown, signal?: AbortSignal): Promise<T> {
+  return requisitarApi<T>(caminho, { method: 'POST', body: JSON.stringify(corpo), signal })
 }
 
 export const conclusaoChecklistHttp: RepositorioConclusaoChecklist = {
@@ -37,7 +37,8 @@ export const conclusaoChecklistHttp: RepositorioConclusaoChecklist = {
   async concluir(id, expectedVersion) {
     await enviar(`service-orders/${id}/complete`, { expectedVersion })
   },
-  emitirDocumento: (id) => enviar<DocumentoConclusaoDto>(`reports/revisions/${id}`, {}),
+  emitirDocumento: (id, signal) =>
+    enviar<DocumentoConclusaoDto>(`reports/revisions/${id}`, {}, signal),
   async atender(id, orderId) {
     const programacao = await requisitarApi<ProgramacaoConclusaoDto>(`schedule/${id}`)
     if (programacao.status === 'FULFILLED' && programacao.orderId === orderId) return
@@ -53,8 +54,8 @@ export const conclusaoChecklistHttp: RepositorioConclusaoChecklist = {
       defeitos: defeitos.map(converterClassificacao),
     }
   },
-  async baixarDocumento(id) {
-    const arquivo = await requisitarArquivoApi(`reports/${encodeURIComponent(id)}/file`)
+  async baixarDocumento(id, signal) {
+    const arquivo = await requisitarArquivoApi(`reports/${encodeURIComponent(id)}/file`, { signal })
     const bytes = new Uint8Array(await arquivo.arrayBuffer())
     if (
       arquivo.type.split(';')[0] !== 'application/pdf' ||

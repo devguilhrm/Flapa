@@ -1,7 +1,7 @@
 import type { RespostaChecklist } from '../../preenchimento/domain/dados'
 import type { DadosExecucaoChecklist } from './dados'
 export type RepositorioExecucaoChecklist<Arquivo> = {
-  carregar(id: string): Promise<DadosExecucaoChecklist>
+  carregar(id: string, revisaoSelecionada?: string): Promise<DadosExecucaoChecklist>
   salvar(
     revisao: string,
     versao: number,

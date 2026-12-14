@@ -32,7 +32,7 @@ flowchart TD
 
 O diagrama destaca chamadas de negócio. Os consumidores também usam os contratos técnicos de `platform`; consultas de notificações/indicadores aplicam `AccessPolicy`. Não existe dependência Java de Tratamento para Execução. A origem da NC é validada no contrato transacional e por integridade relacional.
 
-## Escrita das 40 tabelas aplicadas (V21)
+## Escrita das 42 tabelas aplicadas (V23)
 
 | Proprietário | Tabelas | Escritores |
 |---|---|---|
@@ -42,11 +42,12 @@ O diagrama destaca chamadas de negócio. Os consumidores também usam os contrat
 | Checklists | modelo_checklist, versao_checklist, grupo_checklist, item_checklist | JdbcChecklistRepository |
 | Execução | ordem_servico, auditoria | JdbcOrderRepository |
 | Execução | revisao_ordem_servico, resposta_ordem_servico, evidencia_resposta, evidencia_removida | JdbcRevisionRepository; JdbcCompletionRepository sela a revisão |
+| Execução | preparacao_revisao | JdbcPreparationRepository e trigger V23 (versão/auditoria do mesmo proprietário) |
 | Execução | confirmacao_manifesto | JdbcCompletionRepository |
 | Tratamento | componente, tipo_defeito | JdbcClassificationCatalog |
 | Tratamento | nao_conformidade, nao_conformidade_revisao, historico_nao_conformidade | JdbcNonconformityRegistration abre/vincula; JdbcTreatmentRepository trata e registra histórico |
 | Tratamento | ciclo_tratamento, acao_corretiva, validacao_correcao | JdbcTreatmentRepository |
-| Agenda | agendamento_ordem_servico, historico_agendamento, pedido_cancelamento_agendamento | JdbcScheduleRepository |
+| Agenda | agendamento_ordem_servico, historico_agendamento, pedido_cancelamento_agendamento, execucao_agendamento | JdbcScheduleRepository |
 | Documentos | relatorio_ordem_servico | JdbcReportRepository |
 | Sincronização | dispositivo, operacao_sincronizacao | JdbcSyncStore |
 | Notificações | evento_processado, notificacao | JdbcNotificationInbox; JdbcNotificationQueries altera somente leitura |
@@ -65,6 +66,8 @@ Operações complementares dentro de um proprietário não representam dois dono
 - `OrderScheduling.requireExecuted` bloqueia a ordem e comprova equipamento, frente histórica, responsável, estado COMPLETED e revisão corrente selada/confirmada pelo executor. Quando a reserva fixa checklist, a versão deve coincidir. Retorna o ID da revisão elegível; `documents.api.RevisionReports` exige PDF já persistido dessa revisão. Agenda preserva o ID desse PDF no atendimento. O trigger V20 defende escrita SQL direta e impede substituir o atendimento histórico após retificação.
 - `NonconformityRegistration.register` abre/vincula classificação de origem na transação de selagem. Falha desfaz revisão, NC, histórico e outbox. O contrato não inicia uma transação autônoma.
 - Sync mantém transação externa do recibo e savepoint do comando. Após commit central, ACK pode ser recuperado pelo replay autorizado. Os tipos e hashes do protocolo v1 não mudaram.
+
+Preparação de Execução bloqueia equipamento → ordem → revisão, inclusive no trigger V23. Consultas de sequência derivam equipamento pela OS e usam registros preservados, sem escrever em Frota. A projeção vigente herda a revisão de origem na retificação até receber conteúdo próprio.
 
 Ordem de locks: dispositivo → recursos do comando; equipamento antes de reserva; ordem antes de revisão; NC antes de ciclo. Atendimento segue equipamento → reserva → ordem. Publicação bloqueia o modelo de checklist. Não há caminho inverso de escrita que adquira equipamento depois de bloquear ordem. Cadastro/transferência compartilham o lock de equipamento; concorrência é comprovada com conexões independentes.
 
@@ -91,7 +94,7 @@ Esses contratos preservam joins e compatibilidade dos resultados existentes sem 
 
 As regras operacionais validam usuário ativo e frente além do escopo. Cadastro de classificações agora também revalida usuário ativo. Os endpoints administrativos de provisionamento de usuário/frente/associação preservam o contrato de bootstrap existente: JWT externo válido com catalog:write pode provisionar a identidade local inicial; não requerem identidade local prévia, evitando dependência circular. Essa exceção é restrita a AccessAdministration e não concede acesso aos fluxos operacionais.
 
-Na reorganização original (ADR 002), não foram adicionados schema, migrations, dados artificiais ou dependências; as proteções V1–V11 foram preservadas. A Feature 005 evolui o schema por migrations novas, atualmente até V21, sem alterar as migrations aplicadas.
+Na reorganização original (ADR 002), não foram adicionados schema, migrations, dados artificiais ou dependências; as proteções V1–V11 foram preservadas. A Feature 005 evolui o schema por migrations novas, atualmente até V23, sem alterar as migrations aplicadas.
 
 ## Radar de metricas
 

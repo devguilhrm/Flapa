@@ -7,6 +7,7 @@ export type AnomaliaConclusao = {
   tipoDefeitoId: string
   gravidade: GravidadeAnomalia | ''
   descricao: string
+  existente?: boolean
 }
 
 export type PedidoConclusao = {

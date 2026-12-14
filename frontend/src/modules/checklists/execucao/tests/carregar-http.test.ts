@@ -66,6 +66,8 @@ it('retoma a revisão histórica com perguntas, regras, evidências e pendência
     status: 'RASCUNHO',
     versaoLock: 3,
     podeEditar: true,
+    podeRetificar: false,
+    historica: false,
   })
   expect(resultado.checklist).toMatchObject({ id: 'versao', nome: 'Pr?-uso', versao: 4 })
   expect(resultado.checklist.grupos[0].itens[0]).toMatchObject({

@@ -1,0 +1,38 @@
+.preparacao-checklist {
+  padding: 1.25rem;
+  margin-block: 1rem;
+}
+.preparacao-checklist header p {
+  color: var(--flapa-texto-secundario);
+  margin-top: 0.4rem;
+}
+.preparacao-checklist fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  border: 0;
+  padding: 1rem 0;
+}
+.preparacao-checklist label {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.preparacao-checklist input,
+.preparacao-checklist textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 8px;
+  background: var(--flapa-superficie);
+  color: var(--flapa-texto);
+  font: inherit;
+}
+.preparacao-checklist .preparacao-observacao {
+  grid-column: 1 / -1;
+}
+.preparacao-checklist [role='alert'] {
+  margin-block: 1rem;
+}

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { diaAgenda } from '../modules/inspecoes/agenda/domain/dados'
+import { execucaoChecklistService } from './composicao/execucao-checklist'
 import App from './App'
 import { TemaProvider } from './ThemeProvider'
 
@@ -13,6 +14,7 @@ beforeAll(async () => {
     import('../modules/indicadores/radar/presentation/pages/RadarMetricasPagina'),
     import('../modules/inspecoes/registros/presentation/pages/InspecoesPagina'),
     import('../modules/equipamentos/cadastro/presentation/pages/EquipamentosPagina'),
+    import('../modules/checklists/execucao/presentation/pages/ChecklistInspecaoPagina'),
   ])
 }, 30000)
 
@@ -36,6 +38,7 @@ function montar(caminho: string) {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   sessionStorage.clear()
 })
@@ -132,6 +135,19 @@ describe('Rotas por perfil', () => {
     expect(await screen.findByRole('link', { name: 'Inspeção de campo' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Inspeções' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Configurações' })).not.toBeInTheDocument()
+  })
+
+  it('permite ao técnico abrir a própria revisão por URL sem liberar telas administrativas', async () => {
+    sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
+    vi.spyOn(execucaoChecklistService,'carregar').mockResolvedValue({
+      inspecao:{id:'propria',codigo:'OS',equipamento:'FL-1',categoria:'Trator',inspetor:'Técnico FLAPA'},
+      revisao:{id:'revisao',numero:1,status:'RASCUNHO',versaoLock:1,podeEditar:true},
+      checklist:{id:'modelo',nome:'Inspeção própria',tipo:'',versao:1,grupos:[]},respostas:{},pendencias:{},
+    })
+    montar('/inspecoes/propria/checklist')
+    expect(await screen.findByRole('heading',{name:'Inspeção própria',level:1})).toBeInTheDocument()
+    expect(screen.queryByRole('link',{name:'Configurações'})).not.toBeInTheDocument()
+    expect(screen.queryByRole('link',{name:'Radar de métricas'})).not.toBeInTheDocument()
   })
 
   it('mostra as tarefas de hoje e ação de campo nas Inspeções do técnico', async () => {

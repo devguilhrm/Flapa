@@ -1,40 +1,25 @@
 import { chromium, expect } from '@playwright/test'
-import { spawn } from 'node:child_process'
+import { createServer } from 'vite'
 import { mkdir } from 'node:fs/promises'
 import { verifyScheduling } from './scheduling-flow.mjs'
 
 const backend = process.argv[2]
 if (!backend) throw new Error('Informe a URL do backend de teste.')
-const porta = Number(process.env.E2E_FRONTEND_PORT || 5186)
-const origem = `http://127.0.0.1:${porta}`
+const porta = Number(process.env.E2E_FRONTEND_PORT ?? 0)
+if(!Number.isInteger(porta)||porta<0||porta>65535) throw new Error('Porta inválida para o frontend de teste.')
 const saida = new URL('../../target/e2e/', import.meta.url)
 await mkdir(saida, { recursive: true })
-const vite = spawn(
-  process.execPath,
-  ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(porta), '--strictPort'],
-  {
-    env: { ...process.env, API_PROXY_TARGET: backend, VITE_DATA_MODE: 'api' },
-    stdio: 'inherit',
-    windowsHide: true,
-  },
-)
+// Vite no mesmo processo: falha do Node também fecha a porta, sem filho órfão.
+process.env.API_PROXY_TARGET = backend
+process.env.VITE_DATA_MODE = 'api'
+const vite = await createServer({server:{host:'127.0.0.1',port:porta,strictPort:true}})
 let browser
 try {
-  let pronto = false
-  for (let tentativa = 0; tentativa < 100; tentativa++) {
-    if (vite.exitCode !== null) throw new Error('O servidor Vite encerrou antes do teste.')
-    try {
-      const resposta = await fetch(origem)
-      if (resposta.ok) {
-        pronto = true
-        break
-      }
-    } catch {
-      /* Inicialização do Vite. */
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200))
-  }
-  if (!pronto) throw new Error('Frontend indisponível no prazo de inicialização.')
+  await vite.listen()
+  const endereco=vite.httpServer?.address()
+  if(!endereco || typeof endereco==='string') throw new Error('O frontend de teste não abriu uma porta TCP.')
+  const origem=`http://127.0.0.1:${endereco.port}`
+  console.log('Frontend isolado do teste:',origem)
   browser = await chromium.launch({
     channel: process.env.E2E_BROWSER_CHANNEL || 'chrome',
     headless: true,
@@ -129,5 +114,5 @@ try {
   }
 } finally {
   await browser?.close()
-  vite.kill()
+  await vite.close()
 }

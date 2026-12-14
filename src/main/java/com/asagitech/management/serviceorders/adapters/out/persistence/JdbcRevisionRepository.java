@@ -15,14 +15,17 @@ import org.springframework.stereotype.Repository;
 public class JdbcRevisionRepository implements RevisionRepository {
 
   private final JdbcClient jdbc;
+  private final PreparationRepository preparations;
   private final com.asagitech.management.fleet.api.EquipmentAccess fleet;
   private final com.asagitech.management.checklists.api.ChecklistDefinition checklists;
 
   public JdbcRevisionRepository(
       JdbcClient jdbc,
+      PreparationRepository preparations,
       com.asagitech.management.fleet.api.EquipmentAccess fleet,
       com.asagitech.management.checklists.api.ChecklistDefinition checklists) {
     this.jdbc = jdbc;
+    this.preparations = preparations;
     this.fleet = fleet;
     this.checklists = checklists;
   }
@@ -263,58 +266,62 @@ public class JdbcRevisionRepository implements RevisionRepository {
 
   @Override
   public Map<String, Object> content(UUID id) {
-    return Map.of(
-        "checklist",
-        jdbc.sql(
-                """
-                select v.id,v.numero as number,m.nome as name
-                from revisao_ordem_servico r join versao_checklist v on v.id=r.versao_checklist_id
-                join modelo_checklist m on m.id=v.modelo_checklist_id where r.id=?
-                """)
-            .param(id)
-            .query()
-            .singleRow(),
-        "items",
-        jdbc.sql(
-                """
-                select i.*,g.titulo as group_title from item_checklist i join grupo_checklist g on g.id=i.grupo_id
-                join revisao_ordem_servico r on r.versao_checklist_id=g.versao_id where r.id=? order by g.ordem,i.ordem
-                """)
-            .param(id)
-            .query()
-            .listOfRows(),
-        "evidence",
-        jdbc.sql(
-                """
-                select e.id,a.item_id as "itemId",e.nome_original as name,e.tipo_conteudo as "contentType",e.sha256 as hash
-                from evidencia_resposta e join resposta_ordem_servico a on a.id=e.resposta_id where a.revisao_id=?
-                and not exists(select 1 from evidencia_removida removed where removed.evidencia_id=e.id) order by e.id
-                """)
-            .param(id)
-            .query()
-            .listOfRows(),
-        "removedEvidence",
-        jdbc.sql(
-                """
-                select removed.evidencia_id as id,removed.ator_id as "actorId",removed.motivo as reason,
-                    removed.versao_base as "baseVersion",removed.removida_em as "removedAt"
-                from evidencia_removida removed join evidencia_resposta e on e.id=removed.evidencia_id
-                join resposta_ordem_servico a on a.id=e.resposta_id where a.revisao_id=?
-                order by removed.removida_em,removed.evidencia_id
-                """)
-            .param(id)
-            .query()
-            .listOfRows(),
-        "findings",
-        jdbc.sql(
-                """
-                select n.id,a.item_id as "itemId",n.componente_id as "componentId",n.tipo_defeito_id as "defectTypeId",n.criticidade as severity,n.descricao as description
-                from nao_conformidade_revisao link join resposta_ordem_servico a on a.id=link.resposta_id join nao_conformidade n on n.id=link.nao_conformidade_id
-                where a.revisao_id=? order by n.id
-                """)
-            .param(id)
-            .query()
-            .listOfRows());
+    var content =
+        new LinkedHashMap<String, Object>(
+            Map.of(
+                "checklist",
+                jdbc.sql(
+                        """
+                        select v.id,v.numero as number,m.nome as name
+                        from revisao_ordem_servico r join versao_checklist v on v.id=r.versao_checklist_id
+                        join modelo_checklist m on m.id=v.modelo_checklist_id where r.id=?
+                        """)
+                    .param(id)
+                    .query()
+                    .singleRow(),
+                "items",
+                jdbc.sql(
+                        """
+                        select i.*,g.titulo as group_title from item_checklist i join grupo_checklist g on g.id=i.grupo_id
+                        join revisao_ordem_servico r on r.versao_checklist_id=g.versao_id where r.id=? order by g.ordem,i.ordem
+                        """)
+                    .param(id)
+                    .query()
+                    .listOfRows(),
+                "evidence",
+                jdbc.sql(
+                        """
+                        select e.id,a.item_id as "itemId",e.nome_original as name,e.tipo_conteudo as "contentType",e.sha256 as hash
+                        from evidencia_resposta e join resposta_ordem_servico a on a.id=e.resposta_id where a.revisao_id=?
+                        and not exists(select 1 from evidencia_removida removed where removed.evidencia_id=e.id) order by e.id
+                        """)
+                    .param(id)
+                    .query()
+                    .listOfRows(),
+                "removedEvidence",
+                jdbc.sql(
+                        """
+                        select removed.evidencia_id as id,removed.ator_id as "actorId",removed.motivo as reason,
+                            removed.versao_base as "baseVersion",removed.removida_em as "removedAt"
+                        from evidencia_removida removed join evidencia_resposta e on e.id=removed.evidencia_id
+                        join resposta_ordem_servico a on a.id=e.resposta_id where a.revisao_id=?
+                        order by removed.removida_em,removed.evidencia_id
+                        """)
+                    .param(id)
+                    .query()
+                    .listOfRows(),
+                "findings",
+                jdbc.sql(
+                        """
+                        select n.id,a.item_id as "itemId",n.componente_id as "componentId",n.tipo_defeito_id as "defectTypeId",n.criticidade as severity,n.descricao as description
+                        from nao_conformidade_revisao link join resposta_ordem_servico a on a.id=link.resposta_id join nao_conformidade n on n.id=link.nao_conformidade_id
+                        where a.revisao_id=? order by n.id
+                        """)
+                    .param(id)
+                    .query()
+                    .listOfRows()));
+    content.put("preparation", preparations.current(id).orElse(null));
+    return content;
   }
 
   @Override

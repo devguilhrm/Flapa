@@ -1,0 +1,70 @@
+package com.asagitech.management.serviceorders.application;
+
+import com.asagitech.management.access.api.AccessPolicy;
+import com.asagitech.management.fleet.api.EquipmentAccess;
+import com.asagitech.management.platform.api.*;
+import com.asagitech.management.serviceorders.domain.InspectionPreparation;
+import java.util.*;
+
+public class PreparationService {
+  private final PreparationRepository preparations;
+  private final RevisionRepository repository;
+  private final RevisionService revisions;
+  private final OrderService orders;
+  private final AccessPolicy access;
+  private final EquipmentAccess fleet;
+  private final TransactionRunner transactions;
+
+  public PreparationService(
+      PreparationRepository preparations,
+      RevisionRepository repository,
+      RevisionService revisions,
+      OrderService orders,
+      AccessPolicy access,
+      EquipmentAccess fleet,
+      TransactionRunner transactions) {
+    this.preparations = preparations;
+    this.repository = repository;
+    this.revisions = revisions;
+    this.orders = orders;
+    this.access = access;
+    this.fleet = fleet;
+    this.transactions = transactions;
+  }
+
+  public record Receipt(UUID revisionId, UUID preparationId, long version) {}
+
+  public Receipt record(
+      String subject, UUID revisionId, UUID id, long baseVersion, InspectionPreparation details) {
+    Objects.requireNonNull(id);
+    Objects.requireNonNull(details);
+    return transactions.execute(() -> {
+      var initial = revisions.get(subject, revisionId);
+      var order = orders.get(subject, initial.orderId());
+      // Serializa leituras entre OSs distintas antes de adquirir os locks da revisão.
+      fleet.lock(order.equipmentId());
+      repository.lock(revisionId);
+      var revision = revisions.get(subject, revisionId);
+      UUID actor = access.actor(subject);
+      var previous = preparations.find(id);
+      if (previous.isPresent()) {
+        var old = previous.get();
+        if (!old.revisionId().equals(revisionId)
+            || !old.actorId().equals(actor)
+            || old.baseVersion() != baseVersion
+            || !old.details().equals(details))
+          throw new BusinessException(
+              BusinessException.Kind.CONFLICT,
+              "IDEMPOTENCY_CONFLICT",
+              "Identidade já utilizada por outro comando.");
+        return new Receipt(revisionId, id, baseVersion + 1);
+      }
+      revision.toDomain().requireEditable(baseVersion);
+      preparations
+          .readingSequence(order.equipmentId(), order.id(), revisionId)
+          .forEach(details::requireChronological);
+      preparations.append(id, revisionId, actor, baseVersion, details);
+      return new Receipt(revisionId, id, baseVersion + 1);
+    });
+  }
+}

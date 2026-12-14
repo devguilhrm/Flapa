@@ -59,10 +59,27 @@ public final class OrderResponses {
   @Schema(name = "ServiceordersContent")
   public record Content(
       Checklist checklist,
+      @Schema(types = {"object", "null"}) Preparation preparation,
       List<Item> items,
       List<Evidence> evidence,
       List<RemovedEvidence> removedEvidence,
       List<Finding> findings) {}
+
+  public record Preparation(
+      UUID id,
+      UUID revisionId,
+      UUID actorId,
+      long baseVersion,
+      PreparationDetails details,
+      Instant receivedAt) {}
+
+  public record PreparationDetails(
+      String location,
+      String operator,
+      String notes,
+      String hourMeter,
+      String odometer,
+      Instant observedAt) {}
 
   public record RemovedEvidence(
       UUID id, UUID actorId, long baseVersion, String reason, java.time.Instant removedAt) {}

@@ -1,6 +1,9 @@
 import type { GrupoChecklist, RespostaChecklist } from '../../preenchimento/domain/dados'
 
 export type DadosExecucaoChecklist = {
+  revisoes?: import('./revisoes').RevisaoInspecao[]
+  anomaliasExistentes?: import('./conclusao').AnomaliaConclusao[]
+  preparacao?: import('./preparacao').PreparacaoInspecao
   inspecao: { id: string; codigo: string; equipamento: string; categoria: string; inspetor: string }
   revisao: {
     id: string
@@ -8,6 +11,8 @@ export type DadosExecucaoChecklist = {
     status: 'RASCUNHO' | 'SELADA' | 'CANCELADA'
     versaoLock: number
     podeEditar: boolean
+    podeRetificar?: boolean
+    historica?: boolean
   }
   checklist: { id: string; nome: string; tipo: string; versao: number; grupos: GrupoChecklist[] }
   respostas: Record<string, RespostaChecklist>
