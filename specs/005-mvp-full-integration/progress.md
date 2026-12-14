@@ -1,5 +1,27 @@
 # Progresso de implementação — Feature 005
 
+## 14/12/2026 — checkpoint para commit: catálogo e publicação web
+
+Implementado catálogo corporativo paginado por categoria/busca, conteúdo preservado e autoria de publicação. Técnico e gestor acessam `/checklists/catalogo`, criam grupos/perguntas/regras, preparam próximas versões e reenviam publicação após resposta perdida com UUID/conteúdo estáveis. Publicação rejeitada com 400/422 oferece correção explícita em novo comando sem apagar o formulário.
+
+V24 conserva rascunhos privados e snapshots JSONB incompletos, separados das tabelas publicadas. Escrita por versão-base é serializada na raiz; replay recupera versão original e duas alterações concorrentes não sobrescrevem conteúdo. Publicação impede nova edição e snapshots são protegidos contra UPDATE/DELETE. V25 registra autoria/horário da publicação sem inventar dados históricos. ADR 007 e modelo aplicado atualizados: 45 tabelas e 82 FKs.
+
+A interface salva/retoma rascunhos no servidor e compara conflito local/central antes da escolha explícita; não repete automaticamente com versão nova. Corrigido replay de criação da revisão após arquivamento do checklist: teste reproduziu 422 e passou após recuperar a revisão existente antes da elegibilidade atual. Identidades nulas de publicação reproduziram 500 e passaram a retornar 422.
+
+Validação observada: 396 testes frontend em 79 arquivos, build e lint/arquitetura aprovados. Seleção Maven aprovada: 60 Surefire + 36 Failsafe, incluindo 5 ChecklistCatalogIT, 30 ServiceOrderApiIT e 1 MvpBrowserE2E. E2E comprovou rascunho após recarga, publicação por gestor/técnico, agenda, perguntas novas somente em nova execução, pergunta anterior arquivada, retificação e PDFs preservados. Capturas em 390/768/1440 sem overflow; revisadas visualmente. Logs locais target/p1-final-web-*, target/p1-catalog-final-e2e.log. Verify completo final em target/p1-commit-backend-all.log; registrar seu resultado após término, sem antecipar aprovação.
+
+INT030–INT032 concluídas. Estado: 23 aceites detalhados concluídos e 127 abertos; três entregas principais concluídas. As demais features permanecem pendentes. Checkpoint solicitado para commitar/publicar a branch; sem alegação de conclusão integral ou deploy.
+
+## 14/12/2026 — correção de recibo e retificação integrada comprovada
+
+Regressão InspectionPreparationIT.recoversCommittedReceiptAfterCancellationAndKeepsItsReadings reexecutada antes da produção: 409 indevido em vez de 200. PreparationService agora recupera recibo imutável após autorização e lock do equipamento, antes do lock de revisão que recusa cancelamento. Novos comandos continuam recusados e leituras canceladas continuam na sequência. Suíte de preparação aprovada: 60 Surefire e 6 integrações, sem falhas/erros/skips (target/p0-receipt-green.log).
+
+E2E reproduziu novamente falha getByLabel na observação da retificação. O mesmo textbox estava presente na árvore acessível. Seletor por papel textbox/nome acessível corrigido, sem alterar comportamento produtivo. Nova execução MvpBrowserE2E aprovou seleção/frota/agenda/execução, retificação por interface com resposta perdida e UUID preservado, edição, confirmação/PDF novo, download anterior com hash preservado, vínculo do atendimento, pergunta arquivada, NC existente única e recusa 403 para OS alheia. BUILD SUCCESS, 1 cenário, 51,29 s; total Maven 1:06 min. Log target/p0-browser-role.log e target/e2e/node.log.
+
+INT072 e a segunda entrega de MVP05 concluídas. Estado: 20 aceites detalhados concluídos e 130 abertos; três entregas principais concluídas. UI028 continua aberta até todos os seus aceites. Sem homologação integral das demais features e sem commit/push nesta continuação.
+
+Validação final desta fatia: verify completo com 60 Surefire e 63 integrações aprovados; frontend com 388 testes em 77 arquivos, build, formatação e arquitetura aprovados. Lint inicialmente identificou formatação pendente em App.test.tsx; aplicada apenas formatação e lint aprovado depois. Inventário regenerado com 500 controles/eventos e 87 fronteiras. O harness foi ajustado para HTTP do Node com Vite em middleware e porta efêmera real: nova execução usou 54547 e aprovou todo o E2E, incluindo retificação/NC/histórico, com fechamento explícito das conexões e Vite. BUILD SUCCESS, total 1:36 min (target/p0-browser-isolated.log). Logs completos em target/p0-all-backend.log, target/p0-web-tests.log e target/p0-lint-final.log. As demais features P1–P3 ainda não foram concluídas.
+
 ## 14/12/2026 — checkpoint solicitado: retificação web, histórico e validações pendentes
 
 Atualização solicitada pelo usuário após a continuação da Feature 005. Branch
