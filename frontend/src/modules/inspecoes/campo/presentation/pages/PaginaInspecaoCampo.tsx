@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
+import { InspecaoProgramadaPagina } from '../../../agenda/presentation/pages/InspecaoProgramadaPagina'
 import {
   equipamentosCampo,
   gruposCampo,
@@ -51,6 +53,10 @@ function numero(numeroItem: number) {
 }
 
 export function PaginaInspecaoCampo() {
+  return modoDemonstracao() ? <InspecaoCampoDemonstrativa /> : <InspecaoProgramadaPagina />
+}
+
+function InspecaoCampoDemonstrativa() {
   const navegar = useNavigate()
   const [estado, definirEstado] = useState<EstadoInspecaoCampo>(inspecaoCampo.carregar)
   const [erroPersistencia, definirErroPersistencia] = useState('')

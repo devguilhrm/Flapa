@@ -30,7 +30,7 @@ Esses limites são diferenças concretas em relação ao superprompt expandido. 
 
 ## Contrato de estados
 
-Ordem: `OPEN → CANCELLED`. Execução concluída é reconhecida pela existência de revisão `SEALED`, não por um estado adicional da ordem. Revisão: `DRAFT → SEALED`; retificação cria outro `DRAFT`. NC: `OPEN → ASSIGNED → AWAITING_REVIEW → COMPLETED`; reprovação leva a `IN_PROGRESS`, que pode ser submetido novamente. `CANCELLED` existe no vocabulário da NC, mas não é transição pública desta versão. Agenda: `RESERVED → FULFILLED` ou `CANCELLED`.
+Ordem usa `OPEN → IN_PROGRESS → COMPLETED`, com cancelamento permitido pelas transições do domínio. Início e conclusão possuem responsável e horário centrais. Revisão usa `DRAFT → SEALED`; retificação cria outro `DRAFT`. NC usa `OPEN → ASSIGNED → AWAITING_REVIEW → COMPLETED`; reprovação leva a `IN_PROGRESS`, que pode ser submetido novamente. `CANCELLED` existe no vocabulário da NC, mas não é transição pública desta versão. Agenda usa `RESERVED → FULFILLED` ou `CANCELLED`. O início pela programação preserva a reserva até atendimento por PDF e registra a OS/revisão em execucao_agendamento. A reserva iniciada exige tratar a OS para cancelamento, preservando o vínculo de execução.
 
 ## Critérios já exercitados
 

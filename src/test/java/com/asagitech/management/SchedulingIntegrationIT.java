@@ -115,6 +115,95 @@ class SchedulingIntegrationIT {
   }
 
   @Test
+  void startsTheExactScheduleOnceAndRollsBackAnInvalidChecklist() throws Exception {
+    UUID schedule = new UUID(0, 1001), next = new UUID(0, 1002);
+    UUID template = new UUID(0, 1003), version = new UUID(0, 1004);
+    postAs(
+            "/api/v1/catalog/checklists",
+            technician,
+            """
+            {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina",
+             "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01",
+             "description":"Estado","required":true,"allowsNotApplicable":false,
+             "observationRequired":false,"evidenceRequired":false}]}]}
+            """
+                .formatted(
+                    template, version, new UUID(0, 808), new UUID(0, 1005), new UUID(0, 1006)))
+        .andExpect(status().isOk());
+    reserve(schedule, equipment, technician, "2026-12-14T10:00:00Z", "2026-12-14T11:00:00Z", 200);
+    reserve(next, equipment, technician, "2026-12-14T11:00:00Z", "2026-12-14T12:00:00Z", 200);
+    String path = "/api/v1/schedule/" + schedule + "/start";
+    String body =
+        """
+        {"expectedVersion":1,"checklistVersionId":"%s"}
+        """
+            .formatted(version);
+    postAs(path, other, body).andExpect(status().isForbidden());
+    postAs(path, technician, body.replace(version.toString(), new UUID(0, 1007).toString()))
+        .andExpect(status().isUnprocessableContent());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        0L, jdbc.sql("select count(*) from ordem_servico").query(Long.class).single());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        List.of(200, 200), competingCommands(technician, path, body, body));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        1L, jdbc.sql("select count(*) from ordem_servico").query(Long.class).single());
+    var result =
+        postAs(path, technician, body)
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    postAs(path, technician, body).andExpect(status().isOk()).andExpect(content().json(result));
+    UUID order = UUID.fromString(json.readTree(result).get("orderId").asString());
+    http.perform(
+            get("/api/v1/schedule/" + schedule + "/execution")
+                .header("X-Actor-Id", technician.toString()))
+        .andExpect(status().isOk())
+        .andExpect(content().json(result));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () ->
+            jdbc.sql("update execucao_agendamento set ordem_servico_id=? where agendamento_id=?")
+                .params(UUID.randomUUID(), schedule)
+                .update());
+    org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () ->
+            jdbc.sql("update agendamento_ordem_servico set responsavel_id=? where id=?")
+                .params(other, schedule)
+                .update());
+    http.perform(get("/api/v1/service-orders/" + order).header("X-Actor-Id", technician.toString()))
+        .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+        .andExpect(jsonPath("$.responsibleId").value(technician.toString()));
+    postAs("/api/v1/schedule/" + next + "/start", technician, body)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.orderId").value(org.hamcrest.Matchers.not(order.toString())));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        2L, jdbc.sql("select count(*) from ordem_servico").query(Long.class).single());
+    postAs(
+            "/api/v1/schedule/" + schedule + "/cancel",
+            manager,
+            "{\"expectedVersion\":2,\"reason\":\"Cancelar somente a reserva\"}")
+        .andExpect(status().isConflict());
+    postAs(
+            "/api/v1/service-orders/" + order + "/cancel",
+            manager,
+            "{\"expectedVersion\":2,\"reason\":\"Interromper a inspeção\"}")
+        .andExpect(status().isOk());
+    postAs(
+            "/api/v1/schedule/" + schedule + "/cancel",
+            manager,
+            "{\"expectedVersion\":2,\"reason\":\"Inspeção cancelada\"}")
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("CANCELLED"));
+    postAs(
+            "/api/v1/schedule/" + schedule + "/restore",
+            manager,
+            "{\"expectedVersion\":3,\"reason\":\"Reutilizar programação encerrada\"}")
+        .andExpect(status().isConflict());
+  }
+
+  @Test
   void fulfillmentRequiresCompletedInspectionAndReportAndReplaysOnlyTheSameOrder()
       throws Exception {
     UUID schedule = new UUID(0, 920), next = new UUID(0, 921);
@@ -191,7 +280,8 @@ class SchedulingIntegrationIT {
         org.springframework.dao.DataIntegrityViolationException.class,
         () ->
             jdbc.sql(
-                    "update agendamento_ordem_servico set situacao='FULFILLED',ordem_servico_id=? where id=?")
+                    "update agendamento_ordem_servico set situacao='FULFILLED',ordem_servico_id=?"
+                        + " where id=?")
                 .params(order, schedule)
                 .update());
     postAs(path + "/start", technician, "{\"expectedVersion\":1}").andExpect(status().isOk());
@@ -233,7 +323,8 @@ class SchedulingIntegrationIT {
     org.junit.jupiter.api.Assertions.assertEquals(
         1L,
         jdbc.sql(
-                "select count(*) from evento_saida where agregado_id=? and tipo_evento='SCHEDULE_FULFILLED'")
+                "select count(*) from evento_saida where agregado_id=? and"
+                    + " tipo_evento='SCHEDULE_FULFILLED'")
             .param(schedule)
             .query(Long.class)
             .single());
@@ -346,7 +437,8 @@ class SchedulingIntegrationIT {
         org.springframework.dao.DataIntegrityViolationException.class,
         () ->
             jdbc.sql(
-                    "insert into evidencia_removida(evidencia_id,ator_id,versao_base,motivo) values(?,?,6,'SQL direto')")
+                    "insert into evidencia_removida(evidencia_id,ator_id,versao_base,motivo)"
+                        + " values(?,?,6,'SQL direto')")
                 .params(replacement, technician)
                 .update());
     var preserved =

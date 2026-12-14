@@ -9,7 +9,7 @@ Um executável e um PostgreSQL. Contexto delimita modelo, vocabulário e caminho
 | Acesso (`access`) | Identidade ativa, associação e frente organizacional | `AccessPolicy`; administração/diretório atendem a borda de cadastro |
 | Frota (`fleet`) | Equipamento/modelo/categoria/fabricante, frente corrente, lotação e baixa | `EquipmentAccess`: snapshot escalar e locks operacionais; não expõe Equipment |
 | Checklists (`checklists`) | Definição publicada e suas regras, versões e fingerprint | `ChecklistDefinition`: elegibilidade por categoria e regras de uma versão |
-| Execução (`serviceorders`) | Ordem, revisão, resposta, foto, pendência, selagem e concordância | `OrderOperationExecutor`, `DocumentSource`, `OrderScheduling` |
+| Execução (`serviceorders`) | Ordem, revisão, resposta, foto, pendência, selagem e concordância | `OrderOperationExecutor`, `DocumentSource`, `OrderScheduling`, `ScheduledOrders` |
 | Tratamento (`nonconformities`) | Classificação, NC, ciclo, intervenção e decisão | `NonconformityRegistration` e `TreatmentCommands` |
 
 Agenda, Documentos, Sincronização, Notificações e Indicadores são módulos de apoio com dados próprios. `platform` fornece transação, erro, relógio, manifesto e outbox; não concentra entidades de outros negócios. Inspeção é o fluxo de ordem/revisão, sem um agregado paralelo Inspection.

@@ -1,6 +1,6 @@
 # Entidades do banco — da tabela ao código
 
-Coleção didática do modelo aplicado, atualmente com **40 tabelas de negócio/infraestrutura até V21**. As páginas originais de 36 tabelas são complementadas abaixo pelos registros de perfil, agenda e retirada de evidência. O controle interno `flyway_schema_history` não integra essa contagem. Não foram criadas entidades Java nem alteradas migrations para produzir a documentação.
+Coleção didática do modelo aplicado, atualmente com **41 tabelas de negócio/infraestrutura até V22**. As páginas originais de 36 tabelas são complementadas pelos registros de perfil, agenda, retirada de evidência e início programado. O controle interno `flyway_schema_history` não integra essa contagem. O vínculo em `execucao_agendamento` pertence à Agenda e preserva OS, revisão, checklist, ator e versão-base do início. Consulte a migration V22, ScheduledOrders e SchedulingIntegrationIT para suas garantias.
 
 ## Como usar
 

@@ -4,6 +4,13 @@ import java.time.Instant;
 import java.util.*;
 
 public interface ScheduleRepository {
+  record Execution(
+      UUID orderId, UUID revisionId, UUID checklistVersionId, UUID actorId, long baseVersion) {}
+
+  Optional<Execution> execution(UUID id);
+
+  void start(UUID id, Execution execution);
+
   record Reservation(
       UUID id,
       UUID equipmentId,

@@ -97,7 +97,7 @@ function Rotas() {
           <Route
             path="inspecao-campo"
             element={
-              <Acesso perfis={['tecnico']}>
+              <Acesso perfis={['tecnico', 'administrador']}>
                 <PaginaInspecaoCampo />
               </Acesso>
             }

@@ -45,7 +45,8 @@ class ScheduleServiceTest {
             mock(com.asagitech.management.fleet.api.EquipmentAccess.class),
             mock(com.asagitech.management.checklists.api.ChecklistDefinition.class),
             mock(com.asagitech.management.nonconformities.api.TreatmentCommands.class),
-            mock(ScheduleChanges.class));
+            mock(ScheduleChanges.class),
+            mock(com.asagitech.management.serviceorders.api.ScheduledOrders.class));
     assertEquals(row, service.cancel("ator", row.id(), 1, "Indisponível"));
     verify(repository, never()).cancel(any(), any());
     assertThrows(

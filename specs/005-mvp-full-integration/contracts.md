@@ -36,3 +36,20 @@ Prefixo comum `/api/v1`. Rotas nesta seção “Existente” foram localizadas n
 ## Decisões a consolidar durante as tarefas de contrato
 
 Não bloqueiam escrever o plano, mas devem ser resolvidas antes da implementação dependente: política de justificativa NA (observação e/ou foto), medição aplicável aos tipos reais, regras exatas de liberação crítica/alta, tratamento de resolução por reinspeção vinculada e origem dos dados legados. Propostas dos documentos anteriores são insumos, não aceite automático. Quando a escolha alterar regra observável, registrar decisão e exemplo na spec antes de codificar.
+## Início pela programação — incremento MVP02/MVP03
+
+`POST /api/v1/schedule/{id}/start` recebe `{expectedVersion,checklistVersionId}` e retorna `{orderId,revisionId,checklistVersionId,actorId,baseVersion}`. Todos os IDs são UUIDs. A resposta é um recibo preservado da abertura, e baseVersion representa a versão da programação recebida no comando. O vínculo é consultado em `GET /api/v1/schedule/{id}/execution`, com 200 no mesmo formato ou 204 quando ainda não há execução. O acesso revalida ator/frente e propriedade da programação.
+
+O início exige responsável da programação, estado RESERVED, equipamento ativo na frente preservada e checklist publicado compatível. Uma versão previamente fixada pela reserva deve ser usada. Os erros incluem 403 EXECUTOR_FORBIDDEN, 409 VERSION_CONFLICT/SCHEDULE_CLOSED/SCHEDULE_FRONT_CHANGED/IDEMPOTENCY_CONFLICT e 422 CHECKLIST_INELIGIBLE/CHECKLIST_INCOMPATIBLE. Reserva iniciada recusa cancelamento isolado/reprogramação com 409 SCHEDULE_STARTED. O atendimento da reserva exige a OS vinculada. Os contratos de confirmação e PDF permanecem aplicáveis.
+
+`ScheduledOrders` é a porta pública de Execução consumida por Agenda para abrir OS/revisão e iniciar a ordem dentro da transação local do comando. Agenda escreve execucao_agendamento e mantém unicidade por reserva, OS e revisão. Retorno perdido conserva resultado, sem criar uma segunda OS.
+
+Se a OS iniciada for cancelada pelo gestor, a reserva pode ser cancelada com seu comando versionado. Seu vínculo histórico continua preservado e a reserva encerrada exige nova programação para outra execução. O banco recusa restauração de reserva com execução já cancelada.
+
+## Conclusão pela interface — MVP03/MVP05
+
+O formulário compartilhado habilita revisão/conclusão quando respostas e arquivos já foram recebidos e os requisitos locais estão resolvidos. A API revalida as pendências ao selar. Cada item não conforme recebe UUID de anomalia, componente, tipo de defeito, criticidade escolhida explicitamente e descrição. Os UUIDs e a versão-base são preservados depois de iniciar o envio.
+
+O caso de uso web coordena os contratos existentes de selagem, confirmação do hash, conclusão da OS, emissão idempotente de documento e atendimento da programação vinculada. Cada comando mantém sua transação no backend. A interface só anuncia conclusão com PDF/atendimento após obter todos os resultados requeridos. Falha posterior à conclusão da OS permite retomar o documento sem repetir a conclusão. Perder a resposta da selagem reenvia as mesmas classificações; revisão já selada consultada após recarga permite retomar confirmação e documento.
+
+Durante a revisão e o envio, respostas e classificações ficam protegidas contra edição. O usuário pode voltar à edição antes de enviar. Depois de uma falha, pode retomar o comando preservado ou descartar explicitamente a classificação e recarregar a revisão central. Conflito não troca silenciosamente a versão-base. Download usa Blob com ator e valida conteúdo PDF, com retry acionável e revogação da URL ao sair. A emissão documental e a conclusão da inspeção não registram liberação automática do equipamento.

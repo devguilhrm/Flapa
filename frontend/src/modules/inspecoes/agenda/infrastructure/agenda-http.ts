@@ -3,6 +3,7 @@ import { ErroApi } from '../../../../lib/erro-api'
 import type { RepositorioAgendaCentral } from '../domain/contratos'
 import type { Agendamento } from '../domain/dados'
 import { converterProgramacao, type ProgramacaoDto } from './api/programacao'
+import { converterExecucao, type ExecucaoProgramadaDto } from './api/execucao'
 import {
   converterChecklistAgenda,
   converterEquipamentoAgenda,
@@ -22,6 +23,21 @@ async function comando(path: string, body: unknown) {
   )
 }
 export const agendaHttp: RepositorioAgendaCentral = {
+  async consultarExecucao(id, signal) {
+    const resultado = await requisitarApi<ExecucaoProgramadaDto | undefined>(
+      `schedule/${encodeURIComponent(id)}/execution`,
+      { signal },
+    )
+    return resultado ? converterExecucao(resultado) : null
+  },
+  async iniciar(item, checklistVersionId) {
+    return converterExecucao(
+      await requisitarApi<ExecucaoProgramadaDto>(`schedule/${encodeURIComponent(item.id)}/start`, {
+        method: 'POST',
+        body: JSON.stringify({ expectedVersion: versao(item), checklistVersionId }),
+      }),
+    )
+  },
   async baixarDocumento(id, signal) {
     const arquivo = await requisitarArquivoApi(`reports/${encodeURIComponent(id)}/file`, { signal })
     const bytes = new Uint8Array(await arquivo.arrayBuffer())

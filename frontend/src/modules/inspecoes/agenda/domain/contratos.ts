@@ -2,6 +2,7 @@ import type {
   Agendamento,
   AlteracaoAgenda,
   EquipamentoAgenda,
+  ExecucaoProgramada,
   ModeloAgenda,
   NovaProgramacao,
   Reprogramacao,
@@ -17,6 +18,8 @@ export type RepositorioAgendaCentral = {
     signal?: AbortSignal,
   ): Promise<Agendamento[]>
   obter(id: string, signal?: AbortSignal): Promise<Agendamento>
+  consultarExecucao(id: string, signal?: AbortSignal): Promise<ExecucaoProgramada | null>
+  iniciar(item: Agendamento, checklistVersionId: string): Promise<ExecucaoProgramada>
   baixarDocumento(id: string, signal?: AbortSignal): Promise<Uint8Array>
   equipamentos(frenteId: string, signal?: AbortSignal): Promise<EquipamentoAgenda[]>
   responsaveis(frenteId: string, signal?: AbortSignal): Promise<ResponsavelAgenda[]>

@@ -19,7 +19,8 @@ public class ScheduleConfiguration {
       com.asagitech.management.fleet.api.EquipmentAccess fleet,
       com.asagitech.management.checklists.api.ChecklistDefinition checklists,
       com.asagitech.management.nonconformities.api.TreatmentCommands nonconformities,
-      com.asagitech.management.platform.api.EventOutbox outbox) {
+      com.asagitech.management.platform.api.EventOutbox outbox,
+      com.asagitech.management.serviceorders.api.ScheduledOrders scheduledOrders) {
     return new ScheduleService(
         repository,
         access,
@@ -29,6 +30,7 @@ public class ScheduleConfiguration {
         fleet,
         checklists,
         nonconformities,
-        new ScheduleChanges(repository, access, outbox));
+        new ScheduleChanges(repository, access, outbox),
+        scheduledOrders);
   }
 }

@@ -65,4 +65,9 @@ public record Reservation(
       throw new BusinessException(
           BusinessException.Kind.CONFLICT, "SCHEDULE_CLOSED", "Reserva já encerrada.");
   }
+
+  public Reservation start() {
+    requireOpen();
+    return new Reservation(id, equipmentId, workFrontId, startsAt, endsAt, status, version + 1);
+  }
 }

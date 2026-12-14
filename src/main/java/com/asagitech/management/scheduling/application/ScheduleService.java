@@ -10,6 +10,7 @@ import com.asagitech.management.nonconformities.api.TreatmentCommands;
 import com.asagitech.management.platform.api.*;
 import com.asagitech.management.scheduling.application.ScheduleRepository.Reservation;
 import com.asagitech.management.serviceorders.api.OrderScheduling;
+import com.asagitech.management.serviceorders.api.ScheduledOrders;
 import java.time.Instant;
 import java.util.*;
 
@@ -24,6 +25,7 @@ public class ScheduleService {
   private final ChecklistDefinition checklists;
   private final TreatmentCommands nonconformities;
   private final ScheduleChanges changes;
+  private final ScheduledOrders scheduledOrders;
 
   public ScheduleService(
       ScheduleRepository repository,
@@ -34,7 +36,8 @@ public class ScheduleService {
       EquipmentAccess fleet,
       ChecklistDefinition checklists,
       TreatmentCommands nonconformities,
-      ScheduleChanges changes) {
+      ScheduleChanges changes,
+      ScheduledOrders scheduledOrders) {
     this.repository = repository;
     this.access = access;
     this.transactions = transactions;
@@ -44,6 +47,7 @@ public class ScheduleService {
     this.checklists = checklists;
     this.nonconformities = nonconformities;
     this.changes = changes;
+    this.scheduledOrders = scheduledOrders;
   }
 
   public Reservation reserve(
@@ -129,6 +133,15 @@ public class ScheduleService {
           && row.version() == version + 1
           && Objects.equals(row.orderId(), orderId)) return row;
       row.toDomain().requireVersion(version);
+      repository
+          .execution(id)
+          .ifPresent(execution -> {
+            if (!execution.orderId().equals(orderId))
+              throw new BusinessException(
+                  CONFLICT,
+                  "SCHEDULE_ORDER_INCOMPATIBLE",
+                  "Atenda com a inspeção iniciada nesta programação.");
+          });
       var fulfilled = row.toDomain().fulfill();
       UUID revision =
           orders.requireExecuted(
@@ -150,6 +163,15 @@ public class ScheduleService {
       UUID actor = access.actor(subject);
       access.requireManager(actor);
       var row = lock(subject, id);
+      repository
+          .execution(id)
+          .ifPresent(execution -> {
+            if (!scheduledOrders.isCancelled(subject, execution.orderId()))
+              throw new BusinessException(
+                  CONFLICT,
+                  "SCHEDULE_STARTED",
+                  "Cancele a ordem de serviço iniciada antes de cancelar a programação.");
+          });
       if (row.status().equals("CANCELLED")
           && row.version() == version + 1
           && reason.strip().equals(row.cancellationReason())) return row;
@@ -179,6 +201,7 @@ public class ScheduleService {
       UUID actor = access.actor(subject);
       access.requireManager(actor);
       var row = lock(subject, id);
+      requireNotStarted(id);
       if (row.status().equals("RESERVED")
           && row.version() == version + 1
           && repository.matchesChange(id, version + 1, "RESTORED", reason.strip())) return row;
@@ -235,6 +258,7 @@ public class ScheduleService {
                   new BusinessException(
                       NOT_FOUND, "SCHEDULE_NOT_FOUND", "Reserva não encontrada."));
       access.requireWorkFront(actor, row.workFrontId());
+      requireNotStarted(id);
       access.requireWorkFront(responsible, row.workFrontId());
       var current =
           new ScheduleExecution(
@@ -291,6 +315,7 @@ public class ScheduleService {
       }
       row.toDomain().requireVersion(version);
       var changed = row.toDomain().requestCancellation();
+      requireNotStarted(id);
       repository.requestCancellation(id, requestId, actor, reason.strip(), changed.version());
       return changes.record(id, actor, changed.version(), "CANCELLATION_REQUESTED", reason.strip());
     });
@@ -320,6 +345,7 @@ public class ScheduleService {
       }
       row.toDomain().requireVersion(version);
       var changed = row.toDomain().decideCancellation(approved, reason.strip());
+      requireNotStarted(id);
       repository.decideCancellation(changed, requestId, actor, approved, reason.strip());
       return changes.record(id, actor, changed.version(), action, reason.strip());
     });
@@ -328,6 +354,65 @@ public class ScheduleService {
   private void requireReason(String reason) {
     if (reason == null || reason.isBlank() || reason.length() > 4000)
       throw new IllegalArgumentException("Informe um motivo de até 4000 caracteres.");
+  }
+
+  public Optional<ScheduleRepository.Execution> execution(String subject, UUID id) {
+    get(subject, id);
+    return repository.execution(id);
+  }
+
+  public ScheduleRepository.Execution start(String subject, UUID id, long version, UUID checklist) {
+    return transactions.execute(() -> {
+      var row = lock(subject, id);
+      UUID actor = access.actor(subject);
+      if (!actor.equals(row.responsibleId()))
+        throw new BusinessException(
+            FORBIDDEN,
+            "EXECUTOR_FORBIDDEN",
+            "Somente o responsável da programação pode iniciá-la.");
+      var previous = repository.execution(id);
+      if (previous.isPresent()) {
+        var execution = previous.get();
+        if (execution.actorId().equals(actor)
+            && execution.checklistVersionId().equals(checklist)
+            && (execution.baseVersion() == version || row.version() == version)) return execution;
+        throw new BusinessException(
+            CONFLICT,
+            "IDEMPOTENCY_CONFLICT",
+            "A programação já possui execução com outro conteúdo.");
+      }
+      row.toDomain().requireVersion(version);
+      var started = row.toDomain().start();
+      if (row.context().checklistVersionId() != null
+          && !row.context().checklistVersionId().equals(checklist))
+        throw new BusinessException(
+            INVALID, "CHECKLIST_INCOMPATIBLE", "Use o checklist definido na programação.");
+      var equipment = fleet.lockActive(row.equipmentId());
+      if (!equipment.workFrontId().equals(row.workFrontId()))
+        throw new BusinessException(
+            CONFLICT,
+            "SCHEDULE_FRONT_CHANGED",
+            "O equipamento mudou de frente. Solicite reprogramação.");
+      if (!checklists.eligible(checklist, equipment.categoryId()))
+        throw new BusinessException(
+            INVALID, "CHECKLIST_INELIGIBLE", "Selecione um checklist publicado compatível.");
+      var opened = scheduledOrders.start(subject, row.equipmentId(), row.workFrontId(), checklist);
+      var execution =
+          new ScheduleRepository.Execution(
+              opened.orderId(), opened.revisionId(), checklist, actor, version);
+      repository.start(id, execution);
+      changes.record(
+          id, actor, started.version(), "STARTED", "Inspeção iniciada pela programação.");
+      return execution;
+    });
+  }
+
+  private void requireNotStarted(UUID id) {
+    if (repository.execution(id).isPresent())
+      throw new BusinessException(
+          CONFLICT,
+          "SCHEDULE_STARTED",
+          "A programação já possui inspeção iniciada. Trate a ordem de serviço.");
   }
 
   public List<Reservation> list(

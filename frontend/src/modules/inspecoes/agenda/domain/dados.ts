@@ -5,6 +5,12 @@ export type ResponsavelAgenda = {
   nome: string
 }
 
+export type ExecucaoProgramada = {
+  ordemId: string
+  revisaoId: string
+  checklistVersionId: string
+}
+
 export type NovaProgramacao = {
   id: string
   equipamentoId: string

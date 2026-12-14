@@ -7,8 +7,8 @@ const manager = '00000000-0000-0000-0000-000000000501'
 const technician = '00000000-0000-0000-0000-000000000502'
 const front = '00000000-0000-0000-0000-000000000503'
 
-// Dados exclusivos do banco temporário. A execução de campo abaixo usa a API real;
-// este cenário homologa a agenda e o documento, não a tela de preenchimento.
+// Dados exclusivos do banco temporário. O início e a retomada usam a tela de campo.
+// Respostas, conclusão e documento usam a interface com o backend real.
 export async function verifyScheduling({ pagina, browser, backend, origem }) {
   async function api(path, actor = manager, body) {
     const response = await fetch(`${backend}/api/v1/${path}`, {
@@ -132,18 +132,36 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       technicianPage.getByRole('article').getByText('12:00', { exact: true }),
     ).toBeVisible()
 
-    const order = randomUUID(),
-      revision = randomUUID()
-    await api('service-orders', technician, { id: order, equipmentId: equipment.id })
-    await api(`service-orders/${order}/revisions`, technician, {
-      id: revision,
-      checklistVersionId: version,
-    })
-    await api(`service-orders/${order}/start`, technician, { expectedVersion: 1 })
-    await api(`service-orders/revisions/${revision}/answers`, technician, {
-      expectedVersion: 1,
-      responses: [{ itemId: item, condition: 'CONFORMING', observation: 'Conferido no E2E' }],
-    })
+    await technicianPage.goto(`${origem}/inspecoes`)
+    await technicianPage.getByRole('link', { name: /Abrir inspeção de campo/ }).click()
+    await expect(technicianPage.getByRole('heading', { name: 'FL-E2E', exact: true })).toBeVisible()
+    const startResponse = technicianPage.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/api/v1/schedule/${next.id}/start`) &&
+        response.request().method() === 'POST',
+    )
+    await technicianPage.getByRole('button', { name: 'Iniciar inspeção', exact: true }).click()
+    const execution = await (await startResponse).json()
+    const order = execution.orderId,
+      revision = execution.revisionId
+    await expect(
+      technicianPage.getByRole('heading', { name: 'Checklist E2E agenda', exact: true }),
+    ).toBeVisible()
+    await technicianPage.reload()
+    await expect(
+      technicianPage.getByRole('heading', { name: 'Checklist E2E agenda', exact: true }),
+    ).toBeVisible()
+    expect((await api(`schedule/${next.id}/execution`, technician)).orderId).toBe(order)
+    const answerAck = technicianPage.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/revisions/${revision}/answers`) &&
+        response.request().method() === 'POST',
+    )
+    await technicianPage.getByLabel('Conforme', { exact: true }).check()
+    await technicianPage
+      .getByLabel('Observação (opcional)', { exact: true })
+      .fill('Conferido no E2E')
+    expect((await (await answerAck).json()).version).toBe(2)
     const picture = await readFile(new URL('../../target/e2e/evidence.png', import.meta.url))
     async function uploadPicture(id, baseVersion) {
       const payload = new FormData()
@@ -274,25 +292,55 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await expect(
       pagina.getByText('Arquivo selecionado: substituta-e2e.png', { exact: true }),
     ).toBeVisible()
-    const sealed = await api(`service-orders/revisions/${revision}/seal`, technician, {
-      expectedVersion: replacement.version,
-      findings: [],
+    await technicianPage.reload()
+    await technicianPage
+      .getByRole('button', { name: 'Revisar e concluir inspeção', exact: true })
+      .click()
+    await technicianPage
+      .getByLabel('Confirmo o conteúdo desta revisão e sua conclusão.', { exact: true })
+      .check()
+    let lostReport
+    await technicianPage.route(`**/api/v1/reports/revisions/${revision}`, async (route) => {
+      if (!lostReport) {
+        const emitted = await route.fetch()
+        expect(emitted.ok()).toBeTruthy()
+        lostReport = await emitted.json()
+        await route.abort('failed')
+      } else await route.continue()
     })
+    const current = await api(`schedule/${next.id}`)
+    await technicianPage.getByRole('button', { name: 'Confirmar conclusão', exact: true }).click()
+    await expect(technicianPage.getByRole('alert')).toBeVisible()
+    expect((await api(`service-orders/${order}`, technician)).status).toBe('COMPLETED')
+    const reportResponse = technicianPage.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/reports/revisions/${revision}`) &&
+        response.request().method() === 'POST',
+    )
+    await technicianPage.getByRole('button', { name: 'Retomar conclusão', exact: true }).click()
+    const report = await (await reportResponse).json()
+    expect(report.id).toBe(lostReport.id)
+    await expect(
+      technicianPage.getByText('Inspeção concluída, PDF emitido e programação atendida.', {
+        exact: true,
+      }),
+    ).toBeVisible()
+    const downloadEvent = technicianPage.waitForEvent('download')
+    await technicianPage.getByRole('button', { name: 'Baixar PDF', exact: true }).click()
+    const downloadedFile = await (await downloadEvent).path()
+    expect(
+      createHash('sha256')
+        .update(await readFile(downloadedFile))
+        .digest('hex'),
+    ).toBe(report.hash)
+    const sealed = await api(`service-orders/revisions/${revision}`, technician)
+    expect(sealed.status).toBe('SEALED')
+    expect(sealed.version).toBe(replacement.version + 1)
     await pagina.reload()
     await expect(pagina.getByText(/Esta revisão está somente para consulta/)).toBeVisible()
     await expect(pagina.getByRole('button', { name: /Remover evidência/ })).toHaveCount(0)
     await pagina.goto(origem)
-    await api(`service-orders/revisions/${revision}/confirmations`, technician, {
-      hash: sealed.hash,
-      intention: 'Confirmo a inspeção E2E',
-    })
-    await api(`service-orders/${order}/complete`, technician, { expectedVersion: 2 })
-    const report = await api(`reports/revisions/${revision}`, technician, {})
-    const current = await api(`schedule/${next.id}`)
-    const fulfilled = await api(`schedule/${next.id}/fulfill`, technician, {
-      expectedVersion: current.version,
-      orderId: order,
-    })
+    const fulfilled = await api(`schedule/${next.id}`)
     expect(fulfilled.context.reportId).toBe(report.id)
     const replay = await api(`schedule/${next.id}/fulfill`, technician, {
       expectedVersion: current.version,
@@ -353,9 +401,89 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(report.hash)
     await technicianPage.reload()
     await expect(technicianPage.getByRole('article')).toHaveCount(0)
+
+    const component = randomUUID(),
+      defect = randomUUID()
+    await api('catalog/components', manager, { id: component, name: 'Motor E2E conclusão' })
+    await api('catalog/defect-types', manager, { id: defect, name: 'Vazamento E2E conclusão' })
+    const ncSchedule = await api('schedule', manager, {
+      id: randomUUID(),
+      equipmentId: equipment.id,
+      responsibleId: technician,
+      checklistVersionId: version,
+      startsAt: `${today}T15:00:00-03:00`,
+      endsAt: `${today}T15:30:00-03:00`,
+    })
+    await technicianPage.goto(`${origem}/inspecao-campo?programacaoId=${ncSchedule.id}`)
+    const ncStart = technicianPage.waitForResponse((response) =>
+      response.url().endsWith(`/schedule/${ncSchedule.id}/start`),
+    )
+    await technicianPage.getByRole('button', { name: 'Iniciar inspeção', exact: true }).click()
+    const ncExecution = await (await ncStart).json()
+    const ncSaved = technicianPage.waitForResponse((response) =>
+      response.url().endsWith(`/revisions/${ncExecution.revisionId}/answers`),
+    )
+    await technicianPage.getByLabel('Não conforme', { exact: true }).check()
+    await ncSaved
+    await technicianPage
+      .getByRole('button', { name: 'Revisar e concluir inspeção', exact: true })
+      .click()
+    await technicianPage.locator('.checklist-conclusao').screenshot({
+      path: fileURLToPath(new URL('../../target/e2e/conclusao-nc-inicial.png', import.meta.url)),
+    })
+    await technicianPage.getByRole('combobox', { name: /^Componente/ }).selectOption(component)
+    await technicianPage.getByRole('combobox', { name: /^Tipo de defeito/ }).selectOption(defect)
+    await technicianPage
+      .getByLabel('Descrição da não conformidade', { exact: true })
+      .fill('Vazamento no circuito E2E')
+    await expect(technicianPage.getByRole('combobox', { name: /^Criticidade/ })).toHaveValue('')
+    await technicianPage.getByRole('combobox', { name: /^Criticidade/ }).selectOption('CRITICAL')
+    for (const width of [390, 768, 1440]) {
+      await technicianPage.setViewportSize({ width, height: 1000 })
+      await technicianPage.locator('.checklist-conclusao').scrollIntoViewIfNeeded()
+      expect(
+        await technicianPage.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBeTruthy()
+      await technicianPage.locator('.checklist-conclusao').screenshot({
+        path: fileURLToPath(new URL(`../../target/e2e/conclusao-nc-${width}.png`, import.meta.url)),
+      })
+    }
+    await technicianPage.getByRole('button', { name: 'Ativar modo escuro', exact: true }).click()
+    await technicianPage
+      .locator('.checklist-conclusao')
+      .screenshot({
+        path: fileURLToPath(new URL('../../target/e2e/conclusao-nc-dark.png', import.meta.url)),
+      })
+    await technicianPage.getByRole('button', { name: 'Ativar modo claro', exact: true }).click()
+    await technicianPage
+      .getByLabel('Confirmo o conteúdo desta revisão e sua conclusão.', { exact: true })
+      .check()
+    await technicianPage.getByRole('button', { name: 'Confirmar conclusão', exact: true }).click()
+    await expect(
+      technicianPage.getByText('Inspeção concluída, PDF emitido e programação atendida.', {
+        exact: true,
+      }),
+    ).toBeVisible()
+    const findings = (await api(`nonconformities?workFrontId=${front}`)).filter(
+      (finding) => finding.orderId === ncExecution.orderId,
+    )
+    expect(findings).toHaveLength(1)
+    expect(findings[0].criticidade).toBe('CRITICAL')
+    expect(findings[0].componente_id).toBe(component)
+    expect(findings[0].tipo_defeito_id).toBe(defect)
+    expect(findings[0].situacao).toBe('OPEN')
+    await technicianPage.reload()
+    await expect(technicianPage.getByText(/somente para consulta/)).toBeVisible()
+    expect(
+      (await api(`nonconformities?workFrontId=${front}`)).filter(
+        (finding) => finding.orderId === ncExecution.orderId,
+      ),
+    ).toHaveLength(1)
     expect(errors).toEqual([])
     console.log(
-      'E2E agenda aprovado: sessões distintas, reserva, pedido/decisão, reprogramação e PDF recuperado com hash central. Execução preparada pela API real.',
+      'E2E agenda aprovado: sessões distintas, início/retomada, resposta, selagem, confirmação, conclusão, PDF e atendimento pela interface, incluindo resposta de emissão perdida e retry com documento único.',
     )
   } finally {
     await technicianContext.close()
