@@ -8,6 +8,7 @@ export type EquipamentoAgendaDto = {
   modelName: string
   workFrontName: string
   active: boolean
+  qrToken?: string | null
   licensePlate: string | null
 }
 
@@ -25,6 +26,7 @@ export function converterEquipamentoAgenda(item: EquipamentoAgendaDto): Equipame
     frenteAtual: item.workFrontName,
     ativo: item.active,
     placa: item.licensePlate,
+    qrToken: item.qrToken,
   }
 }
 

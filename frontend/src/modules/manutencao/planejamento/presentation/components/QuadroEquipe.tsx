@@ -63,7 +63,13 @@ export function QuadroEquipe({
   aoConfirmar,
   retorno,
   telaCheia = false,
+  central,
 }: {
+  central?: {
+    editar: (item: Agendamento, inicio?: string) => void
+    novo: (pessoa: Mantenedor, dia: string, hora: string, duracao: number) => void
+    cancelar: (item: Agendamento) => void
+  }
   dias: string[]
   ordens: OrdemManutencao[]
   inspecoes: Agendamento[]
@@ -119,7 +125,7 @@ export function QuadroEquipe({
       nome: item.nome,
       funcao: item.especialidade,
     })),
-    ...[...new Set(registros.map((item) => item.inspetor))]
+    ...[...new Set(registros.filter((item) => !item.central).map((item) => item.inspetor))]
       .sort((a, b) => a.localeCompare(b, 'pt-BR'))
       .filter((nome) => chaveDoInspetor(nome).startsWith('inspecao:'))
       .map((nome) => ({ id: `inspecao:${nome}`, nome, funcao: 'Inspeções' })),
@@ -152,7 +158,7 @@ export function QuadroEquipe({
       inicio: item.programadaPara.slice(0, 16),
       titulo: item.frota,
       atividade: item.checklist,
-      pessoa: chaveDoInspetor(item.inspetor),
+      pessoa: item.central ? `ordem:${item.central.responsavelId}` : chaveDoInspetor(item.inspetor),
       concluida: item.situacao === 'ATENDIDA',
       inspecao: true,
       removivel: item.situacao === 'PENDENTE',
@@ -240,6 +246,12 @@ export function QuadroEquipe({
   useEffect(() => () => animacao.current?.cancel(), [])
 
   function transferir(cartao: Cartao, inicio: string, cursor?: Ponto) {
+    const programacao =
+      central && cartao.inspecao ? inspecoes.find((item) => item.id === cartao.id) : undefined
+    if (central && programacao) {
+      central.editar(programacao, inicio)
+      return false
+    }
     if (!mover(cartao.id, inicio, cartao.inspecao)) {
       definirMensagem('Movimentação não realizada. Confira o aviso da página.')
       return false
@@ -293,7 +305,10 @@ export function QuadroEquipe({
     const inspecao = inspecoes.find((registro) => registro.id === item.id)
     const ordem = ordens.find((registro) => registro.id === item.id)
     gatilho.current = botao
-    if (item.inspecao && inspecao) definirEditor({ tipo: 'inspecao', item: inspecao })
+    if (item.inspecao && inspecao) {
+      if (central) central.editar(inspecao)
+      else definirEditor({ tipo: 'inspecao', item: inspecao })
+    }
     if (!item.inspecao && ordem) definirEditor({ tipo: 'ordem', item: ordem })
   }
 
@@ -732,6 +747,15 @@ export function QuadroEquipe({
                                             type="button"
                                             className="equipe-acao-remover"
                                             onClick={() => {
+                                              const programacao =
+                                                central &&
+                                                inspecoes.find(
+                                                  (registro) => registro.id === item.id,
+                                                )
+                                              if (central && programacao) {
+                                                central.cancelar(programacao)
+                                                return
+                                              }
                                               if (remover(item.id, item.inspecao))
                                                 definirMensagem(
                                                   'Agendamento removido deste dispositivo.',
@@ -795,6 +819,15 @@ export function QuadroEquipe({
                                             pessoas={sugestoes}
                                             aoAgendar={(profissional, botao) => {
                                               gatilho.current = botao
+                                              if (central) {
+                                                central.novo(
+                                                  profissional,
+                                                  dia,
+                                                  hora(janela.inicio),
+                                                  Math.min(30, janela.fim - janela.inicio),
+                                                )
+                                                return
+                                              }
                                               definirEditor({
                                                 tipo: 'nova',
                                                 pessoa: profissional,

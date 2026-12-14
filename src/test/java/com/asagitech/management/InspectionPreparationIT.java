@@ -332,6 +332,34 @@ class InspectionPreparationIT {
     Assertions.assertEquals(1L,jdbc.sql("select count(*) from preparacao_revisao").query(Long.class).single());
   }
 
+  @Test
+  void startsUnscheduledInspectionAtomicallyAndReplaysTheSameIdentities() throws Exception {
+    UUID order = new UUID(0, 2101), revision = new UUID(0, 2102);
+    String body = """
+        {"id":"%s","revisionId":"%s","equipmentId":"%s","checklistVersionId":"%s"}
+        """.formatted(order, revision, machine, version);
+    postAs("/api/v1/service-orders/inspections", actor, body)
+        .andExpect(status().isOk()).andExpect(jsonPath("$.orderId").value(order.toString()))
+        .andExpect(jsonPath("$.revisionId").value(revision.toString()));
+    postAs("/api/v1/service-orders/inspections", actor, body)
+        .andExpect(status().isOk()).andExpect(jsonPath("$.revisionId").value(revision.toString()));
+    http.perform(get("/api/v1/service-orders/" + order).header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    Assertions.assertEquals(1L, jdbc.sql("select count(*) from ordem_servico").query(Long.class).single());
+    Assertions.assertEquals(1L, jdbc.sql("select count(*) from revisao_ordem_servico").query(Long.class).single());
+    postAs("/api/v1/service-orders/inspections", other, body).andExpect(status().isForbidden());
+  }
+
+  @Test
+  void invalidChecklistRollsBackTheEntireUnscheduledStart() throws Exception {
+    postAs("/api/v1/service-orders/inspections", actor, """
+        {"id":"%s","revisionId":"%s","equipmentId":"%s","checklistVersionId":"%s"}
+        """.formatted(new UUID(0, 2103), new UUID(0, 2104), machine, UUID.randomUUID()))
+        .andExpect(status().isUnprocessableEntity());
+    Assertions.assertEquals(0L, jdbc.sql("select count(*) from ordem_servico").query(Long.class).single());
+    Assertions.assertEquals(0L, jdbc.sql("select count(*) from evento_saida").query(Long.class).single());
+  }
+
   org.springframework.test.web.servlet.ResultActions postAs(String path, UUID actor, String body)
       throws Exception {
     return http.perform(

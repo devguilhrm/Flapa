@@ -1,3 +1,4 @@
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
 import { useEffect, useRef, useState } from 'react'
 import { agendaEquipe, gerenciarOrdensManutencao } from '../../../../../app/composicao/agenda'
 import type { Agendamento } from '../../../../inspecoes/api/domain'
@@ -48,6 +49,7 @@ export function useOrdensManutencao() {
   }
 
   function atualizar() {
+    if (!modoDemonstracao()) return
     try {
       definirOrdens(gerenciarOrdensManutencao.listar())
       definirInspecoes(agendaEquipe.listar())

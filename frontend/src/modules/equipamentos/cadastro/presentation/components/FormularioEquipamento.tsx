@@ -14,6 +14,9 @@ type Props = {
   aoAlterar: (campo: keyof Rascunho, valor: string | boolean) => void
   aoSalvar: (evento: FormEvent<HTMLFormElement>) => boolean | Promise<boolean>
   aoFechar: () => void
+  conflito?: Equipamento | null
+  aoReaplicar?: () => void
+  aoUsarCentral?: () => void
   referencias?: ReferenciasFrota
 }
 
@@ -25,6 +28,9 @@ export function FormularioEquipamento({
   aoSalvar,
   aoFechar,
   referencias,
+  conflito,
+  aoReaplicar,
+  aoUsarCentral,
 }: Props) {
   const [enviando, definirEnviando] = useState(false)
   const fabricante = referencias?.fabricantes.find((item) => item.nome === rascunho.fabricante)
@@ -263,6 +269,34 @@ export function FormularioEquipamento({
               </label>
             </div>
           </fieldset>
+          {conflito && (
+            <section aria-label="Comparar cadastro em conflito" role="region">
+              <h3>O cadastro foi alterado em outra sessão</h3>
+              <p>Seus campos continuam no formulário. Compare antes de escolher como continuar.</p>
+              <dl>
+                <dt>Versão no servidor</dt>
+                <dd>{conflito.versao}</dd>
+                <dt>Frota no servidor</dt>
+                <dd>{conflito.frota}</dd>
+                <dt>Modelo no servidor</dt>
+                <dd>{conflito.modelo}</dd>
+                <dt>Patrimônio no servidor</dt>
+                <dd>{conflito.patrimonio || 'Não informado'}</dd>
+                <dt>Placa no servidor</dt>
+                <dd>{conflito.placa || 'Não informada'}</dd>
+                <dt>Série no servidor</dt>
+                <dd>{conflito.numeroSerie || 'Não informada'}</dd>
+                <dt>Frente no servidor</dt>
+                <dd>{conflito.frenteAtual}</dd>
+              </dl>
+              <button type="button" onClick={aoReaplicar}>
+                Manter meus campos e usar esta versão-base
+              </button>
+              <button type="button" onClick={aoUsarCentral}>
+                Usar cadastro do servidor
+              </button>
+            </section>
+          )}
           <CardResize>
             {erro && (
               <p className="equip-erro-formulario" role="alert">
@@ -285,7 +319,11 @@ export function FormularioEquipamento({
           >
             Cancelar
           </button>
-          <button type="submit" disabled={enviando} className="equip-botao equip-botao-primario">
+          <button
+            type="submit"
+            disabled={enviando || Boolean(conflito)}
+            className="equip-botao equip-botao-primario"
+          >
             {enviando ? 'Salvando…' : 'Salvar equipamento'}
           </button>
         </footer>

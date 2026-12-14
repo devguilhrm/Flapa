@@ -10,6 +10,11 @@ import org.springframework.context.annotation.*;
 @Profile("!base")
 public class OrderConfiguration {
   @Bean
+  InspectionStartService inspectionStartService(OrderService orders, RevisionService revisions, AccessPolicy access, TransactionRunner transactions) {
+    return new InspectionStartService(orders, revisions, access, transactions);
+  }
+
+  @Bean
   OrderService orderService(
       OrderRepository repository,
       AccessPolicy access,
