@@ -138,7 +138,7 @@ function Rotas() {
           <Route
             path="inspecoes/:inspecaoId/checklist"
             element={
-              <Acesso perfis={['administrador']}>
+              <Acesso perfis={['tecnico', 'administrador']}>
                 <PaginaChecklistInspecao />
               </Acesso>
             }

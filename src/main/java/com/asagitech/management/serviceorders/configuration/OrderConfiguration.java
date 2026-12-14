@@ -28,6 +28,19 @@ public class OrderConfiguration {
   }
 
   @Bean
+  PreparationService preparationService(
+      PreparationRepository preparations,
+      RevisionRepository repository,
+      RevisionService revisions,
+      OrderService orders,
+      AccessPolicy access,
+      com.asagitech.management.fleet.api.EquipmentAccess fleet,
+      TransactionRunner transactions) {
+    return new PreparationService(
+        preparations, repository, revisions, orders, access, fleet, transactions);
+  }
+
+  @Bean
   EvidenceService evidenceService(
       RevisionRepository repository,
       RevisionService revisions,

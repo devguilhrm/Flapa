@@ -1,0 +1,22 @@
+.imagem-evidencia {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+  min-width: 0;
+}
+.imagem-evidencia img {
+  display: block;
+  max-width: 100%;
+  max-height: 22rem;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 8px;
+}
+.imagem-evidencia-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.imagem-evidencia .button {
+  overflow-wrap: anywhere;
+}

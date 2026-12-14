@@ -9,6 +9,8 @@ import type {
 } from '../../../preenchimento/domain/dados'
 import { estadoGrupo } from '../../../preenchimento/domain/estado-grupo'
 import { evidenciasDaResposta } from '../../domain/evidencias'
+import { ImagemEvidencia } from './ImagemEvidencia'
+import type { ImagemEvidencia as ImagemRecebida } from '../../domain/evidencias'
 import { RemocaoEvidencia } from './RemocaoEvidencia'
 
 const rotulos: Record<CondicaoResposta, string> = {
@@ -22,6 +24,7 @@ export function FormularioChecklist({
   atualizar,
   anexar,
   removerEvidencia,
+  consultarEvidencia,
   evidenciaOcupada = false,
   editavel = true,
   pendencias = {},
@@ -31,6 +34,7 @@ export function FormularioChecklist({
   respostas: Record<string, RespostaChecklist>
   atualizar: (id: string, alteracao: Partial<RespostaChecklist>) => void
   anexar: (id: string, evento: ChangeEvent<HTMLInputElement>) => void
+  consultarEvidencia?: (item: string, id: string, signal: AbortSignal) => Promise<ImagemRecebida>
   removerEvidencia?: (item: string, evidencia: string, motivo: string) => Promise<boolean>
   evidenciaOcupada?: boolean
   editavel?: boolean
@@ -226,6 +230,14 @@ export function FormularioChecklist({
                         </div>
                       )}
                     </CardResize>
+                    {consultarEvidencia &&
+                      evidenciasDaResposta(resposta).map((arquivo) => (
+                        <ImagemEvidencia
+                          key={arquivo.id}
+                          arquivo={arquivo}
+                          consultar={(signal) => consultarEvidencia(item.id, arquivo.id, signal)}
+                        />
+                      ))}
                     {editavel &&
                       removerEvidencia &&
                       evidenciasDaResposta(resposta).map((arquivo) => (

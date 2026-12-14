@@ -12,14 +12,18 @@ import org.springframework.stereotype.Repository;
 @Profile("!base")
 public class JdbcCompletionRepository implements CompletionRepository {
   private final JdbcClient jdbc;
+  private final com.asagitech.management.serviceorders.application.PreparationRepository
+      preparations;
   private final NonconformityRegistration nonconformities;
   private final com.asagitech.management.platform.api.EventOutbox outbox;
 
   public JdbcCompletionRepository(
       JdbcClient jdbc,
+      com.asagitech.management.serviceorders.application.PreparationRepository preparations,
       com.asagitech.management.platform.api.EventOutbox outbox,
       NonconformityRegistration nonconformities) {
     this.jdbc = jdbc;
+    this.preparations = preparations;
     this.outbox = outbox;
     this.nonconformities = nonconformities;
   }
@@ -84,6 +88,31 @@ where r.revisao_id=? and not exists(select 1 from evidencia_removida removed whe
           return row.getString(1);
         })
         .list();
+    preparations
+        .current(revisionId)
+        .ifPresent(entry -> {
+          var preparation = entry.details();
+          fields.addAll(
+              List.of(
+                  "local_execucao",
+                  preparation.location(),
+                  "operador",
+                  preparation.operator(),
+                  "observacao_geral",
+                  preparation.notes(),
+                  "preparacao_id",
+                  entry.id().toString(),
+                  "preparacao_ator",
+                  entry.actorId().toString(),
+                  "preparacao_recebida_em",
+                  entry.receivedAt().toString()));
+          if (preparation.hourMeter() != null)
+            fields.addAll(List.of("horimetro_h", preparation.hourMeter().toPlainString()));
+          if (preparation.odometer() != null)
+            fields.addAll(List.of("hodometro_km", preparation.odometer().toPlainString()));
+          if (preparation.observedAt() != null)
+            fields.addAll(List.of("leitura_informada_em", preparation.observedAt().toString()));
+        });
     fields.add("sealed_by");
     fields.add(actorId.toString());
     for (var finding :

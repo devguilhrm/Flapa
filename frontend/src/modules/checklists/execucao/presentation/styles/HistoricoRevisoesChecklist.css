@@ -1,0 +1,27 @@
+.historico-revisoes-checklist {
+  padding: 1.25rem;
+  margin-block: 1rem;
+}
+.historico-revisoes-checklist ul {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
+.historico-revisoes-checklist li {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--flapa-borda);
+  min-width: 0;
+}
+.historico-revisoes-checklist p {
+  margin-block: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.historico-revisoes-checklist .documento-revisao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

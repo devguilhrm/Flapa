@@ -3,7 +3,16 @@ import type { RespostaChecklist } from '../../preenchimento/domain/dados'
 import { falha } from '../application/erro-revisao'
 import type { DadosExecucaoChecklist } from '../domain/dados'
 import type { RepositorioExecucaoChecklist } from '../domain/execucao'
-import { converterIdentificacaoInspecao, type OrdemExecucaoDto } from './api/inspecao'
+import {
+  converterIdentificacaoInspecao,
+  converterHistoricoRevisoes,
+  converterAnomaliaPreservada,
+  type HistoricoRevisoesDto,
+  type AnomaliaPreservadaDto,
+  type OrdemExecucaoDto,
+} from './api/inspecao'
+
+import { converterPreparacao, type PreparacaoDto } from './api/preparacao'
 
 type Condition = 'CONFORMING' | 'NONCONFORMING' | 'NOT_APPLICABLE'
 type RevisionDto = {
@@ -13,8 +22,9 @@ type RevisionDto = {
   status: 'DRAFT' | 'SEALED'
   responses: { itemId: string; condition: Condition; observation: string | null }[]
 }
-type HistoryDto = { revisions: { id: string; number: number; status: string; version: number }[] }
 type ContentDto = {
+  findings?: AnomaliaPreservadaDto[]
+  preparation?: PreparacaoDto | null
   checklist: { id: string; number: number; name: string }
   items: {
     id: string
@@ -33,20 +43,43 @@ type ContentDto = {
 
 export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
   return {
-    async carregar(inspecaoId: string): Promise<DadosExecucaoChecklist> {
+    async carregar(
+      inspecaoId: string,
+      revisaoSelecionada?: string,
+    ): Promise<DadosExecucaoChecklist> {
       const order = await requisitarApi<OrdemExecucaoDto>(`service-orders/${inspecaoId}`)
-      const history = await requisitarApi<HistoryDto>(`service-orders/${inspecaoId}/history`)
-      const summary = history.revisions.reduce<HistoryDto['revisions'][number] | undefined>(
+      const history = await requisitarApi<HistoricoRevisoesDto>(
+        `service-orders/${inspecaoId}/history`,
+      )
+      const latest = history.revisions.reduce<
+        HistoricoRevisoesDto['revisions'][number] | undefined
+      >(
         (latest, revision) => (!latest || revision.number > latest.number ? revision : latest),
         undefined,
       )
-      if (!summary) throw falha(404, 'Esta inspeção ainda não possui uma revisão.')
+      const summary = revisaoSelecionada
+        ? history.revisions.find((revisao) => revisao.id === revisaoSelecionada)
+        : latest
+      if (!summary)
+        throw falha(
+          404,
+          revisaoSelecionada
+            ? 'Esta revisão não pertence ao histórico desta inspeção.'
+            : 'Esta inspeção ainda não possui uma revisão.',
+        )
       const path = `service-orders/revisions/${summary.id}`
       const [revision, content, pending] = await Promise.all([
         requisitarApi<RevisionDto>(path),
         requisitarApi<ContentDto>(`${path}/content`),
         requisitarApi<Record<string, string[]>>(`${path}/pending`),
       ])
+      let findings = content.findings ?? []
+      if (revision.status === 'DRAFT' && summary.sourceRevisionId && !findings.length) {
+        const source = await requisitarApi<Pick<ContentDto, 'findings'>>(
+          `service-orders/revisions/${summary.sourceRevisionId}/content`,
+        )
+        findings = source.findings ?? []
+      }
       const groups = new Map<string, DadosExecucaoChecklist['checklist']['grupos'][number]>()
       for (const item of [...content.items].sort((a, b) => a.ordem - b.ordem)) {
         let group = groups.get(item.grupo_id)
@@ -89,12 +122,21 @@ export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
       const cancelled = order.status === 'CANCELLED'
       return {
         inspecao: converterIdentificacaoInspecao(order),
+        revisoes: converterHistoricoRevisoes(history),
+        anomaliasExistentes: findings.map(converterAnomaliaPreservada),
+        preparacao: content.preparation ? converterPreparacao(content.preparation) : undefined,
         revisao: {
           id: revision.id,
           numero: summary.number,
           status: cancelled ? 'CANCELADA' : revision.status === 'DRAFT' ? 'RASCUNHO' : 'SELADA',
           versaoLock: revision.version,
-          podeEditar: !cancelled && revision.status === 'DRAFT',
+          podeEditar: !cancelled && !revisaoSelecionada && revision.status === 'DRAFT',
+          historica: Boolean(revisaoSelecionada),
+          podeRetificar:
+            !cancelled &&
+            !revisaoSelecionada &&
+            summary.id === latest?.id &&
+            revision.status === 'SEALED',
         },
         checklist: {
           id: content.checklist.id,

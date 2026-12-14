@@ -347,6 +347,21 @@ Table pedido_cancelamento_agendamento {
 Ref: pedido_cancelamento_agendamento.agendamento_id > agendamento_ordem_servico.id
 Ref: pedido_cancelamento_agendamento.decisor_id > usuario.id
 Ref: pedido_cancelamento_agendamento.solicitante_id > usuario.id
+Table preparacao_revisao {
+  id uuid [pk, not null]
+  revisao_id uuid [not null]
+  ator_id uuid [not null]
+  versao_base int8 [not null]
+  local_execucao varchar [not null]
+  operador varchar [not null]
+  observacao varchar [not null]
+  horimetro numeric
+  quilometragem numeric
+  observada_em timestamptz
+  recebida_em timestamptz [not null]
+}
+Ref: preparacao_revisao.revisao_id > revisao_ordem_servico.id
+Ref: preparacao_revisao.ator_id > usuario.id
 Table relatorio_ordem_servico {
   id uuid [pk, not null]
   revisao_id uuid [not null]

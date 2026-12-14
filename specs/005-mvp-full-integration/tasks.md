@@ -2,7 +2,7 @@
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. A consulta de fotos encerrou INT051: **19 aceites concluídos e 131 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Marco A — operação online integrada
 
@@ -32,7 +32,7 @@ IDs principais na matriz — INT036, INT037, INT038, INT039, INT040, INT041, INT
 
 ### MVP03 — Executar a inspeção
 
-OS, revisões, respostas, evidências e formulário compartilhado aproveitáveis. Campo programado já inicia e retoma a revisão central em modo API. Classificação e finalização web estão integradas. Preparação completa, medições e demais aceites residuais continuam pendentes. Esforço alto.
+OS, revisões, respostas, evidências e formulário compartilhado aproveitáveis. Campo programado já inicia e retoma a revisão central em modo API. Classificação e finalização web estão integradas. Preparação com local/operador/observação e leituras declaradas, consulta de fotos e preservação em manifesto estão integradas. Aplicabilidade por modelo, correção formal de medidor e demais aceites residuais continuam pendentes. Esforço alto.
 
 Dependências — MVP01 e MVP02 quando programada.
 

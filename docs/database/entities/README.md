@@ -1,6 +1,6 @@
 # Entidades do banco — da tabela ao código
 
-Coleção didática do modelo aplicado, atualmente com **41 tabelas de negócio/infraestrutura até V22**. As páginas originais de 36 tabelas são complementadas pelos registros de perfil, agenda, retirada de evidência e início programado. O controle interno `flyway_schema_history` não integra essa contagem. O vínculo em `execucao_agendamento` pertence à Agenda e preserva OS, revisão, checklist, ator e versão-base do início. Consulte a migration V22, ScheduledOrders e SchedulingIntegrationIT para suas garantias.
+Coleção didática do modelo aplicado, atualmente com **42 tabelas de negócio/infraestrutura até V23**. As páginas originais de 36 tabelas são complementadas pelos registros de perfil, agenda, retirada de evidência, início programado e preparação da inspeção. O controle interno `flyway_schema_history` não integra essa contagem. O vínculo em `execucao_agendamento` pertence à Agenda e preserva OS, revisão, checklist, ator e versão-base do início. Consulte a migration V22, ScheduledOrders e SchedulingIntegrationIT para suas garantias.
 
 ## Como usar
 
@@ -45,6 +45,7 @@ Escolha a tabela abaixo. Leia seu significado e campos, siga os arquivos na orde
 | `serviceorders` | [confirmacao_manifesto](manifest-confirmation.md) | Concordância autenticada |
 | `serviceorders` | [evidencia_resposta](answer-evidence.md) | Arquivo de execução |
 | `serviceorders` | [evidencia_removida](answer-evidence.md#retirada-em-rascunho-v21) | Retirada lógica com ator, motivo e versão |
+| `serviceorders` | [preparacao_revisao](inspection-preparation.md) | Contexto, leituras e recibo versionados (V23) |
 | `serviceorders` | [ordem_servico](service-order.md) | Agregado de execução |
 | `serviceorders` | [resposta_ordem_servico](service-order-answer.md) | Filho da revisão |
 | `serviceorders` | [revisao_ordem_servico](service-order-revision.md) | Agregado de conteúdo |

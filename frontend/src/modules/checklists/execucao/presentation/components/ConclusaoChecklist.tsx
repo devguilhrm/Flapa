@@ -81,6 +81,23 @@ export function ConclusaoChecklist({
             const item = dados.checklist.grupos
               .flatMap((grupo) => grupo.itens)
               .find((pergunta) => pergunta.id === anomalia.itemId)
+            if (anomalia.existente)
+              return (
+                <fieldset key={anomalia.id} className="checklist-classificacao" disabled>
+                  <legend>
+                    {item?.codigo} · {item?.descricao}
+                  </legend>
+                  <p>
+                    NC já registrada ·{' '}
+                    {gravidades.find((gravidade) => gravidade.valor === anomalia.gravidade)?.nome}
+                  </p>
+                  <p>{anomalia.descricao}</p>
+                  <small>
+                    Classificação preservada da revisão anterior. O tratamento desta NC permanece
+                    separado da retificação.
+                  </small>
+                </fieldset>
+              )
             return (
               <fieldset key={anomalia.id} className="checklist-classificacao">
                 <legend>

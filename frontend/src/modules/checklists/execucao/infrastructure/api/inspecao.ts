@@ -24,3 +24,48 @@ export function converterIdentificacaoInspecao(
     inspetor: ordem.context?.responsibleName ?? 'Não registrado',
   }
 }
+
+export type HistoricoRevisoesDto = {
+  revisions: {
+    id: string
+    number: number
+    status: 'DRAFT' | 'SEALED'
+    version: number
+    sourceRevisionId?: string | null
+    reason?: string | null
+  }[]
+}
+export type AnomaliaPreservadaDto = {
+  id: string
+  itemId: string
+  componentId: string
+  defectTypeId: string
+  severity: import('../../domain/conclusao').GravidadeAnomalia
+  description: string
+}
+export function converterHistoricoRevisoes(
+  dto: HistoricoRevisoesDto,
+): import('../../domain/revisoes').RevisaoInspecao[] {
+  return [...dto.revisions]
+    .sort((a, b) => b.number - a.number)
+    .map((revisao) => ({
+      id: revisao.id,
+      numero: revisao.number,
+      status: revisao.status === 'SEALED' ? 'SELADA' : 'RASCUNHO',
+      origemId: revisao.sourceRevisionId ?? null,
+      motivo: revisao.reason ?? null,
+    }))
+}
+export function converterAnomaliaPreservada(
+  dto: AnomaliaPreservadaDto,
+): import('../../domain/conclusao').AnomaliaConclusao {
+  return {
+    id: dto.id,
+    itemId: dto.itemId,
+    componenteId: dto.componentId,
+    tipoDefeitoId: dto.defectTypeId,
+    gravidade: dto.severity,
+    descricao: dto.description,
+    existente: true,
+  }
+}

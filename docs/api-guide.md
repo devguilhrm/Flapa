@@ -1,6 +1,6 @@
 # Contrato HTTP
 
-Base `/api/v1`. Todas as rotas de negócio exigem `Authorization: Bearer <token>` e permissões de frente quando aplicáveis. Instantes são ISO-8601 UTC e identificadores são UUID. POSTs retornam HTTP 200 nesta versão. Conflito de versão/chave retorna 409; regra inválida, 422; falta de acesso, 403; recurso ausente, 404. Autenticação ausente/inválida retorna 401; formato HTTP/JSON inválido, 400. Todos esses erros usam `code`, `detail` e `fieldErrors` (array vazio quando inaplicável). Cada erro de campo possui `field` e `message`, sem o valor enviado. O perfil `base` mantém o bloqueio de negócio com 403.
+Base `/api/v1`. No perfil autenticado, rotas de negócio exigem `Authorization: Bearer <token>` e permissões de frente quando aplicáveis. No perfil `mvp-no-auth`, usam o ator declaratório `X-Actor-Id` do diretório operacional, conforme ADR 005; esse modo não comprova identidade. Instantes são ISO-8601 UTC e identificadores são UUID. POSTs retornam HTTP 200 nesta versão. Conflito de versão/chave retorna 409; regra inválida, 422; falta de acesso, 403; recurso ausente, 404. Autenticação ausente/inválida retorna 401; formato HTTP/JSON inválido, 400. Todos esses erros usam `code`, `detail` e `fieldErrors` (array vazio quando inaplicável). Cada erro de campo possui `field` e `message`, sem o valor enviado. O perfil `base` mantém o bloqueio de negócio com 403.
 
 Exemplo de validação de corpo (422):
 
@@ -155,3 +155,11 @@ Selagem aceita replay do mesmo autor, versão-base e conjunto completo de classi
 Comandos POST por ID: `/edit` recebe expectedVersion/modelId/fleetNumber, `/transfer` recebe expectedVersion/workFrontId, `/deactivate` recebe expectedVersion/reason. Transferência exige acesso nas duas frentes; versões antigas retornam VERSION_CONFLICT. Reenvio idêntico da última transição recupera o resultado sem duplicar histórico. Baixa preserva a lotação para autorização e impede novas ordens/reservas; dados históricos continuam preservados.
 
 `POST /catalog/checklists` mantém o JSON existente. Mesmo modelId com versionId novo publica próximo número e arquiva a publicação anterior. Mesmo versionId e fingerprint recupera a publicação sem escrita; conteúdo diferente conflita. IDs de grupos/itens precisam ser novos em cada versão. A identidade usa manifesto com comprimentos explícitos. A categoria e o nome do modelo existente são preservados; código de item tem até 40 caracteres.
+
+## Preparação e leituras da revisão
+
+POST `/service-orders/revisions/{id}/preparation` recebe `id`, `expectedVersion`, `location`, `operator`, `notes`, `hourMeter`, `odometer` e `observedAt`. Campos textuais opcionais são normalizados para vazio; local/operador admitem 200 caracteres e observação 4000. Horas e quilômetros são opcionais; com medição, instante declarado é obrigatório. Use strings decimais no web para preservar exatidão: `"100.25"` horas e `"9007199254740993"` km. A API também aceita números JSON dentro da precisão definida.
+
+O recibo `{revisionId,preparationId,version}` conserva a versão original após replay idêntico, inclusive depois de selar. Mesmo ID com outro ator/revisão/conteúdo conflita. GET `/content` traz `preparation` com identidade, ator, baseVersion, receivedAt e details (location/operator/notes/hourMeter/odometer/observedAt); os decimais de leitura são strings ou null. Revisão sem preparação retorna null, sem leituras fabricadas.
+
+A gravação exige rascunho e versão corrente, incrementa revisão e auditoria na transação e preserva versões anteriores. Regressão frente a eventos anteriores/posteriores retorna `422 MEASUREMENT_REGRESSION`; formato/precisão inválidos retornam `422 INVALID_REQUEST`, com erros de campo quando detectados na borda. Não se usa chegada da rede como horário de leitura. Aplicabilidade obrigatória por modelo e reset formal continuam pendentes; não inferir regras pelo nome da máquina. Consulte ADR 006.

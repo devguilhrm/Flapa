@@ -60,6 +60,8 @@ Os fontes dos diagramas ficam em [architecture.mmd](diagrams/architecture.mmd) e
 - Tratamento bloqueia a NC, exige versão atual e registra histórico/outbox na transação. Reprovação encerra o ciclo e permite outro; aprovação exige verificador diferente do executor.
 - `TransactionRunner` usa transações JDBC com propagação `NESTED`. No sync, falha de negócio pode desfazer o comando até o savepoint e gravar o recibo de rejeição na transação externa. Falha técnica desfaz toda a operação e permite retry.
 
+Preparação é conteúdo versionado de Execução (ADR 006). V23 conserva comandos/recibos, valores decimais exatos e horários declarados/centrais distintos. Gravação segue equipamento → ordem → revisão e audita atomicamente. Campos existentes entram no manifesto; ausência legada permanece ausente. Aplicabilidade obrigatória por modelo e reset de medidor seguem nos aceites residuais.
+
 ## Documento e evidências
 
 PNG/JPEG são decodificados antes do aceite, limitados a 10 MB e 25 megapixels. SHA-256 é calculado no servidor. Para o MVP, bytes ficam em `bytea`: a gravação participa da mesma transação. Object storage e upload multipart resumível são evolução, não uma dependência disfarçada.

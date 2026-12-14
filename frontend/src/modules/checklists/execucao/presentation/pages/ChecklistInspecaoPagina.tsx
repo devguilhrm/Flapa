@@ -1,5 +1,10 @@
+import { consultarEvidencia } from '../../../../../app/composicao/evidencias-checklist'
+import { HistoricoRevisoesChecklist } from '../components/HistoricoRevisoesChecklist'
+import { RetificacaoChecklist } from '../components/RetificacaoChecklist'
+import { useState } from 'react'
+import { PreparacaoChecklist } from '../components/PreparacaoChecklist'
 import { EsqueletoCards } from '../../../../../components/feedback/EsqueletoCards'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { IconeEquipamento } from '../../../../../components/Icone'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
 import { FormularioChecklist } from '../components/FormularioChecklist'
@@ -24,11 +29,14 @@ export function PaginaChecklistInspecao({
     anexar,
     removerEvidencia,
     evidenciaOcupada,
+    salvarPreparacao,
+    preparacaoBloqueada,
     salvar,
     recarregarSemConflito,
     recarregando,
     modoDemo,
   } = useExecucaoChecklist(inspecaoId, central)
+  const [preparacaoSuja, definirPreparacaoSuja] = useState(false)
   const [parametros] = useSearchParams()
   const conclusao = useConclusaoChecklist(
     dados,
@@ -53,7 +61,7 @@ export function PaginaChecklistInspecao({
 
   const revisaoEditavel =
     dados.revisao.podeEditar && !['SELADA', 'CANCELADA'].includes(dados.revisao.status)
-  const editavel = revisaoEditavel && !conclusao.aberto
+  const editavel = revisaoEditavel && !conclusao.aberto && !preparacaoBloqueada
   const total = grupos.reduce((soma, grupo) => soma + grupo.total, 0)
   const respondidos = grupos.reduce((soma, grupo) => soma + grupo.respondidos, 0)
   const progresso = total ? Math.round((respondidos / total) * 100) : 0
@@ -112,6 +120,11 @@ export function PaginaChecklistInspecao({
         </div>
       )}
 
+      {dados.revisao.historica && (
+        <Link className="button secondary" to={`/inspecoes/${dados.inspecao.id}/checklist`}>
+          Voltar à revisão atual
+        </Link>
+      )}
       <section className="progresso-checklist panel" aria-label="Progresso do checklist">
         <div className="progresso-cabecalho">
           <div>
@@ -134,12 +147,29 @@ export function PaginaChecklistInspecao({
         </div>
       </section>
 
+      {!modoDemo && (
+        <PreparacaoChecklist
+          key={`preparacao-${dados.revisao.id}`}
+          inicial={dados.preparacao}
+          editavel={revisaoEditavel && !conclusao.aberto}
+          ocupado={evidenciaOcupada || conclusao.enviando}
+          pendente={preparacaoSuja}
+          gravar={salvarPreparacao}
+          aoEditar={definirPreparacaoSuja}
+          recarregar={recarregarSemConflito}
+        />
+      )}
       <FormularioChecklist
         grupos={grupos}
         respostas={respostas}
         atualizar={atualizar}
         anexar={(id, evento) => void anexar(id, evento)}
         removerEvidencia={removerEvidencia}
+        consultarEvidencia={
+          modoDemo
+            ? undefined
+            : (item, id, signal) => consultarEvidencia(respostas[item], id, signal)
+        }
         evidenciaOcupada={evidenciaOcupada}
         editavel={editavel}
         pendencias={pendenciasPorItem}
@@ -156,11 +186,28 @@ export function PaginaChecklistInspecao({
           </button>
         )}
       </footer>
-      {!modoDemo && dados.revisao.status !== 'CANCELADA' && (
+      {!modoDemo && dados.revisoes && (
+        <HistoricoRevisoesChecklist
+          ordemId={dados.inspecao.id}
+          revisoes={dados.revisoes}
+          ocupado={conclusao.enviando || evidenciaOcupada}
+        />
+      )}
+      {!modoDemo && dados.revisao.status === 'SELADA' && dados.revisao.podeRetificar !== false && (
+        <RetificacaoChecklist
+          key={`retificacao-${dados.revisao.id}`}
+          origemId={dados.revisao.id}
+          ocupado={conclusao.enviando || conclusao.baixando || evidenciaOcupada}
+          recarregar={recarregarSemConflito}
+        />
+      )}
+      {!modoDemo && !dados.revisao.historica && dados.revisao.status !== 'CANCELADA' && (
         <ConclusaoChecklist
           estado={conclusao}
           dados={dados}
-          habilitado={estado === 'Salvo' && !evidenciaOcupada && quantidadePendencias === 0}
+          habilitado={
+            estado === 'Salvo' && !evidenciaOcupada && !preparacaoSuja && quantidadePendencias === 0
+          }
         />
       )}
     </main>

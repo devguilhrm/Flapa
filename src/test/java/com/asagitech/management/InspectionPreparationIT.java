@@ -1,0 +1,343 @@
+package com.asagitech.management;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import java.util.UUID;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.*;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("mvp-no-auth")
+class InspectionPreparationIT {
+  static final EmbeddedPostgres DATABASE;
+
+  static {
+    try {
+      DATABASE = EmbeddedPostgres.builder().start();
+    } catch (java.io.IOException error) {
+      throw new ExceptionInInitializerError(error);
+    }
+  }
+
+  @DynamicPropertySource
+  static void database(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", () -> DATABASE.getJdbcUrl("postgres", "postgres"));
+    registry.add("spring.datasource.username", () -> "postgres");
+    registry.add("spring.datasource.password", () -> "");
+  }
+
+  @Autowired MockMvc http;
+  @Autowired JdbcClient jdbc;
+  final UUID actor = new UUID(0, 1601), other = new UUID(0, 1602), front = new UUID(0, 1603);
+  final UUID machine = new UUID(0, 1604), version = new UUID(0, 1605), item = new UUID(0, 1606);
+
+  @BeforeEach
+  void seed() throws Exception {
+    jdbc.sql(
+            "truncate usuario,frente_trabalho,fabricante,categoria_equipamento,evento_saida"
+                + " cascade")
+        .update();
+    jdbc.sql("insert into usuario values (?,'preparer','Técnico',true),(?,'other','Outro',true)")
+        .params(actor, other)
+        .update();
+    jdbc.sql("insert into usuario_perfil_operacional values (?,'tecnico'),(?,'tecnico')")
+        .params(actor, other)
+        .update();
+    jdbc.sql("insert into frente_trabalho values (?,'F','Frente')").param(front).update();
+    jdbc.sql("insert into usuario_frente values (?,?),(?,?)")
+        .params(actor, front, other, front)
+        .update();
+    jdbc.sql("insert into fabricante values (?,'Fabricante')").param(new UUID(0, 1607)).update();
+    jdbc.sql("insert into categoria_equipamento values (?,'Categoria')")
+        .param(new UUID(0, 1608))
+        .update();
+    jdbc.sql("insert into modelo_equipamento values (?,?,?,'Modelo')")
+        .params(new UUID(0, 1609), new UUID(0, 1607), new UUID(0, 1608))
+        .update();
+    jdbc.sql("insert into equipamento(id,modelo_id,frota,ativo) values (?,?,'FL-PREP',true)")
+        .params(machine, new UUID(0, 1609))
+        .update();
+    jdbc.sql("insert into lotacao_equipamento values (?,?,?,now(),null)")
+        .params(new UUID(0, 1610), machine, front)
+        .update();
+    postAs(
+            "/api/v1/catalog/checklists",
+            actor,
+            """
+            {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina","groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01","description":"Estado","required":false,"allowsNotApplicable":true,"observationRequired":false,"evidenceRequired":false}]}]}
+            """
+                .formatted(new UUID(0, 1611), version, new UUID(0, 1608), new UUID(0, 1612), item))
+        .andExpect(status().isOk());
+  }
+
+  @AfterAll
+  static void close() throws java.io.IOException {
+    DATABASE.close();
+  }
+
+  String open(int suffix) throws Exception {
+    UUID order = new UUID(0, suffix), revision = new UUID(0, suffix + 100);
+    postAs(
+            "/api/v1/service-orders",
+            actor,
+            "{\"id\":\"" + order + "\",\"equipmentId\":\"" + machine + "\"}")
+        .andExpect(status().isOk());
+    postAs(
+            "/api/v1/service-orders/" + order + "/revisions",
+            actor,
+            "{\"id\":\"" + revision + "\",\"checklistVersionId\":\"" + version + "\"}")
+        .andExpect(status().isOk());
+    return "/api/v1/service-orders/revisions/" + revision;
+  }
+
+  String command(int id, long base, String hour, String km, String at) {
+    return """
+    {"id":"%s","expectedVersion":%d,"location":"Pátio Norte","operator":"Ana","notes":"Antes do turno","hourMeter":%s,"odometer":%s,"observedAt":"%s"}
+    """
+        .formatted(new UUID(0, id), base, hour, km, at);
+  }
+
+  @Test
+  void preservesPreparationReceiptAndSealedContent() throws Exception {
+    String revision = open(1700), body = command(1900, 1, "100.25", "1200", "2026-12-13T10:00:00Z");
+    postAs(revision + "/preparation", other, body).andExpect(status().isForbidden());
+    postAs(revision + "/preparation", actor, body)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(2));
+    postAs(revision + "/preparation", actor, body)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(2));
+    http.perform(get(revision + "/content").header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.preparation.details.location").value("Pátio Norte"))
+        .andExpect(jsonPath("$.preparation.details.hourMeter").value("100.25"));
+    postAs(revision + "/preparation", actor, body.replace("Ana", "Outra"))
+        .andExpect(status().isConflict());
+    postAs(revision + "/seal", actor, "{\"expectedVersion\":2,\"findings\":[]}")
+        .andExpect(status().isOk());
+    postAs(revision + "/preparation", actor, body)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(2));
+    postAs(
+            revision + "/preparation",
+            actor,
+            command(1901, 3, "101.00", "1201", "2026-12-13T11:00:00Z"))
+        .andExpect(status().isConflict());
+    String manifest =
+        jdbc.sql("select manifesto from revisao_ordem_servico where id=?")
+            .param(new UUID(0, 1800))
+            .query(String.class)
+            .single();
+    Assertions.assertTrue(manifest.contains("Pátio Norte"));
+    Assertions.assertTrue(manifest.contains("100.25"));
+    Assertions.assertEquals(
+        1L, jdbc.sql("select count(*) from preparacao_revisao").query(Long.class).single());
+  }
+
+  @Test
+  void comparesEventTimeAgainstBothNeighborsAndRejectsInvalidPrecision() throws Exception {
+    String before = open(1700), after = open(1701), between = open(1702);
+    postAs(
+            before + "/preparation",
+            actor,
+            command(1900, 1, "100.00", "1000", "2026-12-13T10:00:00Z"))
+        .andExpect(status().isOk());
+    postAs(
+            after + "/preparation",
+            actor,
+            command(1901, 1, "200.00", "2000", "2026-12-13T12:00:00Z"))
+        .andExpect(status().isOk());
+    postAs(
+            between + "/preparation",
+            actor,
+            command(1902, 1, "99.00", "1500", "2026-12-13T11:00:00Z"))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.code").value("MEASUREMENT_REGRESSION"));
+    postAs(
+            between + "/preparation",
+            actor,
+            command(1902, 1, "201.00", "1500", "2026-12-13T11:00:00Z"))
+        .andExpect(status().isUnprocessableEntity());
+    postAs(
+            between + "/preparation",
+            actor,
+            command(1902, 1, "150.001", "1500", "2026-12-13T11:00:00Z"))
+        .andExpect(status().isUnprocessableEntity());
+    postAs(
+            between + "/preparation",
+            actor,
+            command(1902, 1, "150.00", "1500.1", "2026-12-13T11:00:00Z"))
+        .andExpect(status().isUnprocessableEntity());
+    postAs(
+            between + "/preparation",
+            actor,
+            command(1902, 1, "150.00", "1500", "2026-12-13T11:00:00Z"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(2));
+  }
+
+  @Test
+  void preservesInheritedPreparationAndRejectsDirectSqlMutation() throws Exception {
+    String source = open(1700);
+    postAs(
+            source + "/preparation",
+            actor,
+            command(1900, 1, "100.25", "9007199254740993", "2026-12-13T10:00:00Z"))
+        .andExpect(status().isOk());
+    http.perform(get(source + "/content").header("X-Actor-Id", actor.toString()))
+        .andExpect(jsonPath("$.preparation.details.odometer").value("9007199254740993"));
+    postAs(source + "/seal", actor, "{\"expectedVersion\":2,\"findings\":[]}")
+        .andExpect(status().isOk());
+    String before =
+        jdbc.sql("select manifesto from revisao_ordem_servico where id=?")
+            .param(new UUID(0, 1800))
+            .query(String.class)
+            .single();
+    postAs(
+            source + "/rectifications",
+            actor,
+            "{\"id\":\"" + new UUID(0, 1801) + "\",\"reason\":\"Corrigir contexto\"}")
+        .andExpect(status().isOk());
+    String target = "/api/v1/service-orders/revisions/" + new UUID(0, 1801);
+    http.perform(get(target + "/content").header("X-Actor-Id", actor.toString()))
+        .andExpect(jsonPath("$.preparation.details.location").value("Pátio Norte"));
+    postAs(
+            target + "/preparation",
+            actor,
+            command(1901, 1, "101.25", "9007199254740994", "2026-12-13T11:00:00Z")
+                .replace("Pátio Norte", "Pátio Sul"))
+        .andExpect(status().isOk());
+    Assertions.assertEquals(
+        before,
+        jdbc.sql("select manifesto from revisao_ordem_servico where id=?")
+            .param(new UUID(0, 1800))
+            .query(String.class)
+            .single());
+    http.perform(get(source + "/content").header("X-Actor-Id", actor.toString()))
+        .andExpect(jsonPath("$.preparation.details.location").value("Pátio Norte"));
+    Assertions.assertThrows(
+        org.springframework.jdbc.UncategorizedSQLException.class,
+        () ->
+            jdbc.sql("update preparacao_revisao set operador='Outra' where id=?")
+                .param(new UUID(0, 1900))
+                .update());
+    Assertions.assertThrows(
+        org.springframework.dao.DataIntegrityViolationException.class,
+        () ->
+            jdbc.sql(
+                    "insert into"
+                        + " preparacao_revisao(id,revisao_id,ator_id,versao_base,local_execucao,operador,observacao)"
+                        + " values(?,?,?,3,'','','')")
+                .params(new UUID(0, 1902), new UUID(0, 1800), actor)
+                .update());
+    Assertions.assertThrows(
+        org.springframework.dao.DataIntegrityViolationException.class,
+        () ->
+            jdbc.sql(
+                    "insert into"
+                        + " preparacao_revisao(id,revisao_id,ator_id,versao_base,local_execucao,operador,observacao,horimetro,observada_em)"
+                        + " values(?,?,?,2,'','','',1.001,now())")
+                .params(new UUID(0, 1903), new UUID(0, 1801), actor)
+                .update());
+    http.perform(get(target).header("X-Actor-Id", actor.toString()))
+        .andExpect(jsonPath("$.version").value(2));
+  }
+
+  @Test
+  void rejectsRegressionInsideTheSameInspection() throws Exception {
+    String revision = open(1700);
+    postAs(
+            revision + "/preparation",
+            actor,
+            command(1900, 1, "100.00", "1000", "2026-12-13T10:00:00Z"))
+        .andExpect(status().isOk());
+    postAs(
+            revision + "/preparation",
+            actor,
+            command(1901, 2, "99.00", "1001", "2026-12-13T11:00:00Z"))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.code").value("MEASUREMENT_REGRESSION"));
+    http.perform(get(revision).header("X-Actor-Id", actor.toString()))
+        .andExpect(jsonPath("$.version").value(2));
+  }
+
+  @Test
+  void serializesTwoInspectionsAgainstTheSameEquipment() throws Exception {
+    String early = open(1700), late = open(1701);
+    var barrier = new java.util.concurrent.CyclicBarrier(2);
+    try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var a =
+          pool.submit(() -> {
+            barrier.await(10, java.util.concurrent.TimeUnit.SECONDS);
+            return postAs(
+                    early + "/preparation",
+                    actor,
+                    command(1900, 1, "100", null, "2026-12-13T10:00:00Z"))
+                .andReturn()
+                .getResponse()
+                .getStatus();
+          });
+      var b =
+          pool.submit(() -> {
+            barrier.await(10, java.util.concurrent.TimeUnit.SECONDS);
+            return postAs(
+                    late + "/preparation",
+                    actor,
+                    command(1901, 1, "90", null, "2026-12-13T12:00:00Z"))
+                .andReturn()
+                .getResponse()
+                .getStatus();
+          });
+      var statuses =
+          new java.util.ArrayList<>(
+              java.util.List.of(
+                  a.get(15, java.util.concurrent.TimeUnit.SECONDS),
+                  b.get(15, java.util.concurrent.TimeUnit.SECONDS)));
+      statuses.sort(Integer::compareTo);
+      Assertions.assertEquals(java.util.List.of(200, 422), statuses);
+    }
+    Assertions.assertEquals(
+        1L, jdbc.sql("select count(*) from preparacao_revisao").query(Long.class).single());
+  }
+
+  @Test
+  void recoversCommittedReceiptAfterCancellationAndKeepsItsReadings() throws Exception {
+    String revision=open(1700);
+    String body=command(1900,1,"100.00","1000","2026-12-13T10:00:00Z");
+    postAs(revision+"/preparation",actor,body).andExpect(status().isOk());
+    UUID manager=new UUID(0,1613);
+    jdbc.sql("insert into usuario values (?,'preparation-manager','Gestor',true)").param(manager).update();
+    jdbc.sql("insert into usuario_perfil_operacional values (?,'administrador')").param(manager).update();
+    jdbc.sql("insert into usuario_frente values (?,?)").params(manager,front).update();
+    postAs("/api/v1/service-orders/"+new UUID(0,1700)+"/cancel",manager,
+        "{\"expectedVersion\":1,\"reason\":\"Execução cancelada com leitura preservada\"}")
+        .andExpect(status().isOk());
+    postAs(revision+"/preparation",actor,body)
+        .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+    postAs(revision+"/preparation",other,body).andExpect(status().isForbidden());
+    postAs(revision+"/preparation",actor,command(1902,2,"101.00","1001","2026-12-13T11:00:00Z"))
+        .andExpect(status().isConflict());
+    String next=open(1701);
+    postAs(next+"/preparation",actor,command(1901,1,"99.00","1001","2026-12-13T11:00:00Z"))
+        .andExpect(status().isUnprocessableEntity())
+        .andExpect(jsonPath("$.code").value("MEASUREMENT_REGRESSION"));
+    Assertions.assertEquals(1L,jdbc.sql("select count(*) from preparacao_revisao").query(Long.class).single());
+  }
+
+  org.springframework.test.web.servlet.ResultActions postAs(String path, UUID actor, String body)
+      throws Exception {
+    return http.perform(
+        post(path)
+            .header("X-Actor-Id", actor.toString())
+            .contentType("application/json")
+            .content(body));
+  }
+}

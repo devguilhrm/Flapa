@@ -8,8 +8,8 @@ export function criarExecucaoChecklist<Arquivo>(
 ) {
   const fonte = (demonstrativo: boolean) => (demonstrativo ? local : http)
   return {
-    async carregar(id: string, demonstrativo = false) {
-      const dados = await fonte(demonstrativo).carregar(id)
+    async carregar(id: string, demonstrativo = false, revisaoSelecionada?: string) {
+      const dados = await fonte(demonstrativo).carregar(id, revisaoSelecionada)
       return { ...dados, pendencias: calcularPendencias(dados.checklist.grupos, dados.respostas) }
     },
     salvar(

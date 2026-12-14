@@ -15,3 +15,8 @@ export function retirarEvidencia(resposta: RespostaChecklist, id: string): Respo
     evidenciaNome: evidencias.map((arquivo) => arquivo.nome).join(', '),
   }
 }
+
+export type ImagemEvidencia = { conteudo: ArrayBuffer; tipo: 'image/png' | 'image/jpeg' }
+export type ConsultaEvidencias = {
+  consultar(id: string, signal?: AbortSignal): Promise<ImagemEvidencia>
+}
