@@ -13,6 +13,12 @@ export const navegacao = [
   { rotulo: 'Inspeção de campo', caminho: '/inspecao-campo', icone: 'campo', perfis: ['tecnico'] },
   { rotulo: 'Checklist', caminho: '/checklist', icone: 'checklist', perfis: ['administrador'] },
   {
+    rotulo: 'Publicar checklist',
+    caminho: '/checklists/catalogo',
+    icone: 'checklist',
+    perfis: ['administrador', 'tecnico'],
+  },
+  {
     rotulo: 'Equipamentos',
     caminho: '/equipamentos',
     icone: 'equipamentos',
