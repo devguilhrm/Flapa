@@ -862,7 +862,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   --flapa-alerta-forte: #ffe0ac;
   --flapa-alerta-fundo: #47341f;
   --flapa-alerta-fundo-suave: #47341f;
-  --flapa-erro-texto: #ffb4ac;
+  --flapa-erro-texto: #e97163;
   --flapa-erro-fundo: #422b32;
   --flapa-erro-fundo-suave: #38242d;
   --flapa-erro-fundo-detalhe: #30232d;
@@ -991,7 +991,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   --resumo-cor: #22745c;
 }
 .shell .pagina-inspecoes .cartao-resumo-inspecao[data-situacao='CANCELADA'] {
-  --resumo-cor: #293b51;
+  --resumo-cor: #b83434;
 }
 .shell .pagina-inspecoes .cartao-resumo-inspecao[data-situacao='EM_ANDAMENTO'] {
   --resumo-cor: #126c76;
@@ -1002,9 +1002,9 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 .shell .pagina-inspecoes :is(.cartao-resumo-inspecao, .resumo-nao-conformidades article) > span {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--flapa-texto-secundario);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -1021,7 +1021,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 }
 .shell .pagina-inspecoes :is(.cartao-resumo-inspecao, .resumo-nao-conformidades article) strong {
   color: var(--flapa-texto);
-  font: 700 26px/1 var(--fonte-interface);
+  font: 800 26px/1 var(--fonte-interface);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
 }
@@ -1667,4 +1667,14 @@ html[data-tema='escuro']
   background: var(--flapa-superficie-suave);
   border-color: var(--flapa-borda);
   color-scheme: dark;
+}
+
+/* Alinhamento dos títulos, números e descrições dos indicadores de inspeção. */
+.shell .pagina-inspecoes .resumo-inspecoes .cartao-resumo-inspecao {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.shell .pagina-inspecoes .resumo-inspecoes .cartao-resumo-inspecao > span {
+  align-self: start;
 }
