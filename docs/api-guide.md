@@ -29,6 +29,11 @@ Swagger UI em `/swagger-ui.html`; especificação gerada em `/v3/api-docs` (JSON
 | POST `/catalog/models` | `id, manufacturerId, categoryId, name` |
 | POST `/catalog/equipment` | `id, modelId, workFrontId, fleetNumber` |
 | POST `/catalog/checklists` | `modelId, versionId, categoryId, name, groups` |
+| GET `/catalog/checklists` | Catálogo corporativo publicado; `categoryId, q, limit=50, offset=0`; headers de paginação |
+| GET `/catalog/checklists/{versionId}` | Definição publicada/arquivada preservada, grupos/regras e autoria/data quando conhecidas |
+| GET `/catalog/checklist-drafts` | Rascunhos privados do autor; `limit=50, offset=0`; continuar até página menor que limit |
+| GET `/catalog/checklist-drafts/{id}` | `id, version, definition, updatedAt`; outro autor recebe 404 |
+| POST `/catalog/checklist-drafts/{id}` | `expectedVersion, definition`; zero cria, versão desatualizada/carga diferente conflita |
 | GET `/catalog/work-fronts` | Frentes do usuário autenticado |
 | GET `/catalog/equipment` | `workFrontId, limit=50, offset=0` |
 | GET `/catalog/equipment/{id}/checklists` | Versões publicadas compatíveis |

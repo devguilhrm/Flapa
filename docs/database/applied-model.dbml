@@ -444,3 +444,26 @@ Table versao_checklist {
   comando_publicacao text
 }
 Ref: versao_checklist.modelo_checklist_id > modelo_checklist.id
+
+Table rascunho_modelo_checklist {
+  id uuid [pk, not null]
+  autor_id uuid [not null]
+}
+Ref: rascunho_modelo_checklist.autor_id > usuario.id
+Table versao_rascunho_checklist {
+  rascunho_id uuid [not null]
+  numero bigint [not null]
+  definicao jsonb [not null]
+  salva_em timestamptz [not null]
+  indexes {
+    (rascunho_id, numero) [pk]
+  }
+}
+Ref: versao_rascunho_checklist.rascunho_id > rascunho_modelo_checklist.id
+Table publicacao_checklist {
+  versao_id uuid [pk, not null]
+  autor_id uuid [not null]
+  publicada_em timestamptz [not null]
+}
+Ref: publicacao_checklist.versao_id > versao_checklist.id
+Ref: publicacao_checklist.autor_id > usuario.id

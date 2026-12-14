@@ -1,6 +1,22 @@
 # Relatório da integração — Feature 005
 
-## Estado corrente — preparação e consulta de fotos (13/12/2026)
+## Checkpoint de publicação de commits — 14/12/2026
+
+Estado atual: **23 aceites concluídos e 127 abertos**. INT030–INT032 entregam catálogo corporativo, publicação web por técnico/gestor e rascunho central privado versionado. O incremento preserva grupos/regras, autoria e versões históricas, com resolução explícita de conflito e retry do mesmo comando. V24/V25 e ADR 007 documentam a persistência; modelo aplicado validado com 45 tabelas/82 FKs.
+
+Validação: frontend com **396 testes em 79 arquivos**, build e lint/arquitetura aprovados; seleção Maven com **60 Surefire e 36 Failsafe**, incluindo catálogo/PostgreSQL, API e E2E real de rascunho/publicação/agenda/execução/retificação/PDF. Detalhes em progress.md e logs locais target/p1-*. A execução completa final está em target/p1-commit-backend-all.log e seu resultado é registrado ao terminar.
+
+Este checkpoint foi solicitado para registrar todas as alterações e publicar os commits. As seções abaixo são históricas; a feature completa, CI remoto e deploy não são declarados prontos.
+
+## Estado corrente — estabilização e retificação (14/12/2026)
+
+Estado: **20 aceites concluídos e 130 abertos**, três entregas principais concluídas de 27. INT072 encerrada com retificação pela interface, UUID estável após resposta perdida, edição/confirmação/PDF novo e download do histórico com hash preservado. Atendimento conserva o documento original. O E2E também comprovou pergunta arquivada, conservação de NC única e recusa 403 para OS alheia.
+
+Corrigida recuperação de recibo de preparação após cancelamento: autorização e comparação do comando precedem a validação de edição para comandos novos. A regressão reproduziu 409 antes da correção e passou depois. Novo comando na OS cancelada continua recusado, sem apagar leituras. `mvnw.cmd -o verify`: 60 Surefire e 63 Failsafe aprovados, sem falhas/erros/skips (`target/p0-all-backend.log`). Frontend: 388 testes em 77 arquivos, build e lint/arquitetura aprovados em Node 22 (`target/p0-web-tests.log`, `target/p0-web-build.log`, `target/p0-lint-final.log`).
+
+O E2E com Spring/PostgreSQL/navegador reais passou em 51,29 segundos (`target/p0-browser-role.log`). Após ajustar o harness para servidor HTTP com Vite em middleware, nova execução usou porta efêmera 54547 e aprovou todo o fluxo, com BUILD SUCCESS e duração Maven de 1:36 min (`target/p0-browser-isolated.log`). O inventário foi regenerado: 500 controles/eventos e 87 fronteiras. MVP01–MVP09 continuam em execução; não há homologação integral ou publicação nesta continuação.
+
+## Histórico — preparação e consulta de fotos (13/12/2026)
 
 Branch `feature/005-full-mvp-integration`: **19 aceites concluídos e 131 abertos**, duas entregas principais concluídas de 27. INT051 encerrou consulta/download de foto central, inclusive em revisão selada. V23 acrescentou preparação com contexto, leituras decimais exatas, sequência temporal, recibo imutável e preservação em manifesto/retificação. INT053/INT054 permanecem parciais para configuração por modelo, correção formal e projeção global da última leitura. Retificação visual ainda está pendente.
 

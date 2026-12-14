@@ -32,7 +32,7 @@ flowchart TD
 
 O diagrama destaca chamadas de negócio. Os consumidores também usam os contratos técnicos de `platform`; consultas de notificações/indicadores aplicam `AccessPolicy`. Não existe dependência Java de Tratamento para Execução. A origem da NC é validada no contrato transacional e por integridade relacional.
 
-## Escrita das 42 tabelas aplicadas (V23)
+## Escrita das 45 tabelas aplicadas (V25)
 
 | Proprietário | Tabelas | Escritores |
 |---|---|---|
@@ -40,6 +40,8 @@ O diagrama destaca chamadas de negócio. Os consumidores também usam os contrat
 | Frota | fabricante, categoria_equipamento, modelo_equipamento | JdbcFleetCatalogCommands |
 | Frota | equipamento, lotacao_equipamento, historico_equipamento | JdbcEquipmentRepository |
 | Checklists | modelo_checklist, versao_checklist, grupo_checklist, item_checklist | JdbcChecklistRepository |
+| Checklists | rascunho_modelo_checklist, versao_rascunho_checklist | JdbcChecklistDraftRepository; snapshots privados, imutáveis e versionados (V24) |
+| Checklists | publicacao_checklist | JdbcChecklistRepository na transação da publicação; autoria/data preservadas (V25) |
 | Execução | ordem_servico, auditoria | JdbcOrderRepository |
 | Execução | revisao_ordem_servico, resposta_ordem_servico, evidencia_resposta, evidencia_removida | JdbcRevisionRepository; JdbcCompletionRepository sela a revisão |
 | Execução | preparacao_revisao | JdbcPreparationRepository e trigger V23 (versão/auditoria do mesmo proprietário) |
@@ -94,7 +96,7 @@ Esses contratos preservam joins e compatibilidade dos resultados existentes sem 
 
 As regras operacionais validam usuário ativo e frente além do escopo. Cadastro de classificações agora também revalida usuário ativo. Os endpoints administrativos de provisionamento de usuário/frente/associação preservam o contrato de bootstrap existente: JWT externo válido com catalog:write pode provisionar a identidade local inicial; não requerem identidade local prévia, evitando dependência circular. Essa exceção é restrita a AccessAdministration e não concede acesso aos fluxos operacionais.
 
-Na reorganização original (ADR 002), não foram adicionados schema, migrations, dados artificiais ou dependências; as proteções V1–V11 foram preservadas. A Feature 005 evolui o schema por migrations novas, atualmente até V23, sem alterar as migrations aplicadas.
+Na reorganização original (ADR 002), não foram adicionados schema, migrations, dados artificiais ou dependências; as proteções V1–V11 foram preservadas. A Feature 005 evolui o schema por migrations novas, atualmente até V25, sem alterar as migrations aplicadas.
 
 ## Radar de metricas
 

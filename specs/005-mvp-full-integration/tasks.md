@@ -2,7 +2,7 @@
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. A consulta de fotos encerrou INT051: **19 aceites concluídos e 131 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. Após INT051 e INT072, catálogo/publicação/rascunho central encerraram INT030–INT032: **23 aceites concluídos e 127 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Marco A — operação online integrada
 
@@ -61,7 +61,7 @@ PDF, retificação e atendimento preservado têm cobertura API/E2E. Confirmaçã
 Dependências — MVP03 e dados pertinentes de MVP04.
 
 - [x] Confirmar, emitir, abrir e baixar PDF pelo frontend com estado real e retry. E2E verifica resposta perdida após emissão persistida, documento único e hash dos bytes baixados. Retificação visual e conteúdo empresarial completo continuam nas entregas seguintes.
-- [ ] Retificar com motivo/origem e consultar documentos anteriores preservando o PDF do atendimento.
+- [x] Retificar com motivo/origem e consultar documentos anteriores preservando o PDF do atendimento. E2E real aprovado em 14/12/2026: retry, edição, nova confirmação, hashes e documento original do atendimento preservados.
 - [ ] PDF de programação e conteúdo empresarial refletem seus fatos, com falhas e acesso tratados.
 
 IDs principais na matriz — INT069, INT070, INT071, INT072, INT073, INT074, UI028, UI037.
