@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Icone } from '../../../../../components/Icone'
+import { SetaAccordion } from '../../../../../components/layout/SetaAccordion'
 import type { Equipamento } from '../../../../equipamentos/api/domain'
 import '../styles/checklist-seletor.css'
 
@@ -94,9 +95,10 @@ export function SeletorEquipamento({ equipamentos, valor, desabilitado, aoSeleci
 
   return (
     <div
-      className="check-equipment-select"
+      className="check-equipment-select t-acc"
       ref={raiz}
       data-aberto={aberto}
+      data-open={aberto}
       onBlur={(evento) => {
         if (!evento.currentTarget.contains(evento.relatedTarget)) definirAberto(false)
       }}
@@ -125,41 +127,43 @@ export function SeletorEquipamento({ equipamentos, valor, desabilitado, aoSeleci
             </span>
           )}
         </span>
-        <svg className="check-select-chevron t-acc-chevron" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="m5 7.5 5 5 5-5" />
-        </svg>
+        <SetaAccordion aberta={aberto} />
       </button>
-      <ul
-        id={`${id}-lista`}
-        role="listbox"
-        aria-labelledby={`${id}-rotulo`}
-        className="check-select-options"
-        data-aberto={aberto}
-        aria-hidden={!aberto}
-        inert={!aberto}
-      >
-        {equipamentos.map((item, indice) => (
-          <li
-            key={item.id}
-            id={`${id}-opcao-${indice}`}
-            role="option"
-            aria-selected={item.id === valor}
-            data-ativo={indiceAtivo === indice}
-            onPointerDown={(evento) => evento.preventDefault()}
-            onPointerMove={() => definirIndiceAtivo(indice)}
-            onClick={() => escolher(indice)}
+      <div className="t-acc-panel check-select-panel" inert={!aberto} aria-hidden={!aberto}>
+        <div className="t-acc-panel-inner">
+          <ul
+            id={`${id}-lista`}
+            role="listbox"
+            aria-labelledby={`${id}-rotulo`}
+            className="check-select-options"
+            data-aberto={aberto}
+            aria-hidden={!aberto}
+            inert={!aberto}
           >
-            <Icone nome="equipamentos" tamanho={18} />
-            <span>
-              <strong>{item.frota}</strong>
-              <span>
-                {item.fabricante} {item.modelo}
-              </span>
-            </span>
-            {item.id === valor && <Icone nome="checklist" tamanho={17} />}
-          </li>
-        ))}
-      </ul>
+            {equipamentos.map((item, indice) => (
+              <li
+                key={item.id}
+                id={`${id}-opcao-${indice}`}
+                role="option"
+                aria-selected={item.id === valor}
+                data-ativo={indiceAtivo === indice}
+                onPointerDown={(evento) => evento.preventDefault()}
+                onPointerMove={() => definirIndiceAtivo(indice)}
+                onClick={() => escolher(indice)}
+              >
+                <Icone nome="equipamentos" tamanho={18} />
+                <span>
+                  <strong>{item.frota}</strong>
+                  <span>
+                    {item.fabricante} {item.modelo}
+                  </span>
+                </span>
+                {item.id === valor && <Icone nome="checklist" tamanho={17} />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   )
 }

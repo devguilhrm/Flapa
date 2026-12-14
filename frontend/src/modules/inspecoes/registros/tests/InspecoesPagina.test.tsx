@@ -25,6 +25,75 @@ function obterNaoConformidade(codigo: string): HTMLElement {
 }
 
 describe('PaginaInspecoes', () => {
+  it('mantém o card quando não consegue persistir a remoção', async () => {
+    const usuario = userEvent.setup()
+    renderizarPagina()
+    const acoes = screen.getByRole('group', { name: 'Ações de INS-024' })
+    await usuario.click(within(acoes).getByRole('button', { name: 'Mostrar ações' }))
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('Sem espaço')
+    })
+    await usuario.click(within(acoes).getByRole('button', { name: 'Remover INS-024' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível remover')
+    expect(screen.getByText('INS-024')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Desfazer remoção' })).not.toBeInTheDocument()
+  })
+
+  it.each(['INS-024', 'NC-024'])(
+    'remove %s pela ação lateral e permite desfazer',
+    async (codigo) => {
+      const usuario = userEvent.setup()
+      renderizarPagina()
+      if (codigo.startsWith('NC'))
+        await usuario.click(screen.getByRole('tab', { name: /não conformidades/i }))
+      const acoes = screen.getByRole('group', { name: `Ações de ${codigo}` })
+      await usuario.click(within(acoes).getByRole('button', { name: 'Mostrar ações' }))
+      await usuario.click(within(acoes).getByRole('button', { name: `Remover ${codigo}` }))
+      expect(screen.queryByRole('group', { name: `Ações de ${codigo}` })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Desfazer remoção' })).toBeVisible()
+      await usuario.click(screen.getByRole('button', { name: 'Desfazer remoção' }))
+      expect(screen.getByRole('group', { name: `Ações de ${codigo}` })).toBeVisible()
+    },
+  )
+
+  it('preserva a remoção da consulta ao remontar a página', async () => {
+    const usuario = userEvent.setup()
+    const pagina = renderizarPagina()
+    const acoes = screen.getByRole('group', { name: 'Ações de INS-024' })
+    await usuario.click(within(acoes).getByRole('button', { name: 'Mostrar ações' }))
+    await usuario.click(within(acoes).getByRole('button', { name: 'Remover INS-024' }))
+    pagina.unmount()
+    renderizarPagina()
+    expect(screen.queryByText('INS-024')).not.toBeInTheDocument()
+    expect(screen.getByText('Total de registros').closest('article')).toHaveTextContent('3')
+  })
+
+  it('revela ações da inspeção por teclado sem remover o registro ao abrir detalhes', async () => {
+    const usuario = userEvent.setup()
+    renderizarPagina()
+    const acoes = screen.getByRole('group', { name: 'Ações de INS-024' })
+    within(acoes).getByRole('button', { name: 'Mostrar ações' }).focus()
+    await usuario.keyboard('{Enter}')
+    within(acoes).getByRole('button', { name: 'Ver detalhes de INS-024' }).focus()
+    await usuario.keyboard('{Enter}')
+    expect(screen.getByText('INS-024')).toBeVisible()
+    expect(within(acoes).getByText('Rafael Martins')).toBeVisible()
+    expect(within(acoes).getByRole('button', { name: 'Menos detalhes' })).toHaveFocus()
+  })
+
+  it('abre o tratamento pela ação lateral da NC e apresenta grupos de campos', async () => {
+    const usuario = userEvent.setup()
+    renderizarPagina()
+    await usuario.click(screen.getByRole('tab', { name: /não conformidades/i }))
+    const acoes = screen.getByRole('group', { name: 'Ações de NC-024' })
+    await usuario.click(within(acoes).getByRole('button', { name: 'Mostrar ações' }))
+    await usuario.click(within(acoes).getByRole('button', { name: 'Tratar NC-024' }))
+    const formulario = within(acoes).getByRole('form', { name: 'Tratamento de NC-024' })
+    expect(within(formulario).getByRole('group', { name: 'Responsável e prazo' })).toBeVisible()
+    expect(within(formulario).getByRole('group', { name: 'Correção e evidências' })).toBeVisible()
+    expect(within(formulario).getByRole('button', { name: 'Salvar tratamento' })).toBeVisible()
+  })
+
   it('revela e recolhe informações da inspeção por Mais detalhes', async () => {
     const usuario = userEvent.setup()
     renderizarPagina()
@@ -319,8 +388,10 @@ describe('PaginaInspecoes', () => {
     const user = userEvent.setup()
     renderizarPagina()
     await user.click(screen.getByRole('tab', { name: /não conformidades/i }))
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
 
     const cartao = obterNaoConformidade('NC-024')
+    expect(within(cartao).queryByText('Possível impedimento de uso.')).not.toBeInTheDocument()
     await user.click(within(cartao).getByRole('button', { name: /tratar ocorrência/i }))
     await user.selectOptions(within(cartao).getByLabelText('Situação'), 'RESOLVIDA')
     await user.click(within(cartao).getByRole('button', { name: /salvar tratamento/i }))

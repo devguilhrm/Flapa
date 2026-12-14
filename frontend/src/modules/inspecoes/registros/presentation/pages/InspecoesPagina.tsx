@@ -7,7 +7,8 @@ import { useOrdensManutencao } from '../../../../manutencao/api/presentation/use
 import { PainelNaoConformidades } from '../components/PainelNaoConformidades'
 import { PainelOcorrencias } from '../components/PainelOcorrencias'
 import { RegistrosInspecoes } from '../components/RegistrosInspecoes'
-import { useInspecoes, type AbaInspecoes } from '../hooks/useInspecoes'
+import type { AbaInspecoes } from '../../domain/consulta'
+import { useInspecoes } from '../hooks/useInspecoes'
 import '../styles/InspecoesPagina.css'
 
 export function PaginaInspecoes({ perfil = 'administrador' }: { perfil?: Perfil }) {
@@ -99,6 +100,19 @@ export function PaginaInspecoes({ perfil = 'administrador' }: { perfil?: Perfil 
       />
 
       <CardResize className="consulta-inspecoes-redimensionavel">
+        {estado.erroRemocao && (
+          <p className="manutencao-erro" role="alert">
+            {estado.erroRemocao}
+          </p>
+        )}
+        {estado.ultimaRemocao && (
+          <div className="notice aviso-remocao-registro" role="status">
+            <span>{estado.ultimaRemocao.codigo} removido desta consulta neste navegador.</span>
+            <button type="button" className="button secondary" onClick={estado.desfazerRemocao}>
+              Desfazer remoção
+            </button>
+          </div>
+        )}
         {abaAtiva === 'inspecoes' && <RegistrosInspecoes estado={estado} />}
 
         {perfil === 'administrador' && abaAtiva === 'ultimas-ocorrencias' && (

@@ -15,7 +15,7 @@ import React, {
   type ReactNode,
 } from 'react'
 
-import '../styles/SwipeRow.css'
+import './SwipeRow.css'
 
 const HYST = 10
 const FLICK = 110
@@ -289,6 +289,10 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   }, [open, D])
 
   const down = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      (e.target as Element).closest('button, input, select, textarea, a, [contenteditable="true"]')
+    )
+      return
     if (disabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0) return
     x.stop()
     heading.current = null
@@ -357,7 +361,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   const act = (a: SwipeAction, e: React.MouseEvent<HTMLButtonElement>) => {
     if (phase !== 'idle') return
     onAction?.(a)
-    if (a === primary || a.dismiss) {
+    if ((a === primary && fullSwipe) || a.dismiss) {
       commit(a, e.detail === 0)
       return
     }
@@ -396,8 +400,8 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
       commit(primary, true)
     }
   }
-  const onToggleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (e.detail !== 0 || disabled || phase !== 'idle' || n === 0) return
+  const onToggleClick = () => {
+    if (disabled || phase !== 'idle' || n === 0) return
     if (open) closeNow()
     else openNow()
   }
@@ -500,7 +504,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
             onKeyDown={onToggleKey}
             onClick={onToggleClick}
           >
-            {n} {n === 1 ? 'action' : 'actions'}
+            {open ? 'Ocultar ações' : 'Mostrar ações'}
           </button>
         </motion.div>
       </div>

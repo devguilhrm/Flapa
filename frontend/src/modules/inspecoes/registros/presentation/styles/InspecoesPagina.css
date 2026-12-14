@@ -363,17 +363,6 @@
 .resumo-nao-conformidades .resumo-critico strong {
   color: var(--flapa-erro-texto);
 }
-.nota-seguranca-inspecoes {
-  margin: 0 0 1rem;
-  padding: 0.875rem 1rem;
-  color: var(--flapa-erro-texto);
-  background: var(--flapa-erro-fundo-suave);
-  border: 1px solid var(--flapa-erro-borda-forte);
-  border-left: 0.25rem solid var(--flapa-erro-texto);
-  border-radius: 0.625rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-}
 .lista-nao-conformidades {
   display: grid;
   gap: 0.75rem;
@@ -413,12 +402,6 @@
   color: var(--flapa-texto-secundario);
   font-size: 0.9375rem;
   line-height: 1.45;
-}
-.alerta-impedimento {
-  padding: 0.75rem;
-  color: var(--flapa-erro-texto) !important;
-  background: var(--flapa-erro-fundo);
-  border-radius: 0.5rem;
 }
 .detalhes-nao-conformidade {
   display: grid;
@@ -894,11 +877,41 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 }
 /* O calendário de período precisa ultrapassar a altura da consulta sem ser cortado. */
 .shell .pagina-inspecoes .consulta-inspecoes-redimensionavel {
-  --resize-dur: 600ms;
+  --resize-dur: 400ms;
   overflow: visible;
+  transition-property: height;
 }
 .shell .pagina-inspecoes .consulta-inspecoes-redimensionavel > .t-resize-content {
   padding: 4px 4px 20px;
+}
+/* Entrada apenas na montagem da aba; digitar nos filtros não reinicia a animação. */
+@media (prefers-reduced-motion: no-preference) {
+  .shell .pagina-inspecoes .painel-aba-inspecoes {
+    animation: consulta-painel-entrar 250ms var(--resize-ease);
+  }
+  .shell .pagina-inspecoes .ficha-detalhes-registro {
+    animation: consulta-detalhes-entrar 150ms var(--resize-ease);
+  }
+}
+@keyframes consulta-painel-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes consulta-detalhes-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .shell .pagina-inspecoes :is(.painel-lista-inspecoes, .painel-aba-inspecoes .secao-dados) {
   min-width: 0;
@@ -949,6 +962,11 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   border-radius: 16px;
   background: var(--flapa-superficie-suave);
 }
+.shell .pagina-inspecoes .resumo-nao-conformidades {
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
 .shell .pagina-inspecoes :is(.cartao-resumo-inspecao, .resumo-nao-conformidades article) {
   --resumo-cor: var(--consulta-azul);
   display: grid;
@@ -962,6 +980,9 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   color: var(--flapa-texto);
   background: var(--flapa-superficie);
   box-shadow: var(--consulta-relevo);
+}
+.shell .pagina-inspecoes .resumo-nao-conformidades article {
+  min-height: 112px;
 }
 .shell .pagina-inspecoes .cartao-resumo-inspecao[data-situacao='AGUARDANDO_VALIDACAO'] {
   --resumo-cor: #a65716;
@@ -1094,6 +1115,9 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   margin: 0 0 18px;
   border-radius: 28px;
   gap: 4px;
+}
+.shell .pagina-inspecoes .abas-operacao {
+  margin-top: 24px;
 }
 .shell .pagina-inspecoes :is(.abas-operacao, .filtros-operacao) :is(.t-tab, .t-tabs-pill) {
   border-radius: 22px;
@@ -1248,6 +1272,13 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 .shell .pagina-inspecoes .cabecalho-nao-conformidade {
   gap: 8px;
 }
+.shell .pagina-inspecoes .cartao-nao-conformidade {
+  max-width: 960px;
+  justify-self: center;
+}
+.shell .pagina-inspecoes .cartao-nao-conformidade .botao-mais-detalhes {
+  place-self: start end;
+}
 .shell .pagina-inspecoes .cabecalho-nao-conformidade > p {
   font-size: 13px;
   line-height: 1.4;
@@ -1255,9 +1286,6 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 .shell .pagina-inspecoes .cartao-nao-conformidade .detalhes-nao-conformidade {
   align-content: start;
   gap: 10px;
-}
-.shell .pagina-inspecoes .alerta-impedimento {
-  padding: 8px;
 }
 .shell .pagina-inspecoes .botao-detalhes-nc {
   justify-content: center;
@@ -1282,6 +1310,14 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   color: var(--consulta-ativo);
 }
 @container consulta-ordens (max-width: 600px) {
+  .shell .pagina-inspecoes .resumo-nao-conformidades {
+    width: calc(100% - 8px);
+    padding: 12px;
+    gap: 10px;
+  }
+  .shell .pagina-inspecoes .resumo-nao-conformidades article {
+    min-height: 104px;
+  }
   .shell .pagina-inspecoes .resumo-inspecoes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 12px;
@@ -1393,7 +1429,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
     grid-row: 2;
   }
   .shell .pagina-inspecoes .cartao-nao-conformidade {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .shell .pagina-inspecoes .cartao-nao-conformidade .rodape-cartao-nao-conformidade {
     grid-column: 1 / -1;
@@ -1421,9 +1457,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
       .painel-aba-inspecoes .tabela-secao tr,
       .busca-inspecoes
     ) {
-    transition:
-      translate var(--hover-dur) var(--hover-ease),
-      box-shadow var(--hover-dur) var(--hover-ease);
+    transition: translate var(--hover-dur) var(--hover-ease);
   }
   .shell
     .pagina-inspecoes
@@ -1455,6 +1489,9 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 
 /* Realce de leitura no escuro; fundos sólidos dos resumos mantêm a paleta do Radar. */
 .shell .pagina-inspecoes .botao-mais-detalhes {
+  width: 160px;
+  min-width: 160px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1476,8 +1513,10 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   display: contents;
 }
 .shell .pagina-inspecoes .conteudo-detalhes-registro {
+  --resize-dur: 250ms;
   grid-column: 1 / -1;
   width: 100%;
+  transition-property: height;
 }
 .shell .pagina-inspecoes .ficha-detalhes-registro {
   display: grid;
@@ -1536,15 +1575,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 }
 @container consulta-ordens (min-width: 900px) {
   .shell .pagina-inspecoes .painel-aba-inspecoes .tabela-secao[data-compacta='true'] tr {
-    grid-template-columns: minmax(100px, 1fr) minmax(140px, 1.3fr) auto minmax(100px, 1fr) auto;
-  }
-  .shell
-    .pagina-inspecoes
-    .painel-aba-inspecoes
-    .tabela-secao[data-compacta='true']
-    tr:not(:has([aria-expanded='true']))
-    td.acoes-ocorrencia {
-    grid-column: auto;
+    grid-template-columns: minmax(100px, 1fr) minmax(140px, 1.3fr) auto minmax(100px, 1fr);
   }
 }
 

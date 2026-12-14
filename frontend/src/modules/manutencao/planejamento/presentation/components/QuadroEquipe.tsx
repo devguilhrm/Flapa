@@ -1,5 +1,6 @@
 import { animate, stagger } from 'animejs'
 import {
+  memo,
   useEffect,
   useId,
   useLayoutEffect,
@@ -52,7 +53,7 @@ function alternarRecolhimento<T>(atuais: Set<T>, chave: T) {
   return proximos
 }
 
-export function QuadroEquipe({
+export const QuadroEquipe = memo(function QuadroEquipe({
   dias,
   ordens,
   inspecoes,
@@ -838,4 +839,4 @@ export function QuadroEquipe({
       </p>
     </div>
   )
-}
+})

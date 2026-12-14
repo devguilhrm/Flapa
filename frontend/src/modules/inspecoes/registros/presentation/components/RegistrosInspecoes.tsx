@@ -1,11 +1,12 @@
 import '../../../../../components/status/selos-operacionais.css'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
-import type { FiltroInspecao, useInspecoes } from '../hooks/useInspecoes'
-import { rotulosSituacao } from '../hooks/useInspecoes'
+import type { useInspecoes } from '../hooks/useInspecoes'
+import { rotulosSituacao, type FiltroInspecao } from '../../domain/consulta'
 import { useRolagemFiltros } from '../hooks/useRolagemFiltros'
 import { FiltrosConsulta } from './FiltrosConsulta'
 import { DetalhesRegistro } from './DetalhesRegistro'
+import { RegistroDeslizavel } from './RegistroDeslizavel'
 import { filtrosInspecao } from './opcoes'
 
 export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useInspecoes> }) {
@@ -116,75 +117,81 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
         {inspecoesVisiveis.length ? (
           <div className="lista-cartoes-inspecoes">
             {inspecoesVisiveis.map((inspecao) => (
-              <article
-                className="cartao-inspecao"
-                data-situacao={inspecao.situacao}
+              <RegistroDeslizavel
                 key={inspecao.id}
+                codigo={inspecao.codigo}
+                aoRemover={() => estado.removerRegistro('inspecao', inspecao.id, inspecao.codigo)}
               >
-                <div className="identidade-inspecao">
-                  <span className="codigo-inspecao">
-                    <Icone nome="inspecoes" tamanho={15} />
-                    {inspecao.codigo}
-                  </span>
-                  <span className={`selo-inspecao situacao-${inspecao.situacao.toLowerCase()}`}>
-                    {rotulosSituacao[inspecao.situacao]}
-                  </span>
-                </div>
-                <h3 className="identidade-frota">
-                  <IconeEquipamento categoria={inspecao.equipamento?.categoria} />
-                  <span>
-                    <strong>{inspecao.equipamento?.frota ?? 'Equipamento'}</strong>
-                    <small>
-                      {inspecao.equipamento
-                        ? `${inspecao.equipamento.fabricante} ${inspecao.equipamento.modelo}`
-                        : 'Cadastro indisponível'}
-                    </small>
-                  </span>
-                </h3>
-                <div className="progresso-linha-inspecao">
-                  <span>
-                    <Icone nome="manutencao" tamanho={15} />
-                    Progresso
-                  </span>
-                  <strong>{inspecao.progresso}%</strong>
-                  <div
-                    role="progressbar"
-                    aria-label={`Progresso da inspeção ${inspecao.codigo}`}
-                    aria-valuenow={inspecao.progresso}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                  >
-                    <i style={{ width: `${inspecao.progresso}%` }} />
+                <article
+                  className="cartao-inspecao"
+                  data-situacao={inspecao.situacao}
+                  key={inspecao.id}
+                >
+                  <div className="identidade-inspecao">
+                    <span className="codigo-inspecao">
+                      <Icone nome="inspecoes" tamanho={15} />
+                      {inspecao.codigo}
+                    </span>
+                    <span className={`selo-inspecao situacao-${inspecao.situacao.toLowerCase()}`}>
+                      {rotulosSituacao[inspecao.situacao]}
+                    </span>
                   </div>
-                </div>
-                <DetalhesRegistro>
-                  <p className="tipo-inspecao">
-                    <Icone nome="checklist" tamanho={16} />
-                    {inspecao.titulo}
-                  </p>
-                  <dl className="detalhes-inspecao">
-                    <div>
-                      <dt>
-                        <Icone nome="usuario" tamanho={15} />
-                        Responsável
-                      </dt>
-                      <dd>{inspecao.responsavel}</dd>
+                  <h3 className="identidade-frota">
+                    <IconeEquipamento categoria={inspecao.equipamento?.categoria} />
+                    <span>
+                      <strong>{inspecao.equipamento?.frota ?? 'Equipamento'}</strong>
+                      <small>
+                        {inspecao.equipamento
+                          ? `${inspecao.equipamento.fabricante} ${inspecao.equipamento.modelo}`
+                          : 'Cadastro indisponível'}
+                      </small>
+                    </span>
+                  </h3>
+                  <div className="progresso-linha-inspecao">
+                    <span>
+                      <Icone nome="manutencao" tamanho={15} />
+                      Progresso
+                    </span>
+                    <strong>{inspecao.progresso}%</strong>
+                    <div
+                      role="progressbar"
+                      aria-label={`Progresso da inspeção ${inspecao.codigo}`}
+                      aria-valuenow={inspecao.progresso}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <i style={{ width: `${inspecao.progresso}%` }} />
                     </div>
-                    <div>
-                      <dt>
-                        <Icone nome="calendario" tamanho={15} />
-                        Iniciada
-                      </dt>
-                      <dd>{inspecao.iniciadaEm}</dd>
-                    </div>
-                  </dl>
-                  {inspecao.situacao === 'EM_ANDAMENTO' && (
-                    <p className="nota-registro-inspecao">
-                      Execução em andamento pelo técnico responsável.
+                  </div>
+                  <DetalhesRegistro>
+                    <p className="tipo-inspecao">
+                      <Icone nome="checklist" tamanho={16} />
+                      {inspecao.titulo}
                     </p>
-                  )}
-                </DetalhesRegistro>
-              </article>
+                    <dl className="detalhes-inspecao">
+                      <div>
+                        <dt>
+                          <Icone nome="usuario" tamanho={15} />
+                          Responsável
+                        </dt>
+                        <dd>{inspecao.responsavel}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <Icone nome="calendario" tamanho={15} />
+                          Iniciada
+                        </dt>
+                        <dd>{inspecao.iniciadaEm}</dd>
+                      </div>
+                    </dl>
+                    {inspecao.situacao === 'EM_ANDAMENTO' && (
+                      <p className="nota-registro-inspecao">
+                        Execução em andamento pelo técnico responsável.
+                      </p>
+                    )}
+                  </DetalhesRegistro>
+                </article>
+              </RegistroDeslizavel>
             ))}
           </div>
         ) : (

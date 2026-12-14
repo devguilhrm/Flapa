@@ -2,30 +2,25 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { servicoEquipamentos } from '../../../../../app/composicao/equipamentos'
 import { inspecoesService } from '../../../../../app/composicao/inspecoes'
-import {
-  ocorrenciasService,
-  type AtualizacaoTratamento,
-  type CriticidadeNaoConformidade,
-  type SituacaoNaoConformidade,
-} from '../../../../../app/composicao/ocorrencias'
+import { ocorrenciasService } from '../../../../../app/composicao/ocorrencias'
+import type {
+  AtualizacaoTratamento,
+  SituacaoNaoConformidade,
+} from '../../../ocorrencias/domain/dados'
 import { inspecoesDemonstrativas } from '../../infrastructure/exemplos'
 import {
   filtrosConsultaIniciais,
   temFiltrosConsulta,
   type FiltrosConsulta,
 } from '../../domain/filtros'
-export type {
-  CriticidadeNaoConformidade,
-  SituacaoNaoConformidade,
-} from '../../../../../app/composicao/ocorrencias'
-export { rotulosCriticidade, rotulosNaoConformidade, rotulosSituacao } from '../../domain/consulta'
-export type { AbaInspecoes, FiltroInspecao } from '../../domain/consulta'
 
 import {
   consultarGestao,
+  remocaoDaConsulta,
   tratamentoOcorrencias,
 } from '../../../../../app/composicao/gestao-inspecoes'
 import { ErroRegraTratamento } from '../../../ocorrencias/domain/tratamento'
+import type { RegistroRemovido } from '../../domain/repositorio'
 import {
   adaptarInspecaoDoServico,
   lerAbaParametro,
@@ -35,6 +30,32 @@ import {
 } from '../../domain/consulta'
 
 export function useInspecoes() {
+  const [removidos, definirRemovidos] = useState(() => remocaoDaConsulta.listar())
+  const [ultimaRemocao, definirUltimaRemocao] = useState<
+    (RegistroRemovido & { codigo: string }) | null
+  >(null)
+  const [erroRemocao, definirErroRemocao] = useState('')
+  const constaNaConsulta = (tipo: RegistroRemovido['tipo'], id: string) =>
+    !removidos.some((item) => item.tipo === tipo && item.id === id)
+  function removerRegistro(tipo: RegistroRemovido['tipo'], id: string, codigo: string) {
+    try {
+      definirRemovidos(remocaoDaConsulta.remover({ tipo, id }))
+      definirUltimaRemocao({ tipo, id, codigo })
+      definirErroRemocao('')
+    } catch {
+      definirErroRemocao('Não foi possível remover o registro desta consulta. Tente novamente.')
+    }
+  }
+  function desfazerRemocao() {
+    if (!ultimaRemocao) return
+    try {
+      definirRemovidos(remocaoDaConsulta.restaurar(ultimaRemocao))
+      definirUltimaRemocao(null)
+      definirErroRemocao('')
+    } catch {
+      definirErroRemocao('Não foi possível desfazer a remoção. Tente novamente.')
+    }
+  }
   const [parametros] = useSearchParams()
   const equipamentos = useMemo(() => servicoEquipamentos.listar(), [])
   const registrosDoServico = useMemo(
@@ -61,12 +82,8 @@ export function useInspecoes() {
   const [situacaoOcorrencia, definirSituacaoOcorrencia] = useState<
     'TODAS' | SituacaoNaoConformidade
   >('TODAS')
-  const [equipamentoOcorrencia, definirEquipamentoOcorrencia] = useState('TODOS')
-  const [criticidadeOcorrencia, definirCriticidadeOcorrencia] = useState<
-    'TODAS' | CriticidadeNaoConformidade
-  >('TODAS')
-  const [dataInicioOcorrencia, definirDataInicioOcorrencia] = useState('')
-  const [dataFimOcorrencia, definirDataFimOcorrencia] = useState('')
+  const [filtrosOcorrencias, definirFiltrosOcorrencias] =
+    useState<FiltrosConsulta>(filtrosConsultaIniciais)
 
   const [naoConformidades, definirNaoConformidades] = useState(() => ocorrenciasService.listar())
   const [aviso, definirAviso] = useState('')
@@ -93,9 +110,11 @@ export function useInspecoes() {
     opcoesEquipamentosInspecoes,
   } = consultarGestao({
     equipamentos,
-    demonstrativas: inspecoesDemonstrativas,
-    registrosDoServico,
-    naoConformidades,
+    demonstrativas: inspecoesDemonstrativas.filter((item) => constaNaConsulta('inspecao', item.id)),
+    registrosDoServico: registrosDoServico.filter((item) => constaNaConsulta('inspecao', item.id)),
+    naoConformidades: naoConformidades.filter((item) =>
+      constaNaConsulta('nao-conformidade', item.id),
+    ),
     frente,
     termo,
     filtro,
@@ -103,10 +122,10 @@ export function useInspecoes() {
     filtroNaoConformidade,
     termoOcorrencia,
     situacaoOcorrencia,
-    equipamentoOcorrencia,
-    criticidadeOcorrencia,
-    dataInicioOcorrencia,
-    dataFimOcorrencia,
+    equipamentoOcorrencia: filtrosOcorrencias.equipamento,
+    criticidadeOcorrencia: filtrosOcorrencias.criticidade,
+    dataInicioOcorrencia: filtrosOcorrencias.inicio,
+    dataFimOcorrencia: filtrosOcorrencias.fim,
     filtrosInspecao,
     filtrosNaoConformidade,
   })
@@ -135,19 +154,13 @@ export function useInspecoes() {
   const temFiltrosOcorrenciasAtivos = Boolean(
     termoOcorrencia.trim() ||
       situacaoOcorrencia !== 'TODAS' ||
-      equipamentoOcorrencia !== 'TODOS' ||
-      criticidadeOcorrencia !== 'TODAS' ||
-      dataInicioOcorrencia ||
-      dataFimOcorrencia,
+      temFiltrosConsulta(filtrosOcorrencias),
   )
 
   function limparFiltrosOcorrencias() {
     definirTermoOcorrencia('')
     definirSituacaoOcorrencia('TODAS')
-    definirEquipamentoOcorrencia('TODOS')
-    definirCriticidadeOcorrencia('TODAS')
-    definirDataInicioOcorrencia('')
-    definirDataFimOcorrencia('')
+    definirFiltrosOcorrencias(filtrosConsultaIniciais)
   }
 
   function atualizarTratamento(id: string, atualizacao: AtualizacaoTratamento) {
@@ -180,6 +193,10 @@ export function useInspecoes() {
   }
 
   return {
+    removerRegistro,
+    ultimaRemocao,
+    desfazerRemocao,
+    erroRemocao,
     filtrosInspecao,
     definirFiltrosInspecao,
     filtrosNaoConformidade,
@@ -201,14 +218,8 @@ export function useInspecoes() {
     definirTermoOcorrencia,
     situacaoOcorrencia,
     definirSituacaoOcorrencia,
-    equipamentoOcorrencia,
-    definirEquipamentoOcorrencia,
-    criticidadeOcorrencia,
-    definirCriticidadeOcorrencia,
-    dataInicioOcorrencia,
-    definirDataInicioOcorrencia,
-    dataFimOcorrencia,
-    definirDataFimOcorrencia,
+    filtrosOcorrencias,
+    definirFiltrosOcorrencias,
     opcoesEquipamentosOcorrencias,
     temFiltrosOcorrenciasAtivos,
     limparFiltrosOcorrencias,

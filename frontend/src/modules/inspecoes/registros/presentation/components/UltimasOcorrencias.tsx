@@ -11,15 +11,12 @@ import {
 } from '../../../agenda/domain/dados'
 import { FormularioAgendamento } from '../../../agenda/presentation/components/FormularioAgendamento'
 import '../../../agenda/presentation/styles/CardAgenda.css'
-import {
-  rotulosCriticidade,
-  rotulosNaoConformidade,
-  type useInspecoes,
-} from '../hooks/useInspecoes'
+import { rotulosCriticidade, rotulosNaoConformidade } from '../../domain/consulta'
+import type { consultarGestaoInspecoes } from '../../domain/filtros'
 import '../styles/UltimasOcorrencias.css'
 import { DetalhesRegistro } from './DetalhesRegistro'
 
-type Ocorrencia = ReturnType<typeof useInspecoes>['ultimasOcorrencias'][number]
+type Ocorrencia = ReturnType<typeof consultarGestaoInspecoes>['ultimasOcorrencias'][number]
 
 export function UltimasOcorrencias({
   itens,

@@ -1,6 +1,7 @@
 import { Icone } from '../../../../../components/Icone'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
-import type { SituacaoNaoConformidade, useInspecoes } from '../hooks/useInspecoes'
+import type { SituacaoNaoConformidade } from '../../../ocorrencias/domain/dados'
+import type { useInspecoes } from '../hooks/useInspecoes'
 import { useRolagemFiltros } from '../hooks/useRolagemFiltros'
 import { ResumoNaoConformidades } from './ResumoNaoConformidades'
 import { FiltrosConsulta } from './FiltrosConsulta'
@@ -19,28 +20,13 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
     definirTermoOcorrencia,
     situacaoOcorrencia,
     definirSituacaoOcorrencia,
-    equipamentoOcorrencia,
-    definirEquipamentoOcorrencia,
-    criticidadeOcorrencia,
-    definirCriticidadeOcorrencia,
-    dataInicioOcorrencia,
-    definirDataInicioOcorrencia,
-    dataFimOcorrencia,
-    definirDataFimOcorrencia,
+    filtrosOcorrencias: criterios,
+    definirFiltrosOcorrencias,
     opcoesEquipamentosOcorrencias,
     temFiltrosOcorrenciasAtivos,
     limparFiltrosOcorrencias,
   } = estado
-  const painel = useRolagemFiltros(
-    JSON.stringify([
-      termoOcorrencia,
-      situacaoOcorrencia,
-      equipamentoOcorrencia,
-      criticidadeOcorrencia,
-      dataInicioOcorrencia,
-      dataFimOcorrencia,
-    ]),
-  )
+  const painel = useRolagemFiltros(JSON.stringify([termoOcorrencia, situacaoOcorrencia, criterios]))
   return (
     <section
       id="painel-ultimas-ocorrencias"
@@ -90,19 +76,9 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
               />
 
               <FiltrosConsulta
-                filtros={{
-                  equipamento: equipamentoOcorrencia,
-                  criticidade: criticidadeOcorrencia,
-                  inicio: dataInicioOcorrencia,
-                  fim: dataFimOcorrencia,
-                }}
+                filtros={criterios}
                 equipamentos={opcoesEquipamentosOcorrencias}
-                aoAlterar={(criterios) => {
-                  definirEquipamentoOcorrencia(criterios.equipamento)
-                  definirCriticidadeOcorrencia(criterios.criticidade)
-                  definirDataInicioOcorrencia(criterios.inicio)
-                  definirDataFimOcorrencia(criterios.fim)
-                }}
+                aoAlterar={definirFiltrosOcorrencias}
               />
 
               <div className="rodape-filtros-ocorrencias">

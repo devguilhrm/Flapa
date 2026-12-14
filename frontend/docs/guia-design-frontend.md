@@ -14,6 +14,12 @@ Este guia reúne as referências solicitadas para o frontend React/TypeScript. A
 
 ## Aplicação
 
+### Seletores e Accordion
+
+Checklist, filtros, Radar, Equipamentos e Ordens de serviço compartilham os tokens `--acc-expand`, `--acc-collapse` e `--acc-chevron` de 250 ms e `--acc-ease`, definidos em `styles/transicoes.css`. A skill local `transitions-dev/21-accordion.md` orienta o padrão. `SetaAccordion` centraliza o SVG e a inversão vertical para os seletores personalizados, os detalhes recolhíveis e o botão Recolher/Expandir agenda.
+
+O seletor de equipamento do checklist usa o painel Accordion com grid de 0fr/1fr, mantendo o conteúdo fechado com `inert` e `aria-hidden`. O picker de `<select>` e o menu sobreposto do GlideSelect recebem a revelação vertical por recorte, sem deslocar o formulário. A lista nativa preserva seleção, teclado, validação e serialização. A personalização nativa exige `appearance: base-select` e `::picker(select)`; onde não há suporte, o navegador mantém o seletor padrão. Não restringir o efeito a ponteiros de mouse quando o navegador suporta a personalização. Movimento reduzido desativa as transições da lista e da seta.
+
 ### Sistema visual operacional
 
 O [guia de cards operacionais e analíticos](padrao-cards-operacionais.md) documenta a aplicação passo a passo de **Inspeções de hoje** e **Conclusões por dia**, com paleta, hierarquia, receitas de movimento, regras de dados e critérios de aceite para novos módulos.

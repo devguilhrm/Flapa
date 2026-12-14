@@ -4,6 +4,25 @@
   align-items: center;
   gap: 10px;
 }
+.equipe-disponibilidade :is(.equipe-agenda-conteudo, .equipe-nova-ordem)[hidden] {
+  display: none;
+}
+.equipe-disponibilidade[data-recolhida='true'] .manutencao-agenda-topo {
+  margin-bottom: 0;
+}
+.equipe-recolher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.equipe-tela-cheia .equipe-agenda-conteudo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 .equipe-expandir {
   display: inline-flex;
   align-items: center;

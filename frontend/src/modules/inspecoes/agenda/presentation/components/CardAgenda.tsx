@@ -28,7 +28,7 @@ import { resumirAgenda } from '../../domain/regras'
 import '../styles/CardAgenda.css'
 import { FormularioAgendamento } from './FormularioAgendamento'
 import { FormularioEdicaoExemplo } from './FormularioEdicaoExemplo'
-import SwipeRow from './SwipeRow'
+import SwipeRow from '../../../../../components/interaction/SwipeRow'
 
 const filtrosGrafico = [
   { valor: 'todas', rotulo: 'Todas' },
