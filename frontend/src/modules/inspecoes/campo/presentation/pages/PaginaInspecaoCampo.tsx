@@ -1,5 +1,6 @@
+import { InspecaoAvulsaPagina } from './InspecaoAvulsaPagina'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { modoDemonstracao } from '../../../../../app/composicao/sessao'
 import { InspecaoProgramadaPagina } from '../../../agenda/presentation/pages/InspecaoProgramadaPagina'
 import {
@@ -53,7 +54,14 @@ function numero(numeroItem: number) {
 }
 
 export function PaginaInspecaoCampo() {
-  return modoDemonstracao() ? <InspecaoCampoDemonstrativa /> : <InspecaoProgramadaPagina />
+  const [parametros] = useSearchParams()
+  return modoDemonstracao() ? (
+    <InspecaoCampoDemonstrativa />
+  ) : parametros.has('programacaoId') ? (
+    <InspecaoProgramadaPagina />
+  ) : (
+    <InspecaoAvulsaPagina />
+  )
 }
 
 function InspecaoCampoDemonstrativa() {

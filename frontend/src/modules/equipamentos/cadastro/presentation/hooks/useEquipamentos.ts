@@ -4,6 +4,7 @@ import {
   cadastroCentralEquipamentos,
 } from '../../../../../app/composicao/equipamentos'
 import { modoDemonstracao } from '../../../../../app/composicao/sessao'
+import { ErroApi } from '../../../../../lib/erro-api'
 import type { ReferenciasFrota } from '../../domain/cadastro-central'
 import { consultarEquipamentos as consultarFrota } from '../../application/consultar'
 import type { Equipamento } from '../../domain/dados'
@@ -89,6 +90,7 @@ export function useEquipamentos() {
   const [idEmEdicao, definirIdEmEdicao] = useState<string | null>()
   const [rascunho, definirRascunho] = useState<RascunhoEquipamento>(rascunhoVazio)
   const [erroFormulario, definirErroFormulario] = useState('')
+  const [conflitoEdicao, definirConflitoEdicao] = useState<Equipamento | null>(null)
   const [aviso, definirAviso] = useState('')
   const [erroAlteracao, definirErroAlteracao] = useState('')
 
@@ -99,6 +101,7 @@ export function useEquipamentos() {
   function abrirFormulario(id: string | null) {
     if (!id) idCriacao.current = crypto.randomUUID()
     const equipamento = id ? equipamentos.find((item) => item.id === id) : undefined
+    definirConflitoEdicao(null)
     definirIdEmEdicao(id)
     definirRascunho(equipamento ? { ...equipamento } : { ...rascunhoVazio })
     definirErroFormulario('')
@@ -135,7 +138,7 @@ export function useEquipamentos() {
   }
 
   async function salvarCentral() {
-    if (salvando) return false
+    if (salvando || conflitoEdicao) return false
     const anterior = equipamentos.find((item) => item.id === idEmEdicao)
     const modelo = referencias.modelos.find((item) => item.id === rascunho.modelo_id)
     const frenteId = rascunho.frente_atual_id
@@ -155,7 +158,7 @@ export function useEquipamentos() {
         modeloId: modelo.id,
         frenteId,
         frota: rascunho.frota.trim(),
-        versao: anterior?.versao,
+        versao: idEmEdicao ? rascunho.versao : undefined,
         patrimonio: rascunho.patrimonio,
         placa: rascunho.placa,
         numeroSerie: rascunho.numeroSerie,
@@ -169,10 +172,28 @@ export function useEquipamentos() {
       definirAviso('Cadastro confirmado no servidor.')
       return true
     } catch (erro) {
-      if (montado.current)
+      if (montado.current) {
         definirErroFormulario(
           erro instanceof Error ? erro.message : 'Não foi possível salvar no servidor.',
         )
+        if (idEmEdicao && erro instanceof ErroApi && erro.code === 'VERSION_CONFLICT') {
+          try {
+            const resultado = await cadastroCentralEquipamentos.consultar()
+            if (montado.current) {
+              definirConsulta({ equipamentos: resultado.equipamentos, erro: '' })
+              definirReferencias(resultado.referencias)
+              definirConflitoEdicao(
+                resultado.equipamentos.find((item) => item.id === idEmEdicao) ?? null,
+              )
+            }
+          } catch {
+            if (montado.current)
+              definirErroFormulario(
+                'Conflito de versão. Sua edição foi preservada; recarregue a consulta antes de reconciliar.',
+              )
+          }
+        }
+      }
       return false
     } finally {
       if (montado.current) definirSalvando(false)
@@ -238,6 +259,25 @@ export function useEquipamentos() {
       : undefined,
     rascunho,
     erroFormulario,
+    conflitoEdicao,
+    reaplicarEdicao: () => {
+      if (!conflitoEdicao) return
+      definirRascunho((atual) => ({
+        ...atual,
+        versao: conflitoEdicao.versao,
+        frente_atual_id: conflitoEdicao.frente_atual_id,
+        frenteAtual: conflitoEdicao.frenteAtual,
+        ativo: conflitoEdicao.ativo,
+      }))
+      definirConflitoEdicao(null)
+      definirErroFormulario('')
+    },
+    usarCadastroCentral: () => {
+      if (!conflitoEdicao) return
+      definirRascunho({ ...conflitoEdicao })
+      definirConflitoEdicao(null)
+      definirErroFormulario('')
+    },
     aviso,
     abrirFormulario,
     atualizarRascunho,

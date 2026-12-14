@@ -56,6 +56,7 @@ export type Agendamento = {
   programadaPara: string
   situacao: 'PENDENTE' | 'ATENDIDA' | 'CANCELADA'
   equipamentoId?: string
+  qrToken?: string | null
   placa?: string | null
   operador?: string | null
   exemplo?: boolean
@@ -79,6 +80,7 @@ export type EquipamentoAgenda = {
   categoria: string
   fabricante: string
   modelo: string
+  qrToken?: string | null
   placa?: string | null
   frenteAtual?: string | null
   ativo: boolean

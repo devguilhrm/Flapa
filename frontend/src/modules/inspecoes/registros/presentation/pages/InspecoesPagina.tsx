@@ -1,3 +1,5 @@
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
+import { AgendaEquipeCentral } from '../../../../manutencao/api/presentation/AgendaEquipeCentral'
 import { RevelarCards } from '../../../../../components/feedback/EsqueletoCards'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { Perfil } from '../../../../acessos/api/domain'
@@ -43,19 +45,23 @@ export function PaginaInspecoes({ perfil = 'administrador' }: { perfil?: Perfil 
           </button>
         </div>
       )}
-      <RevelarCards carregando={!pronto} formato="agenda" rotulo="Carregando agenda da equipe">
-        {pronto && !falhaLeitura && (
-          <PainelDisponibilidade
-            ordens={ordens}
-            inspecoes={inspecoes}
-            mover={mover}
-            agendar={agendar}
-            remover={remover}
-            aoAtualizar={atualizar}
-            feedback={feedback}
-          />
-        )}
-      </RevelarCards>
+      {!modoDemonstracao() ? (
+        <AgendaEquipeCentral />
+      ) : (
+        <RevelarCards carregando={!pronto} formato="agenda" rotulo="Carregando agenda da equipe">
+          {pronto && !falhaLeitura && (
+            <PainelDisponibilidade
+              ordens={ordens}
+              inspecoes={inspecoes}
+              mover={mover}
+              agendar={agendar}
+              remover={remover}
+              aoAtualizar={atualizar}
+              feedback={feedback}
+            />
+          )}
+        </RevelarCards>
+      )}
 
       <AbasDeslizantes
         className="abas-operacao"

@@ -44,6 +44,9 @@ export function PaginaEquipamentos() {
     equipamentoEmEdicao,
     rascunho,
     erroFormulario,
+    conflitoEdicao,
+    reaplicarEdicao,
+    usarCadastroCentral,
     aviso,
     abrirFormulario,
     atualizarRascunho,
@@ -285,6 +288,9 @@ export function PaginaEquipamentos() {
           editando={Boolean(equipamentoEmEdicao)}
           rascunho={rascunho}
           erro={erroFormulario}
+          conflito={conflitoEdicao}
+          aoReaplicar={reaplicarEdicao}
+          aoUsarCentral={usarCadastroCentral}
           aoAlterar={atualizarRascunho}
           aoSalvar={salvarFormulario}
           aoFechar={fecharFormulario}
