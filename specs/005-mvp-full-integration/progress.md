@@ -1,5 +1,17 @@
 # Progresso de implementação — Feature 005
 
+## 15/12/2026 — E2: administração mínima central (INT028)
+
+Gestor prepara frentes, usuários com perfil declaratório e vínculos por UUID pela frota. Os contratos existentes de catálogo agora passam por AccessAdministrationService: autorização de gestor, escopo da frente e transação de cadastro/perfil/vínculo. Uma frente nova inclui seu gestor; replay de frente alheia não concede acesso. Reenvio idêntico recupera o cadastro; identidade com nome/perfil divergente conflita. O código da frente respeita os 40 caracteres do schema vigente. Nenhuma migration ou dependência adicionada.
+
+A tela congela o comando enquanto aguarda ACK, permite reenvio, exibe o UUID confirmado e atualiza referências sem desmontar o painel. Perfis são declaratórios conforme ADR 005; a interface explicita essa condição. Fabricante/categoria/modelo permanecem no painel central de referências já existente.
+
+TDD confirmou técnico recebendo 200 onde deveria receber 403 e replay falhando com 409; regressões web demonstraram painel, callback de atualização e UUID ausentes. O limite da frente reproduziu 409 antes da validação 422. Logs: target/e2-admin-red.log, e2-admin-web-red.log, e2-admin-refresh-red.log, e2-admin-id-red.log e e2-admin-code-red.log. Uma fixture de isolamento excedia a coluna de 40 caracteres e foi corrigida; esse erro de ambiente de teste não foi contado como vermelho de negócio.
+
+Validação final observada: **60 testes Surefire e 78 integrações**, zero falhas/erros/skips, BUILD SUCCESS (target/e2-admin-backend-final.log); **413 testes web em 87 arquivos**, todos aprovados (target/e2-admin-web-final.log). Tipagem/build e formatação aprovados; arquitetura fiscalizou 342 arquivos. MvpBrowserE2E passou com Spring/PostgreSQL/Chromium reais: frente e usuário criados na tela, resposta perdida após commit, reenvio sem duplicar, UUID exibido e vínculo adicional verificado no diretório central, seguido do fluxo até PDF/retificação. Esse cenário passou em target/e2-admin-validated.log; a execução Maven conjunta falhou pela fixture citada, posteriormente corrigida e coberta pelo verify completo.
+
+**INT028 concluída: 28 IDs concluídos e 122 abertos.** E2 permanece aberta para cobertura integral de filtros/totais, estados, comandos de situação e câmera QR. Retomar E2 antes de E3–E7.
+
 ## 15/12/2026 — E2: identificação opcional e concorrência de lotação
 
 Decisão aceita aplicada: V26 acrescenta ano de fabricação e código interno opcionais, mantendo NULL no legado e sem alterar migrations anteriores. Código interno preserva caixa e não substitui série física; o intervalo técnico do ano é 1–9999. Escrita/detalhe usam identification.manufactureYear/internalCode, lista fornece os campos na raiz. Cadastro e detalhe apresentam ano, código interno e identificador QR; conflito também permite comparar os novos dados. Código QR usa o contrato existente da V14. Modelo alvo/aplicado e guia de entidade atualizados.

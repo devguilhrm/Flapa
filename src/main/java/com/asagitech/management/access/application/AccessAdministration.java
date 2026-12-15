@@ -3,13 +3,13 @@ package com.asagitech.management.access.application;
 import java.util.*;
 
 public interface AccessAdministration {
-  record User(UUID id, String subject, String name) {}
+  record User(UUID id, String subject, String name, String role, UUID workFrontId) {}
 
   record WorkFront(UUID id, String code, String name) {}
 
   void createUser(User user);
 
-  void createWorkFront(WorkFront front);
+  boolean createWorkFront(WorkFront front);
 
   void grantWorkFront(UUID userId, UUID frontId);
 }

@@ -108,6 +108,45 @@ class MvpAccessApiIT {
         jdbc.sql("select versao from equipamento where id=?").param(equipment).query(Long.class).single());
   }
 
+  @Test void technicianCannotAdministerUsersFrontsOrMemberships() throws Exception {
+    for (String path : java.util.List.of("users", "work-fronts", "users/"+actor+"/work-fronts/00000000-0000-0000-0000-000000000503")) {
+      http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/"+path)
+          .header("X-Actor-Id",actor.toString()).contentType("application/json")
+          .content("{\"id\":\""+UUID.randomUUID()+"\",\"name\":\"Cadastro indevido\",\"subject\":\"indev\",\"code\":\"IND\"}"))
+          .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    }
+  }
+
+  @Test void managerCreatesFrontAndAssignedTechnicianWithSafeReplay() throws Exception {
+    UUID manager=UUID.fromString("00000000-0000-0000-0000-000000000501"),front=UUID.randomUUID(),user=UUID.randomUUID();
+    String frontBody="{\"id\":\""+front+"\",\"code\":\"F-"+front+"\",\"name\":\"Frente administrativa\"}";
+    String userBody="{\"id\":\""+user+"\",\"subject\":\""+user+"\",\"name\":\"Técnico cadastrado\",\"role\":\"tecnico\",\"workFrontId\":\""+front+"\"}";
+    for(int i=0;i<2;i++) {
+      http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/work-fronts").header("X-Actor-Id",manager.toString()).contentType("application/json").content(frontBody)).andExpect(status().isOk());
+      http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/users").header("X-Actor-Id",manager.toString()).contentType("application/json").content(userBody)).andExpect(status().isOk());
+    }
+    http.perform(get("/api/v1/catalog/users").param("workFrontId",front.toString()).header("X-Actor-Id",manager.toString()))
+      .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id == '"+user+"')].name").value("Técnico cadastrado"));
+    http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/users").header("X-Actor-Id",manager.toString()).contentType("application/json").content(userBody.replace("Técnico cadastrado","Outro conteúdo"))).andExpect(status().isConflict());
+    org.junit.jupiter.api.Assertions.assertEquals(1L,jdbc.sql("select count(*) from usuario where id=?").param(user).query(Long.class).single());
+  }
+  @Test void existingFrontCannotBeClaimedThroughReplayAndInvalidAssignmentDoesNotCreateUser() throws Exception {
+    UUID manager=UUID.fromString("00000000-0000-0000-0000-000000000501"),front=UUID.randomUUID(),user=UUID.randomUUID();
+    String code="I-"+front;
+    jdbc.sql("insert into frente_trabalho values(?,?,?)").params(front,code,"Frente isolada").update();
+    http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/work-fronts").header("X-Actor-Id",manager.toString()).contentType("application/json").content("{\"id\":\""+front+"\",\"code\":\""+code+"\",\"name\":\"Frente isolada\"}"))
+      .andExpect(status().isForbidden());
+    http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/users").header("X-Actor-Id",manager.toString()).contentType("application/json").content("{\"id\":\""+user+"\",\"subject\":\""+user+"\",\"name\":\"Não deve existir\",\"workFrontId\":\""+front+"\"}"))
+      .andExpect(status().isForbidden());
+    org.junit.jupiter.api.Assertions.assertEquals(0L,jdbc.sql("select count(*) from usuario where id=?").param(user).query(Long.class).single());
+    org.junit.jupiter.api.Assertions.assertEquals(0L,jdbc.sql("select count(*) from usuario_frente where usuario_id=? and frente_trabalho_id=?").params(manager,front).query(Long.class).single());
+  }
+  @Test void administrationValidatesFrontCodeCapacityBeforeWriting() throws Exception {
+    http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/work-fronts")
+      .header("X-Actor-Id","00000000-0000-0000-0000-000000000501").contentType("application/json")
+      .content("{\"id\":\""+UUID.randomUUID()+"\",\"code\":\""+"A".repeat(41)+"\",\"name\":\"Capacidade\"}"))
+      .andExpect(status().isUnprocessableEntity());
+  }
   @BeforeEach void seed() {
     actor = UUID.randomUUID();
     jdbc.sql("insert into usuario values (?, ?, 'Técnico MVP', true)")

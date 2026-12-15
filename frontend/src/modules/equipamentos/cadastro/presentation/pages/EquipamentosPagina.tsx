@@ -1,3 +1,4 @@
+﻿import { AdministracaoOperacional } from '../../../../acessos/api/presentation/AdministracaoOperacional'
 import { HistoricoCadastroEquipamento } from '../components/HistoricoCadastroEquipamento'
 import { AcoesCadastroEquipamento } from '../components/AcoesCadastroEquipamento'
 import { CadastrosReferenciasFrota } from '../components/CadastrosReferenciasFrota'
@@ -27,6 +28,7 @@ import '../styles/equipamentos-responsivo.css'
 export function PaginaEquipamentos() {
   const {
     demonstracao,
+    atualizarCatalogos,
     referencias,
     carregando,
     salvando,
@@ -105,7 +107,10 @@ export function PaginaEquipamentos() {
       </header>
 
       {!demonstracao && !carregando && (
-        <CadastrosReferenciasFrota referencias={referencias} aoSalvar={recarregar} />
+        <>
+          <AdministracaoOperacional aoSalvar={() => void atualizarCatalogos()} />
+          <CadastrosReferenciasFrota referencias={referencias} aoSalvar={recarregar} />
+        </>
       )}
       {erroAlteracao && <p role="alert">{erroAlteracao}</p>}
       {aviso && (

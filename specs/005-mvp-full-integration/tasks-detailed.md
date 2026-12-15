@@ -67,7 +67,7 @@ As rotas compartilham componentes e possuem variantes por perfil; a matriz não 
 - [ ] INT025 — Integrar baixa e implementar reativação com motivo/ator/versão. Aceite: não excluir registro para simular baixa; histórico e vínculos preservados.
 - [ ] INT026 — Modelar separadamente estados patrimonial, disponibilidade, liberação e operação, conforme regra consolidada. Aceite: contrato/UI não usam único booleano para significados distintos e auditam transições.
 - [ ] INT027 — Implementar leitura/consulta por QR e fallback manual no fluxo técnico. Aceite: QR aponta a ID real, código desconhecido não abre equipamento de exemplo.
-- [ ] INT028 — Implementar administração mínima necessária de usuários/frentes/referências e filtros por vínculo. Aceite: gestor consegue preparar operação sem SQL manual; perfis declaratórios não são anunciados como segurança.
+- [x] INT028 — Administração mínima de usuários/frentes/referências e vínculos UUID. Evidência: MvpAccessApiIT cobre gestor/técnico, escopo, replay e rollback; administracao-central.test.tsx cobre ACK perdido, UUID e atualização; MvpBrowserE2E cria frente/usuário, reenvia após commit e associa frente adicional. Contratos centrais e perfil declaratório explícito; verify completo com 78 integrações e suíte web com 413 testes aprovados em 15/12/2026. Ver progress.md.
 
 ## P3 — Checklist real e versionamento
 

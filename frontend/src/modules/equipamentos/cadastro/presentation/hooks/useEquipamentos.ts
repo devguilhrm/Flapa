@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+﻿import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   cadastroEquipamentos,
   cadastroCentralEquipamentos,
@@ -246,6 +246,20 @@ export function useEquipamentos() {
   }
 
   return {
+    atualizarCatalogos: async () => {
+      try {
+        const resultado = await cadastroCentralEquipamentos.consultar()
+        if (montado.current) {
+          definirConsulta({ equipamentos: resultado.equipamentos, erro: '' })
+          definirReferencias(resultado.referencias)
+        }
+      } catch (erro) {
+        if (montado.current)
+          definirErroAlteracao(
+            erro instanceof Error ? erro.message : 'Não foi possível atualizar os catálogos.',
+          )
+      }
+    },
     demonstracao,
     referencias,
     carregando,
