@@ -19,6 +19,7 @@ type OperacoesSessao = {
 type Estado = 'carregando' | 'autenticado' | 'anonimo' | 'erro'
 type ContextoSessao = {
   estado: Estado
+  erro: string
   usuario: Identidade | null
   recarregar: () => Promise<void>
   entrar: (email: string, senha: string) => Promise<void>
@@ -34,12 +35,14 @@ export function SessaoProvider({
   children: ReactNode
   operacoes: OperacoesSessao
 }) {
+  const [erro, definirErro] = useState('')
   const [estado, definirEstado] = useState<Estado>('carregando')
   const [usuario, definirUsuario] = useState<Identidade | null>(null)
   const operacaoAtual = useRef(0)
 
   const recarregar = useCallback(async () => {
     const operacao = ++operacaoAtual.current
+    definirErro('')
     definirEstado('carregando')
     definirUsuario(null)
     try {
@@ -50,6 +53,11 @@ export function SessaoProvider({
     } catch (erro) {
       if (operacao !== operacaoAtual.current) return
       definirUsuario(null)
+      definirErro(
+        erro instanceof Error
+          ? erro.message
+          : 'Não foi possível consultar a sessão. Tente novamente.',
+      )
       definirEstado('erro')
     }
   }, [operacoes])
@@ -73,11 +81,12 @@ export function SessaoProvider({
     operacaoAtual.current++
     operacoes.sair()
     definirUsuario(null)
+    definirErro('')
     definirEstado('anonimo')
   }
 
   return (
-    <Contexto.Provider value={{ estado, usuario, recarregar, entrar, sair }}>
+    <Contexto.Provider value={{ estado, erro, usuario, recarregar, entrar, sair }}>
       <Fragment key={`${usuario?.id ?? 'anonimo'}:${usuario?.frenteId ?? ''}`}>{children}</Fragment>
     </Contexto.Provider>
   )

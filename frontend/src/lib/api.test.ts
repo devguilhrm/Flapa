@@ -106,6 +106,29 @@ describe('Contrato de erro do cliente HTTP', () => {
     responder(new Response('[]'))
     await expect(requisicao).rejects.toMatchObject({ name: 'AbortError' })
   })
+  it('descarta erro HTTP cujo corpo termina de chegar após a troca de frente', async () => {
+    let entregarCorpo!: (corpo: unknown) => void
+    const corpo = new Promise((resolve) => {
+      entregarCorpo = resolve
+    })
+    let leituraIniciada!: () => void
+    const aguardandoCorpo = new Promise<void>((resolve) => {
+      leituraIniciada = resolve
+    })
+    const resposta = new Response(null, { status: 409 })
+    vi.spyOn(resposta, 'json').mockImplementation(() => {
+      leituraIniciada()
+      return corpo
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(resposta))
+
+    configurarAtorApi('mesmo-ator', 'norte')
+    const comando = requisitarApi('catalog/equipment', { method: 'POST', body: '{}' })
+    await aguardandoCorpo
+    configurarAtorApi('mesmo-ator', 'sul')
+    entregarCorpo({ code: 'VERSION_CONFLICT', detail: 'Conflito na frente anterior.' })
+    await expect(comando).rejects.toMatchObject({ name: 'AbortError' })
+  })
   it('envia o ator declarado e deixa de enviá-lo após sair', async () => {
     vi.stubGlobal(
       'fetch',
@@ -143,7 +166,7 @@ describe('Contrato de erro do cliente HTTP', () => {
     await expect(requisitarApi('equipamentos/')).rejects.toMatchObject({
       status: 400,
       code: 'VALIDATION_ERROR',
-      message: 'Corrija os campos.',
+      message: 'Corrija os campos. frota: Informe a frota.',
       fields: { frota: ['Informe a frota.'] },
     })
   })
@@ -250,4 +273,41 @@ it('encerra requisição sem resposta com timeout acionável', async () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('inclui validações de campo na mensagem exibida pelas telas consumidoras', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      Response.json(
+        {
+          code: 'INVALID_REQUEST',
+          detail: 'Verifique os dados enviados.',
+          fieldErrors: [{ field: 'frota', message: 'Campo obrigatório.' }],
+        },
+        { status: 400 },
+      ),
+    ),
+  )
+  await expect(requisitarApi('catalog/equipment', { method: 'POST', body: '{}' })).rejects.toThrow(
+    'frota: Campo obrigatório.',
+  )
+})
+
+it('invalida consultas somente após ACK de escrita válido no contexto corrente', async () => {
+  const { observarGravacoesApi } = await import('./gravacoes-api')
+  const atualizar = vi.fn()
+  const parar = observarGravacoesApi(atualizar)
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async () => new Response('{}')),
+  )
+  await requisitarApi('catalog/equipment')
+  expect(atualizar).not.toHaveBeenCalled()
+  await requisitarApi('catalog/equipment', { method: 'POST', body: '{}' })
+  expect(atualizar).toHaveBeenCalledTimes(1)
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('HTML', { status: 502 }))
+  await expect(requisitarApi('catalog/equipment', { method: 'POST', body: '{}' })).rejects.toThrow()
+  expect(atualizar).toHaveBeenCalledTimes(1)
+  parar()
 })

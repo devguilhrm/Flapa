@@ -1,3 +1,4 @@
+import { useGravacoesApi } from '../../../../../lib/useGravacoesApi'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { servicoEquipamentos } from '../../../../../app/composicao/equipamentos'
@@ -37,6 +38,7 @@ import {
 } from '../../domain/consulta'
 
 export function useInspecoes() {
+  const gravacoes = useGravacoesApi()
   const demonstracao = modoDemonstracao()
   const [central, definirCentral] = useState<ConsultaInspecoesCentral>({
     equipamentos: [],
@@ -70,7 +72,7 @@ export function useInspecoes() {
         if (!controller.signal.aborted) definirCarregando(false)
       })
     return () => controller.abort()
-  }, [demonstracao, tentativa])
+  }, [demonstracao, tentativa, gravacoes])
   const [parametros] = useSearchParams()
   const equipamentosDemo = useMemo(
     () => (demonstracao ? servicoEquipamentos.listar() : []),

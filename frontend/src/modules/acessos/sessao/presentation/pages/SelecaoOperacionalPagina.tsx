@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { sessaoOperacional } from '../../../../../app/composicao/sessao'
 import { destinoInicial } from '../../../../../app/navigation'
+import { ErroApi } from '../../../../../lib/erro-api'
 import type { UsuarioOperacional } from '../../domain/operacional'
 import { useSessao } from '../hooks/useSessao'
 import '../styles/LoginPagina.css'
@@ -24,9 +25,15 @@ export function SelecaoOperacionalPagina() {
       .then((itens) => {
         if (atual) definirUsuarios(itens)
       })
-      .catch(() => {
-        if (atual)
-          definirErro('Não foi possível consultar os usuários. Verifique a conexão com a API.')
+      .catch((falha: unknown) => {
+        if (atual) {
+          definirUsuarios([])
+          definirErro(
+            falha instanceof ErroApi
+              ? falha.message
+              : 'Não foi possível consultar os usuários. Tente novamente.',
+          )
+        }
       })
       .finally(() => {
         if (atual) definirCarregando(false)

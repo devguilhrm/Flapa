@@ -37,7 +37,7 @@ export function LayoutAplicacao() {
       <MenuAplicacao perfil={usuario.perfil} />
 
       <div className="main-area">
-        <header className="topbar">
+        <header className="topbar" aria-label="Barra da aplicação">
           <span className="top-title">
             Empresa <span>/ {pagina}</span>
           </span>
@@ -48,6 +48,7 @@ export function LayoutAplicacao() {
             </span>
             <span className="profile-name">
               <b>{usuario.nome}</b>
+              {usuario.frenteNome && <small>{usuario.frenteNome}</small>}
               <small>{usuario.perfil === 'administrador' ? 'Administrador' : 'Técnico'}</small>
             </span>
             <button className="sair-sessao" type="button" onClick={() => void sair()}>

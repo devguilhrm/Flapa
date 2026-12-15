@@ -11,10 +11,18 @@ function selecionar(
   frenteId: string,
 ): Identidade {
   const usuario = usuarios.find((item) => item.id === usuarioId)
-  if (!usuario || !usuario.workFronts.some((frente) => frente.id === frenteId)) {
+  const frente = usuario?.workFronts.find((item) => item.id === frenteId)
+  if (!usuario || !frente) {
     throw new Error('Selecione um usuário ativo e uma frente vinculada.')
   }
-  return { id: usuario.id, nome: usuario.name, email: '', perfil: usuario.role, frenteId }
+  return {
+    id: usuario.id,
+    nome: usuario.name,
+    email: '',
+    perfil: usuario.role,
+    frenteId,
+    frenteNome: frente.name,
+  }
 }
 
 export function criarSessaoOperacional(

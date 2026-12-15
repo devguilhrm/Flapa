@@ -96,6 +96,7 @@ export function CardAgenda({
   const [removendo, definirRemovendo] = useState<string>()
   const [cancelamento, definirCancelamento] = useState<Agendamento>()
   const [erroComando, definirErroComando] = useState('')
+  const [decisao, definirDecisao] = useState<{ id: string; mensagem: string }>()
   const central = useConsultaAgendaCentral({ periodo, data, frente }, agora)
   const acao = useRef<HTMLButtonElement>(null)
   const raiz = useRef<HTMLDivElement>(null)
@@ -432,6 +433,9 @@ export function CardAgenda({
           />
         )}
         {erroComando && <p role="alert">{erroComando}</p>}
+        {decisao && !central.registros.some((item) => item.id === decisao.id) && (
+          <p role="status">{decisao.mensagem}</p>
+        )}
         {central.carregando && <p role="status">Consultando agenda central…</p>}
         {erro ? (
           <p className="agenda-vazio" role="alert">
@@ -663,7 +667,17 @@ export function CardAgenda({
                               <DecisaoCancelamento
                                 key={item.central.pedidoCancelamento.id}
                                 item={item}
-                                aoConfirmar={central.confirmar}
+                                aoConfirmar={(registro) => {
+                                  central.confirmar(registro)
+                                  const pedido = registro.central?.pedidoCancelamento
+                                  if (pedido && pedido.state !== 'PENDING') {
+                                    definirDecisao({
+                                      id: registro.id,
+                                      mensagem:
+                                        `${pedido.state === 'APPROVED' ? 'Pedido aprovado.' : 'Pedido recusado.'} ${pedido.decisionReason ?? ''}`.trim(),
+                                    })
+                                  }
+                                }}
                               />
                             )}
                             {central.ativo && (

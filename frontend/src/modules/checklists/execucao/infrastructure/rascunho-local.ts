@@ -1,9 +1,10 @@
+import { chaveContextual } from '../../../../lib/contexto-local'
 import type { RespostaChecklist } from '../../preenchimento/domain/dados'
 
 type RascunhoLocal = { versaoLock: number; respostas: Record<string, RespostaChecklist> }
 
 export function chaveRascunho(inspecaoId: string) {
-  return `flapa-checklist-inspecao-${inspecaoId}`
+  return chaveContextual(`flapa-checklist-inspecao-${inspecaoId}`)
 }
 
 export function lerRascunho(inspecaoId: string): RascunhoLocal {

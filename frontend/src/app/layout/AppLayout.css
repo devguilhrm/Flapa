@@ -164,14 +164,22 @@ html[data-tema='escuro'] .alternador-armazenamento:hover {
 }
 @media (max-width: 650px) {
   .topbar {
-    height: 60px;
-    padding: 0 13px;
+    min-height: 60px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 13px;
   }
   .content {
     padding: 20px 13px;
   }
   .profile-name {
-    display: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .top-actions {
+    width: 100%;
+    flex-wrap: wrap;
   }
   .footer {
     flex-direction: column;

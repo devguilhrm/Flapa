@@ -36,7 +36,7 @@ function lerDados() {
   }
 }
 
-export function PaginaHome() {
+export function PaginaHome({ nomeUsuario }: { nomeUsuario?: string }) {
   const navegar = useNavigate()
   const [estado, definirEstado] = useState(lerDados)
   const [frente, definirFrente] = useState('')
@@ -117,7 +117,7 @@ export function PaginaHome() {
     <main className="pagina-home">
       <header className="page-heading home-cabecalho">
         <div>
-          <p className="eyebrow">Olá, Rafael Martins!</p>
+          {nomeUsuario && <p className="eyebrow">Olá, {nomeUsuario}!</p>}
           <h1>Visão geral</h1>
         </div>
         <Link className="button secondary" to="/inspecoes">

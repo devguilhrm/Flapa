@@ -88,7 +88,10 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await technicianPage.getByLabel('Usuário', { exact: true }).selectOption(technician)
     await technicianPage.getByLabel('Frente', { exact: true }).selectOption(front)
     await technicianPage.getByRole('button', { name: 'Continuar', exact: true }).click()
-    await expect(technicianPage.getByRole('button', { name: 'Continuar', exact: true })).not.toBeVisible()
+    await expect(
+      technicianPage.getByRole('banner', { name: 'Barra da aplicação' })
+        .getByText('Técnico MVP', { exact: true }),
+    ).toBeVisible()
     await technicianPage.goto(`${origem}/inspecoes`)
     await expect(technicianPage.getByRole('article')).toHaveCount(2)
     const first = technicianPage.getByRole('article').filter({ hasText: '10:00' })

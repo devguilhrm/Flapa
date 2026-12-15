@@ -1,3 +1,5 @@
+import { registrarGravacaoApi } from './gravacoes-api'
+import { configurarContextoLocal } from './contexto-local'
 import { ErroApi, interpretarErroApi } from './erro-api'
 /**
  * Campo para configurar a origem/base da API por ambiente.
@@ -15,6 +17,7 @@ export function configurarAtorApi(id: string | null, frenteId?: string): void {
     geracaoContexto++
     for (const controller of requisicoes) controller.abort()
   }
+  configurarContextoLocal(id, frenteId)
   atorOperacional = id
   frenteOperacional = frenteId
 }
@@ -77,8 +80,11 @@ async function executarRequisicao<T>(
     const resultado = await interpretar(resposta)
     if (contexto !== geracaoContexto || controller.signal.aborted)
       throw new DOMException('Contexto substituído.', 'AbortError')
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(metodo)) registrarGravacaoApi()
     return resultado
   } catch (erro) {
+    if (contexto !== geracaoContexto || init.signal?.aborted)
+      throw new DOMException('Consulta cancelada.', 'AbortError')
     if (expirou)
       throw new ErroApi(
         0,
