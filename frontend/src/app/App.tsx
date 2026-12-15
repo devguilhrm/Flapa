@@ -8,6 +8,7 @@ import { SessaoProvider, useSessao } from '../modules/acessos/sessao/presentatio
 import { LoginPagina } from '../modules/acessos/sessao/presentation/pages/LoginPagina'
 import { operacoesSessao } from './composicao/sessao'
 import { LayoutAplicacao } from './layout/AppLayout'
+import { usePageScrollReset } from './layout/usePageScrollReset'
 import { destinoInicial } from './navigation'
 
 const PaginaEquipamentos = lazy(() =>
@@ -174,6 +175,7 @@ function InicioDoPerfil() {
 }
 
 export default function App() {
+  usePageScrollReset()
   return (
     <SessaoProvider operacoes={operacoesSessao}>
       <MovimentoCampos />

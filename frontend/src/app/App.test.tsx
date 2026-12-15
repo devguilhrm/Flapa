@@ -28,9 +28,23 @@ afterEach(() => {
   vi.unstubAllGlobals()
   sessionStorage.clear()
 })
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  vi.stubGlobal('scrollTo', vi.fn())
+})
 
 describe('Rotas por perfil', () => {
+  it('abre cada página no topo ao navegar pelo menu', async () => {
+    sessionStorage.setItem('flapa:usuario-demonstracao', 'admin@flapa.local')
+    const usuario = userEvent.setup()
+    montar('/checklist')
+    await screen.findByRole('heading', { name: 'Checklist', level: 1 })
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' })
+    vi.mocked(window.scrollTo).mockClear()
+    await usuario.click(screen.getByRole('link', { name: 'Equipamentos' }))
+    await screen.findByRole('heading', { name: 'Equipamentos', level: 1 })
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' })
+  })
   it('abre o login na rota inicial sem sessão', async () => {
     sessionStorage.clear()
     montar('/')
