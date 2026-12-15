@@ -1,5 +1,17 @@
 # Progresso de implementação — Feature 005
 
+## 15/12/2026 — checkpoint de pausa solicitado pelo usuário
+
+**Ponto de retomada: E2, INT023/UI024, filtros e totais centrais da frota.** E1 conserva o gate de base aprovado. E2 ainda está aberta; E3–E12 não foram iniciadas nesta continuação. A matriz permanece em **28 IDs concluídos e 122 abertos**. O commit `84dab0d` encerrou apenas INT028 (administração mínima). Nenhum outro ID é encerrado neste checkpoint.
+
+Incremento em andamento: a consulta de frota usa `GET /api/v1/catalog/equipment` com busca, situação, identificação, referências por UUID e paginação de 100 em 100; o resumo da tela acompanha o recorte. O filtro de modelo preserva UUID quando há nomes repetidos. Teste vermelho observou que a busca não enviava `q` ao servidor (`target/e2-filter-red.log`); outro observou que a opção de modelo não tinha UUID (`target/e2-filter-reference-red.log`). Depois da implementação, o módulo de cadastro aprovou **90 testes em 14 arquivos** (`target/e2-filters-web-module.log`), e a suíte frontend aprovou **415 testes em 87 arquivos** (`target/e2-filters-web-all.log`). A tipagem passou após a formatação. Esses testes de frontend usam transporte simulado e não fecham o aceite integrado.
+
+**Gate de navegador pendente e atualmente falhando.** A primeira execução de `MvpBrowserE2E` com o novo `frontend/e2e/fleet-flow.mjs` falhou no próprio helper Node (`response.ok is not a function`, linha 11), antes de criar a frente de 105 equipamentos. O trecho anterior de agenda passou, mas a execução conjunta terminou `BUILD FAILURE` (`target/e2-filters-browser.log`, `target/e2e/node.log`). A causa é chamar `Response.ok` como função; corrigir para propriedade e reexecutar. Ainda não há prova integrada para >100 itens, totais filtrados, falha/retry ou recarga desta fatia. O teste E2E foi versionado como trabalho em andamento para preservar o ponto exato da pausa; não tratá-lo como aprovado.
+
+Decisão recebida durante a pausa: disponibilidade (disponível/em manutenção) e operação (parado/operando) serão fatos independentes, alterados pelo gestor com motivo, versão e histórico; legado fica “não informado”. Liberação/bloqueio permanece decisão própria da E6. Registrar a decisão no contrato antes de escrever código de INT026. Nenhuma migration para esses eixos foi criada.
+
+Próximos passos autorizados quando o usuário retomar: corrigir o helper E2E, comprovar a fatia com Spring/PostgreSQL/Chromium reais, revisar filtros/contagens e controles da tela, então seguir a E2 na ordem (INT019–INT027, UI023–UI025). Somente após o gate completo da E2 avançar a E3–E7. Java 25/Node 22 devem continuar no ambiente integrado; preservar migrations V1–V26 e evitar credenciais versionadas.
+
 ## 15/12/2026 — E2: administração mínima central (INT028)
 
 Gestor prepara frentes, usuários com perfil declaratório e vínculos por UUID pela frota. Os contratos existentes de catálogo agora passam por AccessAdministrationService: autorização de gestor, escopo da frente e transação de cadastro/perfil/vínculo. Uma frente nova inclui seu gestor; replay de frente alheia não concede acesso. Reenvio idêntico recupera o cadastro; identidade com nome/perfil divergente conflita. O código da frente respeita os 40 caracteres do schema vigente. Nenhuma migration ou dependência adicionada.

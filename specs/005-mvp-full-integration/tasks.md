@@ -23,6 +23,8 @@ IDs absorvidos — INT013, INT016, UI002, UI003.
 
 - [ ] Cadastro assíncrono, UUIDs de referências, filtros/totais acima de 50, lotação concorrente, baixa/reativação e QR com entrada manual.
 
+**Checkpoint de pausa em 15/12/2026:** INT023/UI024 em implementação. Consulta central e testes frontend avançaram; o novo E2E falha no helper `fleet-flow.mjs` ao chamar `response.ok()` e ainda não prova a fatia com PostgreSQL/Chromium. Corrigir o helper e executar o gate antes de marcar qualquer ID adicional. Decisão de INT026 recebida: disponibilidade e operação independentes, legado “não informado”, liberação reservada à E6. Detalhes e comandos em [progress.md](progress.md).
+
 IDs absorvidos — INT019–INT028, UI023–UI025.
 
 Investigar os contratos aplicados e as decisões em docs/specs antes de ampliar campos ou constraints. A migration V14 conserva série única globalmente. O usuário orientou usar a documentação existente e concluir as INT da E1 antes desta investigação.
