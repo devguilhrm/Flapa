@@ -20,7 +20,7 @@ class EquipmentTest {
   void normalizesFleetAndPreservesIdentityAcrossTransfer() {
     var before = new Equipment(id, model, front, " fl-001 ", true, 1);
     assertEquals("FL-001", before.fleetNumber());
-    var after = before.transfer(new UUID(0, 4));
+    var after = before.transfer(new UUID(0, 4), "Realocação operacional");
     assertEquals(id, after.id());
     assertEquals(2, after.version());
     assertEquals(front, before.workFrontId());
@@ -32,7 +32,7 @@ class EquipmentTest {
     var before = new Equipment(id, model, front, "FL-001", true, 1);
     assertThrows(IllegalArgumentException.class, () -> before.deactivate(" "));
     var inactive = before.deactivate("Baixa patrimonial");
-    assertThrows(BusinessException.class, () -> inactive.transfer(new UUID(0, 4)));
+    assertThrows(BusinessException.class, () -> inactive.transfer(new UUID(0, 4), "Realocação operacional"));
     assertThrows(BusinessException.class, () -> inactive.edit(model, "FL-002"));
   }
 }

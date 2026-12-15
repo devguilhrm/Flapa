@@ -33,6 +33,7 @@ public class EquipmentService {
     return transactions.execute(
         () -> {
           UUID actor = access.actor(subject);
+          access.requireManager(actor);
           access.requireWorkFront(actor, front);
           var desired = new Equipment(id, model, front, fleet, true, 1, identification);
           var previous = repository.find(id, true);
@@ -69,6 +70,7 @@ public class EquipmentService {
 
   private Equipment authorized(String subject, UUID id, boolean lock) {
     UUID actor = access.actor(subject);
+    if (lock) access.requireManager(actor);
     var equipment =
         repository
             .find(id, lock)
@@ -119,7 +121,7 @@ public class EquipmentService {
         });
   }
 
-  public Equipment transfer(String subject, UUID id, long version, UUID front) {
+  public Equipment transfer(String subject, UUID id, long version, UUID front, String reason) {
     return transactions.execute(
         () -> {
           var before = authorized(subject, id, true);
@@ -127,10 +129,11 @@ public class EquipmentService {
           access.requireWorkFront(actor, front);
           if (before.version() == version + 1
               && before.workFrontId().equals(front)
-              && repository.matches(id, before.version(), "TRANSFERRED", null)) return before;
+              && reason != null
+              && repository.matches(id, before.version(), "TRANSFERRED", reason.strip())) return before;
           before.requireVersion(version);
-          var after = before.transfer(front);
-          repository.save(before, after, actor, "TRANSFERRED", null, clock.instant());
+          var after = before.transfer(front, reason);
+          repository.save(before, after, actor, "TRANSFERRED", reason.strip(), clock.instant());
           return after;
         });
   }

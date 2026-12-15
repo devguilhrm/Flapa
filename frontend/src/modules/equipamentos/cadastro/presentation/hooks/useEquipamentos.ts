@@ -211,7 +211,13 @@ export function useEquipamentos() {
     try {
       if (operacao === 'transferencia') {
         if (!frenteId) throw new Error('Selecione a frente de destino.')
-        await cadastroCentralEquipamentos.transferir(selecionado.id, selecionado.versao, frenteId)
+        if (!motivo.trim()) throw new Error('Informe o motivo da transferência.')
+        await cadastroCentralEquipamentos.transferir(
+          selecionado.id,
+          selecionado.versao,
+          frenteId,
+          motivo.trim(),
+        )
       } else {
         if (!motivo.trim()) throw new Error('Informe o motivo da mudança de situação.')
         await cadastroCentralEquipamentos.alterarSituacao(

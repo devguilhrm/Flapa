@@ -19,7 +19,7 @@ public class EquipmentController {
   public record Edit(long expectedVersion, UUID modelId, String fleetNumber,
       com.asagitech.management.fleet.domain.EquipmentIdentification identification) {}
 
-  public record Transfer(long expectedVersion, UUID workFrontId) {}
+  public record Transfer(long expectedVersion, UUID workFrontId, String reason) {}
 
   public record LifecycleChange(long expectedVersion, String reason) {}
 
@@ -77,7 +77,7 @@ public class EquipmentController {
   @Operation(summary = "Transferir equipamento entre frentes autorizadas")
   public Equipment transfer(
       @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id, @RequestBody Transfer body) {
-    return service.transfer(identity.subject(), id, body.expectedVersion(), body.workFrontId());
+    return service.transfer(identity.subject(), id, body.expectedVersion(), body.workFrontId(), body.reason());
   }
 
   @PostMapping("/{id}/deactivate")
