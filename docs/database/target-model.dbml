@@ -178,10 +178,12 @@ Table equipamento {
   id uuid [pk, not null]
   modelo_id uuid [not null]
   frota varchar(50) [not null, unique]
-  patrimonio varchar(60) [unique]
+  patrimonio varchar(160)
   placa varchar(10) [unique]
-  identificador_qr_code uuid [not null, unique]
-  numero_serie varchar(100)
+  qr_token varchar(255) [unique]
+  numero_serie varchar(160) [unique]
+  ano_fabricacao integer
+  codigo_interno varchar(160)
   ativo boolean [not null]
   criado_em timestamptz [not null, default: `now()`]
   indexes {

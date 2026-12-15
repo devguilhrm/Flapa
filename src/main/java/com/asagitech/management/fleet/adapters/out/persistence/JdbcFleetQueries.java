@@ -51,7 +51,7 @@ public class JdbcFleetQueries implements FleetQueries {
         m.categoria_id as "categoryId",c.nome as "categoryName",m.fabricante_id as "manufacturerId",
         f.nome as "manufacturerName",ft.id as "workFrontId",ft.nome as "workFrontName",
         e.ativo as active,e.versao as version,e.patrimonio as "assetNumber",e.placa as "licensePlate",
-        e.numero_serie as "serialNumber",e.qr_token as "qrToken"
+        e.numero_serie as "serialNumber",e.qr_token as "qrToken",e.ano_fabricacao as "manufactureYear",e.codigo_interno as "internalCode"
         """;
     parameters.add(limit); parameters.add(offset);
     var items = jdbc.sql(select + from + where + " order by e.frota,e.id limit ? offset ?")

@@ -32,7 +32,7 @@ public final class FleetResponses {
           UUID categoryId,
       String categoryName, UUID manufacturerId, String manufacturerName,
       UUID workFrontId, String workFrontName, boolean active, long version,
-      String assetNumber, String licensePlate, String serialNumber, String qrToken) {}
+      String assetNumber, String licensePlate, String serialNumber, String qrToken, Integer manufactureYear, String internalCode) {}
 
   @Schema(name = "FleetHistoryEvent")
   public record HistoryEvent(

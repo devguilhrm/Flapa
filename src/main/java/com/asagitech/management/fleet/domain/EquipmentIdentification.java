@@ -3,8 +3,14 @@ package com.asagitech.management.fleet.domain;
 import java.util.Locale;
 
 /** Identificadores opcionais; ausência é null, placa é normalizada e QR preserva caixa. */
-public record EquipmentIdentification(String assetNumber, String licensePlate, String serialNumber, String qrToken) {
+public record EquipmentIdentification(String assetNumber, String licensePlate, String serialNumber, String qrToken, Integer manufactureYear, String internalCode) {
+  public EquipmentIdentification(String assetNumber, String licensePlate, String serialNumber, String qrToken) {
+    this(assetNumber, licensePlate, serialNumber, qrToken, null, null);
+  }
   public EquipmentIdentification {
+    internalCode = normalize(internalCode, 160, false);
+    if (manufactureYear != null && (manufactureYear < 1 || manufactureYear > 9999))
+      throw new IllegalArgumentException("Informe ano de fabricação entre 1 e 9999.");
     assetNumber = normalize(assetNumber, 160, true);
     serialNumber = normalize(serialNumber, 160, true);
     qrToken = normalize(qrToken, 255, false);

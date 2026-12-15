@@ -100,7 +100,7 @@ describe('PaginaEquipamentos', () => {
     const dataEntrada = detalhe.querySelector('time')!
     expect(dataEntrada.dateTime >= '2025-06-01' && dataEntrada.dateTime <= '2026-06-01').toBe(true)
     expect(within(detalhe).getByText('Data demonstrativa')).toBeInTheDocument()
-    expect(within(detalhe).getAllByText('Não informado')).toHaveLength(3)
+    expect(within(detalhe).getAllByText('Não informado')).toHaveLength(6)
 
     await user.click(within(detalhe).getByRole('button', { name: /fechar detalhes/i }))
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()

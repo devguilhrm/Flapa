@@ -111,6 +111,8 @@ Table equipamento {
   placa varchar
   numero_serie varchar
   qr_token varchar
+  ano_fabricacao int4
+  codigo_interno varchar
 }
 Ref: equipamento.modelo_id > modelo_equipamento.id
 Table evento_processado {

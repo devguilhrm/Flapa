@@ -159,6 +159,8 @@ export function useEquipamentos() {
         frenteId,
         frota: rascunho.frota.trim(),
         versao: idEmEdicao ? rascunho.versao : undefined,
+        anoFabricacao: rascunho.anoFabricacao,
+        codigoInterno: rascunho.codigoInterno,
         patrimonio: rascunho.patrimonio,
         placa: rascunho.placa,
         numeroSerie: rascunho.numeroSerie,

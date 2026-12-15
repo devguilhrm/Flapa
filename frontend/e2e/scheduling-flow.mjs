@@ -93,6 +93,14 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
         .getByText('Técnico MVP', { exact: true }),
     ).toBeVisible()
     await technicianPage.goto(`${origem}/inspecoes`)
+    await technicianPage.goto(`${origem}/inspecao-campo`)
+    await technicianPage.getByLabel('Código QR ou UUID do equipamento', { exact: true }).fill('QR-INEXISTENTE')
+    await technicianPage.getByRole('button', { name: 'Localizar equipamento', exact: true }).click()
+    await expect(technicianPage.getByRole('alert')).toContainText('Código desconhecido')
+    await technicianPage.getByLabel('Código QR ou UUID do equipamento', { exact: true }).fill('QR-MAQUINA-001')
+    await technicianPage.getByRole('button', { name: 'Localizar equipamento', exact: true }).click()
+    await expect(technicianPage.getByRole('combobox', { name: 'Equipamento', exact: true })).toHaveValue(equipment.id)
+    await technicianPage.goto(`${origem}/inspecoes`)
     await expect(technicianPage.getByRole('article')).toHaveCount(2)
     const first = technicianPage.getByRole('article').filter({ hasText: '10:00' })
     await expect(first.getByRole('link', { name: /Abrir inspeção de campo/ })).toHaveAttribute(

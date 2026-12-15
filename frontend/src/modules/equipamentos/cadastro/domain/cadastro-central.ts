@@ -18,6 +18,8 @@ export type ComandoCadastroEquipamento = {
   frenteId: string
   frota: string
   versao?: number
+  anoFabricacao?: string | null
+  codigoInterno?: string | null
   patrimonio?: string | null
   placa?: string | null
   numeroSerie?: string | null

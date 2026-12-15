@@ -1,5 +1,18 @@
 # Progresso de implementação — Feature 005
 
+## 15/12/2026 — E2: identificação opcional e concorrência de lotação
+
+Decisão aceita aplicada: V26 acrescenta ano de fabricação e código interno opcionais, mantendo NULL no legado e sem alterar migrations anteriores. Código interno preserva caixa e não substitui série física; o intervalo técnico do ano é 1–9999. Escrita/detalhe usam identification.manufactureYear/internalCode, lista fornece os campos na raiz. Cadastro e detalhe apresentam ano, código interno e identificador QR; conflito também permite comparar os novos dados. Código QR usa o contrato existente da V14. Modelo alvo/aplicado e guia de entidade atualizados.
+
+TDD HTTP reproduziu ausência de identification.manufactureYear apesar do 200. Teste web reproduziu campos ausentes; outro vermelho comprovou ausência do input QR. A implementação preserva os campos na API/PostgreSQL e no reenvio do cadastro. Uma tentativa verde HTTP falhou por fixture sem orders:read no GET da frota; corrigido o escopo do teste. A regressão antiga que contava campos ausentes foi adaptada à exibição dos novos campos.
+
+Validação observada: 60 Surefire + 33 Failsafe (32 ServiceOrderApiIT e 1 MvpBrowserE2E) aprovados, zero falhas/erros/skips em target/e2-identification-verified.log. Verify completo após V26: 60 Surefire + **74 integrações**, zero falhas/erros/skips, BUILD SUCCESS (target/e2-year-backend-all.log). Navegador final com QR aprovou cadastro/recarga, ano/código preservados após transferência, localização técnica por QR e recusa de código inexistente, continuando agenda/execução/PDF/retificação (target/e2-year-qr-browser.log). Tipagem/build/formatação/arquitetura aprovados, 336 arquivos fiscalizados; módulo de cadastro com 86 testes aprovados em target/e2-year-qr-web.log. A suíte web anterior ao input QR aprovou 411 testes em 86 arquivos (target/e2-year-web-all.log); **suíte final com QR aprovada: 411 testes em 86 arquivos**, zero falhas/skips, target/e2-final-identity-web.log.
+
+**INT024 concluída.** Caracterização adicional ServiceOrderApiIT.concurrentTransfersPreserveOneOpenAllocationAndHistoricalFront usa duas transações independentes e barreira determinística: 200/409, uma lotação aberta, uma transferência no histórico e OS na frente original; BUILD SUCCESS (target/e2-transfer-concurrency.log). A transferência por motivo e o histórico foram comprovados no navegador na fatia anterior. Matriz/detalhamento atualizados: **27 IDs concluídos e 123 abertos**.
+
+E2 ainda não está encerrada: administração mínima, todos os estados operacionais, cobertura integral de filtros/paginação e leitura QR por câmera têm aceites residuais. INT020/UI023/UI025 permanecem parciais; INT027 tem localização manual real demonstrada, sem alegar câmera. Retomar pelos controles restantes de E2 antes de E3–E7; E8–E12 dependem da Onda 1 validada.
+
+
 ## 15/12/2026 — E2: histórico central no detalhe da frota
 
 Retomado HEAD 29d4bb3, com E1 validada e E2 parcial. A decisão do usuário nesta continuação mantém placa/patrimônio/série/ano/código interno opcionais, patrimônio sem unicidade e série globalmente única conforme V14; código interno livre e separado da série física. A consolidação e a spec registram a decisão; ano/código interno ainda precisam de implementação.

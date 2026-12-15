@@ -98,6 +98,50 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void preservesOptionalYearAndInternalCode() throws Exception {
+    UUID model = jdbc.sql("select modelo_id from equipamento where id=?").param(equipment).query(UUID.class).single();
+    var manager = jwt().jwt(t -> t.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_catalog:write"), new SimpleGrantedAuthority("SCOPE_orders:read"));
+    http.perform(post("/api/v1/catalog/equipment/"+equipment+"/edit").with(manager).contentType("application/json").content("""
+        {"expectedVersion":1,"modelId":"%s","fleetNumber":"FL-001","identification":{"manufactureYear":2020,"internalCode":"Frente A / máquina 001"}}
+        """.formatted(model)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.identification.manufactureYear").value(2020))
+        .andExpect(jsonPath("$.identification.internalCode").value("Frente A / máquina 001"));
+    http.perform(get("/api/v1/catalog/equipment?workFrontId="+front).with(manager))
+        .andExpect(status().isOk()).andExpect(jsonPath("$[0].manufactureYear").value(2020))
+        .andExpect(jsonPath("$[0].internalCode").value("Frente A / máquina 001"));
+  }
+  @Test
+  void concurrentTransfersPreserveOneOpenAllocationAndHistoricalFront() throws Exception {
+    UUID order = UUID.randomUUID();
+    create(order);
+    jdbc.sql("insert into usuario_frente values(?,?)").params(actor,otherFront).update();
+    var ready = new java.util.concurrent.CountDownLatch(2);
+    var release = new java.util.concurrent.CountDownLatch(1);
+    var workers = java.util.concurrent.Executors.newFixedThreadPool(2);
+    try {
+      java.util.function.Function<String, java.util.concurrent.Callable<Integer>> transfer = reason -> () -> {
+        ready.countDown();
+        if (!release.await(10, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("Barreira não liberada");
+        return http.perform(post("/api/v1/catalog/equipment/"+equipment+"/transfer")
+          .with(jwt().jwt(t -> t.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_catalog:write")))
+          .contentType("application/json").content("""
+          {"expectedVersion":1,"workFrontId":"%s","reason":"%s"}
+          """.formatted(otherFront,reason))).andReturn().getResponse().getStatus();
+      };
+      var first = workers.submit(transfer.apply("Primeira intenção"));
+      var second = workers.submit(transfer.apply("Segunda intenção"));
+      assertTrue(ready.await(10, java.util.concurrent.TimeUnit.SECONDS));
+      release.countDown();
+      var codes = new java.util.ArrayList<>(java.util.List.of(first.get(20, java.util.concurrent.TimeUnit.SECONDS),second.get(20, java.util.concurrent.TimeUnit.SECONDS)));
+      codes.sort(Integer::compareTo);
+      assertEquals(java.util.List.of(200,409),codes);
+    } finally { release.countDown(); workers.shutdownNow(); }
+    assertEquals(1L,jdbc.sql("select count(*) from lotacao_equipamento where equipamento_id=? and fim is null").param(equipment).query(Long.class).single());
+    assertEquals(2L,jdbc.sql("select count(*) from lotacao_equipamento where equipamento_id=?").param(equipment).query(Long.class).single());
+    assertEquals(1L,jdbc.sql("select count(*) from historico_equipamento where equipamento_id=? and acao='TRANSFERRED'").param(equipment).query(Long.class).single());
+    assertEquals(front,jdbc.sql("select frente_trabalho_id from ordem_servico where id=?").param(order).query(UUID.class).single());
+  }
+  @Test
   void declaredHeaderCannotReplaceAuthenticatedActor() throws Exception {
     http.perform(
             get("/api/v1/catalog/work-fronts")
