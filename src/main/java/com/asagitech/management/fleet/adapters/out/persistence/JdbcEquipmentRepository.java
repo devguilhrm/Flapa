@@ -50,14 +50,14 @@ where e.id=? and l.fim is null
                     r.getBoolean("ativo"),
                     r.getLong("versao"),
                     new com.asagitech.management.fleet.domain.EquipmentIdentification(
-                        r.getString("patrimonio"), r.getString("placa"), r.getString("numero_serie"), r.getString("qr_token"))))
+                        r.getString("patrimonio"), r.getString("placa"), r.getString("numero_serie"), r.getString("qr_token"), r.getObject("ano_fabricacao", Integer.class), r.getString("codigo_interno"))))
         .optional();
   }
 
   public void insert(Equipment e, UUID actor, Instant now) {
-    jdbc.sql("insert into equipamento(id,modelo_id,frota,ativo,versao,patrimonio,placa,numero_serie,qr_token) values(?,?,?,?,?,?,?,?,?)")
+    jdbc.sql("insert into equipamento(id,modelo_id,frota,ativo,versao,patrimonio,placa,numero_serie,qr_token,ano_fabricacao,codigo_interno) values(?,?,?,?,?,?,?,?,?,?,?)")
         .params(e.id(), e.modelId(), e.fleetNumber(), e.active(), e.version(),
-            e.identification().assetNumber(), e.identification().licensePlate(), e.identification().serialNumber(), e.identification().qrToken())
+            e.identification().assetNumber(), e.identification().licensePlate(), e.identification().serialNumber(), e.identification().qrToken(), e.identification().manufactureYear(), e.identification().internalCode())
         .update();
     allocate(e, now);
     history(e, actor, "CREATED", null, now);
@@ -65,10 +65,10 @@ where e.id=? and l.fim is null
 
   public void save(
       Equipment before, Equipment after, UUID actor, String action, String reason, Instant now) {
-    jdbc.sql("update equipamento set modelo_id=?,frota=?,ativo=?,versao=?,patrimonio=?,placa=?,numero_serie=?,qr_token=? where id=?")
+    jdbc.sql("update equipamento set modelo_id=?,frota=?,ativo=?,versao=?,patrimonio=?,placa=?,numero_serie=?,qr_token=?,ano_fabricacao=?,codigo_interno=? where id=?")
         .params(after.modelId(), after.fleetNumber(), after.active(), after.version(),
             after.identification().assetNumber(), after.identification().licensePlate(),
-            after.identification().serialNumber(), after.identification().qrToken(), after.id())
+            after.identification().serialNumber(), after.identification().qrToken(), after.identification().manufactureYear(), after.identification().internalCode(), after.id())
         .update();
     if (!before.workFrontId().equals(after.workFrontId())) {
       jdbc.sql("update lotacao_equipamento set fim=? where equipamento_id=? and fim is null")

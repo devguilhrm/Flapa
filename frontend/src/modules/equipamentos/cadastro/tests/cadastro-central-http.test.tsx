@@ -168,3 +168,23 @@ describe('Cadastro web com contrato central', () => {
     expect(screen.queryByText('Cadastro confirmado no servidor.')).not.toBeInTheDocument()
   })
 })
+
+it('envia ano e código interno opcionais sem transformar a série física', async () => {
+  const pessoa = await preencher()
+  await pessoa.type(screen.getByRole('spinbutton', { name: 'Ano de fabricação' }), '2020')
+  await pessoa.type(
+    screen.getByRole('textbox', { name: 'Código interno' }),
+    'Frente A / máquina 001',
+  )
+  await pessoa.type(screen.getByRole('textbox', { name: 'Identificador QR' }), 'QR-MAQUINA-001')
+  await pessoa.type(screen.getByRole('textbox', { name: 'Número de série' }), 'SERIE-FISICA')
+  await pessoa.click(screen.getByRole('button', { name: 'Salvar equipamento' }))
+  expect(await screen.findByText('Cadastro confirmado no servidor.')).toBeInTheDocument()
+  const chamada = vi.mocked(fetch).mock.calls.find(([, init]) => init?.method === 'POST')
+  expect(JSON.parse(String(chamada?.[1]?.body)).identification).toMatchObject({
+    qrToken: 'QR-MAQUINA-001',
+    manufactureYear: 2020,
+    internalCode: 'Frente A / máquina 001',
+    serialNumber: 'SERIE-FISICA',
+  })
+})

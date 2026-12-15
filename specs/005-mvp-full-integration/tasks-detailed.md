@@ -63,7 +63,7 @@ As rotas compartilham componentes e possuem variantes por perfil; a matriz não 
 - [ ] INT021 — Integrar fabricantes/categorias/modelos/frentes e usuários por UUID, com filtros encadeados. Aceite: nenhuma referência inexistente pode ser salva por nome livre no lugar de ID.
 - [ ] INT022 — Integrar criação/edição e detalhe de equipamento. Aceite: outro navegador recupera o mesmo cadastro e conflito de versão preserva edição local.
 - [ ] INT023 — Completar busca/filtros/ordenação/paginação central de frota conforme tela. Aceite: filtros operam além da primeira página e totais refletem conjunto filtrado.
-- [ ] INT024 — Integrar transferência e histórico de lotação. Aceite: duas transferências concorrentes não abrem duas lotações; inspeções anteriores conservam frente histórica.
+- [x] INT024 — Integrar transferência e histórico de lotação. Evidências em 15/12/2026: ServiceOrderApiIT.concurrentTransfersPreserveOneOpenAllocationAndHistoricalFront comprova duas transações coordenadas, 200/409, uma lotação aberta e frente da OS preservada. Histórico central no detalhe cobre motivo/ator/versão/intervalos; historico-central.test.tsx e MvpBrowserE2E aprovados com ida/volta, consulta e recarga.
 - [ ] INT025 — Integrar baixa e implementar reativação com motivo/ator/versão. Aceite: não excluir registro para simular baixa; histórico e vínculos preservados.
 - [ ] INT026 — Modelar separadamente estados patrimonial, disponibilidade, liberação e operação, conforme regra consolidada. Aceite: contrato/UI não usam único booleano para significados distintos e auditam transições.
 - [ ] INT027 — Implementar leitura/consulta por QR e fallback manual no fluxo técnico. Aceite: QR aponta a ID real, código desconhecido não abre equipamento de exemplo.

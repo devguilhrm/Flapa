@@ -6,6 +6,8 @@ export type Equipamento = {
   modelo_id?: string | null
   frente_atual_id?: string | null
   frota: string
+  anoFabricacao?: string | null
+  codigoInterno?: string | null
   patrimonio?: string | null
   placa?: string | null
   numero_serie?: string | null

@@ -210,6 +210,33 @@ export function FormularioEquipamento({
                   onChange={(evento) => aoAlterar('placa', evento.target.value.toUpperCase())}
                 />
               </label>
+              <label>
+                Ano de fabricação
+                <input
+                  type="number"
+                  min="1"
+                  max="9999"
+                  step="1"
+                  value={rascunho.anoFabricacao ?? ''}
+                  onChange={(evento) => aoAlterar('anoFabricacao', evento.target.value)}
+                />
+              </label>
+              <label>
+                Código interno
+                <input
+                  maxLength={160}
+                  value={rascunho.codigoInterno ?? ''}
+                  onChange={(evento) => aoAlterar('codigoInterno', evento.target.value)}
+                />
+              </label>
+              <label>
+                Identificador QR
+                <input
+                  maxLength={255}
+                  value={rascunho.qr_token ?? ''}
+                  onChange={(evento) => aoAlterar('qr_token', evento.target.value)}
+                />
+              </label>
               <label className="equip-campo-inteiro">
                 Número de série
                 <input
@@ -286,6 +313,10 @@ export function FormularioEquipamento({
                 <dd>{conflito.placa || 'Não informada'}</dd>
                 <dt>Série no servidor</dt>
                 <dd>{conflito.numeroSerie || 'Não informada'}</dd>
+                <dt>Ano no servidor</dt>
+                <dd>{conflito.anoFabricacao || 'Não informado'}</dd>
+                <dt>Código interno no servidor</dt>
+                <dd>{conflito.codigoInterno || 'Não informado'}</dd>
                 <dt>Frente no servidor</dt>
                 <dd>{conflito.frenteAtual}</dd>
               </dl>

@@ -22,6 +22,8 @@ type EquipamentoDto = {
   assetNumber: string | null
   licensePlate: string | null
   serialNumber: string | null
+  manufactureYear?: number | null
+  internalCode?: string | null
   qrToken: string | null
 }
 type ReferenciaDto = { id: string; name: string; manufacturerId?: string; categoryId?: string }
@@ -42,6 +44,8 @@ function converter(item: EquipamentoDto): Equipamento {
     numeroSerie: item.serialNumber,
     numero_serie: item.serialNumber,
     qr_token: item.qrToken,
+    anoFabricacao: item.manufactureYear?.toString(),
+    codigoInterno: item.internalCode,
   }
 }
 function corpo(comando: ComandoCadastroEquipamento) {
@@ -52,6 +56,8 @@ function corpo(comando: ComandoCadastroEquipamento) {
     fleetNumber: comando.frota,
     expectedVersion: comando.versao,
     identification: {
+      manufactureYear: comando.anoFabricacao ? Number(comando.anoFabricacao) : null,
+      internalCode: comando.codigoInterno,
       assetNumber: comando.patrimonio,
       licensePlate: comando.placa,
       serialNumber: comando.numeroSerie,

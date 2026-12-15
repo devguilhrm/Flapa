@@ -52,6 +52,9 @@ export function DetalheEquipamento({ equipamento, aoFechar, aoEditar }: Props) {
       </div>
       <h3>Identificação e localização</h3>
       <dl className="equip-campos-detalhe">
+        <CampoDetalhe rotulo="Ano de fabricação" valor={equipamento.anoFabricacao} />
+        <CampoDetalhe rotulo="Código interno" valor={equipamento.codigoInterno} />
+        <CampoDetalhe rotulo="Identificador QR" valor={equipamento.qr_token} />
         <CampoDetalhe rotulo="Categoria" valor={equipamento.categoria} />
         <CampoDetalhe rotulo="Patrimônio" valor={equipamento.patrimonio} />
         <CampoDetalhe rotulo="Placa" valor={equipamento.placa} />

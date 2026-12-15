@@ -163,3 +163,7 @@ Este trabalho é documental. Não se afirma execução nova dos testes: resultad
 - [Propriedade e contratos entre módulos](../../context-map.md).
 - [Contrato HTTP e escopos](../../api-guide.md).
 - [Guia mestre para apresentação](../../guia-mestre-apresentacao-backend.md).
+
+## Complemento V26 — 15/12/2026
+
+Ano de fabricação (`ano_fabricacao`, inteiro entre 1 e 9999) e código interno (`codigo_interno`, texto de até 160 caracteres) são opcionais. O intervalo do ano representa sua capacidade de formato, sem validação por data corrente. Ausência permanece NULL, sem backfill. Código interno conserva caixa e não substitui a série física. Transferência, baixa e reativação preservam ambos. Patrimônio continua sem unicidade; série continua globalmente única pela V14. JSON de escrita/detalhe: identification.manufactureYear/internalCode; projeção de lista: manufactureYear/internalCode.
