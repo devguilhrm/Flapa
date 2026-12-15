@@ -126,6 +126,13 @@ try {
     await pagina.getByRole('button', { name: 'Transferir equipamento' }).click()
     await expect(pagina.getByRole('heading', { name: 'FL-E2E', exact: true })).toHaveCount(0)
     await selecionarFrente('00000000-0000-0000-0000-000000000503')
+    const historico = pagina.getByRole('region', { name: 'Histórico central de FL-E2E' })
+    await expect(historico.getByText('Realocação pelo navegador', { exact: true })).toBeVisible()
+    await expect(historico.getByText('Retorno para operação original', { exact: true })).toBeVisible()
+    await expect(historico.getByText(/até Atual/)).toBeVisible()
+    await pagina.reload()
+    await pagina.getByRole('button', { name: /FL-E2E/ }).first().click()
+    await expect(historico.getByText('Realocação pelo navegador', { exact: true })).toBeVisible()
     await verifyScheduling({ pagina, browser, backend, origem })
     expect(erros).toEqual([])
     console.log(

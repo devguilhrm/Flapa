@@ -63,7 +63,7 @@ Frota, patrimônio, placa, série, QR, fabricante, categoria, modelo, ano e fren
 - Definir política de QR: proposta é localizar equipamento após login, sem funcionar como senha ou acesso público.
 - Diferenciar quatro eixos: cadastro ativo/baixado; disponibilidade disponível/em manutenção; decisão liberado/bloqueado; situação parada/operando. Os dois últimos não são inferidos apenas de `ativo`.
 
-**Pendentes:** obrigatoriedade por campo, unicidade de patrimônio, abrangência da unicidade da série e formato do código interno. A resposta “série única por equipamento” não determina, sozinha, uma constraint global entre fabricantes.
+**Decisão aceita em 15/12/2026:** placa, patrimônio, série, ano e código interno opcionais; patrimônio sem unicidade; série globalmente única (preservar a V14 aplicada); código interno livre e separado da série física. Transferência não troca esses identificadores automaticamente. Implementação e validação dos campos residuais seguem na E2.
 
 ### Explicação de E05 e E06
 

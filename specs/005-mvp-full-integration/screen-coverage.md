@@ -39,3 +39,5 @@ Estado: levantamento parcial de INT001/UI001; não homologado. Rotas verificadas
 ## Evidências já obtidas e limites
 
 Os testes de seleção/contexto/cliente são caracterizações de transporte e interação; não comprovam que as demais telas usam dados centrais. GET/POST do backend são testados com PostgreSQL nas suítes HTTP. Downloads e paginação do cliente ainda precisam ser consumidos pelas telas respectivas. O inventário segue aberto para decompor os handlers e campos dos modais em linhas individuais e anexar evidência E2E por elemento, conforme UI001/UI040.
+
+| SC-E2-HIST | /equipamentos, gestor, detalhe | Lotações e alterações centrais com motivo/ator/versão/instante, falha/retry e recarga | GET allocations e history por UUID | INT024/UI025 parciais; historico-central.test.tsx (3), MvpBrowserE2E aprovado em 15/12/2026; demais aceites E2 abertos |
