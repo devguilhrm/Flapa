@@ -1,8 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PaginaChecklist } from '../presentation/pages/ChecklistPagina'
+
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('motion/react')>()),
+  useReducedMotion: () => true,
+}))
 
 const codigoPrimeiroItem = 'ESCAVADEIRA-PNEUS-RODAS-DEMO'
 const chaveRascunhoEscavadeira = 'flapa-checklist-rascunho-checklist-escavadeira-1'
@@ -34,6 +39,49 @@ beforeEach(() => {
 })
 
 describe('PaginaChecklist', () => {
+  it('arrasta pelo cabeçalho do grupo e troca a pergunta ao soltar sem mover a página', async () => {
+    const user = userEvent.setup()
+    renderChecklist()
+    await user.click(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme'))
+    const ponteiro = (tipo: string, x: number) => {
+      const area = within(screen.getByRole('region', { name: 'Preenchimento' })).getByRole(
+        'heading',
+        { level: 2 },
+      )
+      const evento = new MouseEvent(tipo, {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: 100,
+        button: 0,
+      })
+      Object.defineProperties(evento, {
+        pointerId: { value: 1 },
+        pointerType: { value: 'mouse' },
+        isPrimary: { value: true },
+      })
+      fireEvent(area, evento)
+    }
+    ponteiro('pointerdown', 300)
+    ponteiro('pointermove', 120)
+    expect(
+      screen.getByRole('group', { name: `Resposta para ${codigoPrimeiroItem}` }),
+    ).toBeInTheDocument()
+    ponteiro('pointerup', 120)
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('group', { name: `Resposta para ${codigoPrimeiroItem}` }),
+      ).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Checklist' })).toBeInTheDocument()
+    ponteiro('pointerdown', 120)
+    ponteiro('pointermove', 300)
+    ponteiro('pointerup', 300)
+    await waitFor(() =>
+      expect(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme')).toBeChecked(),
+    )
+    expect(window.scrollTo).not.toHaveBeenCalled()
+  })
   it('não exibe a barra de pendências nem o botão de salvar rascunho', () => {
     renderChecklist()
     expect(screen.queryByRole('region', { name: 'Rascunho e pendências' })).not.toBeInTheDocument()
@@ -64,28 +112,6 @@ describe('PaginaChecklist', () => {
       expect(within(item).getByLabelText('Conforme')).toBeChecked()
     },
   )
-  it('avança e volta por gesto lateral sem perder a resposta', async () => {
-    const user = userEvent.setup()
-    renderChecklist()
-    await user.click(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme'))
-    const deslizar = (inicio: number, fim: number) => {
-      const area = screen.getByRole('region', { name: 'Perguntas do grupo' })
-      fireEvent.touchStart(area, { touches: [{ clientX: inicio, clientY: 100 }] })
-      fireEvent.touchEnd(area, { changedTouches: [{ clientX: fim, clientY: 105 }] })
-    }
-    deslizar(250, 100)
-    expect(
-      screen.queryByRole('group', { name: `Resposta para ${codigoPrimeiroItem}` }),
-    ).not.toBeInTheDocument()
-    deslizar(100, 250)
-    expect(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme')).toBeChecked()
-    deslizar(100, 250)
-    expect(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme')).toBeChecked()
-    const area = screen.getByRole('region', { name: 'Perguntas do grupo' })
-    fireEvent.touchStart(area, { touches: [{ clientX: 200, clientY: 100 }] })
-    fireEvent.touchEnd(area, { changedTouches: [{ clientX: 180, clientY: 250 }] })
-    expect(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme')).toBeChecked()
-  })
   it('exibe as perguntas sem o botão de filtrar somente pendentes', () => {
     renderChecklist()
     expect(screen.queryByRole('button', { name: 'Só pendentes' })).not.toBeInTheDocument()

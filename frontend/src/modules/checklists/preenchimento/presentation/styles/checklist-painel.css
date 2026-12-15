@@ -1,0 +1,45 @@
+/* Panel reveal de transitions.dev: eixo horizontal, com captura e retorno de SwipeRow. */
+.check-panel-viewport {
+  --panel-open-dur: 160ms;
+  --panel-close-dur: 100ms;
+  --panel-translate-x: 100px;
+  --panel-blur: 2px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px;
+  margin: -4px;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  cursor: grab;
+}
+.check-panel-viewport[data-phase='dragging'] {
+  cursor: grabbing;
+}
+.check-answer-panel {
+  min-width: 0;
+  background: var(--flapa-superficie);
+  will-change: transform, opacity, filter;
+}
+.check-answer-panel :is(textarea, input) {
+  user-select: text;
+  cursor: auto;
+}
+.check-question-position {
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-panel-viewport {
+    --panel-open-dur: 0ms;
+    --panel-close-dur: 0ms;
+    --panel-translate-x: 0px;
+    --panel-blur: 0px;
+  }
+  .check-answer-panel {
+    will-change: auto;
+  }
+}
