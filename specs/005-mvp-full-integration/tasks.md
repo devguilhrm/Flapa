@@ -2,7 +2,92 @@
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. Após INT051 e INT072, catálogo/publicação/rascunho central encerraram INT030–INT032: **23 aceites concluídos e 127 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. Após INT051 e INT072, catálogo/publicação/rascunho central encerraram INT030–INT032: **26 aceites concluídos e 124 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+
+## Ordem obrigatória E1–E12
+
+Onda 1 corresponde a E1–E7. Encerrar cada entrega com testes e evidências antes da próxima. Onda 2 corresponde a E8–E12 e depende da primeira onda validada. Os agrupamentos MVP abaixo preservam a rastreabilidade anterior.
+
+### E1 — Contexto real, invalidação e erros globais
+
+- [x] Isolar rascunhos de checklist, revisão e campo por ator/frente e recuperar conteúdo ao retornar ao contexto.
+- [x] Exibir mensagens de validação por campo, preservar erros tipados e descartar respostas de contextos anteriores.
+- [x] Apresentar ator e frente em celular, com teste em Chromium a 390 px.
+- [x] Publicar invalidação após ACK e atualizar consultas centrais de inspeções, agenda e planejamento, preservando o formulário e a confirmação.
+
+UI003 permanece transversal. Cada entrega proprietária deve ligar e conciliar seus consumidores, incluindo indicadores/histórico em E9, antes de encerrar esse ID.
+
+IDs absorvidos — INT013, INT016, UI002, UI003.
+
+### E2 — Frota, referências, estados e QR
+
+- [ ] Cadastro assíncrono, UUIDs de referências, filtros/totais acima de 50, lotação concorrente, baixa/reativação e QR com entrada manual.
+
+IDs absorvidos — INT019–INT028, UI023–UI025.
+
+Investigar os contratos aplicados e as decisões em docs/specs antes de ampliar campos ou constraints. A migration V14 conserva série única globalmente. O usuário orientou usar a documentação existente e concluir as INT da E1 antes desta investigação.
+
+### E3 — Checklist administrativo e de campo
+
+- [ ] Conforme/NC/NA, obrigatoriedades e publicação até nova execução, preservando versões anteriores.
+
+IDs absorvidos — INT002 (NA/NC/publicação), INT033–INT035, UI026.
+
+### E4 — Agenda e planejamento
+
+- [ ] Calendário/quadro/modais pelos mesmos IDs, origem NC, agenda pessoal e cancelamento distinto de OS iniciada.
+
+IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
+
+### E5 — Execução da inspeção
+
+- [ ] Lista acima de 50, respostas em lote, arquivos, medidores, campo e reconciliação 409/falha parcial.
+
+IDs absorvidos — INT002 (medições), INT044–INT050, INT053–INT055, INT057–INT058, UI027, UI029, UI033.
+
+### E6 — Correção, reinspeção e liberação
+
+- [ ] NC central, atribuição, ciclos congelados, decisão independente, reinspeção vinculada e política alta/crítica.
+
+IDs absorvidos — INT002 (liberação/reinspeção), INT059–INT068, UI030, UI038 (liberação).
+
+### E7 — Documentos e acesso às revisões
+
+- [ ] Descoberta idempotente, laudo empresarial, PDF separado de programação e leitura/retificação por URL.
+
+IDs absorvidos — INT069, INT071, INT073, UI028, UI037.
+
+### E8 — Notificações e configurações
+
+- [ ] Outbox/Kafka/inbox, caixa com paginação/leitura/origem e preferências de efeito real.
+
+IDs absorvidos — INT075–INT081, UI035–UI036, UI038 (avisos).
+
+### E9 — Home, conclusões e históricos
+
+- [ ] Consultas centrais, programacaoId, executor, ranking completo e frente histórica.
+
+IDs absorvidos — INT082–INT084, UI004–UI005, UI008–UI015.
+
+### E10 — Radar
+
+- [ ] Amostras mensais, correção/imutabilidade, Pareto, séries, R(t) e origem.
+
+IDs absorvidos — INT085–INT090, UI016–UI022.
+
+### E11 — Continuidade offline
+
+- [ ] Snapshot, edição/blobs/fila duráveis, dispositivo, ACK, conflitos, cache seguro e retomada.
+
+IDs absorvidos — INT005, INT091–INT099, UI007, UI034.
+
+### E12 — Homologação e operação
+
+- [ ] Cobertura de controles, AC01–AC17, falhas, acessibilidade, CI/deploy e restauração com hashes.
+
+IDs absorvidos — INT001, INT004, INT006–INT008, INT100–INT110, UI001, UI039–UI040.
+
+INT013, INT016 e UI002 encerradas com testes e evidências. Base comum E1 validada. UI003 conserva os aceites transversais por consumidor. Base já validada em [progress.md](progress.md). Os 26 aceites concluídos permanecem preservados na [matriz](task-mapping.md).
 
 ## Marco A — operação online integrada
 
