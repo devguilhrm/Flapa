@@ -62,6 +62,10 @@ Implementar autenticação real, novos endpoints do backend, PDF, sincronizaçã
 ## Ajuste visual da checklist — 15/12/2026
 
 - Área central limitada a 960 px e respostas/detalhes a 560 px, respeitando a largura disponível.
-- Aviso de pendências e salvamento acima do preenchimento, no fluxo da página, sem cobrir a navegação entre grupos.
+- Barra de pendências e botão “Salvar rascunho” removidos do preenchimento. O card de progresso mantém a contagem de requisitos. A tela continua apresentando erros de envio de evidências. Essa remoção não adiciona salvamento automático.
 - Estados de erro no tema escuro usam texto claro sobre fundo vermelho escuro; a marca de seleção contrasta com o círculo nos dois temas.
 - O preenchimento exibe todos os itens do grupo, sem o botão “Só pendentes”.
+- Card de progresso em coluna: anel espesso e percentual central no topo, título e contagem abaixo, requisitos em caixa separada. Mantém cores do tema e cálculo de progresso existentes.
+- Dimensões seguem o card de equipamento: cartões superiores com altura alinhada pelo conteúdo, padding de 18 px (14 px em telas estreitas), indicador compacto de 88 px e formulário com raio de 12 px. Espaçamento de 16 px entre regiões; nenhum cartão recebe altura fixa que corte conteúdo.
+- Tocar novamente na resposta selecionada limpa apenas a condição, preservando observação e evidências.
+- Em até 768 px, uma pergunta aparece por vez. Deslizar à esquerda avança e à direita retorna; os limites atravessam grupos sem circular. Respostas permanecem preservadas. Rolagem vertical, gestos curtos, multitoque e gestos iniciados em controles não trocam perguntas. Botões e abas continuam disponíveis para navegação sem gesto.

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { EsqueletoCards } from '../../../../../components/feedback/EsqueletoCards'
-import { SuccessCheck } from '../../../../../components/feedback/SuccessCheck'
 import { Icone } from '../../../../../components/Icone'
 import { consultarPendencias } from '../../domain/pendencias'
 import { AreaRespostas } from '../components/AreaRespostas'
@@ -13,7 +12,7 @@ import '../styles/checklist-movimento.css'
 
 export function PaginaChecklist() {
   const tela = useChecklist()
-  const [grupoSelecionado, selecionarGrupo] = useState('')
+  const [selecao, definirSelecao] = useState({ grupoId: '', ultimoItem: false })
   const { modelo, respostas, salvando } = tela
   if (!modelo)
     return (
@@ -36,14 +35,14 @@ export function PaginaChecklist() {
     (total, mensagens) => total + mensagens.length,
     0,
   )
-  const grupo = modelo.grupos.find((item) => item.id === grupoSelecionado) ?? modelo.grupos[0]
+  const grupo = modelo.grupos.find((item) => item.id === selecao.grupoId) ?? modelo.grupos[0]
   const indiceGrupo = modelo.grupos.findIndex((item) => item.id === grupo?.id)
   const editavel =
     !salvando &&
     (tela.modoDemo ||
       Boolean(tela.dadosApi?.revisao.podeEditar && tela.dadosApi.revisao.status === 'RASCUNHO'))
   function mudarGrupo(id: string) {
-    selecionarGrupo(id)
+    definirSelecao({ grupoId: id, ultimoItem: false })
   }
 
   return (
@@ -75,30 +74,7 @@ export function PaginaChecklist() {
           totalPendencias={totalPendencias}
           aoSelecionarEquipamento={tela.definirEquipamentoId}
         />
-        <section className="check-actions" aria-label="Rascunho e pendências">
-          <div>
-            <strong>
-              <Icone nome="checklist" tamanho={15} />
-              {tela.itens.length - tela.respondidos}{' '}
-              {tela.itens.length - tela.respondidos === 1 ? 'item pendente' : 'itens pendentes'}
-            </strong>
-            <p role="status">
-              {salvando
-                ? 'Salvando rascunho…'
-                : tela.aviso || 'Salve para conservar suas respostas.'}
-            </p>
-            {tela.erroSalvamento && <p role="alert">{tela.erroSalvamento}</p>}
-          </div>
-          <button
-            className="check-save"
-            disabled={!editavel}
-            onClick={() => void tela.salvarRascunho()}
-          >
-            {!salvando && tela.aviso.startsWith('Rascunho salvo') && <SuccessCheck tamanho={18} />}
-            {!tela.aviso.startsWith('Rascunho salvo') && <Icone nome="inspecoes" tamanho={17} />}
-            {salvando ? 'Salvando…' : 'Salvar rascunho'}
-          </button>
-        </section>
+        {tela.erroSalvamento && <p role="alert">{tela.erroSalvamento}</p>}
         <div className="check-layout">
           <NavegacaoGrupos
             grupos={modelo.grupos}
@@ -132,13 +108,18 @@ export function PaginaChecklist() {
                 demonstrativo={tela.modoDemo}
                 atualizar={tela.atualizar}
                 anexar={tela.anexar}
+                iniciarNoUltimoItem={selecao.ultimoItem}
+                mudarGrupo={(direcao) => {
+                  const destino = modelo.grupos[indiceGrupo + direcao]
+                  if (destino) definirSelecao({ grupoId: destino.id, ultimoItem: direcao === -1 })
+                }}
               />
             )}
             <nav className="check-sequence" aria-label="Avançar entre grupos">
               <button
                 disabled={indiceGrupo <= 0}
                 onClick={() => {
-                  selecionarGrupo(modelo.grupos[indiceGrupo - 1].id)
+                  mudarGrupo(modelo.grupos[indiceGrupo - 1].id)
                 }}
               >
                 <span className="check-arrow-back">
@@ -149,7 +130,7 @@ export function PaginaChecklist() {
               <button
                 disabled={indiceGrupo >= modelo.grupos.length - 1}
                 onClick={() => {
-                  selecionarGrupo(modelo.grupos[indiceGrupo + 1].id)
+                  mudarGrupo(modelo.grupos[indiceGrupo + 1].id)
                 }}
               >
                 Próximo grupo <Icone nome="seta" tamanho={15} />

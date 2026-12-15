@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { Icone } from '../../../../../components/Icone'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import type { ItemChecklist, RespostaChecklist } from '../../domain/dados'
@@ -12,14 +12,56 @@ type Props = {
   demonstrativo: boolean
   atualizar: (id: string, alteracao: Partial<RespostaChecklist>) => void
   anexar: (id: string, evento: ChangeEvent<HTMLInputElement>) => void
+  iniciarNoUltimoItem?: boolean
+  mudarGrupo?: (direcao: -1 | 1) => void
 }
 
 export function AreaRespostas(props: Props) {
   const [observacoes, mostrarObservacoes] = useState<Record<string, boolean>>({})
+  const [indiceAtivo, selecionarItem] = useState(
+    props.iniciarNoUltimoItem ? Math.max(0, props.itens.length - 1) : 0,
+  )
+  const inicioGesto = useRef<{ x: number; y: number } | null>(null)
+  function navegar(direcao: -1 | 1) {
+    const proximo = indiceAtivo + direcao
+    if (proximo >= 0 && proximo < props.itens.length) selecionarItem(proximo)
+    else props.mudarGrupo?.(direcao)
+  }
   if (!props.itens.length) return <p className="check-empty">Nenhum item pendente neste grupo.</p>
   return (
-    <div className="check-response-entry">
-      {props.itens.map((item) => {
+    <section
+      className="check-response-entry"
+      aria-label="Perguntas do grupo"
+      onTouchStart={(evento) => {
+        inicioGesto.current = null
+        if (
+          evento.touches.length !== 1 ||
+          (evento.target instanceof Element &&
+            evento.target.closest('input, textarea, select, button, label, a'))
+        )
+          return
+        const toque = evento.touches[0]
+        inicioGesto.current = { x: toque.clientX, y: toque.clientY }
+      }}
+      onTouchCancel={() => {
+        inicioGesto.current = null
+      }}
+      onTouchEnd={(evento) => {
+        const inicio = inicioGesto.current
+        inicioGesto.current = null
+        if (!inicio || evento.touches.length || evento.changedTouches.length !== 1) return
+        const toque = evento.changedTouches[0]
+        const horizontal = toque.clientX - inicio.x
+        const vertical = toque.clientY - inicio.y
+        if (Math.abs(horizontal) >= 60 && Math.abs(horizontal) > Math.abs(vertical) * 1.5) {
+          navegar(horizontal < 0 ? 1 : -1)
+        }
+      }}
+    >
+      <p className="check-mobile-navigation" aria-live="polite">
+        Pergunta {indiceAtivo + 1} de {props.itens.length} neste grupo · Deslize para os lados
+      </p>
+      {props.itens.map((item, indice) => {
         const resposta = props.respostas[item.id]
         const mostrarObservacaoObrigatoria =
           resposta?.condicao === 'NAO_APLICAVEL' ||
@@ -34,7 +76,12 @@ export function AreaRespostas(props: Props) {
           mostrarObservacaoOpcional
         const anexoObrigatorio = resposta?.condicao === 'NAO_CONFORME' && item.exigeEvidenciaNc
         return (
-          <article className="check-item" key={item.id} data-condicao={resposta?.condicao}>
+          <article
+            className="check-item"
+            key={item.id}
+            data-condicao={resposta?.condicao}
+            data-ativa={indiceAtivo === indice}
+          >
             <div className="check-item-heading">
               <div>
                 <h3>
@@ -68,7 +115,16 @@ export function AreaRespostas(props: Props) {
                       aria-label={opcao.rotulo}
                       name={`resposta-${item.id}`}
                       checked={resposta?.condicao === opcao.valor}
-                      onChange={() => props.atualizar(item.id, { condicao: opcao.valor })}
+                      onClick={() => {
+                        if (resposta?.condicao === opcao.valor) {
+                          props.atualizar(item.id, { condicao: undefined })
+                        }
+                      }}
+                      onChange={() => {
+                        if (resposta?.condicao !== opcao.valor) {
+                          props.atualizar(item.id, { condicao: opcao.valor })
+                        }
+                      }}
                     />
                     <span className="check-answer-mark" aria-hidden="true">
                       <svg viewBox="0 0 16 16" fill="none">
@@ -185,6 +241,19 @@ export function AreaRespostas(props: Props) {
           </article>
         )
       })}
-    </div>
+      {props.itens.length > 1 && (
+        <nav
+          className="check-mobile-navigation check-sequence"
+          aria-label="Avançar entre perguntas"
+        >
+          <button disabled={indiceAtivo === 0} onClick={() => navegar(-1)}>
+            Pergunta anterior
+          </button>
+          <button disabled={indiceAtivo === props.itens.length - 1} onClick={() => navegar(1)}>
+            Próxima pergunta
+          </button>
+        </nav>
+      )}
+    </section>
   )
 }

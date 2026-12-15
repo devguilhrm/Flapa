@@ -1,4 +1,28 @@
 /* Pergunta, respostas e evidências formam uma única região visual. */
+.check-mobile-navigation {
+  display: none;
+}
+@media (max-width: 768px) {
+  .check-response-entry {
+    touch-action: pan-y pinch-zoom;
+  }
+  .check-response-entry > .check-mobile-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    color: var(--flapa-texto-secundario);
+    font-size: 12px;
+  }
+  .check-response-entry > .check-item[data-ativa='false'] {
+    display: none;
+  }
+  .check-response-entry > .check-item[data-ativa='true'] {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
 .check-item {
   padding: 0 0 26px;
   margin-bottom: 26px;
