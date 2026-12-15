@@ -1,4 +1,4 @@
-import { render, renderHook, screen, waitFor } from '@testing-library/react'
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createElement, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { sessaoOperacional } from '../../../../app/composicao/sessao'
 import { useInspecoes } from '../presentation/hooks/useInspecoes'
 import { PainelNaoConformidades } from '../presentation/components/PainelNaoConformidades'
 import { tratamentoCentral } from '../../../../app/composicao/ocorrencias'
+import { requisitarApi } from '../../../../lib/api'
 import { ErroApi } from '../../../../lib/erro-api'
 
 afterEach(() => {
@@ -73,6 +74,13 @@ it('consulta inspeções centrais sem incluir registros demonstrativos', async (
   )
   expect(result.current.inspecoesVisiveis[0].equipamento?.frota).toBe('FL-REAL')
   expect(result.current.inspecoesVisiveis[0].situacao).toBe('EM_ANDAMENTO')
+  const contarConsultas = () =>
+    vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('service-orders?')).length
+  const antes = contarConsultas()
+  await act(async () => {
+    await requisitarApi('service-orders/ordem-central/start', { method: 'POST', body: '{}' })
+  })
+  await waitFor(() => expect(contarConsultas()).toBeGreaterThan(antes))
 })
 
 it('recupera NC com origem e ciclo centrais, sem exemplos locais', async () => {

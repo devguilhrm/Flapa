@@ -6,4 +6,5 @@ export type Identidade = {
   nome: string
   perfil: Perfil
   frenteId?: string
+  frenteNome?: string
 }

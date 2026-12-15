@@ -1,3 +1,4 @@
+import { chaveContextual } from '../../../../lib/contexto-local'
 import type { RespostaChecklist } from '../domain/dados'
 
 export const rascunhosChecklistLocal = {
@@ -25,7 +26,7 @@ export const rascunhosChecklistLocal = {
     localStorage.removeItem(this.criarChaveRascunho(modeloId, equipamentoId))
   },
   criarChaveRascunho(modeloId: string, equipamentoId: string): string {
-    return `flapa-checklist-rascunho-${modeloId}-${equipamentoId}`
+    return chaveContextual(`flapa-checklist-rascunho-${modeloId}-${equipamentoId}`)
   },
   existeRascunho(modelo: string, equipamento: string) {
     return localStorage.getItem(this.criarChaveRascunho(modelo, equipamento)) !== null

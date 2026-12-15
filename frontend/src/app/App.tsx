@@ -64,7 +64,7 @@ const RadarMetricasPagina = lazy(() =>
 )
 
 function Acesso({ children, perfis }: { children: ReactNode; perfis?: Perfil[] }) {
-  const { estado, usuario, recarregar } = useSessao()
+  const { estado, erro, usuario, recarregar } = useSessao()
   if (estado === 'carregando')
     return (
       <main className="estado-sessao">
@@ -74,7 +74,7 @@ function Acesso({ children, perfis }: { children: ReactNode; perfis?: Perfil[] }
   if (estado === 'erro')
     return (
       <main className="estado-sessao" role="alert">
-        Não foi possível acessar a sessão neste navegador.{' '}
+        {erro}{' '}
         <button type="button" onClick={() => void recarregar()}>
           Tentar novamente
         </button>
@@ -111,7 +111,7 @@ function Rotas() {
             index
             element={
               <Acesso perfis={['administrador']}>
-                <PaginaHome />
+                <PaginaHome nomeUsuario={usuario?.nome} />
               </Acesso>
             }
           />

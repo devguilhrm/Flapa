@@ -1,9 +1,11 @@
+import { useGravacoesApi } from '../../../../../lib/useGravacoesApi'
 import { useEffect, useState } from 'react'
 import { agendaCentral } from '../../../../../app/composicao/agenda'
 import { modoDemonstracao } from '../../../../../app/composicao/sessao'
 import type { Agendamento, FiltroAgenda } from '../../domain/dados'
 
 export function useConsultaAgendaCentral(filtro: FiltroAgenda, agora: Date) {
+  const gravacoes = useGravacoesApi()
   const ativo = !modoDemonstracao()
   const [registros, definirRegistros] = useState<Agendamento[]>([])
   const [erro, definirErro] = useState('')
@@ -13,11 +15,14 @@ export function useConsultaAgendaCentral(filtro: FiltroAgenda, agora: Date) {
   const instante = agora.getTime()
 
   useEffect(() => {
+    definirRegistros([])
+  }, [ativo, periodo, data, frente, instante])
+
+  useEffect(() => {
     if (!ativo) return
     const controller = new AbortController()
     definirCarregando(true)
     definirErro('')
-    definirRegistros([])
 
     void agendaCentral
       .listar({ periodo, data, frente }, new Date(instante), controller.signal)
@@ -35,7 +40,7 @@ export function useConsultaAgendaCentral(filtro: FiltroAgenda, agora: Date) {
       })
 
     return () => controller.abort()
-  }, [ativo, periodo, data, frente, instante, tentativa])
+  }, [ativo, periodo, data, frente, instante, tentativa, gravacoes])
 
   function confirmar(item: Agendamento) {
     definirRegistros((anteriores) => [

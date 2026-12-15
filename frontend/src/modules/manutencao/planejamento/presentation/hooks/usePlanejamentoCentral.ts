@@ -1,8 +1,10 @@
-﻿import { useEffect, useState } from 'react'
+import { useGravacoesApi } from '../../../../../lib/useGravacoesApi'
+import { useEffect, useState } from 'react'
 import { agendaCentral } from '../../../../../app/composicao/agenda'
 import type { Agendamento, ResponsavelAgenda } from '../../../../inspecoes/api/domain'
 
 export function usePlanejamentoCentral(dia: string) {
+  const gravacoes = useGravacoesApi()
   const [registros, definirRegistros] = useState<Agendamento[]>([])
   const [responsaveis, definirResponsaveis] = useState<ResponsavelAgenda[]>([])
   const [erro, definirErro] = useState('')
@@ -45,7 +47,7 @@ export function usePlanejamentoCentral(dia: string) {
         if (!controller.signal.aborted) definirCarregando(false)
       })
     return () => controller.abort()
-  }, [dia, tentativa])
+  }, [dia, tentativa, gravacoes])
   return {
     registros,
     responsaveis,

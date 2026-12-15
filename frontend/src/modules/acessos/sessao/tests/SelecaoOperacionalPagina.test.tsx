@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ErroApi } from '../../../../lib/erro-api'
 import { sessaoOperacional } from '../../../../app/composicao/sessao'
 import { SessaoProvider } from '../presentation/hooks/useSessao'
 import { SelecaoOperacionalPagina } from '../presentation/pages/SelecaoOperacionalPagina'
@@ -52,10 +53,13 @@ describe('Seleção operacional na interface', () => {
   it('oferece nova consulta após falha sem inventar usuários', async () => {
     const listar = vi
       .spyOn(sessaoOperacional, 'listar')
-      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(
+        new ErroApi(0, 'O servidor demorou para responder. Tente novamente.', 'REQUEST_TIMEOUT'),
+      )
       .mockResolvedValueOnce([])
     montar()
-    await userEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('O servidor demorou para responder.')
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
     await waitFor(() => expect(listar).toHaveBeenCalledTimes(2))
     expect(await screen.findByText(/Nenhum usuário ativo cadastrado/)).toBeInTheDocument()
   })

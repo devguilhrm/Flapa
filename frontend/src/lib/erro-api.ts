@@ -5,7 +5,14 @@ export class ErroApi extends Error {
     public readonly code?: string,
     public readonly fields?: Record<string, string[]>,
   ) {
-    super(detalhe)
+    super(
+      [
+        detalhe,
+        ...Object.entries(fields ?? {}).flatMap(([campo, mensagens]) =>
+          mensagens.map((mensagem) => `${campo}: ${mensagem}`),
+        ),
+      ].join(' '),
+    )
     this.name = 'ErroApi'
   }
 }

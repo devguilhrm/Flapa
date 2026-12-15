@@ -5,6 +5,7 @@ import { ConfirmacaoAgenda } from '../presentation/components/ConfirmacaoAgenda'
 import { useOrdensManutencao } from '../presentation/hooks/useOrdensManutencao'
 
 beforeEach(() => {
+  vi.stubEnv('VITE_DATA_MODE', 'demo')
   localStorage.clear()
   vi.stubGlobal('matchMedia', () => ({
     matches: true,
@@ -15,6 +16,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
   localStorage.clear()
 })
 
