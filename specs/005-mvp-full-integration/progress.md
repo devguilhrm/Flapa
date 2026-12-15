@@ -1,5 +1,16 @@
 # Progresso de implementação — Feature 005
 
+## 15/12/2026 — E2: histórico central no detalhe da frota
+
+Retomado HEAD 29d4bb3, com E1 validada e E2 parcial. A decisão do usuário nesta continuação mantém placa/patrimônio/série/ano/código interno opcionais, patrimônio sem unicidade e série globalmente única conforme V14; código interno livre e separado da série física. A consolidação e a spec registram a decisão; ano/código interno ainda precisam de implementação.
+
+INT024/UI025 avançaram com consulta de lotações autorizadas e auditoria no detalhe do equipamento. O adaptador usa os GET reais /catalog/equipment/{id}/allocations e /history. Apresenta IDs de frente/ator, intervalo, ação, motivo, versão e horário de Recife, com carregamento, ausência real, falha e retry. Ao trocar equipamento ou versão, cancela a consulta e descarta resultado anterior. Nenhuma migration foi alterada.
+
+TDD reproduziu ausência da região de histórico antes da produção. Regressões comprovam consulta, falha/retry e resposta atrasada. Verificações: 84 testes de cadastro aprovados antes do último caso; os 3 casos de histórico passaram na seleção final; suíte web completa com **410 testes em 86 arquivos**, zero falhas/skips (target/e2-history-web-all.log). Tipagem/build/formatação/arquitetura passaram, 336 arquivos fiscalizados. A seleção Maven aprovou **31 ServiceOrderApiIT** com PostgreSQL/Kafka; o navegador dessa primeira execução falhou somente no seletor de texto isolado “Atual”. Corrigido o seletor para o intervalo “até Atual”, o MvpBrowserE2E completo passou com Spring/PostgreSQL/Chrome reais, 1 cenário, zero falhas/erros/skips, incluindo transferência ida/volta, consulta dos dois motivos, recarga, agenda, execução, confirmação, PDF e retificação (target/e2-history-browser-green.log). Backend sem alterações produtivas nesta fatia.
+
+E2 continua aberta: demais campos/estados, administração mínima, filtros e concorrência completos e gate integral pendentes. Nenhum ID adicional encerrado; matriz permanece 26 concluídos/124 abertos. Próxima fatia: ano/código interno conforme decisão aceita, seguida dos demais aceites E2. E3–E12 aguardam o gate de E2.
+
+
 ## 15/12/2026 — pausa solicitada; ponto de retomada da Onda 1
 
 O usuário adiou a execução e pediu commits locais, sem push. Branch: `feature/005-full-mvp-integration`. A ordem de retomada continua E2 → E3 → E4 → E5 → E6 → E7, com teste e evidência ao fim de cada entrega. **E1 teve seu gate de base aprovado; E2 está em execução parcial e ainda não passou pelo gate.** A matriz permanece em **26 IDs INT/UI concluídos e 124 abertos**; nenhum ID de E2 foi encerrado nesta pausa. UI003 continua transversal, com consumidores residuais nas entregas proprietárias, inclusive indicadores/histórico em E9.

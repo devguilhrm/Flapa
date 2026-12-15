@@ -78,6 +78,38 @@ async function referencias(caminho: string, signal?: AbortSignal): Promise<Refer
   }
 }
 export const repositorioCadastroHttp: RepositorioCadastroCentral = {
+  async historico(id, signal) {
+    const alvo = `catalog/equipment/${encodeURIComponent(id)}`
+    const [lotacoes, eventos] = await Promise.all([
+      requisitarApi<
+        { id: string; workFrontId: string; startedAt: string; endedAt: string | null }[]
+      >(`${alvo}/allocations`, { signal }),
+      requisitarApi<
+        {
+          actorId: string
+          action: string
+          reason: string | null
+          version: number
+          occurredAt: string
+        }[]
+      >(`${alvo}/history`, { signal }),
+    ])
+    return {
+      lotacoes: lotacoes.map((item) => ({
+        id: item.id,
+        frenteId: item.workFrontId,
+        inicio: item.startedAt,
+        fim: item.endedAt,
+      })),
+      eventos: eventos.map((item) => ({
+        atorId: item.actorId,
+        acao: item.action,
+        motivo: item.reason,
+        versao: item.version,
+        ocorridoEm: item.occurredAt,
+      })),
+    }
+  },
   async cadastrarReferencia(tipo, id, nome, fabricanteId, categoriaId) {
     await requisitarApi(`catalog/${tipo}`, {
       method: 'POST',

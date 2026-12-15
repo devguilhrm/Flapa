@@ -1,3 +1,4 @@
+import { HistoricoCadastroEquipamento } from '../components/HistoricoCadastroEquipamento'
 import { AcoesCadastroEquipamento } from '../components/AcoesCadastroEquipamento'
 import { CadastrosReferenciasFrota } from '../components/CadastrosReferenciasFrota'
 import { useRef, useState } from 'react'
@@ -256,12 +257,15 @@ export function PaginaEquipamentos() {
               </div>
             )}
             {!demonstracao && selecionado && (
-              <AcoesCadastroEquipamento
-                equipamento={selecionado}
-                frentes={referencias.frentes}
-                salvando={salvando}
-                aoAlterar={alterarCadastro}
-              />
+              <>
+                <HistoricoCadastroEquipamento equipamento={selecionado} />
+                <AcoesCadastroEquipamento
+                  equipamento={selecionado}
+                  frentes={referencias.frentes}
+                  salvando={salvando}
+                  aoAlterar={alterarCadastro}
+                />
+              </>
             )}
           </div>
           <p className="equip-nota">

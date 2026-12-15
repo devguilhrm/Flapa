@@ -31,10 +31,22 @@ export type RepositorioCadastroCentral = {
     fabricanteId?: string,
     categoriaId?: string,
   ) => Promise<void>
+  historico: (id: string, signal?: AbortSignal) => Promise<HistoricoCadastro>
   listar: (frenteId: string, signal?: AbortSignal) => Promise<Equipamento[]>
   referencias: (signal?: AbortSignal) => Promise<ReferenciasFrota>
   criar: (comando: ComandoCadastroEquipamento) => Promise<void>
   editar: (comando: ComandoCadastroEquipamento) => Promise<void>
   transferir: (id: string, versao: number, frenteId: string, motivo: string) => Promise<void>
   situacao: (id: string, versao: number, ativo: boolean, motivo: string) => Promise<void>
+}
+
+export type HistoricoCadastro = {
+  lotacoes: { id: string; frenteId: string; inicio: string; fim: string | null }[]
+  eventos: {
+    atorId: string
+    acao: string
+    motivo: string | null
+    versao: number
+    ocorridoEm: string
+  }[]
 }

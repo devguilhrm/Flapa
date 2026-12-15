@@ -27,6 +27,8 @@ IDs absorvidos — INT019–INT028, UI023–UI025.
 
 Investigar os contratos aplicados e as decisões em docs/specs antes de ampliar campos ou constraints. A migration V14 conserva série única globalmente. O usuário orientou usar a documentação existente e concluir as INT da E1 antes desta investigação.
 
+Incremento 15/12/2026: histórico central de lotações/auditoria ligado ao detalhe (INT024/UI025), com TDD, 410 testes web e E2E real aprovados. Decisão dos campos opcionais registrada na spec e na consolidação. E2 permanece aberta para os demais aceites; evidências em progress.md.
+
 ### E3 — Checklist administrativo e de campo
 
 - [ ] Conforme/NC/NA, obrigatoriedades e publicação até nova execução, preservando versões anteriores.

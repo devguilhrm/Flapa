@@ -177,3 +177,9 @@ E1 — rascunhos locais têm namespace por ator e frente. Troca de contexto cons
 E1 — mensagens de erro HTTP exibem o detalhe central e as mensagens por campo. O objeto ErroApi preserva code, status e fields para apresentação específica. A identificação de ator/frente permanece visível em 390 px e a barra pode ocupar mais de uma linha.
 
 E2 — transferência exige motivo informado pelo gestor. POST catalog/equipment/{id}/transfer recebe expectedVersion, workFrontId e reason. O histórico preserva o motivo na mesma transação da lotação. Replay com mesmo destino/base/motivo recupera resultado único; motivo diferente na mesma base conflita. Ausência de motivo falha sem alterar versão ou lotação. O formulário conserva destino/motivo enquanto aguarda ACK ou após falha.
+
+## Decisão de cadastro — 15/12/2026 (E2)
+
+O usuário confirmou placa, patrimônio, série, ano e código interno opcionais; patrimônio sem unicidade; série globalmente única conforme V14; código interno livre, separado da série física. A transferência não recalcula identificadores. Campos desconhecidos do legado permanecem ausentes. Essa decisão resolve os pontos de cadastro anteriormente pendentes, sem alterar checksums de migrations aplicadas.
+
+INT024/UI025: o detalhe do equipamento consulta GET catalog/equipment/{id}/allocations e /history. Exibe os intervalos autorizados, IDs de frente/ator, ação, motivo, versão e instante; não reconstrói o passado pelo estado atual. Falha tem retry explícito; troca de equipamento descarta a resposta anterior.
