@@ -15,7 +15,6 @@ export function PaginaChecklist() {
   const tela = useChecklist()
   const [grupoSelecionado, selecionarGrupo] = useState('')
   const { modelo, respostas, salvando } = tela
-  const [somentePendentes, filtrarPendentes] = useState(false)
   if (!modelo)
     return (
       <main className="check-work">
@@ -45,7 +44,6 @@ export function PaginaChecklist() {
       Boolean(tela.dadosApi?.revisao.podeEditar && tela.dadosApi.revisao.status === 'RASCUNHO'))
   function mudarGrupo(id: string) {
     selecionarGrupo(id)
-    filtrarPendentes(false)
   }
 
   return (
@@ -77,6 +75,30 @@ export function PaginaChecklist() {
           totalPendencias={totalPendencias}
           aoSelecionarEquipamento={tela.definirEquipamentoId}
         />
+        <section className="check-actions" aria-label="Rascunho e pendências">
+          <div>
+            <strong>
+              <Icone nome="checklist" tamanho={15} />
+              {tela.itens.length - tela.respondidos}{' '}
+              {tela.itens.length - tela.respondidos === 1 ? 'item pendente' : 'itens pendentes'}
+            </strong>
+            <p role="status">
+              {salvando
+                ? 'Salvando rascunho…'
+                : tela.aviso || 'Salve para conservar suas respostas.'}
+            </p>
+            {tela.erroSalvamento && <p role="alert">{tela.erroSalvamento}</p>}
+          </div>
+          <button
+            className="check-save"
+            disabled={!editavel}
+            onClick={() => void tela.salvarRascunho()}
+          >
+            {!salvando && tela.aviso.startsWith('Rascunho salvo') && <SuccessCheck tamanho={18} />}
+            {!tela.aviso.startsWith('Rascunho salvo') && <Icone nome="inspecoes" tamanho={17} />}
+            {salvando ? 'Salvando…' : 'Salvar rascunho'}
+          </button>
+        </section>
         <div className="check-layout">
           <NavegacaoGrupos
             grupos={modelo.grupos}
@@ -94,14 +116,6 @@ export function PaginaChecklist() {
                   {grupo?.titulo ?? 'Sem grupos'}
                 </h2>
               </div>
-              <button
-                className="check-filter"
-                aria-pressed={somentePendentes}
-                onClick={() => filtrarPendentes(!somentePendentes)}
-              >
-                <Icone nome="filtros" tamanho={14} />
-                Só pendentes
-              </button>
             </header>
             {!tela.modoDemo && !tela.dadosApi?.revisao.podeEditar && (
               <p className="check-empty" role="status">
@@ -111,7 +125,7 @@ export function PaginaChecklist() {
             {grupo && (
               <AreaRespostas
                 key={`${tela.equipamentoId}:${grupo.id}`}
-                itens={grupo.itens.filter((item) => !somentePendentes || pendencias[item.id])}
+                itens={grupo.itens}
                 respostas={respostas}
                 pendencias={pendencias}
                 editavel={editavel}
@@ -125,7 +139,6 @@ export function PaginaChecklist() {
                 disabled={indiceGrupo <= 0}
                 onClick={() => {
                   selecionarGrupo(modelo.grupos[indiceGrupo - 1].id)
-                  filtrarPendentes(false)
                 }}
               >
                 <span className="check-arrow-back">
@@ -137,7 +150,6 @@ export function PaginaChecklist() {
                 disabled={indiceGrupo >= modelo.grupos.length - 1}
                 onClick={() => {
                   selecionarGrupo(modelo.grupos[indiceGrupo + 1].id)
-                  filtrarPendentes(false)
                 }}
               >
                 Próximo grupo <Icone nome="seta" tamanho={15} />
@@ -146,28 +158,6 @@ export function PaginaChecklist() {
           </section>
         </div>
       </div>
-      <footer className="check-actions">
-        <div>
-          <strong>
-            <Icone nome="checklist" tamanho={15} />
-            {tela.itens.length - tela.respondidos}{' '}
-            {tela.itens.length - tela.respondidos === 1 ? 'item pendente' : 'itens pendentes'}
-          </strong>
-          <p role="status">
-            {salvando ? 'Salvando rascunho…' : tela.aviso || 'Salve para conservar suas respostas.'}
-          </p>
-          {tela.erroSalvamento && <p role="alert">{tela.erroSalvamento}</p>}
-        </div>
-        <button
-          className="check-save"
-          disabled={!editavel}
-          onClick={() => void tela.salvarRascunho()}
-        >
-          {!salvando && tela.aviso.startsWith('Rascunho salvo') && <SuccessCheck tamanho={18} />}
-          {!tela.aviso.startsWith('Rascunho salvo') && <Icone nome="inspecoes" tamanho={17} />}
-          {salvando ? 'Salvando…' : 'Salvar rascunho'}
-        </button>
-      </footer>
     </main>
   )
 }

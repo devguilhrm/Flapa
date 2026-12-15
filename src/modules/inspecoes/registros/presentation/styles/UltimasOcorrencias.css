@@ -1,0 +1,79 @@
+.ocorrencias-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ocorrencias-acoes .square-button {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+}
+.ocorrencias-agendar {
+  border-color: color-mix(in srgb, var(--flapa-primaria) 30%, var(--flapa-borda));
+  color: var(--flapa-primaria);
+  background: color-mix(in srgb, var(--flapa-primaria) 7%, var(--flapa-superficie));
+  transition:
+    transform var(--hover-dur) var(--hover-ease),
+    box-shadow var(--hover-dur) var(--hover-ease),
+    background-color var(--hover-dur) var(--hover-ease);
+}
+.ocorrencias-agendar:hover,
+.ocorrencias-agendar[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--flapa-primaria) 13%, var(--flapa-superficie));
+  box-shadow: 0 5px 13px #17304c1b;
+}
+.ocorrencias-agendar:active {
+  transform: scale(0.97);
+}
+.ocorrencias-agendar:focus-visible {
+  outline: 2px solid var(--flapa-primaria);
+  outline-offset: 2px;
+}
+.ocorrencias-formulario-wrap {
+  margin: 0 18px;
+}
+.ocorrencias-formulario-conteudo {
+  padding: 14px 0 4px;
+}
+.ocorrencias-formulario-conteudo .agenda-formulario {
+  border: 1px solid var(--flapa-borda);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--flapa-superficie);
+  box-shadow: 0 12px 28px #17304c18;
+}
+.ocorrencias-agenda-contexto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--flapa-texto);
+}
+.ocorrencias-agenda-contexto > span {
+  display: grid;
+  gap: 2px;
+}
+.ocorrencias-agenda-contexto small {
+  color: var(--flapa-texto-secundario);
+}
+.ocorrencias-agenda-confirmacao {
+  margin: 12px 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--flapa-sucesso-texto);
+  border-radius: 8px;
+  color: var(--flapa-sucesso-texto);
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .ocorrencias-formulario-wrap {
+    margin-inline: 8px;
+  }
+  .ocorrencias-formulario-conteudo .agenda-formulario {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ocorrencias-agendar {
+    transition: none;
+  }
+}

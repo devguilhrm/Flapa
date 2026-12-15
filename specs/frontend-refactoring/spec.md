@@ -58,3 +58,10 @@ Implementar autenticação real, novos endpoints do backend, PDF, sincronizaçã
 - [Princípios implementados no backend](../../docs/architecture.md).
 - [Instruções do frontend](../../frontend/AGENTS.md).
 - [Revisão anterior e limitações](../../frontend/docs/revisao-codigo-feature-003.md).
+
+## Ajuste visual da checklist — 15/12/2026
+
+- Área central limitada a 960 px e respostas/detalhes a 560 px, respeitando a largura disponível.
+- Aviso de pendências e salvamento acima do preenchimento, no fluxo da página, sem cobrir a navegação entre grupos.
+- Estados de erro no tema escuro usam texto claro sobre fundo vermelho escuro; a marca de seleção contrasta com o círculo nos dois temas.
+- O preenchimento exibe todos os itens do grupo, sem o botão “Só pendentes”.

@@ -1,0 +1,69 @@
+/* A agenda define a hierarquia das superfícies operacionais. As cores vêm do tema FLAPA. */
+.shell {
+  --operacao-sombra: 0 12px 30px -20px rgba(23, 48, 76, 0.34), 0 2px 8px rgba(23, 48, 76, 0.07);
+  --operacao-sombra-ativa:
+    0 18px 34px -20px rgba(23, 48, 76, 0.42), 0 4px 12px rgba(23, 48, 76, 0.1);
+  --operacao-transicao: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --operacao-borda: color-mix(in srgb, var(--flapa-borda) 85%, var(--flapa-texto) 15%);
+}
+
+.shell .content > main {
+  min-width: 0;
+}
+.shell .button.primary {
+  background: var(--flapa-primaria);
+  border-color: var(--flapa-primaria);
+  color: #fff;
+  box-shadow: 0 7px 18px -12px color-mix(in srgb, var(--flapa-primaria) 90%, transparent);
+}
+.shell .button.secondary {
+  border-color: var(--operacao-borda);
+  background: var(--flapa-superficie);
+}
+.shell :is(input:not([type='checkbox']):not([type='radio']), select, textarea):focus-visible,
+.shell :is(.busca-inspecoes, .busca-equipamentos):focus-within {
+  outline: 2px solid var(--flapa-foco);
+  outline-offset: 2px;
+  border-color: var(--flapa-primaria);
+}
+
+/* O card de agenda é a superfície principal; os demais componentes preservam a escala compacta. */
+.shell .pagina-home .agenda-vidro,
+.shell .agenda-vidro {
+  border: 1px solid var(--operacao-borda);
+  border-radius: 24px;
+  background: var(--flapa-superficie);
+  box-shadow:
+    0 20px 48px -30px rgba(23, 48, 76, 0.46),
+    0 4px 15px rgba(23, 48, 76, 0.08);
+}
+.shell .agenda-formulario {
+  border-color: var(--operacao-borda);
+  box-shadow: var(--operacao-sombra);
+}
+.shell .agenda-form-grade label {
+  color: var(--flapa-texto);
+}
+
+/* Indicadores mais densos, registros com uma linha de leitura e bordas iguais. */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shell
+    :is(
+      .button,
+      .square-button,
+      .botao-linha,
+      .filtro-inspecao,
+      .botao-detalhes-nc,
+      .agenda-paginacao button
+    ):not(:disabled):hover {
+    transform: translateY(-2px) scale(1.012);
+    box-shadow: var(--operacao-sombra-ativa);
+  }
+}
+@media (max-width: 640px) {
+  .shell .agenda-acoes-cabecalho .button {
+    min-width: 0;
+    white-space: normal;
+  }
+}

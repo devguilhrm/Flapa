@@ -1,0 +1,126 @@
+/* Superfícies, formulários e proporções comuns da operação. */
+:root {
+  --vidro-fundo: rgba(255, 255, 255, 0.94);
+  --vidro-borda: #dae4ed;
+  --sombra-card: 0 6px 22px -8px #24456625, 0 1px 3px #24456608;
+  --sombra-card-hover: 0 16px 32px -12px #24456638, 0 3px 8px #2445660c;
+}
+body {
+  min-width: 0;
+}
+.shell,
+.shell .main-area,
+.shell .content,
+.shell .content > main {
+  min-width: 0;
+}
+.shell .content {
+  padding: 28px clamp(14px, 2.3vw, 36px);
+}
+.shell .identidade-frota {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell
+  :is(
+    .grade-formulario > label,
+    .formulario-tratamento-nc > label:not(.verificacao-correcao),
+    .campo-observacao,
+    .campo-evidencia
+  ) {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--flapa-borda);
+  border-left: 3px solid #85a9c9;
+  border-radius: var(--raio-painel);
+  background: var(--flapa-superficie-suave);
+  color: var(--flapa-texto);
+  font: 600 13px/1.5 var(--fonte-interface);
+}
+.shell
+  :is(
+    .grade-formulario > label,
+    .formulario-tratamento-nc > label,
+    .campo-observacao
+  ):focus-within {
+  border-color: var(--flapa-primaria);
+  box-shadow: 0 0 0 3px #2d619312;
+}
+.shell
+  :is(.grade-formulario, .formulario-tratamento-nc, .campo-observacao, .campo-evidencia)
+  :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid #bacbd9;
+  border-radius: 5px;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  font: 400 14px/1.5 var(--fonte-interface);
+}
+.shell input[type='file'] {
+  max-width: 100%;
+  font-size: 12px;
+}
+.shell input::file-selector-button {
+  padding: 8px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 4px;
+  background: var(--flapa-superficie);
+  color: var(--flapa-texto);
+  font: inherit;
+}
+.shell .sidebar-ramificada .brand .brand-nome {
+  display: block;
+}
+.shell .sidebar-recolhida .brand .brand-nome {
+  display: none;
+}
+.shell .sidebar-ramificada .sidebar-cabecalho .brand {
+  display: flex;
+}
+@media (max-width: 767px) {
+  .shell .sidebar-ramificada .brand .brand-nome,
+  .shell .sidebar-recolhida .brand .brand-nome {
+    display: block;
+  }
+}
+html[data-tema='escuro'] .shell {
+  --vidro-fundo: rgba(25, 43, 61, 0.96);
+  --vidro-borda: #3e5369;
+  --sombra-card: 0 8px 24px -8px #0007, 0 1px 3px #0002;
+  --sombra-card-hover: 0 16px 34px -10px #0009;
+}
+html[data-tema='escuro']
+  .shell
+  :is(
+    .grade-formulario > label,
+    .formulario-tratamento-nc > label,
+    .campo-observacao,
+    .campo-evidencia
+  ) {
+  background: var(--flapa-superficie-suave);
+  color: var(--flapa-texto);
+}
+@container (width < 56rem) {
+  .shell .tabela-secao-rolagem,
+  .shell .rolagem-tabela-equipamentos {
+    overflow: visible;
+  }
+  .shell :is(.tabela-secao, .tabela-equipamentos) td,
+  .shell .tabela-equipamentos td.code {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

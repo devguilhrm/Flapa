@@ -35,6 +35,23 @@ beforeEach(() => {
 })
 
 describe('PaginaChecklist', () => {
+  it('exibe as perguntas sem o botão de filtrar somente pendentes', () => {
+    renderChecklist()
+    expect(screen.queryByRole('button', { name: 'Só pendentes' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: `Resposta para ${codigoPrimeiroItem}` })).toBeVisible()
+  })
+  it('mostra o aviso e a ação de salvar antes do preenchimento', () => {
+    renderChecklist()
+    const acoes = screen.getByRole('region', { name: 'Rascunho e pendências' })
+    expect(within(acoes).getByRole('status')).toHaveTextContent(
+      'Salve para conservar suas respostas.',
+    )
+    expect(within(acoes).getByRole('button', { name: 'Salvar rascunho' })).toBeEnabled()
+    const preenchimento = screen.getByRole('region', { name: 'Preenchimento' })
+    expect(
+      acoes.compareDocumentPosition(preenchimento) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
   it('seleciona equipamento por teclado e cancela a abertura sem alterar a escolha', async () => {
     const user = userEvent.setup()
     renderChecklist()

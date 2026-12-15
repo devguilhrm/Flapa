@@ -1,7 +1,7 @@
 /* Layout orientado à largura disponível, inclusive com a barra lateral aberta. */
 .shell .content .check-work {
   width: 100%;
-  max-width: 1120px;
+  max-width: 960px;
   min-width: 0;
   margin-inline: auto;
 }
@@ -95,7 +95,7 @@
   padding-bottom: 22px;
   margin-bottom: 22px;
   border-bottom: 1px solid var(--check-border);
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 .check-response-label {
   color: var(--flapa-info-texto);
@@ -105,27 +105,6 @@
   font-size: clamp(22px, 2.4vw, 28px);
   line-height: 1.25;
   letter-spacing: -0.035em;
-}
-.check-filter {
-  flex: none;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--check-border);
-  border-radius: 8px;
-  color: var(--flapa-texto-secundario);
-  background: transparent;
-  font: 600 12px var(--fonte-interface);
-  cursor: pointer;
-  transition:
-    background-color var(--tabs-dur) var(--tabs-ease),
-    color var(--tabs-dur) var(--tabs-ease);
-  border-color: transparent;
-  font-size: 11px;
-  font-weight: 500;
-}
-.check-filter[aria-pressed='true'] {
-  background: transparent;
-  color: var(--flapa-info-texto);
 }
 .check-empty {
   padding: 24px 0;
@@ -156,9 +135,6 @@
   color: var(--flapa-info-texto);
 }
 .check-actions {
-  position: sticky;
-  bottom: max(8px, env(safe-area-inset-bottom));
-  z-index: 3;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -239,10 +215,6 @@
   .check-sheet-heading h2 {
     font-size: 22px;
   }
-  .check-filter {
-    font-size: 11px;
-    padding: 8px;
-  }
   .check-actions {
     gap: 10px;
     padding: 10px 12px;
@@ -275,7 +247,6 @@
 .check-heading h1,
 .check-source,
 .check-actions strong,
-.check-filter,
 .check-sequence button,
 .check-text-button,
 .check-field-title {
@@ -287,12 +258,7 @@
   display: inline-flex;
   transform: rotate(180deg);
 }
-.check-filter[aria-pressed='true'] {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .check-sheet-heading > div {
-  grid-column: 2;
   text-align: center;
 }
 .check-sheet-heading h2 {
@@ -300,22 +266,6 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-.check-sheet-heading .check-filter {
-  grid-column: 3;
-  justify-self: end;
-}
-@container checklist (max-width:700px) {
-  .check-sheet-heading {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .check-sheet-heading > div {
-    grid-column: 1;
-  }
-  .check-sheet-heading .check-filter {
-    grid-column: 1;
-    justify-self: center;
-  }
 }
 .check-sequence button:last-child {
   margin-left: auto;

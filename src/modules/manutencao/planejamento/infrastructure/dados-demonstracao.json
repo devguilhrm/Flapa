@@ -1,0 +1,64 @@
+{
+  "mantenedores": [
+    { "id": "ana", "nome": "Ana Oliveira", "especialidade": "Elétrica" },
+    { "id": "bruno", "nome": "Bruno Santos", "especialidade": "Mecânica" },
+    { "id": "carla", "nome": "Carla Mendes", "especialidade": "Hidráulica" },
+    { "id": "diego", "nome": "Diego Costa", "especialidade": "Mecânica" },
+    { "id": "elisa", "nome": "Elisa Rocha", "especialidade": "Elétrica" }
+  ],
+  "ordens": [
+    { "id": "ex-1", "mantenedorId": "ana", "equipamento": "Escavadeira 203", "atividade": "Revisão elétrica", "dia": 0, "inicio": "08:00", "fim": "11:00" },
+    { "id": "ex-2", "mantenedorId": "bruno", "equipamento": "Caminhão 117", "atividade": "Freios", "dia": 0, "inicio": "13:00", "fim": "16:00" },
+    { "id": "ex-3", "mantenedorId": "carla", "equipamento": "Carregadeira 056", "atividade": "Sistema hidráulico", "dia": 1, "inicio": "09:00", "fim": "12:00" },
+    { "id": "ex-4", "mantenedorId": "diego", "equipamento": "Escavadeira 203", "atividade": "Inspeção de esteira", "dia": 2, "inicio": "08:00", "fim": "12:00" },
+    { "id": "ex-5", "mantenedorId": "elisa", "equipamento": "Caminhão 089", "atividade": "Alternador", "dia": 3, "inicio": "13:00", "fim": "17:00" },
+    { "id": "ex-6", "mantenedorId": "ana", "equipamento": "Carregadeira 056", "atividade": "Painel de comando", "dia": 4, "inicio": "10:00", "fim": "12:00" },
+    { "id": "ex-7", "mantenedorId": "bruno", "equipamento": "Caminhão 117", "atividade": "Troca de filtros", "dia": 5, "inicio": "08:00", "fim": "10:00" }
+  ],
+  "confiabilidade": [
+    { "equipamento": "Escavadeira 203", "meses": [
+      { "periodo": "2026-01", "horasOperacao": 430, "horasReparo": 32, "falhasResolvidas": 7 },
+      { "periodo": "2026-02", "horasOperacao": 445, "horasReparo": 27, "falhasResolvidas": 6 },
+      { "periodo": "2026-03", "horasOperacao": 452, "horasReparo": 30, "falhasResolvidas": 7 },
+      { "periodo": "2026-04", "horasOperacao": 468, "horasReparo": 21, "falhasResolvidas": 5 },
+      { "periodo": "2026-05", "horasOperacao": 475, "horasReparo": 23, "falhasResolvidas": 6 },
+      { "periodo": "2026-06", "horasOperacao": 482, "horasReparo": 18, "falhasResolvidas": 5 }
+    ]},
+    { "equipamento": "Carregadeira 056", "meses": [
+      { "periodo": "2026-01", "horasOperacao": 442, "horasReparo": 21, "falhasResolvidas": 5 },
+      { "periodo": "2026-02", "horasOperacao": 450, "horasReparo": 20, "falhasResolvidas": 5 },
+      { "periodo": "2026-03", "horasOperacao": 465, "horasReparo": 16, "falhasResolvidas": 4 },
+      { "periodo": "2026-04", "horasOperacao": 470, "horasReparo": 15, "falhasResolvidas": 4 },
+      { "periodo": "2026-05", "horasOperacao": 478, "horasReparo": 14, "falhasResolvidas": 4 },
+      { "periodo": "2026-06", "horasOperacao": 490, "horasReparo": 10, "falhasResolvidas": 3 }
+    ]},
+    { "equipamento": "Caminhão 117", "meses": [
+      { "periodo": "2026-01", "horasOperacao": 435, "horasReparo": 22, "falhasResolvidas": 5 },
+      { "periodo": "2026-02", "horasOperacao": 448, "horasReparo": 17, "falhasResolvidas": 4 },
+      { "periodo": "2026-03", "horasOperacao": 455, "horasReparo": 18, "falhasResolvidas": 4 },
+      { "periodo": "2026-04", "horasOperacao": 467, "horasReparo": 15, "falhasResolvidas": 4 },
+      { "periodo": "2026-05", "horasOperacao": 480, "horasReparo": 11, "falhasResolvidas": 3 },
+      { "periodo": "2026-06", "horasOperacao": 485, "horasReparo": 10, "falhasResolvidas": 3 }
+    ]},
+    { "equipamento": "Caminhão 089", "meses": [
+      { "periodo": "2026-01", "horasOperacao": 455, "horasReparo": 16, "falhasResolvidas": 4 },
+      { "periodo": "2026-02", "horasOperacao": 468, "horasReparo": 13, "falhasResolvidas": 3 },
+      { "periodo": "2026-03", "horasOperacao": 474, "horasReparo": 11, "falhasResolvidas": 3 },
+      { "periodo": "2026-04", "horasOperacao": 485, "horasReparo": 8, "falhasResolvidas": 2 },
+      { "periodo": "2026-05", "horasOperacao": 492, "horasReparo": 7, "falhasResolvidas": 2 },
+      { "periodo": "2026-06", "horasOperacao": 495, "horasReparo": 6, "falhasResolvidas": 2 }
+    ]}
+  ],
+  "falhasResolvidas": [
+    { "equipamento": "Escavadeira 203", "causa": "Sistema hidráulico", "quantidade": 18 },
+    { "equipamento": "Carregadeira 056", "causa": "Sistema hidráulico", "quantidade": 12 },
+    { "equipamento": "Caminhão 117", "causa": "Freios", "quantidade": 13 },
+    { "equipamento": "Caminhão 089", "causa": "Freios", "quantidade": 7 },
+    { "equipamento": "Escavadeira 203", "causa": "Elétrica", "quantidade": 11 },
+    { "equipamento": "Carregadeira 056", "causa": "Elétrica", "quantidade": 6 },
+    { "equipamento": "Caminhão 117", "causa": "Arrefecimento", "quantidade": 10 },
+    { "equipamento": "Caminhão 089", "causa": "Pneus", "quantidade": 9 },
+    { "equipamento": "Escavadeira 203", "causa": "Transmissão", "quantidade": 7 },
+    { "equipamento": "Carregadeira 056", "causa": "Transmissão", "quantidade": 7 }
+  ]
+}
