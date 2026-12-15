@@ -53,3 +53,16 @@ O formulário compartilhado habilita revisão/conclusão quando respostas e arqu
 O caso de uso web coordena os contratos existentes de selagem, confirmação do hash, conclusão da OS, emissão idempotente de documento e atendimento da programação vinculada. Cada comando mantém sua transação no backend. A interface só anuncia conclusão com PDF/atendimento após obter todos os resultados requeridos. Falha posterior à conclusão da OS permite retomar o documento sem repetir a conclusão. Perder a resposta da selagem reenvia as mesmas classificações; revisão já selada consultada após recarga permite retomar confirmação e documento.
 
 Durante a revisão e o envio, respostas e classificações ficam protegidas contra edição. O usuário pode voltar à edição antes de enviar. Depois de uma falha, pode retomar o comando preservado ou descartar explicitamente a classificação e recarregar a revisão central. Conflito não troca silenciosamente a versão-base. Download usa Blob com ator e valida conteúdo PDF, com retry acionável e revogação da URL ao sair. A emissão documental e a conclusão da inspeção não registram liberação automática do equipamento.
+
+## Atualização das consultas após comandos — UI003
+
+| Comando | Atualização existente | Aceite residual |
+| --- | --- | --- |
+| Criar, editar, transferir, baixar ou reativar equipamento | A tela de frota aguarda a escrita e consulta a representação central antes de atualizar a seleção e exibir sucesso. | Conciliar lista paginada, totais, histórico e referências nas telas que consomem frota. |
+| Reservar, reprogramar, pedir ou decidir cancelamento | Os fluxos de agenda central trabalham com IDs e versões e atualizam suas consultas após confirmação. | Propagar para calendário, agenda pessoal e quadro de equipe, incluindo a origem por NC. |
+| Salvar, selar, concluir ou retificar inspeção | O checklist usa a revisão retornada e retoma estado/documento pelos IDs centrais. | Conciliar com lista de inspeções, pendências e indicadores após cada comando. |
+| Atribuir, submeter ou decidir ciclo de NC | O tratamento central atualiza o detalhe com o resultado do comando e informa a tela consumidora. | Conciliar lista, histórico, alertas e indicadores para a mesma população autorizada. |
+
+Na troca de frente ou ator, o cliente aborta consultas e descarta respostas e erros obsoletos. Após ACK, cada tela deve atualizar as consultas consumidoras sem depender de eventos de armazenamento. Os indicadores que ainda leem fontes locais permanecem fora da cobertura integrada desta fatia.
+
+UI003 — o transporte incrementa uma geração de gravações somente após ACK válido no contexto corrente. Consultas centrais de inspeções, agenda e planejamento observam essa geração e cancelam a consulta anterior ao atualizar. GET, recusa HTTP, corpo inválido e contexto substituído não confirmam gravação. A edição de revisão e de cadastro conserva o estado local e seus controles de reconciliação; os comandos próprios já consultam o retorno central.

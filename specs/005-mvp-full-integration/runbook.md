@@ -47,3 +47,11 @@ Em POSIX com Chromium do Playwright, use Node 22, execute
 `E2E_BROWSER_CHANNEL=chromium` ao executar `./mvnw -Dit.test=MvpBrowserE2E verify`.
 `PLAYWRIGHT_BROWSERS_PATH` pode apontar a um diretório de ferramentas temporário;
 use o mesmo valor na instalação e na execução. O CI usa esse canal explicitamente.
+
+Para validar só a seleção de contexto (E1) em POSIX, com Node 22 e um navegador já instalado:
+
+```bash
+FLAPA_E2E_SCOPE=contexto ./mvnw -Dit.test=MvpBrowserE2E verify
+```
+
+Para usar o Chromium gerenciado pelo Playwright, configure `E2E_BROWSER_CHANNEL=chromium`. Quando o navegador estiver numa pasta de cache alternativa, passe `PLAYWRIGHT_BROWSERS_PATH` com o mesmo caminho da instalação. O recorte usa Spring e PostgreSQL temporários e preserva o fluxo completo como padrão quando `FLAPA_E2E_SCOPE` está ausente.

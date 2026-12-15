@@ -169,3 +169,11 @@ Rascunhos de definição são privados do autor e recuperáveis pelo servidor em
 ## Continuação de 14/12/2026 — concorrência de cadastro
 
 INT022/AC06: a versão-base pertence ao rascunho aberto. Atualizar a lista ou receber conflito não permite adotar outra versão implicitamente. Em 409 VERSION_CONFLICT, a tela conserva os campos e consulta o cadastro central para comparação. A pessoa escolhe manter seus campos usando a versão central como nova base, ou substituí-los pelo cadastro central. A escolha não grava: novo salvamento revalida a concorrência no servidor.
+
+E1 — contexto operacional no shell: depois de selecionar usuário e frente do diretório, o cabeçalho mostra nome, perfil e frente ativos. A saudação da Visão geral usa o mesmo nome. Após sair e selecionar outro contexto, a rota protegida renderiza somente a identidade nova. A frente exibida identifica a seleção da sessão; os filtros de dados de cada tela seguem seus contratos próprios.
+
+E1 — rascunhos locais têm namespace por ator e frente. Troca de contexto conserva os bytes e respostas anteriores e apresenta somente o conteúdo do contexto selecionado. Dados legados sem autoria permanecem preservados no namespace legado, sem adoção implícita por um ator operacional. Retornar ao contexto original recupera seu rascunho.
+
+E1 — mensagens de erro HTTP exibem o detalhe central e as mensagens por campo. O objeto ErroApi preserva code, status e fields para apresentação específica. A identificação de ator/frente permanece visível em 390 px e a barra pode ocupar mais de uma linha.
+
+E2 — transferência exige motivo informado pelo gestor. POST catalog/equipment/{id}/transfer recebe expectedVersion, workFrontId e reason. O histórico preserva o motivo na mesma transação da lotação. Replay com mesmo destino/base/motivo recupera resultado único; motivo diferente na mesma base conflita. Ausência de motivo falha sem alterar versão ou lotação. O formulário conserva destino/motivo enquanto aguarda ACK ou após falha.

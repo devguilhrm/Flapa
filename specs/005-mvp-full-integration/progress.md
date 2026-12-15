@@ -1,5 +1,84 @@
 # Progresso de implementação — Feature 005
 
+## 15/12/2026 — pausa solicitada; ponto de retomada da Onda 1
+
+O usuário adiou a execução e pediu commits locais, sem push. Branch: `feature/005-full-mvp-integration`. A ordem de retomada continua E2 → E3 → E4 → E5 → E6 → E7, com teste e evidência ao fim de cada entrega. **E1 teve seu gate de base aprovado; E2 está em execução parcial e ainda não passou pelo gate.** A matriz permanece em **26 IDs INT/UI concluídos e 124 abertos**; nenhum ID de E2 foi encerrado nesta pausa. UI003 continua transversal, com consumidores residuais nas entregas proprietárias, inclusive indicadores/histórico em E9.
+
+### Último incremento implementado na E2
+
+- `POST /api/v1/catalog/equipment/{id}/transfer` recebe `expectedVersion`, `workFrontId` e `reason` obrigatório (até 4000 caracteres). A mesma transação registra o motivo no histórico; replay com mesmo destino, base e motivo recupera o resultado, enquanto motivo diferente conflita. Formulário e adaptador web enviam o motivo e conservam destino/conteúdo se a confirmação falhar. Isso avança INT024 e UI025, sem encerrar os aceites de concorrência e histórico completos.
+- Escritas de equipamento e criação de fabricante, categoria e modelo exigem papel de gestor no perfil MVP. O teste demonstrou antes da correção que técnico da própria frente conseguia cadastrar (HTTP 200 em vez de 403); agora recebe `MANAGER_REQUIRED` em cadastro, edição, transferência, baixa, reativação e referências. No perfil `mvp-no-auth`, o papel é declaratório conforme ADR 005: esta verificação não autentica o usuário.
+- O E2E preparou uma frente isolada para transferência e percorreu na interface a ida/volta, depois continuou o fluxo original até a retificação. Esta prova de navegador é anterior ao último ajuste de papel; os 42 testes HTTP/PostgreSQL citados abaixo cobrem o ajuste.
+
+### Evidências no ponto da pausa
+
+| Verificação | Resultado observado |
+| --- | --- |
+| E1 — frontend completo | 406 testes em 84 arquivos, zero falhas/skips; build/tipagem e lint aprovados, 335 arquivos na regra arquitetural. `/tmp/flapa-e1-refresh-all-web.log`, `/tmp/flapa-e1-refresh-build.log`, `/tmp/flapa-e1-refresh-lint.log`. |
+| E1 — navegador real | `MvpBrowserE2E` completo: 1 cenário aprovado, Spring/PostgreSQL/Chromium, zero falhas/erros/skips. `/tmp/flapa-e1-refresh-browser.log`. Cenário de contexto a 390 px também aprovado em `/tmp/flapa-e1-mobile-green.log`. |
+| E2 — transferência na interface | `MvpBrowserE2E`: 1 cenário aprovado com transferência ida/volta e restante do fluxo, zero falhas/erros/skips. `/tmp/flapa-e2-transfer-browser.log`. |
+| E2 — HTTP/PostgreSQL após regra de gestor | `MvpAccessApiIT` (11) + `ServiceOrderApiIT` (31): **42 testes aprovados**, zero falhas/erros/skips; `BUILD SUCCESS`. `/tmp/flapa-e2-role-green.log`. |
+| E2 — frontend após última edição | Regressão de motivo: 1 teste aprovado em `/tmp/flapa-e2-pause-web.log`; build/tipagem e lint aprovados, arquitetura com 335 arquivos, em `/tmp/flapa-e2-pause-build.log` e `/tmp/flapa-e2-pause-lint.log`. A execução selecionou só o arquivo de transferência; não equivale à suíte web completa de E2. |
+
+### Retomar exatamente daqui
+
+1. Continuar **E2**, iniciando pelos demais INT019–INT028 e UI023–UI025: confrontar campos e contratos aplicados com `docs/mvp-consolidation/product-scope-adaptations.md`, `specs/equipment` e a tela; completar referências e cadastro sem inventar obrigatoriedade, formato de código interno ou nova política de unicidade. A V14 aplicada mantém série globalmente única. Preservar migrations aplicadas.
+2. Completar filtro/paginação/contagem com mais de 50 equipamentos, histórico e concorrência de lotação, baixa/reativação, estados distintos, QR/manual e administração mínima de usuários/frentes. Registrar regressão vermelha de comportamento antes de cada alteração, validação central e evidência do navegador em cada fatia.
+3. Reexecutar E2E após a regra de gestor e o gate completo da E2 (testes afetados, PostgreSQL, build/lint/web e browser), atualizar `tasks.md`, `tasks-detailed.md`, matriz e contratos só com aceites demonstrados. Depois avançar para E3–E7 na ordem. Nenhuma tarefa posterior foi iniciada nesta pausa.
+
+## 14/12/2026 — gate da base E1 aprovado
+
+A regressão real de atualização da agenda passou após preservar a lista durante consultas disparadas por ACK. A confirmação da decisão permanece visível quando a reserva cancelada sai da consulta. Mudança de filtros continua limpando o recorte anterior.
+
+Verificação final: 406 testes frontend em 84 arquivos, sem falhas ou skips (/tmp/flapa-e1-refresh-all-web.log); tipagem/build aprovados (/tmp/flapa-e1-refresh-build.log); lint/arquitetura aprovados, 335 arquivos (/tmp/flapa-e1-refresh-lint.log). MvpBrowserE2E completo aprovado com Spring/PostgreSQL/Chromium, um cenário, zero falhas/erros/skips, incluindo cancelamento, execução, confirmação, PDF e retificação (/tmp/flapa-e1-refresh-browser.log). A execução anterior concorrente teve timeout no setup lazy de App; a reexecução sem concorrência com o navegador passou.
+
+INT013, INT016 e UI002 estão concluídas. **26 aceites concluídos, 124 abertos.** A base comum de E1 está validada para os consumidores centrais existentes. UI003 é transversal conforme task-mapping.md: o protocolo de ACK e as consultas já integradas estão cobertos; a ligação dos consumidores residuais e sua conciliação seguem em cada entrega proprietária, incluindo indicadores/histórico em E9. O fechamento integral desse ID exige essas evidências e continua aberto.
+
+## 14/12/2026 — UI003: atualização após ACK
+
+TDD reproduziu observador sem notificação após POST e lista central sem nova consulta após comando confirmado. O transporte agora publica uma geração de gravações após resposta válida no contexto corrente, e as consultas de inspeções, agenda e planejamento a observam. Os 26 testes selecionados passaram (/tmp/flapa-e1-list-green.log). A edição do cadastro e as respostas do checklist permanecem nos seus fluxos próprios de salvamento/conciliação, preservando conteúdo enquanto as listas são consultadas.
+
+A primeira regressão de navegador falhou ao navegar antes de confirmar a identidade técnica no shell. O harness passou a aguardar “Técnico MVP” no cabeçalho antes da navegação de recarga. A reexecução integrada está sendo acompanhada; seu resultado será registrado ao término.
+
+## 14/12/2026 — INT013/INT016: contexto e tratamento de falhas
+
+Concluídas INT013 e INT016. Estado atual da matriz: **25 aceites concluídos e 125 abertos**. UI003 continua transversal e E1 permanece aberta para seu fechamento.
+
+A suíte frontend completa passou com 404 testes em 84 arquivos, sem falhas ou skips (/tmp/flapa-wave1-web-final.log). A execução anterior teve duas falhas: mensagem antiga de validação, ajustada ao novo contrato, e teste demonstrativo de confirmação da agenda sem VITE_DATA_MODE explícito. Esse teste agora declara seu modo demo. Build, tipagem e lint passaram, arquitetura com 333 arquivos.
+
+A restauração ainda ocultava a causa do erro do servidor. AppContexto reproduziu o problema e SessaoProvider passou a preservar a mensagem, que o guard apresenta com retry. Seleção final de sessão/HTTP/rascunhos passou em 32 testes (/tmp/flapa-e1-restore-green.log). O E2E de contexto com Spring/PostgreSQL/Chromium aprovou nome/frente visíveis em 390 px, recarga, saída e troca de ator. Permanecem válidos os 10 cenários HTTP MvpAccessApiIT previamente executados nesta fatia.
+
+O usuário orientou consultar docs/specs para E2 e concluir primeiro as INT da E1. A pergunta antecipada de E2 deixa de suspender o trabalho da E1; a investigação segue nos contratos existentes antes da implementação daquela entrega.
+
+## 14/12/2026 — continuação E1 e investigação de regras da E2
+
+tasks.md passa a conter as 12 entregas, seus IDs absorvidos e os aceites residuais, na ordem E1–E7 antes da Onda 2.
+
+Rascunhos locais de checklist, revisão e campo usam namespace por ator/frente. Registros legados sem autoria conservam as chaves antigas e não são adotados implicitamente pelo contexto operacional. TDD reproduziu leitura do rascunho legado por outra pessoa antes da correção; o teste agora comprova troca de ator, troca de frente e retorno ao conteúdo original. A chave em lib/contexto-local.ts aplica a mesma regra aos três adaptadores e é configurada na mesma troca que cancela o transporte HTTP.
+
+A mensagem do erro inclui as validações por campo para que os consumidores que exibem Error.message apresentem a causa da recusa. A regressão reproduziu a omissão de “frota: Campo obrigatório.”. O objeto fields continua disponível. A asserção anterior da mensagem foi atualizada para o contrato novo.
+
+No Chromium, o teste em 390 px reproduziu nome oculto pelo CSS. A barra agora quebra linhas e mantém ator/frente visíveis. O cenário passou com Spring/PostgreSQL reais e sem overflow horizontal, incluindo recarga, saída e troca para o técnico. Log /tmp/flapa-e1-mobile-green.log, 1 teste aprovado, zero falhas/erros/skips. Build e lint passaram em /tmp/flapa-e1-scope-{build,lint}.log, arquitetura com 333 arquivos. Testes selecionados de rascunhos/HTTP/modelos passaram em 32 cenários e a seleção final de rascunhos/erros passou em 23.
+
+A investigação encontrou uma ambiguidade de negócio ainda explícita na seção 4 de docs/mvp-consolidation/product-scope-adaptations.md (linha 66): obrigatoriedade dos campos, unicidade do patrimônio, abrangência da unicidade da série e formato do código interno. Foi solicitada decisão ao usuário antes de completar as validações/constraints da E2. V14 já aplica série única globalmente; esse comportamento precisa ser conciliado com a decisão pendente, preservando a migration aplicada. O escopo de atualização das consultas de E1 ainda possui aceites residuais no mapa UI003. Nenhum ID adicional foi declarado integralmente concluído.
+
+## 14/12/2026 — E1: identidade operacional e cancelamento de contexto
+
+A matriz e o detalhamento agora coincidem em **23 concluídas e 127 abertas**. A correção documental preserva evidências anteriores de INT032, INT041, INT051, INT056 e INT070. Das abertas, 64 estão parciais: UI002 e UI003 passam a registrar o progresso da E1.
+
+O shell usa nome, perfil e frente vindos do diretório e a saudação usa o mesmo ator. A seleção exibe o erro tipado no retry do diretório. O cliente HTTP descarta também erros de uma frente anterior cujo corpo termina de chegar depois da troca. As regressões reproduziram saudação incorreta, timeout mascarado e resposta 409 obsoleta antes da correção.
+
+| Verificação | Resultado observado |
+| --- | --- |
+| Testes web de sessão, shell e HTTP em Node 22.16 | 29 aprovados, incluindo a troca entre dois atores/frentes e o 409 obsoleto. Log local `/tmp/flapa-e1-web-final.log`. |
+| Visão geral | 12 testes aprovados na seleção anterior. A seleção inicial concorrente estourou o tempo de testes da página e do setup de App. A reexecução serial em Node 22 aprovou os 12 testes da página e a nova regressão do shell. |
+| Build, tipagem e lint do frontend | Aprovados, incluindo arquitetura de 332 arquivos. Logs `/tmp/flapa-e1-final-build.log` e `/tmp/flapa-e1-final-lint.log`. |
+| MvpAccessApiIT | 10 cenários aprovados em Java 25/PostgreSQL, sem falhas ou skips. Log `/tmp/flapa-e1-access-postgres.log`. |
+| MvpBrowserE2E com `FLAPA_E2E_SCOPE=contexto` | 1 cenário aprovado com Spring, PostgreSQL e Chromium reais, sem falhas ou skips. Seleção, saudação, frente, recarga, saída e troca para o técnico com rota inicial correta. Log `/tmp/flapa-e1-browser-final.log` e `target/e2e/node.log`. |
+| Verificação Maven ampla em sandbox | A tentativa inicial parou no cache somente leitura. Com locks locais avançou até Surefire, onde o Mockito não conseguiu anexar o agente. Failsafe selecionado fora do sandbox abriu o PostgreSQL temporário e forneceu a evidência acima. |
+
+E1 permanece aberta para isolamento dos rascunhos locais, consumo uniforme de falhas/validações, apresentação do contexto em telas estreitas e atualização de consultas consumidoras após cada comando. O [mapa UI003](contracts.md#atualização-das-consultas-após-comandos--ui003) registra a base e as lacunas. Essa execução valida o recorte de contexto e mantém E2–E12 na ordem registrada no planejamento.
+
 ## 14/12/2026 — checkpoint para commit: catálogo e publicação web
 
 Implementado catálogo corporativo paginado por categoria/busca, conteúdo preservado e autoria de publicação. Técnico e gestor acessam `/checklists/catalogo`, criam grupos/perguntas/regras, preparam próximas versões e reenviam publicação após resposta perdida com UUID/conteúdo estáveis. Publicação rejeitada com 400/422 oferece correção explícita em novo comando sem apagar o formulário.
