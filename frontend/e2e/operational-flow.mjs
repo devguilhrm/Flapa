@@ -35,7 +35,7 @@ try {
   const pagina = await contexto.newPage()
   const erros = []
   pagina.on('pageerror', (erro) => erros.push(erro.message))
-  try {
+  async function verificarOperacao() {
     await pagina.goto(`${origem}/equipamentos`)
     await pagina
       .getByLabel('Usuário', { exact: true })
@@ -104,11 +104,66 @@ try {
       path: new URL('fleet-operational.png', saida).pathname.replace(/^\/(\w:)/, '$1'),
       fullPage: true,
     })
+    async function selecionarFrente(frenteId) {
+      await pagina.getByRole('button', { name: 'Sair', exact: true }).click()
+      await pagina.getByLabel('Usuário', { exact: true })
+        .selectOption('00000000-0000-0000-0000-000000000501')
+      await pagina.getByLabel('Frente', { exact: true }).selectOption(frenteId)
+      await pagina.getByRole('button', { name: 'Continuar', exact: true }).click()
+      await expect(pagina.getByRole('banner', { name: 'Barra da aplicação' })
+        .getByText('Gestor MVP', { exact: true })).toBeVisible()
+      await pagina.getByRole('link', { name: 'Equipamentos', exact: true }).click()
+      await pagina.getByRole('button', { name: /FL-E2E/ }).first().click()
+    }
+    await pagina.getByLabel('Frente de destino').selectOption({ label: 'Frente E2E destino' })
+    await expect(pagina.getByRole('button', { name: 'Transferir equipamento' })).toBeDisabled()
+    await pagina.getByLabel('Motivo da transferência').fill('Realocação pelo navegador')
+    await pagina.getByRole('button', { name: 'Transferir equipamento' }).click()
+    await expect(pagina.getByRole('heading', { name: 'FL-E2E', exact: true })).toHaveCount(0)
+    await selecionarFrente('00000000-0000-0000-0000-000000000504')
+    await pagina.getByLabel('Frente de destino').selectOption({ label: 'Frente MVP' })
+    await pagina.getByLabel('Motivo da transferência').fill('Retorno para operação original')
+    await pagina.getByRole('button', { name: 'Transferir equipamento' }).click()
+    await expect(pagina.getByRole('heading', { name: 'FL-E2E', exact: true })).toHaveCount(0)
+    await selecionarFrente('00000000-0000-0000-0000-000000000503')
     await verifyScheduling({ pagina, browser, backend, origem })
     expect(erros).toEqual([])
     console.log(
       'E2E aprovado: seleção, referências, cadastro, recarga, baixa e reativação com API/PostgreSQL reais.',
     )
+  }
+
+  try {
+    if (process.env.FLAPA_E2E_SCOPE === 'contexto') {
+      await pagina.goto(origem)
+      const usuario = pagina.getByLabel('Usuário', { exact: true })
+      const frente = pagina.getByLabel('Frente', { exact: true })
+      const continuar = pagina.getByRole('button', { name: 'Continuar', exact: true })
+      const shell = pagina.getByRole('banner', { name: 'Barra da aplicação' })
+      await usuario.selectOption({ label: 'Gestor MVP · administrador' })
+      await frente.selectOption({ label: 'MVP · Frente MVP' })
+      await continuar.click()
+      await expect(shell.getByText('Frente MVP', { exact: true })).toBeVisible()
+      await pagina.setViewportSize({ width: 390, height: 844 })
+      await expect(shell.getByText('Gestor MVP', { exact: true })).toBeVisible()
+      await expect(shell.getByText('Frente MVP', { exact: true })).toBeVisible()
+      expect(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      await pagina.setViewportSize({ width: 1440, height: 1000 })
+      await expect(pagina.getByText('Olá, Gestor MVP!', { exact: true })).toBeVisible()
+      await pagina.reload()
+      await expect(shell.getByText('Gestor MVP', { exact: true })).toBeVisible()
+      await shell.getByRole('button', { name: 'Sair', exact: true }).click()
+      await usuario.selectOption({ label: 'Técnico MVP · tecnico' })
+      await frente.selectOption({ label: 'MVP · Frente MVP' })
+      await continuar.click()
+      await expect(shell.getByText('Técnico MVP', { exact: true })).toBeVisible()
+      await expect(shell.getByText('Gestor MVP', { exact: true })).toHaveCount(0)
+      await expect(pagina).toHaveURL(new URL('/inspecao-campo', origem).href)
+      expect(erros).toEqual([])
+      console.log('E2E de contexto aprovado: seleção, recarga, saída e troca de ator.')
+    } else {
+      await verificarOperacao()
+    }
   } catch (erro) {
     await pagina.screenshot({
       path: new URL('failure.png', saida).pathname.replace(/^\/(\w:)/, '$1'),

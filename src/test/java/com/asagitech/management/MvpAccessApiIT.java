@@ -70,6 +70,44 @@ class MvpAccessApiIT {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.users[?(@.id == '" + actor + "')].role").value("tecnico"));
   }
+  @Test void technicianCannotChangeFleetInTheirOwnFront() throws Exception {
+    UUID front = UUID.fromString("00000000-0000-0000-0000-000000000503");
+    UUID manager = UUID.fromString("00000000-0000-0000-0000-000000000501");
+    UUID manufacturer = UUID.randomUUID(), category = UUID.randomUUID(), model = UUID.randomUUID();
+    UUID equipment = UUID.randomUUID();
+    jdbc.sql("insert into usuario_frente values(?,?)").params(actor, front).update();
+    jdbc.sql("insert into fabricante values(?,?)").params(manufacturer, "Fabricante restrito").update();
+    jdbc.sql("insert into categoria_equipamento values(?,?)").params(category, "Categoria restrita").update();
+    jdbc.sql("insert into modelo_equipamento values(?,?,?,?)")
+        .params(model, manufacturer, category, "Modelo restrito").update();
+    String create = "{\"id\":\"" + equipment + "\",\"modelId\":\"" + model
+        + "\",\"workFrontId\":\"" + front + "\",\"fleetNumber\":\"ROLE-" + equipment + "\"}";
+    http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/equipment")
+        .header("X-Actor-Id", actor.toString()).contentType("application/json").content(create))
+        .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/catalog/equipment")
+        .header("X-Actor-Id", manager.toString()).contentType("application/json").content(create))
+        .andExpect(status().isOk());
+    for (String action : java.util.List.of("edit", "transfer", "deactivate", "reactivate")) {
+      String command = "{\"expectedVersion\":1,\"modelId\":\"" + model
+          + "\",\"workFrontId\":\"" + front + "\",\"fleetNumber\":\"ALTERADA\",\"reason\":\"Ajuste operacional\"}";
+      http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+          "/api/v1/catalog/equipment/" + equipment + "/" + action)
+          .header("X-Actor-Id", actor.toString()).contentType("application/json").content(command))
+          .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    }
+    for (String path : java.util.List.of("manufacturers", "categories", "models")) {
+      String reference = "{\"id\":\"" + UUID.randomUUID() + "\",\"name\":\"Referência indevida\","
+          + "\"manufacturerId\":\"" + manufacturer + "\",\"categoryId\":\"" + category + "\"}";
+      http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+          "/api/v1/catalog/" + path).header("X-Actor-Id", actor.toString())
+          .contentType("application/json").content(reference))
+          .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    }
+    org.junit.jupiter.api.Assertions.assertEquals(1L,
+        jdbc.sql("select versao from equipamento where id=?").param(equipment).query(Long.class).single());
+  }
+
   @BeforeEach void seed() {
     actor = UUID.randomUUID();
     jdbc.sql("insert into usuario values (?, ?, 'Técnico MVP', true)")

@@ -28,8 +28,16 @@ class MvpBrowserE2E {
     registry.add("spring.datasource.password", () -> "");
   }
   @LocalServerPort int port;
+  @org.springframework.beans.factory.annotation.Autowired org.springframework.jdbc.core.simple.JdbcClient jdbc;
   @AfterAll static void close() throws IOException { DATABASE.close(); }
   @Test void operationalFrontendUsesRealBackendAndDatabase() throws Exception {
+    // Referência isolada para exercitar a transferência pela interface nas duas frentes.
+    jdbc.sql("insert into frente_trabalho(id,codigo,nome) values(?,?,?) on conflict do nothing")
+        .params(java.util.UUID.fromString("00000000-0000-0000-0000-000000000504"),
+            "E2E", "Frente E2E destino").update();
+    jdbc.sql("insert into usuario_frente(usuario_id,frente_trabalho_id) values(?,?) on conflict do nothing")
+        .params(java.util.UUID.fromString("00000000-0000-0000-0000-000000000501"),
+            java.util.UUID.fromString("00000000-0000-0000-0000-000000000504")).update();
     Files.createDirectories(Path.of("target/e2e"));
     javax.imageio.ImageIO.write(
         new java.awt.image.BufferedImage(2, 2, java.awt.image.BufferedImage.TYPE_INT_RGB),

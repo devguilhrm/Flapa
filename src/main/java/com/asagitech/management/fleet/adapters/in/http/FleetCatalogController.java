@@ -32,7 +32,7 @@ public class FleetCatalogController {
   public void manufacturer(
       @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody FleetCatalogCommands.NamedEntity value) {
-    access.actor(identity.subject());
+    access.requireManager(access.actor(identity.subject()));
     commands.createManufacturer(value);
   }
 
@@ -43,7 +43,7 @@ public class FleetCatalogController {
   public void category(
       @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody FleetCatalogCommands.NamedEntity value) {
-    access.actor(identity.subject());
+    access.requireManager(access.actor(identity.subject()));
     commands.createCategory(value);
   }
 
@@ -54,7 +54,7 @@ public class FleetCatalogController {
   public void model(
       @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestBody FleetCatalogCommands.Model value) {
-    access.actor(identity.subject());
+    access.requireManager(access.actor(identity.subject()));
     commands.createModel(value);
   }
 

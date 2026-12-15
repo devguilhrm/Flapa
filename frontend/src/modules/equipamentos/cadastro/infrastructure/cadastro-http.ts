@@ -127,10 +127,10 @@ export const repositorioCadastroHttp: RepositorioCadastroCentral = {
       body: JSON.stringify(corpo(comando)),
     })
   },
-  async transferir(id, versao, frenteId) {
+  async transferir(id, versao, frenteId, motivo) {
     await requisitarApi(`catalog/equipment/${id}/transfer`, {
       method: 'POST',
-      body: JSON.stringify({ expectedVersion: versao, workFrontId: frenteId }),
+      body: JSON.stringify({ expectedVersion: versao, workFrontId: frenteId, reason: motivo }),
     })
   },
   async situacao(id, versao, ativo, motivo) {

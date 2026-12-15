@@ -18,6 +18,7 @@ export function AcoesCadastroEquipamento({
   ) => Promise<boolean>
 }) {
   const [motivo, definirMotivo] = useState('')
+  const [motivoTransferencia, definirMotivoTransferencia] = useState('')
   const [destino, definirDestino] = useState('')
   const [erro, definirErro] = useState('')
   async function situacao(evento: FormEvent) {
@@ -60,8 +61,12 @@ export function AcoesCadastroEquipamento({
           onSubmit={(evento) => {
             evento.preventDefault()
             definirErro('')
-            void aoAlterar('transferencia', '', destino).then((salvo) => {
+            void aoAlterar('transferencia', motivoTransferencia, destino).then((salvo) => {
               if (!salvo) definirErro('Transferência não confirmada. Consulte o aviso.')
+              else {
+                definirDestino('')
+                definirMotivoTransferencia('')
+              }
             })
           }}
         >
@@ -83,9 +88,19 @@ export function AcoesCadastroEquipamento({
                 ))}
             </select>
           </label>
+          <label>
+            Motivo da transferência
+            <input
+              required
+              maxLength={4000}
+              value={motivoTransferencia}
+              disabled={salvando}
+              onChange={(evento) => definirMotivoTransferencia(evento.target.value)}
+            />
+          </label>
           <button
             className="equip-botao equip-botao-secundario"
-            disabled={salvando || !destino}
+            disabled={salvando || !destino || !motivoTransferencia.trim()}
             type="submit"
           >
             Transferir equipamento

@@ -35,6 +35,6 @@ export type RepositorioCadastroCentral = {
   referencias: (signal?: AbortSignal) => Promise<ReferenciasFrota>
   criar: (comando: ComandoCadastroEquipamento) => Promise<void>
   editar: (comando: ComandoCadastroEquipamento) => Promise<void>
-  transferir: (id: string, versao: number, frenteId: string) => Promise<void>
+  transferir: (id: string, versao: number, frenteId: string, motivo: string) => Promise<void>
   situacao: (id: string, versao: number, ativo: boolean, motivo: string) => Promise<void>
 }

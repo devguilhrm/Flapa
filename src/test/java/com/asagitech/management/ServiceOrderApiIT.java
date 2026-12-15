@@ -935,6 +935,30 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void transferRequiresReasonAndPreservesItInTheAudit() throws Exception {
+    jdbc.sql("insert into usuario_frente values(?,?)").params(actor, otherFront).update();
+    var admin = jwt().jwt(t -> t.subject("technician"))
+        .authorities(new SimpleGrantedAuthority("SCOPE_catalog:write"));
+    String url = "/api/v1/catalog/equipment/" + equipment + "/transfer";
+    String body = "{\"expectedVersion\":1,\"workFrontId\":\"" + otherFront + "\"";
+    http.perform(post(url).with(admin).contentType("application/json").content(body + "}"))
+        .andExpect(status().isUnprocessableEntity());
+    String command = body + ",\"reason\":\"Realocação para nova frente\"}";
+    http.perform(post(url).with(admin).contentType("application/json").content(command))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+    http.perform(post(url).with(admin).contentType("application/json").content(command))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+    assertEquals("Realocação para nova frente",
+        jdbc.sql("select motivo from historico_equipamento where equipamento_id=? and acao='TRANSFERRED'")
+            .param(equipment).query(String.class).single());
+    assertEquals(1L, jdbc.sql("select count(*) from historico_equipamento where equipamento_id=? and acao='TRANSFERRED'")
+        .param(equipment).query(Long.class).single());
+    http.perform(post(url).with(admin).contentType("application/json")
+        .content(command.replace("Realocação para nova frente", "Outro motivo")))
+        .andExpect(status().isConflict());
+  }
+
+  @Test
   void transfersEquipmentWithoutRewritingInspectionAndDeactivatesIt() throws Exception {
     UUID order = UUID.randomUUID();
     create(order);
@@ -946,14 +970,14 @@ class ServiceOrderApiIT {
             post("/api/v1/catalog/equipment/" + equipment + "/transfer")
                 .with(admin)
                 .contentType("application/json")
-                .content("{\"expectedVersion\":1,\"workFrontId\":\"" + otherFront + "\"}"))
+                .content("{\"expectedVersion\":1,\"workFrontId\":\"" + otherFront + "\",\"reason\":\"Realocação operacional\"}"))
         .andExpect(status().isForbidden());
     jdbc.sql("insert into usuario_frente values(?,?)").params(actor, otherFront).update();
     http.perform(
             post("/api/v1/catalog/equipment/" + equipment + "/transfer")
                 .with(admin)
                 .contentType("application/json")
-                .content("{\"expectedVersion\":1,\"workFrontId\":\"" + otherFront + "\"}"))
+                .content("{\"expectedVersion\":1,\"workFrontId\":\"" + otherFront + "\",\"reason\":\"Realocação operacional\"}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.version").value(2));
     assertEquals(

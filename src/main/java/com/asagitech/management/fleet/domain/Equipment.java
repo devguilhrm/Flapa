@@ -45,7 +45,9 @@ public record Equipment(
     return new Equipment(id, model, workFrontId, fleet, true, version + 1, identity);
   }
 
-  public Equipment transfer(UUID front) {
+  public Equipment transfer(UUID front, String reason) {
+    if (reason == null || reason.isBlank() || reason.strip().length() > 4000)
+      throw new IllegalArgumentException("Informe o motivo da transferência.");
     requireActive();
     if (workFrontId.equals(front))
       throw new IllegalArgumentException("Equipamento já está nesta frente.");
