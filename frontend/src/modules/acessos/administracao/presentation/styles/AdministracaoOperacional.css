@@ -1,0 +1,41 @@
+﻿.administracao-operacional {
+  margin-block: 16px;
+  padding: 20px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 12px;
+  background: var(--flapa-superficie);
+  color: var(--flapa-texto);
+}
+.administracao-operacional summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.administracao-operacional fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--flapa-borda);
+  min-width: 0;
+}
+.administracao-operacional label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.administracao-operacional input,
+.administracao-operacional select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 4px;
+  padding: 10px;
+  background: var(--flapa-superficie);
+  color: inherit;
+}
+.administracao-operacional button {
+  min-height: 44px;
+  margin: 0 8px 8px 0;
+}

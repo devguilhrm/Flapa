@@ -2,7 +2,7 @@
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. Após INT051 e INT072, catálogo/publicação/rascunho central encerraram INT030–INT032: **27 aceites concluídos e 123 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. Após INT051 e INT072, catálogo/publicação/rascunho central encerraram INT030–INT032: **28 aceites concluídos e 122 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Ordem obrigatória E1–E12
 
@@ -30,6 +30,8 @@ Investigar os contratos aplicados e as decisões em docs/specs antes de ampliar 
 Incremento 15/12/2026: histórico central de lotações/auditoria ligado ao detalhe (INT024/UI025), com TDD, 410 testes web e E2E real aprovados. Decisão dos campos opcionais registrada na spec e na consolidação. E2 permanece aberta para os demais aceites; evidências em progress.md.
 
 INT024 concluída em 15/12/2026: concorrência real de lotação e histórico pela tela comprovados. Ano/código interno opcionais implementados em V26; evidências no progresso. UI025 e E2 conservam aceites residuais.
+
+INT028 concluída em 15/12/2026: administração central de frentes, usuários e vínculos pela tela, com autorização, replay após perda de ACK e atualização das referências. Verify completo (78 integrações), 413 testes web e navegador real aprovados; ver progress.md.
 
 ### E3 — Checklist administrativo e de campo
 
@@ -91,7 +93,7 @@ IDs absorvidos — INT005, INT091–INT099, UI007, UI034.
 
 IDs absorvidos — INT001, INT004, INT006–INT008, INT100–INT110, UI001, UI039–UI040.
 
-INT013, INT016 e UI002 encerradas com testes e evidências. Base comum E1 validada. UI003 conserva os aceites transversais por consumidor. Base já validada em [progress.md](progress.md). Os 27 aceites concluídos permanecem preservados na [matriz](task-mapping.md).
+INT013, INT016 e UI002 encerradas com testes e evidências. Base comum E1 validada. UI003 conserva os aceites transversais por consumidor. Base já validada em [progress.md](progress.md). Os 28 aceites concluídos permanecem preservados na [matriz](task-mapping.md).
 
 ## Marco A — operação online integrada
 

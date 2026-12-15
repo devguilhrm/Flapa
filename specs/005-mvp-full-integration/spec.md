@@ -183,3 +183,9 @@ E2 — transferência exige motivo informado pelo gestor. POST catalog/equipment
 O usuário confirmou placa, patrimônio, série, ano e código interno opcionais; patrimônio sem unicidade; série globalmente única conforme V14; código interno livre, separado da série física. A transferência não recalcula identificadores. Campos desconhecidos do legado permanecem ausentes. Essa decisão resolve os pontos de cadastro anteriormente pendentes, sem alterar checksums de migrations aplicadas.
 
 INT024/UI025: o detalhe do equipamento consulta GET catalog/equipment/{id}/allocations e /history. Exibe os intervalos autorizados, IDs de frente/ator, ação, motivo, versão e instante; não reconstrói o passado pelo estado atual. Falha tem retry explícito; troca de equipamento descarta a resposta anterior.
+
+## Administração mínima — E2 / INT028
+
+POST catalog/work-fronts exige gestor ativo e grava frente e vínculo do criador na mesma transação. Reenvio com UUID/código/nome iguais recupera o cadastro autorizado; conteúdo divergente conflita. Um gestor sem acesso não adquire uma frente existente por replay. POST catalog/users aceita id/subject/name/role/workFrontId (role ausente conserva técnico; frente opcional preserva contrato anterior). Quando informada, a frente é autorizada antes da escrita; usuário/perfil/vínculo são persistidos juntos. POST catalog/users/{userId}/work-fronts/{frontId} exige gestor e acesso à frente. Perfil MVP permanece declaratório, sem senha fictícia ou prova de identidade.
+
+O painel em /equipamentos cadastra frentes, pessoas com perfil e vínculo e associa usuário existente por UUID. Conserva o comando após início do envio, oferecendo retry com mesma identidade/carga em falha de transporte. Rejeição de validação admite correção explícita. Após ACK atualiza as referências sem desmontar a confirmação. Não são criadas rotas paralelas nem credenciais.
