@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { sessaoOperacional } from '../../../../app/composicao/sessao'
@@ -105,12 +105,16 @@ beforeEach(async () => {
       if (url.pathname.endsWith('catalog/equipment')) {
         const offset = Number(url.searchParams.get('offset'))
         const limite = Number(url.searchParams.get('limit'))
-        return new Response(JSON.stringify(itens.slice(offset, offset + limite)), {
+        const filtrados = itens.filter(
+          (item) =>
+            !url.searchParams.get('q') || item.fleetNumber.includes(url.searchParams.get('q')!),
+        )
+        return new Response(JSON.stringify(filtrados.slice(offset, offset + limite)), {
           headers: {
-            'X-Total-Count': String(itens.length),
+            'X-Total-Count': String(filtrados.length),
             'X-Limit': String(limite),
             'X-Offset': String(offset),
-            'X-Has-Next': String(offset + limite < itens.length),
+            'X-Has-Next': String(offset + limite < filtrados.length),
           },
         })
       }
@@ -144,6 +148,50 @@ async function preencher() {
   return pessoa
 }
 describe('Cadastro web com contrato central', () => {
+  it('consulta a busca central após carregar mais de 100 cadastros e resume o recorte filtrado', async () => {
+    itens = Array.from({ length: 105 }, (_, indice) => ({
+      id: `equip-${indice}`,
+      fleetNumber: `FL-${String(indice).padStart(3, '0')}`,
+      modelId: 'modelo',
+      modelName: 'Modelo real',
+      categoryId: 'categoria',
+      categoryName: 'Categoria real',
+      manufacturerId: 'fabricante',
+      manufacturerName: 'Fabricante real',
+      workFrontId: frente,
+      workFrontName: 'Frente MVP',
+      active: indice !== 104,
+      version: 1,
+      assetNumber: null,
+      licensePlate: null,
+      serialNumber: null,
+      qrToken: null,
+    }))
+    render(<PaginaEquipamentos />)
+    expect(await screen.findByText('105 resultados')).toBeInTheDocument()
+    const pessoa = userEvent.setup()
+    await pessoa.type(screen.getByRole('searchbox', { name: 'Buscar equipamento' }), 'FL-104')
+    await waitFor(() =>
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.some(
+            ([url]) => new URL(String(url), 'http://localhost').searchParams.get('q') === 'FL-104',
+          ),
+      ).toBe(true),
+    )
+    expect(await screen.findByText('1 resultado')).toBeInTheDocument()
+    expect(
+      [
+        ...within(screen.getByRole('region', { name: 'Resumo de equipamentos' })).getAllByText(
+          /^[01]$/,
+          { selector: '.equip-numero-acessivel' },
+        ),
+      ].map((item) => item.textContent),
+    ).toEqual(['1', '0', '1'])
+    await pessoa.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(await screen.findByText('105 resultados')).toBeInTheDocument()
+  })
   it('usa referências por ID e só mostra sucesso depois do POST e da consulta central', async () => {
     const pessoa = await preencher()
     await pessoa.click(screen.getByRole('button', { name: 'Salvar equipamento' }))
@@ -166,6 +214,17 @@ describe('Cadastro web com contrato central', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Frota *' })).toHaveValue('FL-API')
     expect(screen.queryByText('Cadastro confirmado no servidor.')).not.toBeInTheDocument()
+  })
+  it('usa UUID no filtro de modelo em vez de escolher pelo primeiro nome encontrado', async () => {
+    render(<PaginaEquipamentos />)
+    await screen.findByText('Cadastros do servidor')
+    const pessoa = userEvent.setup()
+    await pessoa.click(screen.getByRole('button', { name: 'Filtros', exact: true }))
+    const modelo = within(screen.getByRole('dialog')).getByRole('combobox', {
+      name: 'Modelo',
+      exact: true,
+    })
+    expect(within(modelo).getByRole('option', { name: 'Modelo real' })).toHaveValue('modelo')
   })
 })
 

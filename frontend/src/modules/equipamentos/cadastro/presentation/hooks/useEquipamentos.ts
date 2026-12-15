@@ -94,9 +94,64 @@ export function useEquipamentos() {
   const [aviso, definirAviso] = useState('')
   const [erroAlteracao, definirErroAlteracao] = useState('')
 
-  const visiveis = consultarFrota(equipamentos, busca, filtros)
+  const [recorteCentral, definirRecorteCentral] = useState<Equipamento[]>([])
+  const [consultandoFiltros, definirConsultandoFiltros] = useState(false)
+  const [erroFiltros, definirErroFiltros] = useState('')
+  const [tentativaFiltros, definirTentativaFiltros] = useState(0)
+  const temRecorte = Boolean(
+    busca.trim() ||
+      Object.entries(filtros).some(
+        ([campo, valor]) => !['inicio', 'fim'].includes(campo) && valor && valor !== 'todos',
+      ),
+  )
+  useEffect(() => {
+    if (demonstracao || !temRecorte || carregando) {
+      definirErroFiltros('')
+      definirConsultandoFiltros(false)
+      return
+    }
+    const controller = new AbortController()
+    definirConsultandoFiltros(true)
+    definirErroFiltros('')
+    definirRecorteCentral([])
+    const temporizador = setTimeout(() => {
+      void cadastroCentralEquipamentos
+        .pesquisar(busca, filtros, referencias, controller.signal)
+        .then((itens) => {
+          if (!controller.signal.aborted) definirRecorteCentral(itens)
+        })
+        .catch((erro: unknown) => {
+          if (!controller.signal.aborted)
+            definirErroFiltros(
+              erro instanceof Error ? erro.message : 'Não foi possível consultar os filtros.',
+            )
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) definirConsultandoFiltros(false)
+        })
+    }, 200)
+    return () => {
+      clearTimeout(temporizador)
+      controller.abort()
+    }
+  }, [
+    demonstracao,
+    temRecorte,
+    carregando,
+    busca,
+    filtros,
+    referencias,
+    equipamentos,
+    tentativaFiltros,
+  ])
+  const visiveis = demonstracao
+    ? consultarFrota(equipamentos, busca, filtros)
+    : temRecorte
+      ? recorteCentral
+      : equipamentos
   const selecionado = visiveis.find((item) => item.id === idSelecionado)
-  const totalAtivos = equipamentos.filter((item) => item.ativo).length
+  const resumo = demonstracao ? equipamentos : visiveis
+  const totalAtivos = resumo.filter((item) => item.ativo).length
 
   function abrirFormulario(id: string | null) {
     if (!id) idCriacao.current = crypto.randomUUID()
@@ -246,6 +301,10 @@ export function useEquipamentos() {
   }
 
   return {
+    totalCadastrados: resumo.length,
+    consultandoFiltros,
+    erroFiltros,
+    repetirFiltros: () => definirTentativaFiltros((valor) => valor + 1),
     atualizarCatalogos: async () => {
       try {
         const resultado = await cadastroCentralEquipamentos.consultar()

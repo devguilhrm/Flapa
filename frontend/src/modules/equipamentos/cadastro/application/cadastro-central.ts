@@ -1,7 +1,10 @@
 import type {
   RepositorioCadastroCentral,
   ComandoCadastroEquipamento,
+  ReferenciasFrota,
+  ConsultaFrota,
 } from '../domain/cadastro-central'
+import type { FiltrosEquipamentos } from '../domain/filtros'
 
 export function criarCadastroCentral(
   repositorio: RepositorioCadastroCentral,
@@ -13,6 +16,39 @@ export function criarCadastroCentral(
     return id
   }
   return {
+    async pesquisar(
+      busca: string,
+      filtros: FiltrosEquipamentos,
+      referencias: ReferenciasFrota,
+      signal?: AbortSignal,
+    ) {
+      const frenteId = frente()
+      if (
+        filtros.setor &&
+        !referencias.frentes.some((item) => item.id === frenteId && item.nome === filtros.setor)
+      )
+        return []
+      const consulta: ConsultaFrota = {}
+      if (busca.trim()) consulta.q = busca.trim()
+      if (filtros.frota) consulta.fleetNumber = filtros.frota
+      if (filtros.placa) consulta.licensePlate = filtros.placa
+      if (filtros.finalPlaca) consulta.plateEnding = filtros.finalPlaca
+      if (filtros.patrimonio) consulta.assetNumber = filtros.patrimonio
+      if (filtros.situacao !== 'todos') consulta.active = String(filtros.situacao === 'ativos')
+      for (const [campo, colecao, parametro] of [
+        ['modelo', 'modelos', 'modelId'],
+        ['fabricante', 'fabricantes', 'manufacturerId'],
+        ['categoria', 'categorias', 'categoryId'],
+      ] as const) {
+        if (!filtros[campo]) continue
+        const referencia =
+          referencias[colecao].find((item) => item.id === filtros[campo]) ??
+          referencias[colecao].find((item) => item.nome === filtros[campo])
+        if (!referencia) return []
+        consulta[parametro] = referencia.id
+      }
+      return repositorio.listar(frenteId, signal, consulta)
+    },
     async cadastrarReferencia(
       tipo: 'manufacturers' | 'categories' | 'models',
       id: string,

@@ -4,6 +4,8 @@ export type Equipamento = {
 
   // O cadastro local guarda os nomes; referências HTTP são opcionais até a integração.
   modelo_id?: string | null
+  fabricante_id?: string | null
+  categoria_id?: string | null
   frente_atual_id?: string | null
   frota: string
   anoFabricacao?: string | null
