@@ -13,6 +13,7 @@ import { SuccessCheck } from '../../../../../../components/feedback/SuccessCheck
 import { Icone, IconeEquipamento } from '../../../../../../components/Icone'
 import { consultarEquipamentos } from '../../../application/consultar'
 import type { Equipamento } from '../../../domain/dados'
+import type { ReferenciasFrota } from '../../../domain/cadastro-central'
 import {
   contarFiltros,
   filtrosVazios,
@@ -35,6 +36,7 @@ type Props = {
   aoAplicar: (filtros: CriteriosEquipamentos) => void
   aoFechar: () => void
   icones?: IconesFiltrosEquipamentos
+  referencias?: ReferenciasFrota
 }
 
 export function FiltrosEquipamentos({
@@ -44,6 +46,7 @@ export function FiltrosEquipamentos({
   aoAplicar,
   aoFechar,
   icones = {},
+  referencias,
 }: Props) {
   const { fechar, classeModal } = useFechamentoModal(aoFechar)
   const [faseAplicacao, definirFaseAplicacao] = useState<'edicao' | 'carregando' | 'sucesso'>(
@@ -161,7 +164,11 @@ export function FiltrosEquipamentos({
   }, [])
 
   function selecionar(campo: CampoSelecao, valor: string) {
-    definirRascunho((atual) => ({ ...atual, [campo]: valor }))
+    definirRascunho((atual) => ({
+      ...atual,
+      [campo]: valor,
+      ...(referencias && (campo === 'fabricante' || campo === 'categoria') ? { modelo: '' } : {}),
+    }))
   }
 
   function moverBarra(evento: PointerEvent<HTMLDivElement>) {
@@ -216,6 +223,18 @@ export function FiltrosEquipamentos({
     rotulo: string
     todos: string
   }) {
+    const referenciasCampo =
+      campo === 'fabricante'
+        ? referencias?.fabricantes
+        : campo === 'categoria'
+          ? referencias?.categorias
+          : campo === 'modelo'
+            ? referencias?.modelos.filter(
+                (item) =>
+                  (!rascunho.fabricante || item.fabricanteId === rascunho.fabricante) &&
+                  (!rascunho.categoria || item.categoriaId === rascunho.categoria),
+              )
+            : undefined
     return (
       <label key={campo}>
         <span className="equip-filtro-rotulo">
@@ -235,11 +254,17 @@ export function FiltrosEquipamentos({
           onChange={(evento) => selecionar(campo, evento.target.value)}
         >
           <option value="">{todos}</option>
-          {opcoes[campo].map((valor) => (
-            <option key={valor} value={valor}>
-              {valor}
-            </option>
-          ))}
+          {referenciasCampo
+            ? referenciasCampo.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.nome}
+                </option>
+              ))
+            : opcoes[campo].map((valor) => (
+                <option key={valor} value={valor}>
+                  {valor}
+                </option>
+              ))}
         </select>
       </label>
     )

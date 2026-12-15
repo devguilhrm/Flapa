@@ -43,6 +43,10 @@ export function PaginaEquipamentos() {
     idSelecionado,
     definirIdSelecionado,
     totalAtivos,
+    totalCadastrados,
+    consultandoFiltros,
+    erroFiltros,
+    repetirFiltros,
     formularioAberto,
     equipamentoEmEdicao,
     rascunho,
@@ -69,7 +73,7 @@ export function PaginaEquipamentos() {
   const [visao, definirVisao] = useState('frota')
 
   const quantidadeFiltros = contarFiltros(filtros)
-  const resumoFiltros = resumirFiltros(filtros)
+  const resumoFiltros = resumirFiltros(filtros, demonstracao ? undefined : referencias)
 
   function removerFiltro(campo: keyof CriteriosEquipamentos | 'periodo') {
     if (campo === 'periodo') aplicarFiltros({ ...filtros, inicio: '', fim: '' })
@@ -152,7 +156,7 @@ export function PaginaEquipamentos() {
                 <h2>Consulte sua frota</h2>
                 <p>Busque um equipamento ou combine os filtros para refinar a consulta.</p>
               </div>
-              <ResumoEquipamentos cadastrados={equipamentos.length} ativos={totalAtivos} />
+              <ResumoEquipamentos cadastrados={totalCadastrados} ativos={totalAtivos} />
               <div className="equip-filtros-controles">
                 <label className="equip-busca">
                   <Icone nome="busca" tamanho={19} />
@@ -214,7 +218,9 @@ export function PaginaEquipamentos() {
               )}
               <div className="equip-recorte">
                 <span role="status">
-                  {visiveis.length} resultado{visiveis.length === 1 ? '' : 's'}
+                  {consultandoFiltros
+                    ? 'Consultando filtros no servidor…'
+                    : `${visiveis.length} resultado${visiveis.length === 1 ? '' : 's'}`}
                 </span>
                 {(busca || quantidadeFiltros > 0) && (
                   <button className="equip-link" type="button" onClick={limparFiltros}>
@@ -228,7 +234,16 @@ export function PaginaEquipamentos() {
               </div>
             </section>
 
-            {visao === 'calendario' ? (
+            {erroFiltros ? (
+              <div role="alert">
+                <p>{erroFiltros}</p>
+                <button type="button" onClick={repetirFiltros}>
+                  Consultar filtros novamente
+                </button>
+              </div>
+            ) : consultandoFiltros ? (
+              <p role="status">Aguarde a consulta central.</p>
+            ) : visao === 'calendario' ? (
               <CalendarioFrota
                 key={`${filtros.inicio}:${filtros.fim}`}
                 filtros={filtros}
@@ -282,6 +297,7 @@ export function PaginaEquipamentos() {
 
       {filtrosAberto && (
         <FiltrosEquipamentos
+          referencias={demonstracao ? undefined : referencias}
           equipamentos={equipamentos}
           busca={busca}
           filtros={filtros}

@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { createServer as createHttpServer } from 'node:http'
 import { once } from 'node:events'
 import { verifyScheduling } from './scheduling-flow.mjs'
+import { verifyFleet } from './fleet-flow.mjs'
 
 const backend = process.argv[2]
 if (!backend) throw new Error('Informe a URL do backend de teste.')
@@ -178,6 +179,7 @@ try {
     await pagina.getByRole('button', { name: /FL-E2E/ }).first().click()
     await expect(historico.getByText('Realocação pelo navegador', { exact: true })).toBeVisible()
     await verifyScheduling({ pagina, browser, backend, origem })
+    await verifyFleet({ browser, backend, origem })
     expect(erros).toEqual([])
     console.log(
       'E2E aprovado: seleção, referências, cadastro, recarga, baixa e reativação com API/PostgreSQL reais.',

@@ -32,6 +32,8 @@ function converter(item: EquipamentoDto): Equipamento {
     id: item.id,
     frota: item.fleetNumber,
     modelo_id: item.modelId,
+    fabricante_id: item.manufacturerId,
+    categoria_id: item.categoryId,
     modelo: item.modelName,
     categoria: item.categoryName,
     fabricante: item.manufacturerName,
@@ -127,12 +129,12 @@ export const repositorioCadastroHttp: RepositorioCadastroCentral = {
       }),
     })
   },
-  async listar(frenteId, signal) {
+  async listar(frenteId, signal, consulta = {}) {
     const itens: Equipamento[] = []
     let offset = 0
     for (;;) {
       const pagina = await requisitarPaginaApi<EquipamentoDto>(
-        `catalog/equipment?${new URLSearchParams({ workFrontId: frenteId, includeInactive: 'true', limit: '100', offset: String(offset) })}`,
+        `catalog/equipment?${new URLSearchParams({ ...consulta, workFrontId: frenteId, includeInactive: 'true', limit: '100', offset: String(offset) })}`,
         { signal },
       )
       itens.push(...pagina.itens.map(converter))

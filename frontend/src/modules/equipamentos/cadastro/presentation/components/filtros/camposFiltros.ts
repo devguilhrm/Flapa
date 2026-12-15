@@ -1,4 +1,5 @@
 import { setorNaoInformado, type FiltrosEquipamentos } from '../../../domain/filtros'
+import type { ReferenciasFrota } from '../../../domain/cadastro-central'
 
 export const camposIdentificacao = [
   { campo: 'frota', rotulo: 'Frota', todos: 'Todas as frotas' },
@@ -22,12 +23,15 @@ export const camposSelecao = [
 export type CampoSelecao = (typeof camposSelecao)[number]['campo']
 export type FiltroAplicado = { campo: keyof FiltrosEquipamentos | 'periodo'; rotulo: string }
 
-export function resumirFiltros(filtros: FiltrosEquipamentos): FiltroAplicado[] {
+export function resumirFiltros(
+  filtros: FiltrosEquipamentos,
+  referencias?: ReferenciasFrota,
+): FiltroAplicado[] {
   const itens: FiltroAplicado[] = camposSelecao
     .filter(({ campo }) => filtros[campo])
     .map(({ campo, rotulo }) => ({
       campo,
-      rotulo: `${rotulo}: ${filtros[campo] === setorNaoInformado ? 'Sem setor / frente' : filtros[campo]}`,
+      rotulo: `${rotulo}: ${filtros[campo] === setorNaoInformado ? 'Sem setor / frente' : referencias && ['modelo', 'fabricante', 'categoria'].includes(campo) ? ([...referencias.modelos, ...referencias.fabricantes, ...referencias.categorias].find((item) => item.id === filtros[campo])?.nome ?? filtros[campo]) : filtros[campo]}`,
     }))
   if (filtros.situacao !== 'todos')
     itens.push({

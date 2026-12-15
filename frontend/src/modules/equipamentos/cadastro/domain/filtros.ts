@@ -55,11 +55,19 @@ export function filtrarEquipamentos(
     const campos = [
       [filtros.frota, item.frota],
       [filtros.patrimonio, item.patrimonio],
-      [filtros.modelo, item.modelo],
-      [filtros.fabricante, item.fabricante],
-      [filtros.categoria, item.categoria],
     ]
     if (campos.some(([criterio, valor]) => criterio && normalizar(criterio) !== normalizar(valor)))
+      return false
+    if (
+      [
+        [filtros.modelo, item.modelo_id, item.modelo],
+        [filtros.fabricante, item.fabricante_id, item.fabricante],
+        [filtros.categoria, item.categoria_id, item.categoria],
+      ].some(
+        ([criterio, id, nome]) =>
+          criterio && criterio !== id && normalizar(criterio) !== normalizar(nome),
+      )
+    )
       return false
     if (filtros.placa && normalizarPlaca(filtros.placa) !== normalizarPlaca(item.placa))
       return false
