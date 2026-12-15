@@ -72,3 +72,27 @@ Implementar autenticação real, novos endpoints do backend, PDF, sincronizaçã
 - O painel de respostas inclui o cabeçalho “Responder · Grupo…” e o título do grupo. Esse conjunto acompanha o ponteiro e a transição dos botões, com captura horizontal e retorno elástico se o gesto for curto ou atingir o limite. Seu contêiner recorta o deslocamento e contém overscroll horizontal, mantendo o restante da página parado. Cliques produzidos ao terminar um arrasto são ignorados.
 - A troca usa [Panel reveal](https://transitions.dev/detail.html?t=panel-reveal), obtido pelo CLI oficial e adaptado ao eixo X: saída de 100 ms e entrada de 160 ms (260 ms no total), deslocamento de entrada de 100 px, desfoque de 2 px e easing cubic-bezier(0.22, 1, 0.36, 1), configuráveis por tokens CSS. Botões de grupos, abas e botões de perguntas usam a mesma saída/entrada do arrasto; cliques repetidos durante a transição não saltam grupos. Retorno elástico em 180 ms. Movimento reduzido elimina deslocamento, desfoque e espera. A implementação usa Motion já instalado, sem nova dependência de produção.
 - Verificação em Edge: mouse em 1440 px e toque em 390 px mantiveram scroll e posição do cabeçalho geral da página, sem overflow horizontal; cabeçalho do grupo e respostas se deslocaram juntos. Confirmadas as fases de saída/entrada também pelo botão Próximo grupo, a seleção ao retornar e a navegação imediata com movimento reduzido. Suíte: 344 testes aprovados com configuração temporária de caminhos absolutos; typecheck e build aprovados.
+
+## Ações por deslize na agenda — 15/12/2026
+
+- Deslizar para a esquerda o resumo do card de inspeção revela Editar e Excluir, com mouse ou toque, sem abrir os detalhes nem mover a página horizontalmente.
+- O arrasto fica limitado entre a posição fechada e os 160 px das duas ações. Não há deslocamento para o lado sem ações nem espaço vazio além dos botões, inclusive durante o retorno animado. Deslizar para a direita fecha um card aberto até o início, sem ultrapassá-lo.
+- Limites confirmados em Edge com mouse e toque: 0 px no sentido bloqueado, -160 px ao abrir e 0 px ao fechar, sem abrir detalhes. Regressões cobrem também o sentido espelhado. Typecheck, build e 355 testes aprovados, com configuração temporária de caminhos absolutos para a suíte.
+- Editar usa o formulário existente; Excluir usa a remoção existente com Desfazer. Deslize completo não exclui automaticamente.
+- Botões diretos permanecem disponíveis. Teclado permite revelar as mesmas ações; gesto cancelado retorna à posição inicial. O clique gerado ao terminar um arrasto não abre o detalhamento.
+- Outros consumidores de SwipeRow preservam o comportamento padrão; somente a agenda permite iniciar o gesto no botão de resumo por seletor explícito.
+- Verificado em Edge com mouse em 1440 px e toque em 390 px, no tema escuro: as duas ações aparecem, Editar abre o formulário e o scroll permanece inalterado. Typecheck, build, arquitetura e 346 testes aprovados; suíte executada com configuração temporária de caminhos absolutos.
+
+## Rolagem inicial de todas as páginas — 15/12/2026
+
+- Toda navegação abre no topo, sem herdar a rolagem anterior: acesso direto, menu, voltar/avançar, redirecionamento, nova visita à mesma URL e alteração de parâmetros.
+- A prevenção fica na raiz da aplicação, fora das páginas e do Suspense, cobrindo também login e páginas carregadas sob demanda. A restauração automática do navegador permanece desativada enquanto a aplicação estiver montada; pageshow reinicia a posição ao restaurar a página do cache de navegação.
+- O retorno ao topo é imediato. Atualizações locais de campos, filtros e conteúdo, sem nova navegação, não reiniciam a rolagem; interações locais continuam sob responsabilidade da própria página.
+- Verificado em Edge no desktop (1440 px) e no mobile (390 px): Equipamentos, Configurações, Ordens de serviço, Radar, Visão geral e Checklist abriram com scrollX/scrollY iguais a zero. Recarregar e voltar/avançar também iniciaram no topo, sem erros de execução.
+- Typecheck, build, arquitetura e 351 testes aprovados; suíte executada com configuração temporária de caminhos absolutos.
+
+## Cabeçalhos e abas das consultas de inspeções — 15/12/2026
+
+- A barra Inspeções / Não conformidades / Últimas ocorrências fica centralizada e limitada a 760 px, respeitando a largura disponível em telas menores.
+- Título e descrição de Registros de inspeção, Tratamento de não conformidades e Últimas ocorrências ficam centralizados nos respectivos painéis. Os cabeçalhos de outras páginas mantêm seus próprios estilos.
+- Verificado em Edge com 1440 e 390 px: barra com 760 e 362 px, respectivamente, e os seis textos centralizados sem overflow horizontal. Typecheck, build e 355 testes aprovados, usando configuração temporária de caminhos absolutos na suíte.
