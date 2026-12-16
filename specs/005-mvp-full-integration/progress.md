@@ -1,5 +1,15 @@
 # Progresso de implementação — Feature 005
 
+## 16/12/2026 — gate da E4 aprovado
+
+A programação por ocorrência parte de uma NC central. O formulário envia o UUID da NC, fixa o equipamento correspondente e preserva a origem após consulta e recarga. Agenda da home, calendário do gestor, quadro e agenda pessoal usam `schedule`. O quadro desfaz uma edição pelo comando central versionado. A agenda pessoal consulta por responsável e período de Recife, mostra duração e permite ver programações encerradas. A OS usa seu comando próprio de cancelamento com versão e motivo. A reserva iniciada preserva seu vínculo histórico e só pode ser cancelada após cancelar a OS. A E4 reutilizou as migrations V17 e V22 e os contratos existentes.
+
+Os testes de regressão reproduziram a perda da origem, a ausência de seleção de período, a ausência da ação de cancelamento de OS e a falta de reversão no quadro. A seleção web aprovou 95 testes em 25 arquivos e a suíte completa aprovou 424 em 87 arquivos. Tipagem, formatação, build e arquitetura passaram, com 344 arquivos fiscalizados. Evidências em `target/e4-web-affected-final.log`, `target/e4-web-all.log` e `target/e4-build.log`.
+
+`mvnw.cmd -o --batch-mode -Dit.test=SchedulingIntegrationIT,MvpBrowserE2E verify` aprovou 60 testes Surefire e os 15 testes de `SchedulingIntegrationIT` com PostgreSQL e Kafka. A execução conjunta falhou no navegador porque o roteiro tentou escolher uma versão já arquivada para uma nova reserva. A primeira tentativa de navegador também havia usado uma linha ambígua. Com a versão publicada vigente e o seletor da NC por UUID, o `MvpBrowserE2E` passou integralmente com Spring, PostgreSQL e Chromium. Foi comprovado o vínculo da mesma reserva nas três vistas, cancelamento bloqueado com OS ativa, cancelamento independente da OS e da reserva, preservação da NC, histórico e vínculo, e recarga da agenda técnica sem ação de execução na reserva cancelada. Logs em `target/e4-browser.log`, `target/e4-browser-and-api.log` e `target/e4-browser-confirmed.log`.
+
+**49 IDs concluídos e 101 abertos.** INT036, INT040, INT042, INT043, UI006, UI031 e UI032 encerradas. Próxima entrega da Onda 1: E5. O usuário confirmou que a correção de medidor após selagem exige decisão de gestor. A regra está registrada na spec e sua implementação pertence à E5.
+
 ## 16/12/2026 — checkpoint de pausa no início da E4
 
 E2 e E3 tiveram seus gates aprovados. A matriz registra **42 de 150 IDs concluídos**, com 108 abertos. INT026 segue até a liberação na E6. INT002 conserva os recortes de E5 e E6. As evidências e os comandos executados estão nas seções abaixo.

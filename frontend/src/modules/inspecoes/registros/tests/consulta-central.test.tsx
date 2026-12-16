@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { sessaoOperacional } from '../../../../app/composicao/sessao'
 import { useInspecoes } from '../presentation/hooks/useInspecoes'
+import { RegistrosInspecoes } from '../presentation/components/RegistrosInspecoes'
 import { PainelNaoConformidades } from '../presentation/components/PainelNaoConformidades'
 import { tratamentoCentral } from '../../../../app/composicao/ocorrencias'
 import { requisitarApi } from '../../../../lib/api'
@@ -81,6 +82,69 @@ it('consulta inspeções centrais sem incluir registros demonstrativos', async (
     await requisitarApi('service-orders/ordem-central/start', { method: 'POST', body: '{}' })
   })
   await waitFor(() => expect(contarConsultas()).toBeGreaterThan(antes))
+})
+
+it('cancela a ordem iniciada pelo UUID e versão da ordem, sem cancelar a reserva', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'gestor',
+    nome: 'Gestor',
+    email: '',
+    perfil: 'administrador',
+    frenteId: 'frente',
+  })
+  const ordem = {
+    id: 'ordem-iniciada',
+    equipmentId: 'maquina',
+    workFrontId: 'frente',
+    status: 'IN_PROGRESS',
+    version: 8,
+    startedAt: '2026-12-16T10:00:00Z',
+    context: {
+      fleetNumber: 'FL-REAL',
+      equipmentName: 'Máquina',
+      manufacturerName: 'Marca',
+      categoryName: 'Trator',
+      workFrontName: 'Frente',
+      progress: 25,
+    },
+  }
+  const transporte = vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST' && url.endsWith('/service-orders/ordem-iniciada/cancel')) {
+      ordem.status = 'CANCELLED'
+      return new Response(JSON.stringify(ordem))
+    }
+    return new Response(JSON.stringify(url.includes('service-orders?') ? [ordem] : []), {
+      headers: { 'X-Has-Next': 'false', 'X-Total-Count': '1', 'X-Limit': '100', 'X-Offset': '0' },
+    })
+  })
+  vi.stubGlobal('fetch', transporte)
+  function Registros() {
+    return <RegistrosInspecoes estado={useInspecoes()} />
+  }
+  render(
+    <MemoryRouter>
+      <Registros />
+    </MemoryRouter>,
+  )
+  const usuario = userEvent.setup()
+  await usuario.click(await screen.findByRole('button', { name: 'Cancelar ordem de serviço' }))
+  await usuario.type(
+    screen.getByLabelText('Motivo do cancelamento da ordem'),
+    'Execução interrompida',
+  )
+  await usuario.click(screen.getByRole('button', { name: 'Confirmar cancelamento da ordem' }))
+  await screen.findByText('Ordem de serviço cancelada no servidor.')
+  expect(
+    transporte.mock.calls
+      .filter(([, init]) => init?.method === 'POST')
+      .map(([url, init]) => [url.split('/api/v1/').at(-1), JSON.parse(String(init?.body))]),
+  ).toEqual([
+    [
+      'service-orders/ordem-iniciada/cancel',
+      { expectedVersion: 8, reason: 'Execução interrompida' },
+    ],
+  ])
 })
 
 it('recupera NC com origem e ciclo centrais, sem exemplos locais', async () => {

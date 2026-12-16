@@ -4,89 +4,125 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { agendaCentral } from '../../../../app/composicao/agenda'
 import { FormularioAgendamento } from '../presentation/components/FormularioAgendamento'
 import { diaAgenda, type Agendamento } from '../domain/dados'
+import { converterProgramacao, type ProgramacaoDto } from '../infrastructure/api/programacao'
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
 })
 
-it('agenda com referências centrais por UUID e só confirma depois do recebimento', async () => {
-  vi.stubEnv('VITE_DATA_MODE', 'api')
-  const dia = diaAgenda(new Date(Date.now() + 86400000))
-  vi.spyOn(agendaCentral, 'referencias').mockResolvedValue({
-    equipamentos: [
-      {
-        id: 'equipamento-id',
-        frota: 'FL-REAL',
-        categoria: 'Escavadeira',
-        fabricante: 'Fabricante real',
-        modelo: 'Modelo real',
-        frenteAtual: 'Frente real',
-        ativo: true,
-      },
-    ],
-    responsaveis: [{ id: 'tecnico-id', nome: 'Técnico real' }],
-  })
-  vi.spyOn(agendaCentral, 'checklists').mockResolvedValue([
-    { id: 'versao-id', nome: 'Pré-uso v1', categoria: 'Escavadeira', status: 'PUBLICADO' },
-  ])
-  let confirmar!: (item: Agendamento) => void
-  const reservar = vi.spyOn(agendaCentral, 'reservar').mockImplementation(
-    () =>
-      new Promise((resolve) => {
-        confirmar = resolve
-      }),
-  )
-  const aoSalvar = vi.fn()
-  render(
-    <FormularioAgendamento
-      equipamentos={[]}
-      modelos={[]}
-      dia={dia}
-      aoSalvar={aoSalvar}
-      aoCancelar={vi.fn()}
-    />,
-  )
-  const usuario = userEvent.setup()
-  await screen.findByRole('option', { name: 'FL-REAL · Fabricante real Modelo real' })
-  await usuario.selectOptions(screen.getByLabelText('Equipamento'), 'equipamento-id')
-  await screen.findByRole('option', { name: 'Pré-uso v1' })
-  await usuario.selectOptions(screen.getByLabelText('Checklist'), 'versao-id')
-  await usuario.selectOptions(screen.getByLabelText('Inspetor'), 'tecnico-id')
-  await usuario.type(screen.getByLabelText('Operador'), 'Operador real')
-  fireEvent.change(screen.getByLabelText('Data'), { target: { value: dia } })
-  fireEvent.change(screen.getByLabelText('Horário'), { target: { value: '10:00' } })
-  await usuario.click(screen.getByRole('button', { name: 'Salvar agendamento' }))
-  await waitFor(() =>
-    expect(reservar).toHaveBeenCalledWith(
-      expect.objectContaining({
-        equipamentoId: 'equipamento-id',
-        responsavelId: 'tecnico-id',
-        checklistVersionId: 'versao-id',
-        operador: 'Operador real',
-        inicio: `${dia}T13:00:00.000Z`,
-        fim: `${dia}T13:30:00.000Z`,
-      }),
-    ),
-  )
-  expect(aoSalvar).not.toHaveBeenCalled()
-  expect(screen.getByRole('button', { name: 'Salvando agendamento…' })).toBeDisabled()
+it.each([undefined, 'nc-id'])(
+  'agenda por UUID e espera o recebimento (origem %s)',
+  async (ncId) => {
+    vi.stubEnv('VITE_DATA_MODE', 'api')
+    const dia = diaAgenda(new Date(Date.now() + 86400000))
+    vi.spyOn(agendaCentral, 'referencias').mockResolvedValue({
+      equipamentos: [
+        {
+          id: 'equipamento-id',
+          frota: 'FL-REAL',
+          categoria: 'Escavadeira',
+          fabricante: 'Fabricante real',
+          modelo: 'Modelo real',
+          frenteAtual: 'Frente real',
+          ativo: true,
+        },
+      ],
+      responsaveis: [{ id: 'tecnico-id', nome: 'Técnico real' }],
+    })
+    vi.spyOn(agendaCentral, 'checklists').mockResolvedValue([
+      { id: 'versao-id', nome: 'Pré-uso v1', categoria: 'Escavadeira', status: 'PUBLICADO' },
+    ])
+    let confirmar!: (item: Agendamento) => void
+    const reservar = vi.spyOn(agendaCentral, 'reservar').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          confirmar = resolve
+        }),
+    )
+    const aoSalvar = vi.fn()
+    render(
+      <FormularioAgendamento
+        equipamentos={[]}
+        modelos={[]}
+        dia={dia}
+        equipamentoInicial={ncId ? 'equipamento-id' : undefined}
+        naoConformidadeId={ncId}
+        aoSalvar={aoSalvar}
+        aoCancelar={vi.fn()}
+      />,
+    )
+    const usuario = userEvent.setup()
+    await screen.findByRole('option', { name: 'FL-REAL · Fabricante real Modelo real' })
+    if (!ncId) await usuario.selectOptions(screen.getByLabelText('Equipamento'), 'equipamento-id')
+    await screen.findByRole('option', { name: 'Pré-uso v1' })
+    await usuario.selectOptions(screen.getByLabelText('Checklist'), 'versao-id')
+    await usuario.selectOptions(screen.getByLabelText('Inspetor'), 'tecnico-id')
+    await usuario.type(screen.getByLabelText('Operador'), 'Operador real')
+    fireEvent.change(screen.getByLabelText('Data'), { target: { value: dia } })
+    fireEvent.change(screen.getByLabelText('Horário'), { target: { value: '10:00' } })
+    await usuario.click(screen.getByRole('button', { name: 'Salvar agendamento' }))
+    await waitFor(() =>
+      expect(reservar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          equipamentoId: 'equipamento-id',
+          responsavelId: 'tecnico-id',
+          ...(ncId ? { nonconformityId: ncId } : {}),
+          checklistVersionId: 'versao-id',
+          operador: 'Operador real',
+          inicio: `${dia}T13:00:00.000Z`,
+          fim: `${dia}T13:30:00.000Z`,
+        }),
+      ),
+    )
+    if (ncId) expect(screen.getByLabelText('Equipamento')).toBeDisabled()
+    expect(aoSalvar).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Salvando agendamento…' })).toBeDisabled()
 
-  const resultado: Agendamento = {
-    id: 'programacao-central',
-    equipamentoId: 'equipamento-id',
-    frota: 'FL-REAL',
-    categoria: 'Escavadeira',
-    equipamento: 'Modelo real',
-    inspetor: 'Técnico real',
-    frente: 'Frente real',
-    checklist: 'Pré-uso v1',
-    duracaoMinutos: 30,
-    programadaPara: `${dia}T13:00:00Z`,
-    situacao: 'PENDENTE',
+    const resultado: Agendamento = {
+      id: 'programacao-central',
+      equipamentoId: 'equipamento-id',
+      frota: 'FL-REAL',
+      categoria: 'Escavadeira',
+      equipamento: 'Modelo real',
+      inspetor: 'Técnico real',
+      frente: 'Frente real',
+      checklist: 'Pré-uso v1',
+      duracaoMinutos: 30,
+      programadaPara: `${dia}T13:00:00Z`,
+      situacao: 'PENDENTE',
+    }
+    await act(async () => confirmar(resultado))
+    expect(aoSalvar).toHaveBeenCalledWith(resultado)
+  },
+)
+
+it('preserva a origem da NC na representação consultada após recarga', () => {
+  const item: ProgramacaoDto = {
+    id: 'reserva',
+    equipmentId: 'maquina',
+    responsibleId: 'ana',
+    workFrontId: 'frente',
+    startsAt: '2026-12-16T13:00:00Z',
+    endsAt: '2026-12-16T14:00:00Z',
+    status: 'RESERVED',
+    version: 2,
+    orderId: null,
+    cancellationRequest: null,
+    context: {
+      fleetNumber: 'FL-17',
+      equipmentName: 'Máquina',
+      categoryName: 'Trator',
+      responsibleName: 'Ana',
+      workFrontName: 'Frente A',
+      checklistVersionId: 'versao',
+      checklistName: 'Pré-uso',
+      operator: '',
+      nonconformityId: 'nc-id',
+      reportId: null,
+    },
   }
-  await act(async () => confirmar(resultado))
-  expect(aoSalvar).toHaveBeenCalledWith(resultado)
+  expect(converterProgramacao(item).central).toMatchObject({ naoConformidadeId: 'nc-id' })
 })
 
 it('retoma os UUIDs da programação e envia os novos dados com o motivo informado', async () => {

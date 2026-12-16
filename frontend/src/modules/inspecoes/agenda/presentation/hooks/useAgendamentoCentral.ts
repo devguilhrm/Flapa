@@ -10,7 +10,11 @@ import type {
   ResponsavelAgenda,
 } from '../../domain/dados'
 
-export function useAgendamentoCentral(equipamentoId: string, edicao?: Agendamento) {
+export function useAgendamentoCentral(
+  equipamentoId: string,
+  edicao?: Agendamento,
+  naoConformidadeId?: string,
+) {
   const ativo = !modoDemonstracao()
   const [equipamentos, definirEquipamentos] = useState<EquipamentoAgenda[]>([])
   const [responsaveis, definirResponsaveis] = useState<ResponsavelAgenda[]>([])
@@ -102,7 +106,11 @@ export function useAgendamentoCentral(equipamentoId: string, edicao?: Agendament
         if (!motivo.trim()) throw new Error('Informe o motivo da reprogramação.')
         return await agendaCentral.reprogramar(edicao, { ...programacao, motivo: motivo.trim() })
       }
-      return await agendaCentral.reservar({ ...programacao, id: idCriacao })
+      return await agendaCentral.reservar({
+        ...programacao,
+        id: idCriacao,
+        ...(naoConformidadeId ? { nonconformityId: naoConformidadeId } : {}),
+      })
     } finally {
       emAndamento.current = false
       if (montado.current) definirSalvando(false)

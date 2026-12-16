@@ -23,6 +23,8 @@ export type InspecaoLista = {
   iniciadaEm: string
   situacao: SituacaoInspecao
   progresso: number
+  versaoOrdem?: number
+  motivoCancelamento?: string | null
 }
 
 /** Estados aceitos pelo serviço e pelo fluxo de inspeções do domínio. */

@@ -54,6 +54,7 @@ export function converterProgramacao(item: ProgramacaoDto): Agendamento {
       checklistVersionId: item.context.checklistVersionId,
       ordemId: item.orderId,
       documentoId: item.context.reportId,
+      naoConformidadeId: item.context.nonconformityId,
       pedidoCancelamento: item.cancellationRequest,
     },
   }

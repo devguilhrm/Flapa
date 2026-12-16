@@ -1,4 +1,7 @@
 import '../../../../../components/status/selos-operacionais.css'
+import { useRef, useState, type FormEvent } from 'react'
+import { sessaoOperacional } from '../../../../../app/composicao/sessao'
+import { cancelarOrdemCentral } from '../../../../../app/composicao/inspecoes'
 import { IconeEquipamento } from '../../../../../components/Icone'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { FiltroInspecao, useInspecoes } from '../hooks/useInspecoes'
@@ -8,6 +11,36 @@ import { Link } from 'react-router-dom'
 
 export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useInspecoes> }) {
   const { contagens, inspecoesVisiveis, termo, definirTermo, filtro, definirFiltro } = estado
+  const [ordem, definirOrdem] = useState<{ id: string; versao: number }>()
+  const [avisoCancelamento, definirAvisoCancelamento] = useState('')
+  const [erroCancelamento, definirErroCancelamento] = useState('')
+  const [enviando, definirEnviando] = useState(false)
+  const ocupado = useRef(false)
+  const gestor = !estado.demonstracao && sessaoOperacional.atual()?.perfil === 'administrador'
+
+  async function cancelar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    if (!ordem || ocupado.current) return
+    const motivo = String(new FormData(evento.currentTarget).get('motivo') ?? '').trim()
+    if (!motivo) {
+      definirErroCancelamento('Informe o motivo do cancelamento da ordem.')
+      return
+    }
+    ocupado.current = true
+    definirEnviando(true)
+    definirErroCancelamento('')
+    try {
+      await cancelarOrdemCentral(ordem.id, ordem.versao, motivo)
+      definirOrdem(undefined)
+      definirAvisoCancelamento('Ordem de serviço cancelada no servidor.')
+    } catch (erro) {
+      definirErroCancelamento(erro instanceof Error ? erro.message : 'Cancelamento não confirmado.')
+    } finally {
+      ocupado.current = false
+      definirEnviando(false)
+    }
+  }
+
   return (
     <section
       id="painel-registros"
@@ -15,6 +48,7 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
       role="tabpanel"
       aria-labelledby="aba-registros"
     >
+      {avisoCancelamento && <p role="status">{avisoCancelamento}</p>}
       {estado.carregando && <p role="status">Carregando inspeções centrais…</p>}
       {estado.erroConsulta && (
         <div role="alert">
@@ -110,6 +144,47 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
                 {!estado.demonstracao && (
                   <Link to={`/inspecoes/${inspecao.id}/checklist`}>Abrir inspeção</Link>
                 )}
+                {inspecao.motivoCancelamento && (
+                  <p>Motivo do cancelamento: {inspecao.motivoCancelamento}</p>
+                )}
+                {gestor &&
+                  inspecao.versaoOrdem !== undefined &&
+                  (inspecao.situacao === 'EM_ANDAMENTO' || inspecao.situacao === 'EM_ABERTO') &&
+                  (ordem?.id === inspecao.id ? (
+                    <form
+                      className="agenda-formulario"
+                      onSubmit={(evento) => void cancelar(evento)}
+                    >
+                      <label>
+                        Motivo do cancelamento da ordem
+                        <textarea name="motivo" required maxLength={4000} disabled={enviando} />
+                      </label>
+                      {erroCancelamento && <p role="alert">{erroCancelamento}</p>}
+                      <button type="submit" disabled={enviando}>
+                        Confirmar cancelamento da ordem
+                      </button>
+                      <button
+                        type="button"
+                        disabled={enviando}
+                        onClick={() => definirOrdem(undefined)}
+                      >
+                        Voltar
+                      </button>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={enviando}
+                      onClick={() => {
+                        if (inspecao.versaoOrdem === undefined) return
+                        definirOrdem({ id: inspecao.id, versao: inspecao.versaoOrdem })
+                        definirAvisoCancelamento('')
+                        definirErroCancelamento('')
+                      }}
+                    >
+                      Cancelar ordem de serviço
+                    </button>
+                  ))}
                 <dl className="detalhes-inspecao">
                   <div>
                     <dt>Responsável</dt>

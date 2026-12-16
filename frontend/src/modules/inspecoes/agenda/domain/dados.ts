@@ -38,6 +38,7 @@ export type Agendamento = {
     checklistVersionId: string | null
     ordemId: string | null
     documentoId?: string | null
+    naoConformidadeId?: string | null
     pedidoCancelamento: {
       id: string
       state: string

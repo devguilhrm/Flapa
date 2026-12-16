@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { Agendamento, PeriodoAgenda } from '../../domain/dados'
 import { Link } from 'react-router-dom'
 import { RevelarCards } from '../../../../../components/feedback/EsqueletoCards'
 import { IconeEquipamento } from '../../../../../components/Icone'
@@ -14,40 +16,90 @@ const formatarHorario = (data: string) =>
   }).format(new Date(data))
 
 export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string }) {
-  const { estado, atualizar, substituir, demonstracao } = useAtribuicoesHoje(nomeUsuario)
+  const {
+    estado,
+    atualizar,
+    substituir,
+    demonstracao,
+    periodo,
+    definirPeriodo,
+    data,
+    definirData,
+  } = useAtribuicoesHoje(nomeUsuario)
+  const [situacao, definirSituacao] = useState<Agendamento['situacao'] | 'TODAS'>('PENDENTE')
   const hoje = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'full',
     timeZone: 'America/Recife',
   }).format(new Date())
-  const registros = estado.tipo === 'pronto' ? estado.registros : []
+  const todos = estado.tipo === 'pronto' ? estado.registros : []
+  const registros = todos.filter((item) => situacao === 'TODAS' || item.situacao === situacao)
+  const pendentes = todos.filter((item) => item.situacao === 'PENDENTE').length
 
   return (
     <main className="pagina-atribuicoes pagina-operacional">
       <CabecalhoOperacional
         contexto="OPERAÇÃO / MINHA PROGRAMAÇÃO"
         titulo="Inspeções"
-        descricao="Suas inspeções agendadas para hoje. Abra uma tarefa para seguir ao campo."
+        descricao="Consulte suas inspeções agendadas e abra uma tarefa para seguir ao campo."
         detalhe={hoje}
       />
 
       <section className="atribuicoes-painel" aria-labelledby="titulo-atribuicoes">
         <div className="atribuicoes-cabecalho">
           <div>
-            <span className="atribuicoes-sobrelinha">AGENDA DO DIA</span>
-            <h2 id="titulo-atribuicoes">Para fazer hoje</h2>
+            <span className="atribuicoes-sobrelinha">MINHA AGENDA</span>
+            <h2 id="titulo-atribuicoes">
+              {periodo === 'hoje' ? 'Para fazer hoje' : 'Programações do período'}
+            </h2>
             <p>Agendamentos atribuídos a {nomeUsuario}.</p>
           </div>
           {estado.tipo === 'pronto' && (
-            <div
-              className="atribuicoes-total"
-              aria-label={`${registros.length} inspeções pendentes`}
-            >
-              <strong>{registros.length}</strong>
-              <span>{registros.length === 1 ? 'pendente' : 'pendentes'}</span>
+            <div className="atribuicoes-total" aria-label={`${pendentes} inspeções pendentes`}>
+              <strong>{pendentes}</strong>
+              <span>{pendentes === 1 ? 'pendente' : 'pendentes'}</span>
             </div>
           )}
         </div>
 
+        {!demonstracao && (
+          <div className="atribuicoes-filtros">
+            <label>
+              Período da agenda pessoal
+              <select
+                value={periodo}
+                onChange={(evento) => definirPeriodo(evento.target.value as PeriodoAgenda)}
+              >
+                <option value="hoje">Hoje</option>
+                <option value="semana">Esta semana</option>
+                <option value="mes">Este mês</option>
+                <option value="data">Data específica</option>
+              </select>
+            </label>
+            {periodo === 'data' && (
+              <label>
+                Data da agenda pessoal
+                <input
+                  type="date"
+                  required
+                  value={data}
+                  onChange={(evento) => evento.target.value && definirData(evento.target.value)}
+                />
+              </label>
+            )}
+            <label>
+              Situação da programação
+              <select
+                value={situacao}
+                onChange={(evento) => definirSituacao(evento.target.value as typeof situacao)}
+              >
+                <option value="PENDENTE">Pendentes</option>
+                <option value="ATENDIDA">Atendidas</option>
+                <option value="CANCELADA">Canceladas</option>
+                <option value="TODAS">Todas</option>
+              </select>
+            </label>
+          </div>
+        )}
         <RevelarCards
           carregando={estado.tipo === 'carregando'}
           formato="lista"
@@ -70,7 +122,11 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
           )}
           {estado.tipo === 'pronto' && registros.length === 0 && (
             <div className="atribuicoes-estado" role="status">
-              <strong>Nenhuma inspeção atribuída para hoje.</strong>
+              <strong>
+                {periodo === 'hoje' && situacao === 'PENDENTE'
+                  ? 'Nenhuma inspeção atribuída para hoje.'
+                  : 'Nenhuma programação para os filtros selecionados.'}
+              </strong>
               <p>
                 {demonstracao
                   ? `Peça ao administrador que agende a tarefa para ${nomeUsuario} neste dispositivo.`
@@ -86,7 +142,13 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
                     <time dateTime={item.programadaPara}>
                       {formatarHorario(item.programadaPara)}
                     </time>
-                    <span>Prevista</span>
+                    <span>
+                      {item.situacao === 'PENDENTE'
+                        ? 'Prevista'
+                        : item.situacao === 'ATENDIDA'
+                          ? 'Atendida'
+                          : 'Cancelada'}
+                    </span>
                   </div>
                   <div className="atribuicao-equipamento">
                     <IconeEquipamento categoria={item.categoria} />
@@ -96,6 +158,18 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
                     </div>
                   </div>
                   <dl className="atribuicao-dados">
+                    {!demonstracao && (
+                      <div>
+                        <dt>Duração</dt>
+                        <dd>{item.duracaoMinutos} min</dd>
+                      </div>
+                    )}
+                    {item.central && (
+                      <div>
+                        <dt>Origem</dt>
+                        <dd>{item.central.naoConformidadeId ? 'Ocorrência' : 'Rotina'}</dd>
+                      </div>
+                    )}
                     <div>
                       <dt>Checklist</dt>
                       <dd>{item.checklist}</dd>
@@ -105,17 +179,19 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
                       <dd>{item.frente}</dd>
                     </div>
                   </dl>
-                  <Link
-                    className="atribuicao-acao"
-                    to={
-                      demonstracao
-                        ? '/inspecao-campo'
-                        : `/inspecao-campo?${new URLSearchParams({ programacaoId: item.id, equipamentoId: item.equipamentoId ?? '' })}`
-                    }
-                  >
-                    Abrir inspeção de campo <span aria-hidden="true">→</span>
-                  </Link>
-                  {!demonstracao && item.central && (
+                  {item.situacao === 'PENDENTE' && (
+                    <Link
+                      className="atribuicao-acao"
+                      to={
+                        demonstracao
+                          ? '/inspecao-campo'
+                          : `/inspecao-campo?${new URLSearchParams({ programacaoId: item.id, equipamentoId: item.equipamentoId ?? '' })}`
+                      }
+                    >
+                      Abrir inspeção de campo <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
+                  {!demonstracao && item.situacao === 'PENDENTE' && item.central && (
                     <PedidoCancelamento registro={item} aoConfirmar={substituir} />
                   )}
                 </article>
