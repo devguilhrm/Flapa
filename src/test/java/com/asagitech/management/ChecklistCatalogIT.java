@@ -45,7 +45,8 @@ class ChecklistCatalogIT {
         .andExpect(jsonPath("$[0].number").value(2));
     http.perform(get("/api/v1/catalog/checklists/" + first).header("X-Actor-Id", ACTOR))
         .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ARCHIVED"))
-        .andExpect(jsonPath("$.groups[0].items[0].description").value("Motor original"));
+        .andExpect(jsonPath("$.groups[0].items[0].description").value("Motor original"))
+        .andExpect(jsonPath("$.groups[0].items[0].instruction").doesNotExist());
     http.perform(get("/api/v1/catalog/checklists").header("X-Actor-Id", ACTOR).param("limit", "0"))
         .andExpect(status().isUnprocessableEntity());
     http.perform(get("/api/v1/catalog/checklists/" + UUID.randomUUID()).header("X-Actor-Id", ACTOR))
@@ -136,14 +137,31 @@ class ChecklistCatalogIT {
     String definition = """
       {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rascunho publicado",
        "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01","description":"Freio",
-        "required":true,"allowsNotApplicable":false,"observationRequired":true,"evidenceRequired":false}]}]}
+        "instruction":"Verificar com o motor desligado","required":true,"allowsNotApplicable":false,
+        "observationRequired":true,"evidenceRequired":false}]}]}
       """.formatted(model, version, category, UUID.randomUUID(), UUID.randomUUID()).strip();
     String first = "{\"expectedVersion\":0,\"definition\":" + definition + "}";
+    http.perform(post("/api/v1/catalog/checklists").header("X-Actor-Id", ACTOR)
+        .contentType("application/json")
+        .content(definition.replace("\"observationRequired\":true", "\"observationRequired\":false")))
+        .andExpect(status().isUnprocessableEntity());
     http.perform(post("/api/v1/catalog/checklist-drafts/" + draft).header("X-Actor-Id", ACTOR)
         .contentType("application/json").content(first)).andExpect(status().isOk());
     for (int retry = 0; retry < 2; retry++)
       http.perform(post("/api/v1/catalog/checklists").header("X-Actor-Id", ACTOR)
           .contentType("application/json").content(definition)).andExpect(status().isOk());
+    http.perform(get("/api/v1/catalog/checklists/" + version).header("X-Actor-Id", ACTOR))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.groups[0].items[0].instruction").value("Verificar com o motor desligado"));
+    org.junit.jupiter.api.Assertions.assertThrows(org.springframework.dao.DataAccessException.class,
+        () -> jdbc.sql("""
+            update item_checklist set instrucao='Mudança direta' where grupo_id in
+              (select id from grupo_checklist where versao_id=?)
+            """).param(version).update());
+    http.perform(post("/api/v1/catalog/checklists").header("X-Actor-Id", ACTOR)
+        .contentType("application/json")
+        .content(definition.replace("Verificar com o motor desligado", "Outra instrução")))
+        .andExpect(status().isConflict());
     http.perform(post("/api/v1/catalog/checklist-drafts/" + draft).header("X-Actor-Id", ACTOR)
         .contentType("application/json").content(first.replace("expectedVersion\":0", "expectedVersion\":1")))
         .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("CHECKLIST_PUBLISHED"));
@@ -154,5 +172,33 @@ class ChecklistCatalogIT {
             .param(draft).update());
     org.junit.jupiter.api.Assertions.assertEquals(1L,
         jdbc.sql("select count(*) from publicacao_checklist where versao_id=?").param(version).query(Long.class).single());
+  }
+
+  @Test void replaysLegacyPublicationWithItsOriginalObservationPolicy() throws Exception {
+    UUID category = UUID.randomUUID(), model = UUID.randomUUID(), version = UUID.randomUUID();
+    UUID group = UUID.randomUUID(), item = UUID.randomUUID();
+    var original = new com.asagitech.management.checklists.domain.ChecklistVersion(version);
+    original.addGroup(new com.asagitech.management.checklists.domain.ChecklistVersion.Group(
+        group, "Geral", java.util.List.of(new com.asagitech.management.checklists.domain.ChecklistVersion.Item(
+            item, "01", "Freio", true, false, false, false, null))));
+    original.publish();
+    jdbc.sql("insert into categoria_equipamento values (?,?)").params(category, "Categoria histórica " + category).update();
+    jdbc.sql("insert into modelo_checklist values (?,'Rotina anterior',?)").params(model, category).update();
+    jdbc.sql("insert into versao_checklist(id,modelo_checklist_id,numero,situacao,comando_publicacao) values(?,?,1,'DRAFT',?)")
+        .params(version, model, original.publicationFingerprint(model, category, "Rotina anterior")).update();
+    jdbc.sql("insert into grupo_checklist values(?,?,'Geral',1)").params(group, version).update();
+    jdbc.sql("insert into item_checklist values(?,?,'01','Freio',1,true,false,false,false)")
+        .params(item, group).update();
+    jdbc.sql("update versao_checklist set situacao='PUBLISHED' where id=?").param(version).update();
+    String command = """
+        {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina anterior",
+          "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01","description":"Freio",
+            "required":true,"allowsNotApplicable":false,"observationRequired":false,"evidenceRequired":false}]}]}
+        """.formatted(model, version, category, group, item);
+    http.perform(post("/api/v1/catalog/checklists").header("X-Actor-Id", ACTOR)
+        .contentType("application/json").content(command)).andExpect(status().isOk());
+    http.perform(get("/api/v1/catalog/checklists/" + version).header("X-Actor-Id", ACTOR))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.groups[0].items[0].observationRequired").value(false));
   }
 }

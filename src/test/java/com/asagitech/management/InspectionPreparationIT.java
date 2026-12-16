@@ -72,7 +72,7 @@ class InspectionPreparationIT {
             "/api/v1/catalog/checklists",
             actor,
             """
-            {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina","groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01","description":"Estado","required":false,"allowsNotApplicable":true,"observationRequired":false,"evidenceRequired":false}]}]}
+            {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina","groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01","description":"Estado","required":false,"allowsNotApplicable":true,"observationRequired":true,"evidenceRequired":false}]}]}
             """
                 .formatted(new UUID(0, 1611), version, new UUID(0, 1608), new UUID(0, 1612), item))
         .andExpect(status().isOk());

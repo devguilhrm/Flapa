@@ -77,6 +77,9 @@ export interface RepositorioAlteracoesExemplo {
 export type EquipamentoAgenda = {
   id: string
   frota: string
+  categoriaId?: string
+  fabricanteId?: string
+  modeloId?: string
   categoria: string
   fabricante: string
   modelo: string

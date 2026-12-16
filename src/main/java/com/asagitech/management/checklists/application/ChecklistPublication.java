@@ -10,7 +10,8 @@ public interface ChecklistPublication {
       boolean required,
       boolean allowsNotApplicable,
       boolean observationRequired,
-      boolean evidenceRequired) {}
+      boolean evidenceRequired,
+      String instruction) {}
 
   record ChecklistGroup(UUID id, String title, List<ChecklistItem> items) {}
 

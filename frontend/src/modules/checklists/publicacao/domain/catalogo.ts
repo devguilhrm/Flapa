@@ -2,6 +2,7 @@ export type PerguntaPublicacao = {
   id: string
   code: string
   description: string
+  instruction?: string | null
   required: boolean
   allowsNotApplicable: boolean
   observationRequired: boolean

@@ -21,9 +21,9 @@ export function AreaRespostas(props: Props) {
     <div className="check-response-entry">
       {props.itens.map((item) => {
         const resposta = props.respostas[item.id]
+        const justificarNa = resposta?.condicao === 'NAO_APLICAVEL'
         const mostrarObservacaoObrigatoria =
-          resposta?.condicao === 'NAO_APLICAVEL' ||
-          (resposta?.condicao === 'NAO_CONFORME' && item.exigeObservacaoNc)
+          resposta?.condicao === 'NAO_CONFORME' && item.exigeObservacaoNc
         const mostrarObservacaoOpcional =
           resposta?.condicao === 'CONFORME' &&
           (observacoes[item.id] ??
@@ -41,10 +41,12 @@ export function AreaRespostas(props: Props) {
                   <Icone nome="inspecoes" tamanho={19} />
                   {item.descricao}
                 </h3>
-                <p>
-                  <Icone nome="info" tamanho={14} />
-                  {item.instrucao}
-                </p>
+                {item.instrucao && (
+                  <p>
+                    <Icone nome="info" tamanho={14} />
+                    {item.instrucao}
+                  </p>
+                )}
               </div>
               {item.obrigatorio && (
                 <span className="check-required">
@@ -90,15 +92,14 @@ export function AreaRespostas(props: Props) {
             </fieldset>
             <CardResize>
               <div className="check-item-details">
-                {(mostrarObservacaoObrigatoria || mostrarObservacaoOpcional) && (
+                {justificarNa && <p>Justifique com observação ou foto.</p>}
+                {(mostrarObservacaoObrigatoria || mostrarObservacaoOpcional || justificarNa) && (
                   <label>
                     <span className="check-field-title">
                       <Icone nome="inspecoes" tamanho={15} />
-                      {resposta?.condicao === 'NAO_APLICAVEL'
-                        ? 'Observação obrigatória'
-                        : resposta?.condicao === 'NAO_CONFORME'
-                          ? 'Observação necessária'
-                          : 'Observação (opcional)'}
+                      {mostrarObservacaoObrigatoria
+                        ? 'Observação necessária'
+                        : 'Observação (opcional)'}
                     </span>
                     <textarea
                       id={`observacao-${item.id}`}

@@ -58,6 +58,20 @@ describe('Checklist da inspeção', () => {
     expect(within(artigo).queryByLabelText('Não aplicável')).not.toBeInTheDocument()
   })
 
+  it('oferece observação ou foto como justificativa de não aplicável', async () => {
+    const pessoa = userEvent.setup()
+    renderPagina()
+    const grupo = await screen.findByRole('group', {
+      name: /resposta para ESCAVADEIRA-PNEUS-RODAS-DEMO/i,
+    })
+    await pessoa.click(within(grupo).getByLabelText('Não aplicável'))
+    const artigo = grupo.closest('article')!
+    expect(
+      within(artigo).getByRole('textbox', { name: 'Observação (opcional)' }),
+    ).not.toBeRequired()
+    expect(within(artigo).getByText('Justifique com observação ou foto.')).toBeVisible()
+  })
+
   it('salva e restaura o rascunho com a versão local', async () => {
     const user = userEvent.setup()
     const pagina = renderPagina()

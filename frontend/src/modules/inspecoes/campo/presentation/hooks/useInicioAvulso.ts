@@ -5,10 +5,19 @@ import type { EquipamentoAgenda, ModeloAgenda } from '../../../agenda/domain/dad
 import type { AberturaAvulsa, ReciboAberturaAvulsa } from '../../domain/abertura-avulsa'
 import { ErroApi } from '../../../../../lib/erro-api'
 
+const filtrosFrota = [
+  { id: 'fabricanteId', nome: 'fabricante', rotulo: 'Fabricante' },
+  { id: 'categoriaId', nome: 'categoria', rotulo: 'Categoria' },
+  { id: 'modeloId', nome: 'modelo', rotulo: 'Modelo' },
+] as const
+
+type FiltroFrota = (typeof filtrosFrota)[number]['id']
+
 export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => void) {
   const [equipamentos, definirEquipamentos] = useState<EquipamentoAgenda[]>([])
   const [modelos, definirModelos] = useState<ModeloAgenda[]>([])
   const [equipamentoId, definirEquipamento] = useState('')
+  const [filtros, definirFiltros] = useState<Partial<Record<FiltroFrota, string>>>({})
   const [checklistId, definirChecklist] = useState('')
   const [erro, definirErro] = useState('')
   const [carregando, definirCarregando] = useState(true)
@@ -44,7 +53,26 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
       controller.abort()
     }
   }, [tentativa])
-  const equipamento = equipamentos.find((item) => item.id === equipamentoId)
+  const equipamento = equipamentos.find((item) => item.ativo && item.id === equipamentoId)
+  let equipamentosFiltrados = equipamentos.filter((item) => item.ativo)
+  const opcoes = filtrosFrota.map(({ id, nome, rotulo }) => {
+    const valores = new Map<string, string>()
+    for (const item of equipamentosFiltrados) {
+      const valor = item[id]
+      if (valor) valores.set(valor, item[nome])
+    }
+    const filtro = filtros[id] ?? ''
+    if (filtro) equipamentosFiltrados = equipamentosFiltrados.filter((item) => item[id] === filtro)
+    return { id, rotulo, filtro, valores: [...valores] }
+  })
+
+  function selecionarEquipamento(id: string) {
+    definirErro('')
+    if (id === equipamentoId) return
+    definirChecklist('')
+    definirModelos([])
+    definirEquipamento(id)
+  }
   useEffect(() => {
     const controller = new AbortController()
     definirModelos([])
@@ -64,7 +92,7 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
     return () => controller.abort()
   }, [equipamento])
   async function iniciar() {
-    if (emAndamento.current) return
+    if (emAndamento.current || (!comando && (!equipamento || !checklistId))) return
     emAndamento.current = true
     definirEnviando(true)
     definirErro('')
@@ -89,11 +117,18 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
     }
   }
   return {
-    equipamentos,
+    equipamentos: equipamentosFiltrados,
     modelos,
     equipamentoId,
     checklistId,
-    definirEquipamento,
+    definirEquipamento: selecionarEquipamento,
+    opcoes,
+    filtrarFrota: (id: FiltroFrota, valor: string) => {
+      const indice = filtrosFrota.findIndex((campo) => campo.id === id)
+      const anteriores = opcoes.slice(0, indice).map((campo) => [campo.id, campo.filtro])
+      definirFiltros({ ...Object.fromEntries(anteriores), [id]: valor })
+      selecionarEquipamento('')
+    },
     definirChecklist,
     erro,
     carregando,
@@ -108,15 +143,18 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
     },
     atualizar: () => definirTentativa((atual) => atual + 1),
     localizar: (codigo: string) => {
+      const chave = codigo.trim()
       const item = equipamentos.find(
-        (item) => item.id === codigo.trim() || item.qrToken === codigo.trim(),
+        (item) => chave && item.ativo && (item.id === chave || item.qrToken === chave),
       )
       if (!item) {
+        definirEquipamento('')
+        definirChecklist('')
         definirErro('Código desconhecido nesta frente. Selecione o equipamento na lista.')
         return
       }
-      definirErro('')
-      definirEquipamento(item.id)
+      definirFiltros({})
+      selecionarEquipamento(item.id)
     },
   }
 }

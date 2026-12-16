@@ -125,7 +125,7 @@ class SchedulingIntegrationIT {
             {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina",
              "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01",
              "description":"Estado","required":true,"allowsNotApplicable":false,
-             "observationRequired":false,"evidenceRequired":false}]}]}
+             "observationRequired":true,"evidenceRequired":false}]}]}
             """
                 .formatted(
                     template, version, new UUID(0, 808), new UUID(0, 1005), new UUID(0, 1006)))
@@ -217,7 +217,7 @@ class SchedulingIntegrationIT {
             {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Rotina",
              "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01",
              "description":"Estado","required":true,"allowsNotApplicable":false,
-             "observationRequired":false,"evidenceRequired":false}]}]}
+             "observationRequired":true,"evidenceRequired":false}]}]}
             """
                 .formatted(template, version, new UUID(0, 808), group, item))
         .andExpect(status().isOk());
@@ -363,7 +363,7 @@ class SchedulingIntegrationIT {
             {"modelId":"%s","versionId":"%s","categoryId":"%s","name":"Evidências",
              "groups":[{"id":"%s","title":"Geral","items":[{"id":"%s","code":"01",
              "description":"Estado","required":true,"allowsNotApplicable":true,
-             "observationRequired":false,"evidenceRequired":false}]}]}
+             "observationRequired":true,"evidenceRequired":false}]}]}
             """
                 .formatted(new UUID(0, 946), version, new UUID(0, 808), new UUID(0, 947), item))
         .andExpect(status().isOk());
@@ -852,7 +852,7 @@ class SchedulingIntegrationIT {
                 + group
                 + "\",\"title\":\"Geral\",\"items\":[{\"id\":\""
                 + item
-                + "\",\"code\":\"01\",\"description\":\"Estado\",\"required\":true,\"allowsNotApplicable\":false,\"observationRequired\":false,\"evidenceRequired\":false}]}]}")
+                + "\",\"code\":\"01\",\"description\":\"Estado\",\"required\":true,\"allowsNotApplicable\":false,\"observationRequired\":true,\"evidenceRequired\":false}]}]}")
         .andExpect(status().isOk());
     postAs(
             "/api/v1/service-orders",

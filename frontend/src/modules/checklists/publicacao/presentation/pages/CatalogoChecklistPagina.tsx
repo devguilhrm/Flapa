@@ -18,7 +18,7 @@ export function CatalogoChecklistPagina() {
         `Grupo: ${grupo.title || 'Sem título'}`,
         ...grupo.items.map(
           (item) =>
-            `${item.code || 'Sem código'} — ${item.description || 'Sem descrição'}; ${item.required ? 'obrigatória' : 'opcional'}; ${item.allowsNotApplicable ? 'aceita NA' : 'não aceita NA'}; ${item.observationRequired ? 'observação em NC' : 'observação opcional'}; ${item.evidenceRequired ? 'foto em NC' : 'foto opcional'}`,
+            `${item.code || 'Sem código'} — ${item.description || 'Sem descrição'}; ${item.required ? 'obrigatória' : 'opcional'}; ${item.allowsNotApplicable ? 'aceita NA' : 'não aceita NA'}; ${item.observationRequired ? 'observação em NC' : 'observação opcional'}; ${item.evidenceRequired ? 'foto em NC' : 'foto opcional'}${item.instruction ? `\nInstrução: ${item.instruction}` : ''}`,
         ),
       ]),
     ].join('\n')
@@ -134,6 +134,7 @@ export function CatalogoChecklistPagina() {
                 ))}
               </select>
             </label>
+            <p>Esta versão exige observação em toda resposta NC.</p>
             {form.groups.map((value, index) => (
               <section className="catalogo-grupo" key={value.id}>
                 <label>
@@ -174,11 +175,21 @@ export function CatalogoChecklistPagina() {
                         }
                       />
                     </label>
+                    <label>
+                      Instrução da pergunta {itemIndex + 1} do grupo {index + 1}
+                      <textarea
+                        rows={2}
+                        maxLength={4000}
+                        value={item.instruction ?? ''}
+                        onChange={(event) =>
+                          pergunta(index, itemIndex, { instruction: event.target.value })
+                        }
+                      />
+                    </label>
                     {(
                       [
                         ['required', 'Resposta obrigatória'],
                         ['allowsNotApplicable', 'Permitir não aplicável'],
-                        ['observationRequired', 'Exigir observação em NC'],
                         ['evidenceRequired', 'Exigir foto em NC'],
                       ] as const
                     ).map(([campo, rotulo]) => (
@@ -374,6 +385,7 @@ export function CatalogoChecklistPagina() {
                 {value.items.map((item) => (
                   <li key={item.id}>
                     {item.code} — {item.description}
+                    {item.instruction && <p>{item.instruction}</p>}
                     <p>
                       {item.required ? 'Resposta obrigatória' : 'Resposta opcional'};{' '}
                       {item.allowsNotApplicable ? 'aceita NA justificado' : 'NA não permitido'};{' '}

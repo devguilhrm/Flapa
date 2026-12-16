@@ -905,7 +905,8 @@ class ServiceOrderApiIT {
                               true,
                               false,
                               true,
-                              true)))));
+                              true,
+                              null)))));
       String payload = json.writeValueAsString(command);
       for (int retry = 0; retry < 2; retry++)
         http.perform(
@@ -1236,6 +1237,10 @@ class ServiceOrderApiIT {
         "{\"expectedVersion\":1,\"responses\":[{\"itemId\":\""
             + item
             + "\",\"condition\":\"CONFORMING\",\"observation\":\"\"}]}";
+    http.perform(post("/api/v1/service-orders/revisions/" + revision + "/answers").with(writer)
+        .contentType("application/json").content(answer.replace("CONFORMING", "NOT_APPLICABLE")))
+        .andExpect(status().isUnprocessableContent())
+        .andExpect(jsonPath("$.code").value("NOT_APPLICABLE_FORBIDDEN"));
     http.perform(
             post("/api/v1/service-orders/revisions/" + revision + "/answers")
                 .with(writer)

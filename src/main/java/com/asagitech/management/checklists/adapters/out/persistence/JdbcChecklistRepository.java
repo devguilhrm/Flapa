@@ -54,6 +54,8 @@ public class JdbcChecklistRepository implements ChecklistRepository {
             "Versão já usada por outro conteúdo.");
       return;
     }
+    // O replay preserva a regra da versão publicada antes da exigência atual.
+    version.requireObservationsForNewPublication();
     jdbc.sql(
             "insert into versao_checklist(id,modelo_checklist_id,numero,situacao) select"
                 + " ?,?,coalesce(max(numero),0)+1,'DRAFT' from versao_checklist where"
@@ -70,7 +72,11 @@ public class JdbcChecklistRepository implements ChecklistRepository {
           .update();
       int itemOrder = 0;
       for (var item : group.items()) {
-        jdbc.sql("insert into item_checklist values(?,?,?,?,?,?,?,?,?)")
+        jdbc.sql("""
+                insert into item_checklist(id,grupo_id,codigo,descricao,ordem,obrigatorio,
+                  permite_nao_aplicavel,exige_observacao_nao_conformidade,exige_evidencia_nao_conformidade,instrucao)
+                values(?,?,?,?,?,?,?,?,?,?)
+                """)
             .params(
                 item.id(),
                 group.id(),
@@ -80,7 +86,8 @@ public class JdbcChecklistRepository implements ChecklistRepository {
                 item.required(),
                 item.allowsNotApplicable(),
                 item.observationRequired(),
-                item.evidenceRequired())
+                item.evidenceRequired(),
+                item.instruction())
             .update();
       }
     }

@@ -2,6 +2,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
 import { useInicioAvulso } from '../hooks/useInicioAvulso'
+import { LeitorQrEquipamento } from '../components/LeitorQrEquipamento'
+import '../styles/LeitorQrEquipamento.css'
 
 export function InspecaoAvulsaPagina() {
   const navegar = useNavigate()
@@ -17,6 +19,14 @@ export function InspecaoAvulsaPagina() {
       {estado.carregando && <p role="status">Consultando equipamentos da frente…</p>}
       {estado.erro && <p role="alert">{estado.erro}</p>}
       <fieldset disabled={estado.carregando || estado.enviando || Boolean(estado.comando)}>
+        {!estado.enviando && !estado.comando && (
+          <LeitorQrEquipamento
+            aoLer={(valor) => {
+              definirCodigo(valor)
+              estado.localizar(valor)
+            }}
+          />
+        )}
         <label>
           Código QR ou UUID do equipamento
           <input value={codigo} onChange={(evento) => definirCodigo(evento.target.value)} />
@@ -24,6 +34,23 @@ export function InspecaoAvulsaPagina() {
         <button type="button" onClick={() => estado.localizar(codigo)}>
           Localizar equipamento
         </button>
+        {estado.opcoes.map(({ id, rotulo, filtro, valores }) => (
+          <label key={id}>
+            {rotulo}
+            <select
+              disabled={!valores.length}
+              value={filtro}
+              onChange={(evento) => estado.filtrarFrota(id, evento.target.value)}
+            >
+              <option value="">Todos</option>
+              {valores.map(([valor, nome]) => (
+                <option key={valor} value={valor}>
+                  {nome}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
         <label>
           Equipamento
           <select
@@ -32,13 +59,11 @@ export function InspecaoAvulsaPagina() {
             onChange={(evento) => estado.definirEquipamento(evento.target.value)}
           >
             <option value="">Selecione o equipamento</option>
-            {estado.equipamentos
-              .filter((item) => item.ativo)
-              .map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.frota} · {item.fabricante} {item.modelo}
-                </option>
-              ))}
+            {estado.equipamentos.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.frota} · {item.fabricante} {item.modelo}
+              </option>
+            ))}
           </select>
         </label>
         <label>

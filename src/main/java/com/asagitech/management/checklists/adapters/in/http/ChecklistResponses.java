@@ -13,7 +13,8 @@ public final class ChecklistResponses {
       List<CatalogGroup> groups) {}
   public record CatalogGroup(UUID id, String title, List<CatalogItem> items) {}
   public record CatalogItem(UUID id, UUID groupId, String code, String description, boolean required,
-      boolean allowsNotApplicable, boolean observationRequired, boolean evidenceRequired) {}
+      boolean allowsNotApplicable, boolean observationRequired, boolean evidenceRequired,
+      String instruction) {}
 
   @Schema(name = "ChecklistsSummary")
   public record Summary(UUID id, int number, String name) {}
@@ -30,5 +31,6 @@ public final class ChecklistResponses {
       boolean required,
       boolean allowsNotApplicable,
       boolean observationRequired,
-      boolean evidenceRequired) {}
+      boolean evidenceRequired,
+      String instruction) {}
 }

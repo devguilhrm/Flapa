@@ -20,6 +20,9 @@ export function validarPublicacaoChecklist(comando: PublicacaoChecklist) {
         throw new Error('Informe código e descrição de até 120 caracteres em cada pergunta.')
       if (codigos.has(item.code.trim()))
         throw new Error('Os códigos das perguntas devem ser únicos.')
+      if (!item.observationRequired) throw new Error('Novas versões devem exigir observação em NC.')
+      if ((item.instruction?.trim().length ?? 0) > 4000)
+        throw new Error('A instrução da pergunta deve ter até 4000 caracteres.')
       codigos.add(item.code.trim())
     }
   }

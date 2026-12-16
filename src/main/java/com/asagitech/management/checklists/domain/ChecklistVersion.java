@@ -16,7 +16,7 @@ public final class ChecklistVersion {
             name));
     for (var group : groups) {
       fields.addAll(List.of("group", group.id().toString(), group.title()));
-      for (var item : group.items())
+      for (var item : group.items()) {
         fields.addAll(
             List.of(
                 "item",
@@ -27,6 +27,8 @@ public final class ChecklistVersion {
                 Boolean.toString(item.allowsNotApplicable()),
                 Boolean.toString(item.observationRequired()),
                 Boolean.toString(item.evidenceRequired())));
+        if (item.instruction() != null) fields.addAll(List.of("instruction", item.instruction()));
+      }
     }
     return com.asagitech.management.platform.api.CanonicalManifest.from(fields).hash();
   }
@@ -38,7 +40,17 @@ public final class ChecklistVersion {
       boolean required,
       boolean allowsNotApplicable,
       boolean observationRequired,
-      boolean evidenceRequired) {}
+      boolean evidenceRequired,
+      String instruction) {
+    public Item {
+      if (instruction != null) {
+        instruction = instruction.strip();
+        if (instruction.length() > 4000)
+          throw new IllegalArgumentException("A instrução do item deve ter até 4000 caracteres.");
+        if (instruction.isEmpty()) instruction = null;
+      }
+    }
+  }
 
   public record Group(UUID id, String title, List<Item> items) {
     public Group {
@@ -83,6 +95,11 @@ public final class ChecklistVersion {
       }
     }
     published = true;
+  }
+
+  public void requireObservationsForNewPublication() {
+    if (groups.stream().flatMap(group -> group.items().stream()).anyMatch(item -> !item.observationRequired()))
+      throw new IllegalArgumentException("Novas versões devem exigir observação em NC.");
   }
 
   private void text(String text) {

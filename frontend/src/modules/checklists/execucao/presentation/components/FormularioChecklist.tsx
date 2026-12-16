@@ -112,7 +112,7 @@ export function FormularioChecklist({
                         </h3>
                         {item.obrigatorio && <span className="selo-obrigatorio">Obrigatório</span>}
                       </div>
-                      <p>{item.instrucao}</p>
+                      {item.instrucao && <p>{item.instrucao}</p>}
                     </div>
                     <fieldset className="respostas-item" disabled={!editavel}>
                       <legend className="visually-hidden">Resposta para {item.codigo}</legend>
@@ -148,12 +148,12 @@ export function FormularioChecklist({
                       {(resposta.condicao === 'CONFORME' ||
                         resposta.condicao === 'NAO_APLICAVEL') && (
                         <div className="detalhes-resposta detalhes-conforme">
+                          {resposta.condicao === 'NAO_APLICAVEL' && (
+                            <p>Justifique com observação ou foto.</p>
+                          )}
                           <label className="campo-observacao">
-                            {resposta.condicao === 'NAO_APLICAVEL'
-                              ? 'Observação obrigatória'
-                              : 'Observação (opcional)'}
+                            Observação (opcional)
                             <textarea
-                              required={resposta.condicao === 'NAO_APLICAVEL'}
                               value={resposta.observacao}
                               disabled={!editavel}
                               onChange={(evento) =>
