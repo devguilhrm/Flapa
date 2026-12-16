@@ -37,7 +37,8 @@ public class PreparationController {
               fraction = 0,
               message = "Hodômetro admite até 18 dígitos inteiros, sem fração.")
           BigDecimal odometer,
-      Instant observedAt) {}
+      Instant observedAt,
+      @Size(max = 4000) String correctionReason) {}
 
   private final PreparationService preparations;
 
@@ -66,6 +67,7 @@ public class PreparationController {
             request.notes(),
             request.hourMeter(),
             request.odometer(),
-            request.observedAt()));
+            request.observedAt()),
+        request.correctionReason());
   }
 }

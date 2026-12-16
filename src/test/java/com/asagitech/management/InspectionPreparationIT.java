@@ -213,6 +213,9 @@ class InspectionPreparationIT {
         .replace("Pátio Norte", "Pátio Sul");
     postAs(target + "/preparation", actor, correction)
         .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    Assertions.assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () ->
+        jdbc.sql("insert into preparacao_revisao(id,revisao_id,ator_id,versao_base,local_execucao,operador,observacao,horimetro,observada_em,motivo_correcao) values(?,?,?,1,'','','',101.25,'2026-12-13T11:00:00Z','Tentativa direta')")
+            .params(UUID.randomUUID(), new UUID(0,1801), actor).update());
     UUID manager = new UUID(0, 1613);
     jdbc.sql("insert into usuario values (?,'preparation-manager','Gestor',true)").param(manager).update();
     jdbc.sql("insert into usuario_perfil_operacional values (?,'administrador')").param(manager).update();

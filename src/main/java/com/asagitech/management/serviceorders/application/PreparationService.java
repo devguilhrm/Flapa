@@ -35,7 +35,10 @@ public class PreparationService {
   public record Receipt(UUID revisionId, UUID preparationId, long version) {}
 
   public Receipt record(
-      String subject, UUID revisionId, UUID id, long baseVersion, InspectionPreparation details) {
+      String subject, UUID revisionId, UUID id, long baseVersion, InspectionPreparation details,
+      String correctionReason) {
+    final String reason = correctionReason == null || correctionReason.isBlank() ? null : correctionReason.strip();
+    if (reason != null && reason.length() > 4000) throw new IllegalArgumentException("Motivo admite até 4000 caracteres.");
     Objects.requireNonNull(id);
     Objects.requireNonNull(details);
     return transactions.execute(() -> {
@@ -50,7 +53,8 @@ public class PreparationService {
         if (!old.revisionId().equals(revisionId)
             || !old.actorId().equals(actor)
             || old.baseVersion() != baseVersion
-            || !old.details().equals(details))
+            || !old.details().equals(details)
+            || !Objects.equals(old.correctionReason(), reason))
           throw new BusinessException(
               BusinessException.Kind.CONFLICT,
               "IDEMPOTENCY_CONFLICT",
@@ -62,10 +66,21 @@ public class PreparationService {
       repository.lock(revisionId);
       var revision = revisions.get(subject, revisionId);
       revision.toDomain().requireEditable(baseVersion);
+      var source = preparations.sourceRevision(revisionId);
+      if (source.isPresent()) {
+        var original = preparations.current(source.get()).map(PreparationRepository.Entry::details)
+            .orElseGet(() -> new InspectionPreparation("", "", "", null, null, null));
+        if (!Objects.equals(original.hourMeter(), details.hourMeter())
+            || !Objects.equals(original.odometer(), details.odometer())
+            || !Objects.equals(original.observedAt(), details.observedAt())) {
+          access.requireManager(actor);
+          if (reason == null) throw new IllegalArgumentException("Informe o motivo da correção de leitura selada.");
+        }
+      }
       preparations
           .readingSequence(order.equipmentId(), order.id(), revisionId)
           .forEach(details::requireChronological);
-      preparations.append(id, revisionId, actor, baseVersion, details);
+      preparations.append(id, revisionId, actor, baseVersion, details, reason);
       return new Receipt(revisionId, id, baseVersion + 1);
     });
   }

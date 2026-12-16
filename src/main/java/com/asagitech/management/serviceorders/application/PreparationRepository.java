@@ -12,7 +12,10 @@ public interface PreparationRepository {
       UUID actorId,
       long baseVersion,
       InspectionPreparation details,
-      Instant receivedAt) {}
+      Instant receivedAt,
+      String correctionReason) {}
+
+  Optional<UUID> sourceRevision(UUID revisionId);
 
   Optional<Entry> find(UUID id);
 
@@ -21,5 +24,5 @@ public interface PreparationRepository {
   List<InspectionPreparation> readingSequence(UUID equipmentId, UUID orderId, UUID revisionId);
 
   void append(
-      UUID id, UUID revisionId, UUID actorId, long baseVersion, InspectionPreparation details);
+      UUID id, UUID revisionId, UUID actorId, long baseVersion, InspectionPreparation details, String correctionReason);
 }

@@ -17,6 +17,11 @@ public class JdbcPreparationRepository implements PreparationRepository {
     this.jdbc = jdbc;
   }
 
+  public Optional<UUID> sourceRevision(UUID revisionId) {
+    return jdbc.sql("select revisao_origem_id from revisao_ordem_servico where id=? and revisao_origem_id is not null")
+        .param(revisionId).query(UUID.class).optional();
+  }
+
   public Optional<Entry> find(UUID id) {
     return jdbc.sql("select * from preparacao_revisao where id=?")
         .param(id)
@@ -59,11 +64,11 @@ public class JdbcPreparationRepository implements PreparationRepository {
   }
 
   public void append(
-      UUID id, UUID revisionId, UUID actorId, long baseVersion, InspectionPreparation details) {
+      UUID id, UUID revisionId, UUID actorId, long baseVersion, InspectionPreparation details, String correctionReason) {
     jdbc.sql(
             """
             insert into preparacao_revisao(id,revisao_id,ator_id,versao_base,local_execucao,operador,observacao,
-              horimetro,quilometragem,observada_em) values(?,?,?,?,?,?,?,?,?,?)
+              horimetro,quilometragem,observada_em,motivo_correcao) values(?,?,?,?,?,?,?,?,?,?,?)
             """)
         .params(
             id,
@@ -75,7 +80,7 @@ public class JdbcPreparationRepository implements PreparationRepository {
             details.notes(),
             details.hourMeter(),
             details.odometer(),
-            details.observedAt() == null ? null : Timestamp.from(details.observedAt()))
+            details.observedAt() == null ? null : Timestamp.from(details.observedAt()), correctionReason)
         .update();
   }
 
@@ -93,6 +98,6 @@ public class JdbcPreparationRepository implements PreparationRepository {
             row.getBigDecimal("horimetro"),
             row.getBigDecimal("quilometragem"),
             observed == null ? null : observed.toInstant()),
-        row.getTimestamp("recebida_em").toInstant());
+        row.getTimestamp("recebida_em").toInstant(), row.getString("motivo_correcao"));
   }
 }

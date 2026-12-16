@@ -81,6 +81,16 @@ export function PreparacaoChecklist({
         </label>
         <small id="preparacao-fuso">Horário de Recife informado pelo executor.</small>
         <label className="preparacao-observacao">
+          Motivo da correção de leitura selada
+          <textarea
+            maxLength={4000}
+            rows={2}
+            value={estado.conteudo.motivoCorrecao ?? ''}
+            onChange={(evento) => estado.alterar({ motivoCorrecao: evento.target.value })}
+          />
+        </label>
+        <small>Alterar leitura herdada de uma revisão selada exige decisão do gestor.</small>
+        <label className="preparacao-observacao">
           Observação geral
           <textarea
             rows={2}

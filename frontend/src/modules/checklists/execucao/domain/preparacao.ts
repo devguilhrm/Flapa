@@ -6,6 +6,7 @@ export type PreparacaoInspecao = {
   horimetro: string
   quilometragem: string
   observadaEm: string
+  motivoCorrecao?: string
 }
 export type PedidoPreparacao = {
   id: string
@@ -17,6 +18,8 @@ export type RepositorioPreparacao = {
   registrar(pedido: PedidoPreparacao): Promise<{ versao: number }>
 }
 export function validarPreparacao(dados: PreparacaoInspecao) {
+  if ((dados.motivoCorrecao?.length ?? 0) > 4000)
+    throw new Error('Motivo admite até 4000 caracteres.')
   if (dados.local.length > 200 || dados.operador.length > 200 || dados.observacao.length > 4000)
     throw new Error('Local e operador admitem 200 caracteres; observação admite 4000.')
   if (dados.horimetro && !/^\d{1,16}(\.\d{1,2})?$/.test(dados.horimetro))

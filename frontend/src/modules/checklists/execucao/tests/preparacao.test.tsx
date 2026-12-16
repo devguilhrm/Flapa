@@ -121,6 +121,35 @@ it('corrige a leitura rejeitada sem perder a preparação e envia um novo comand
   })
 })
 
+it('envia a decisão com motivo do gestor e recupera o texto salvo', async () => {
+  vi.spyOn(execucaoChecklistService, 'carregar').mockResolvedValue({
+    ...structuredClone(dados),
+    preparacao: {
+      local: 'Pátio',
+      operador: '',
+      observacao: '',
+      horimetro: '100.25',
+      quilometragem: '',
+      observadaEm: '2026-12-16T13:00:00Z',
+      motivoCorrecao: 'Conferência anterior',
+    },
+  })
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ version: 4 })))
+  vi.stubGlobal('fetch', fetch)
+  const user = userEvent.setup()
+  pagina()
+  const form = within(await screen.findByRole('form', { name: 'Preparação da inspeção' }))
+  const motivo = form.getByLabelText('Motivo da correção de leitura selada')
+  expect(motivo).toHaveValue('Conferência anterior')
+  await user.clear(motivo)
+  await user.type(motivo, 'Valor conferido no equipamento')
+  await user.click(form.getByRole('button', { name: 'Salvar preparação' }))
+  await form.findByText('Preparação salva na plataforma.')
+  expect(JSON.parse(String(fetch.mock.calls[0][1].body)).correctionReason).toBe(
+    'Valor conferido no equipamento',
+  )
+})
+
 it('mantém edição e oferece recarga explícita diante de conflito', async () => {
   vi.stubGlobal(
     'fetch',

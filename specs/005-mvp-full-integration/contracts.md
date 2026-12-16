@@ -40,7 +40,7 @@ E3: `instruction` é opcional no item da publicação e no catálogo. O conteúd
 Não bloqueiam escrever o plano, mas devem ser resolvidas antes da implementação dependente: política de justificativa NA (observação e/ou foto), medição aplicável aos tipos reais, regras exatas de liberação crítica/alta, tratamento de resolução por reinspeção vinculada e origem dos dados legados. Propostas dos documentos anteriores são insumos, não aceite automático. Quando a escolha alterar regra observável, registrar decisão e exemplo na spec antes de codificar.
 ## Correção de leitura em retificação — E5
 
-**Contrato alvo pendente de implementação no checkpoint de 16/12/2026.** O teste foi ampliado e aguarda execução do vermelho. A decisão abaixo ainda não é oferecida pelo backend nem pela interface.
+Implementado no incremento da E5 com a V29. O teste do checkpoint reproduziu HTTP 200 em vez de 403 antes da mudança. `InspectionPreparationIT` cobre gestor/motivo, replay, conflito por motivo e escrita SQL direta. Preparação web envia e consulta `correctionReason`. Evidências e validação de navegador constam no progresso.
 
 O rascunho de uma retificação herda os medidores da revisão selada. Mudar leitura ou horário desse rascunho exige gestor autorizado na frente histórica. A decisão usa o comando existente `POST service-orders/revisions/{id}/preparation` com `correctionReason`, identidade estável e a versão corrente da revisão. O recibo revalida ator e motivo. A trilha conserva autor, instante, motivo e os valores registrados na preparação nova. Os valores e o manifesto selados continuam vinculados à revisão de origem. Mudanças apenas no contexto da preparação mantêm a mesma regra do rascunho. Troca física ou reset não é uma substituição de leitura selada.
 
