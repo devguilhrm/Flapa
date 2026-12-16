@@ -3,6 +3,23 @@
   --at-texto: var(--flapa-texto, #17304c);
   --at-secundario: var(--flapa-texto-secundario, #64748b);
 }
+.atribuicoes-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 12px 20px;
+}
+
+.atribuicoes-filtros label {
+  display: grid;
+  gap: 4px;
+}
+
+.atribuicoes-filtros input,
+.atribuicoes-filtros select {
+  min-height: 44px;
+}
+
 .atribuicoes-painel {
   max-width: 1100px;
   margin-top: 24px;

@@ -30,8 +30,11 @@ export function criarAgendaCentral(
     consultarExecucao: repositorio.consultarExecucao,
     iniciar: repositorio.iniciar,
     listar,
-    pessoal: (agora: Date, signal?: AbortSignal) =>
-      listar({ periodo: 'hoje', data: '', frente: '' }, agora, signal, true),
+    pessoal: (
+      agora: Date,
+      signal?: AbortSignal,
+      filtro: FiltroAgenda = { periodo: 'hoje', data: '', frente: '' },
+    ) => listar(filtro, agora, signal, true),
     async referencias(signal?: AbortSignal) {
       const frente = atual().frenteId
       const [equipamentos, responsaveis] = await Promise.all([

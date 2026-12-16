@@ -157,7 +157,9 @@ export function QuadroEquipe({
       id: item.id,
       inicio: item.programadaPara.slice(0, 16),
       titulo: item.frota,
-      atividade: item.checklist,
+      atividade: item.central
+        ? `${item.checklist} · ${item.central.naoConformidadeId ? 'Ocorrência' : 'Rotina'}`
+        : item.checklist,
       pessoa: item.central ? `ordem:${item.central.responsavelId}` : chaveDoInspetor(item.inspetor),
       concluida: item.situacao === 'ATENDIDA',
       inspecao: true,

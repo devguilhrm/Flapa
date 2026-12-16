@@ -6,6 +6,7 @@ import {
   consultarPanorama,
   periodoConclusoes,
 } from '../../../../../app/composicao/indicadores'
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
 import { checklistService } from '../../../../../app/composicao/modelos-checklist'
 import { Icone } from '../../../../../components/Icone'
 import { SecaoDados } from '../../../../../components/layout/SecaoDados'
@@ -250,6 +251,13 @@ export function PaginaHome({ nomeUsuario }: { nomeUsuario?: string }) {
         <UltimasOcorrencias
           titulo="Ocorrências prioritárias"
           itens={ocorrencias}
+          acaoCabecalho={
+            modoDemonstracao() ? undefined : (
+              <Link className="link-secao" to="/inspecoes?aba=ultimas-ocorrencias">
+                Agendar por ocorrência <Icone nome="seta" tamanho={16} />
+              </Link>
+            )
+          }
           aoAbrir={abrirOcorrencia}
           aoVerTodas={() =>
             navegar(

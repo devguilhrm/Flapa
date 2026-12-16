@@ -660,6 +660,12 @@ export function CardAgenda({
                               <div>
                                 <strong>{item.equipamento}</strong>
                                 <p>{item.checklist}</p>
+                                {item.central && (
+                                  <p>
+                                    Origem:{' '}
+                                    {item.central.naoConformidadeId ? 'Ocorrência' : 'Rotina'}
+                                  </p>
+                                )}
                                 <small>{item.frente}</small>
                               </div>
                             </div>

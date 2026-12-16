@@ -1,5 +1,6 @@
 import '../../../../../components/status/selos-operacionais.css'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { modoDemonstracao } from '../../../../../app/composicao/sessao'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import { SecaoDados } from '../../../../../components/layout/SecaoDados'
@@ -45,6 +46,7 @@ export function UltimasOcorrencias({
   acaoCabecalho?: ReactNode
   filtros?: ReactNode
 }) {
+  const demonstracao = modoDemonstracao()
   const [agendar, definirAgendar] = useState<Ocorrencia | null>(null)
   const [salvo, definirSalvo] = useState<Agendamento | null>(null)
   const [confirmacao, definirConfirmacao] = useState<'loading' | 'success' | null>(null)
@@ -138,7 +140,7 @@ export function UltimasOcorrencias({
                 </td>
                 <td>
                   <span className="ocorrencias-acoes">
-                    {equipamentos && modelos && (
+                    {(demonstracao ? equipamentos && modelos : item.central) && (
                       <button
                         className="square-button ocorrencias-agendar"
                         type="button"
@@ -180,7 +182,7 @@ export function UltimasOcorrencias({
         }}
       >
         <CardResize>
-          {agendar && equipamentos && modelos && (
+          {agendar && (
             <div className="ocorrencias-formulario-conteudo">
               <p className="ocorrencias-agenda-contexto">
                 <IconeEquipamento categoria={agendar.categoria} />
@@ -191,11 +193,14 @@ export function UltimasOcorrencias({
               </p>
               <FormularioAgendamento
                 key={agendar.id}
-                equipamentos={equipamentos}
-                modelos={modelos}
+                equipamentos={equipamentos ?? []}
+                modelos={modelos ?? []}
+                naoConformidadeId={agendar.central ? agendar.id : undefined}
                 dia={diaAgenda(new Date())}
                 equipamentoInicial={
-                  equipamentos.find((equipamento) => equipamento.frota === agendar.frota)?.id
+                  agendar.central
+                    ? agendar.equipamentoId
+                    : equipamentos?.find((equipamento) => equipamento.frota === agendar.frota)?.id
                 }
                 aoSalvar={salvar}
                 aoCancelar={fechar}
@@ -206,7 +211,7 @@ export function UltimasOcorrencias({
       </div>
       {salvo && (
         <p className="ocorrencias-agenda-confirmacao" role="status">
-          Inspeção de {salvo.frota} agendada neste dispositivo.
+          Inspeção de {salvo.frota} agendada {salvo.central ? 'no servidor' : 'neste dispositivo'}.
         </p>
       )}
       {confirmacao && (

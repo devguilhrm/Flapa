@@ -158,3 +158,32 @@ it('consulta a programação pessoal central por UUID e não pelo nome apresenta
   expect(transporte.mock.calls[0][0]).toContain('responsibleId=tecnico-id')
   expect(transporte.mock.calls[0][0]).toContain('workFrontId=frente-id')
 })
+
+it('consulta outra data na agenda pessoal usando os limites de Recife e o UUID do técnico', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'tecnico-id',
+    nome: 'Técnico',
+    perfil: 'tecnico',
+    email: '',
+    frenteId: 'frente-id',
+  })
+  const transporte = vi.fn(async (_url: string) => new Response('[]'))
+  vi.stubGlobal('fetch', transporte)
+  render(
+    <MemoryRouter>
+      <InspecoesTecnicoPagina nomeUsuario="Técnico" />
+    </MemoryRouter>,
+  )
+  await screen.findByText('Nenhuma inspeção atribuída para hoje.')
+  await userEvent.setup().selectOptions(screen.getByLabelText('Período da agenda pessoal'), 'data')
+  fireEvent.change(screen.getByLabelText('Data da agenda pessoal'), {
+    target: { value: '2026-12-20' },
+  })
+  await waitFor(() => {
+    const ultima = new URL(transporte.mock.calls.at(-1)![0], 'http://localhost')
+    expect(ultima.searchParams.get('responsibleId')).toBe('tecnico-id')
+    expect(ultima.searchParams.get('from')).toBe('2026-12-20T03:00:00.000Z')
+    expect(ultima.searchParams.get('to')).toBe('2026-12-21T03:00:00.000Z')
+  })
+})

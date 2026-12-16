@@ -2,7 +2,7 @@
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. Após o gate da E3, são **42 aceites concluídos e 108 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. Após o gate da E4, são **49 aceites concluídos e 101 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Ordem obrigatória E1–E12
 
@@ -44,9 +44,7 @@ IDs absorvidos — INT002 (NA/NC/publicação), INT033–INT035, UI026.
 
 ### E4 — Agenda e planejamento
 
-**Checkpoint de pausa em 16/12/2026.** A E4 está na leitura dos contratos. Retomar pelo envio e pela leitura do UUID da NC na programação. Em seguida, integrar o período da agenda pessoal e os cancelamentos distintos. Consulte [progress.md](progress.md).
-
-- [ ] Calendário/quadro/modais pelos mesmos IDs, origem NC, agenda pessoal e cancelamento distinto de OS iniciada.
+- [x] Calendário, quadro e modais pelos mesmos IDs, origem NC, agenda pessoal e cancelamento distinto de OS iniciada. Gate aprovado em 16/12/2026. Evidências de navegador, integração e regressões em [progress.md](progress.md).
 
 IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 

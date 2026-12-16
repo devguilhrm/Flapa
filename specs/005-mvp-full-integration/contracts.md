@@ -38,6 +38,12 @@ E3: `instruction` é opcional no item da publicação e no catálogo. O conteúd
 ## Decisões a consolidar durante as tarefas de contrato
 
 Não bloqueiam escrever o plano, mas devem ser resolvidas antes da implementação dependente: política de justificativa NA (observação e/ou foto), medição aplicável aos tipos reais, regras exatas de liberação crítica/alta, tratamento de resolução por reinspeção vinculada e origem dos dados legados. Propostas dos documentos anteriores são insumos, não aceite automático. Quando a escolha alterar regra observável, registrar decisão e exemplo na spec antes de codificar.
+## Origem da programação — E4
+
+Reserva de rotina omite `nonconformityId`. Ao agendar diretamente de uma NC central, `POST /api/v1/schedule` envia o UUID da NC e o UUID do seu equipamento. O equipamento fica fixo no formulário de ocorrência. O servidor valida acesso e compatibilidade no comando existente. `context.nonconformityId` distingue ocorrência de rotina também após reprogramação e recarga. A V17 já armazena esse vínculo.
+
+A agenda pessoal reutiliza `GET /api/v1/schedule` com `workFrontId`, `responsibleId` e limites de dia, semana ou mês no fuso de Recife. Cancelar a OS usa `POST /api/v1/service-orders/{id}/cancel` com a versão da ordem. Depois disso, o gestor pode cancelar a programação com seu próprio UUID e versão. O vínculo histórico permanece consultável em `schedule/{id}/execution`.
+
 ## Início pela programação — incremento MVP02/MVP03
 
 `POST /api/v1/schedule/{id}/start` recebe `{expectedVersion,checklistVersionId}` e retorna `{orderId,revisionId,checklistVersionId,actorId,baseVersion}`. Todos os IDs são UUIDs. A resposta é um recibo preservado da abertura, e baseVersion representa a versão da programação recebida no comando. O vínculo é consultado em `GET /api/v1/schedule/{id}/execution`, com 200 no mesmo formato ou 204 quando ainda não há execução. O acesso revalida ator/frente e propriedade da programação.

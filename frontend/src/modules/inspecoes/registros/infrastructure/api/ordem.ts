@@ -7,6 +7,7 @@ export type OrdemDto = {
   createdBy: string
   status: 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
   version: number
+  cancellationReason?: string | null
   openedAt: string
   responsibleId: string | null
   startedAt: string | null
@@ -63,6 +64,8 @@ export function converterOrdem(item: OrdemDto): {
       : 'Ainda não iniciada',
     situacao: estados[item.status],
     progresso: contexto.progress,
+    versaoOrdem: item.version,
+    motivoCancelamento: item.cancellationReason,
   }
   return { equipamento, inspecao }
 }

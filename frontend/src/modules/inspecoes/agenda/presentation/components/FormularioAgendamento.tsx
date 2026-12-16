@@ -19,6 +19,7 @@ export function FormularioAgendamento({
   aoCancelar,
   edicao,
   equipamentoInicial,
+  naoConformidadeId,
   horarioInicial,
   inspetorInicial,
   duracaoInicial,
@@ -32,6 +33,7 @@ export function FormularioAgendamento({
   aoCancelar: () => void
   edicao?: Agendamento
   equipamentoInicial?: string
+  naoConformidadeId?: string
   horarioInicial?: string
   inspetorInicial?: string
   duracaoInicial?: number
@@ -42,7 +44,8 @@ export function FormularioAgendamento({
     edicao?.equipamentoId ?? equipamentoInicial ?? '',
   )
   const [erro, definirErro] = useState('')
-  const central = useAgendamentoCentral(equipamentoId, edicao)
+  const central = useAgendamentoCentral(equipamentoId, edicao, naoConformidadeId)
+  const equipamentoFixo = Boolean(naoConformidadeId || edicao?.central?.naoConformidadeId)
   const equipamentosDaTela = central.ativo ? central.equipamentos : equipamentos
   const modelosDaTela = central.ativo ? central.modelos : modelos
   const categoria = equipamentosDaTela.find((item) => item.id === equipamentoId)?.categoria
@@ -50,6 +53,7 @@ export function FormularioAgendamento({
   const opcoes = equipamentosDaTela.filter(
     (item) =>
       item.ativo &&
+      (!equipamentoFixo || item.id === equipamentoId) &&
       (central.ativo || publicados.some((modelo) => modelo.categoria === item.categoria)),
   )
   const compativeis = publicados.filter((item) => item.categoria === categoria)
@@ -96,6 +100,7 @@ export function FormularioAgendamento({
           <small>{edicao.equipamento}</small>
         </p>
       )}
+      {equipamentoFixo && <p>Origem da programação: ocorrência.</p>}
       {central.carregando && <p role="status">Consultando referências centrais…</p>}
       {central.erroConsulta && <p role="alert">{central.erroConsulta}</p>}
       {!opcoes.length && (
@@ -109,7 +114,7 @@ export function FormularioAgendamento({
           <select
             required
             value={equipamentoId}
-            disabled={central.salvando}
+            disabled={central.salvando || equipamentoFixo}
             onChange={(e) => definirEquipamento(e.target.value)}
           >
             <option value="">Selecione o equipamento</option>

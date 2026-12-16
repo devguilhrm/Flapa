@@ -1,7 +1,15 @@
-import { requisitarPaginaApi } from '../../../../lib/api'
+import { requisitarApi, requisitarPaginaApi } from '../../../../lib/api'
 import type { RepositorioConsultaInspecoes } from '../domain/contratos'
 import type { ConsultaInspecoesCentral } from '../domain/dados'
 import { converterOrdem, type OrdemDto } from './api/ordem'
+
+export async function cancelarOrdemHttp(id: string, versao: number, motivo: string) {
+  const ordem = await requisitarApi<OrdemDto>(`service-orders/${encodeURIComponent(id)}/cancel`, {
+    method: 'POST',
+    body: JSON.stringify({ expectedVersion: versao, reason: motivo }),
+  })
+  return converterOrdem(ordem).inspecao
+}
 
 export const consultaInspecoesHttp: RepositorioConsultaInspecoes = {
   async listar(frenteId, signal) {
