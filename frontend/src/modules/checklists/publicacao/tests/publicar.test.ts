@@ -44,3 +44,13 @@ it('recusa códigos repetidos entre grupos', async () => {
   ).rejects.toThrow('únicos')
   expect(publicar).not.toHaveBeenCalled()
 })
+
+it('recusa nova publicação que desativa observação em NC', async () => {
+  const publicar = vi.fn()
+  const dados = comando()
+  dados.groups[0].items[0].observationRequired = false
+  await expect(
+    criarPublicacaoChecklist({ publicar } as unknown as RepositorioCatalogo)(dados),
+  ).rejects.toThrow('observação em NC')
+  expect(publicar).not.toHaveBeenCalled()
+})

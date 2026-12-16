@@ -97,6 +97,7 @@ public final class OrderResponses {
       boolean permite_nao_aplicavel,
       boolean exige_observacao_nao_conformidade,
       boolean exige_evidencia_nao_conformidade,
+      String instrucao,
       String group_title) {}
 
   @Schema(name = "ServiceordersEvidence")

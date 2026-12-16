@@ -79,7 +79,7 @@ where c.categoria_id=? and ? and v.situacao='PUBLISHED' order by c.nome,v.id
     var groups = jdbc.sql("select id,titulo as title from grupo_checklist where versao_id=? order by ordem,id")
         .param(id).query().listOfRows();
     var items = jdbc.sql("""
-        select i.id,i.grupo_id as "groupId",i.codigo as code,i.descricao as description,
+        select i.id,i.grupo_id as "groupId",i.codigo as code,i.descricao as description,i.instrucao as instruction,
           i.obrigatorio as required,i.permite_nao_aplicavel as "allowsNotApplicable",
           i.exige_observacao_nao_conformidade as "observationRequired",
           i.exige_evidencia_nao_conformidade as "evidenceRequired"
@@ -110,7 +110,7 @@ where c.categoria_id=? and ? and v.situacao='PUBLISHED' order by c.nome,v.id
         "items",
         jdbc.sql(
                 """
-select i.id,g.titulo as "groupTitle",i.codigo as code,i.descricao as description,i.obrigatorio as required,
+select i.id,g.titulo as "groupTitle",i.codigo as code,i.descricao as description,i.instrucao as instruction,i.obrigatorio as required,
   i.permite_nao_aplicavel as "allowsNotApplicable",i.exige_observacao_nao_conformidade as "observationRequired",
   i.exige_evidencia_nao_conformidade as "evidenceRequired"
 from item_checklist i join grupo_checklist g on g.id=i.grupo_id where g.versao_id=? order by g.ordem,i.ordem

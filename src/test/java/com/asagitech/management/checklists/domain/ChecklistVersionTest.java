@@ -18,7 +18,7 @@ class ChecklistVersionTest {
         new UUID(0, id),
         "Segurança",
         List.of(
-            new ChecklistVersion.Item(new UUID(0, item), code, "Freio", true, false, true, true)));
+            new ChecklistVersion.Item(new UUID(0, item), code, "Freio", true, false, true, true, null)));
   }
 
   @Test

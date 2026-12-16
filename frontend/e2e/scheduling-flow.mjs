@@ -35,7 +35,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
   await pagina.getByLabel('Título do grupo 1', { exact: true }).fill('Geral')
   await pagina.getByLabel('Código da pergunta 1 do grupo 1', { exact: true }).fill('01')
   await pagina.getByLabel('Descrição da pergunta 1 do grupo 1', { exact: true }).fill('Estado geral')
-  await pagina.getByLabel('Exigir observação em NC — pergunta 1, grupo 1', { exact: true }).uncheck()
+  await pagina.getByLabel('Instrução da pergunta 1 do grupo 1', { exact: true }).fill('Desligue o motor antes de verificar.')
   for (const width of [390, 768, 1440]) {
     await pagina.setViewportSize({ width, height: 1000 })
     expect(await pagina.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
@@ -100,6 +100,15 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await technicianPage.getByLabel('Código QR ou UUID do equipamento', { exact: true }).fill('QR-MAQUINA-001')
     await technicianPage.getByRole('button', { name: 'Localizar equipamento', exact: true }).click()
     await expect(technicianPage.getByRole('combobox', { name: 'Equipamento', exact: true })).toHaveValue(equipment.id)
+    await technicianPage.getByLabel('Código QR ou UUID do equipamento', { exact: true }).fill('QR-INEXISTENTE')
+    await technicianPage.getByRole('button', { name: 'Localizar equipamento', exact: true }).click()
+    await expect(technicianPage.getByRole('combobox', { name: 'Equipamento', exact: true })).toHaveValue('')
+    await expect(technicianPage.getByRole('button', { name: 'Iniciar inspeção', exact: true })).toBeDisabled()
+    await technicianPage.getByRole('combobox', { name: 'Equipamento', exact: true }).selectOption(equipment.id)
+    const checklistAvulso = technicianPage.getByRole('combobox', { name: 'Checklist', exact: true })
+    await checklistAvulso.selectOption(version)
+    await expect(checklistAvulso).toHaveValue(version)
+    await expect(technicianPage.getByRole('alert')).toHaveCount(0)
     await technicianPage.goto(`${origem}/inspecoes`)
     await expect(technicianPage.getByRole('article')).toHaveCount(2)
     const first = technicianPage.getByRole('article').filter({ hasText: '10:00' })
@@ -203,6 +212,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       exact: true,
     })
     if (await localMode.first().isVisible()) await localMode.first().click()
+    await expect(pagina.getByText('Desligue o motor antes de verificar.', { exact: true })).toBeVisible()
     await pagina
       .getByRole('button', { name: 'Remover evidência estado-e2e.png', exact: true })
       .click()
@@ -566,6 +576,9 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     )
     await technicianPage.getByLabel('Não conforme', { exact: true }).check()
     await ncSaved
+    await expect(technicianPage.getByRole('button', { name: 'Revisar e concluir inspeção', exact: true })).toBeDisabled()
+    await technicianPage.getByRole('textbox', { name: 'Observação obrigatória', exact: true })
+      .fill('Foram encontradas marcas de vazamento.')
     await technicianPage
       .getByRole('button', { name: 'Revisar e concluir inspeção', exact: true })
       .click()
@@ -575,7 +588,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await technicianPage.getByRole('combobox', { name: /^Componente/ }).selectOption(component)
     await technicianPage.getByRole('combobox', { name: /^Tipo de defeito/ }).selectOption(defect)
     await technicianPage
-      .getByLabel('Descrição da não conformidade', { exact: true })
+      .getByRole('textbox', { name: 'Descrição da não conformidade', exact: true })
       .fill('Vazamento no circuito E2E')
     await expect(technicianPage.getByRole('combobox', { name: /^Criticidade/ })).toHaveValue('')
     await technicianPage.getByRole('combobox', { name: /^Criticidade/ }).selectOption('CRITICAL')
@@ -627,6 +640,11 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await technicianPage.getByLabel('Título do grupo 1', { exact: true }).fill('Grupo novo')
     await technicianPage.getByLabel('Código da pergunta 1 do grupo 1', { exact: true }).fill('02')
     await technicianPage.getByLabel('Descrição da pergunta 1 do grupo 1', { exact: true }).fill('Pergunta da nova publicação')
+    const nextInstruction = technicianPage.getByRole('textbox', { name: 'Instrução da pergunta 1 do grupo 1', exact: true })
+    await expect(nextInstruction)
+      .toHaveValue('Desligue o motor antes de verificar.')
+    await nextInstruction.fill('Verifique se o acessório está instalado.')
+    await technicianPage.getByLabel('Permitir não aplicável — pergunta 1, grupo 1', { exact: true }).check()
     const [nextPublication] = await Promise.all([
       technicianPage.waitForRequest(request => request.url().endsWith('/catalog/checklists') && request.method() === 'POST'),
       technicianPage.getByRole('button', { name: 'Publicar versão', exact: true }).click(),
@@ -637,6 +655,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await expect(
       technicianPage.getByRole('heading', { name: '01 Estado geral', exact: true }),
     ).toBeVisible()
+    await expect(technicianPage.getByText('Desligue o motor antes de verificar.', { exact: true })).toBeVisible()
     await technicianPage.getByRole('button', { name: 'Retificar revisão', exact: true }).click()
     const ncRectification = technicianPage.getByRole('form', { name: 'Retificação da revisão' })
     await ncRectification
@@ -674,7 +693,46 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await technicianPage.goto(`${origem}/inspecao-campo?programacaoId=${latestSchedule.id}`)
     await technicianPage.getByRole('button', { name: 'Iniciar inspeção', exact: true }).click()
     await expect(technicianPage.getByRole('heading', { name: '01 Pergunta da nova publicação', exact: true })).toBeVisible()
+    await expect(technicianPage.getByText('Verifique se o acessório está instalado.', { exact: true })).toBeVisible()
     await expect(technicianPage.getByRole('heading', { name: '01 Estado geral', exact: true })).toHaveCount(0)
+    const pendingNa = technicianPage.getByRole('button', { name: 'Revisar e concluir inspeção', exact: true })
+    await technicianPage.getByLabel('Não aplicável', { exact: true }).check()
+    await expect(technicianPage.getByText('Justifique com observação ou foto.', { exact: true })).toBeVisible()
+    await expect(pendingNa).toBeDisabled()
+    await technicianPage.getByLabel('Anexar evidência (opcional)', { exact: true }).setInputFiles({
+      name: 'justificativa-na.png',
+      mimeType: 'image/png',
+      buffer: picture,
+    })
+    await expect(technicianPage.getByText('Arquivo selecionado: justificativa-na.png', { exact: true })).toBeVisible()
+    await expect(pendingNa).toBeEnabled()
+    await technicianPage.reload()
+    await expect(technicianPage.getByLabel('Não aplicável', { exact: true })).toBeChecked()
+    await expect(pendingNa).toBeEnabled()
+    const otherCategory = randomUUID()
+    await api('catalog/categories', manager, { id: otherCategory, name: 'Categoria incompatível E2E' })
+    const incompatible = { ...published, modelId: randomUUID(), versionId: randomUUID(),
+      categoryId: otherCategory, name: 'Checklist incompatível E2E',
+      groups: published.groups.map(group => ({
+        ...group, id: randomUUID(), items: group.items.map(question => ({ ...question, id: randomUUID() })),
+      })),
+    }
+    await api('catalog/checklists', technician, incompatible)
+    const orderForCompatibility = await api('service-orders', technician, { id: randomUUID(), equipmentId: equipment.id })
+    const refusal = await fetch(`${backend}/api/v1/service-orders/${orderForCompatibility.id}/revisions`, {
+      method: 'POST',
+      headers: { 'X-Actor-Id': technician, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: randomUUID(), checklistVersionId: incompatible.versionId }),
+    })
+    expect(refusal.status).toBe(422)
+    expect((await refusal.json()).code).toBe('CHECKLIST_INELIGIBLE')
+    await technicianPage.goto(`${origem}/inspecao-campo`)
+    await technicianPage.getByRole('combobox', { name: 'Fabricante', exact: true }).selectOption(equipment.manufacturerId)
+    await technicianPage.getByRole('combobox', { name: 'Categoria', exact: true }).selectOption(equipment.categoryId)
+    await technicianPage.getByRole('combobox', { name: 'Modelo', exact: true }).selectOption(equipment.modelId)
+    await technicianPage.getByRole('combobox', { name: 'Equipamento', exact: true }).selectOption(equipment.id)
+    await technicianPage.getByRole('combobox', { name: 'Checklist', exact: true }).selectOption(latestPublishedVersion)
+    await expect(technicianPage.getByRole('option', { name: /Checklist incompatível E2E/ })).toHaveCount(0)
     const managerOrder = await api('service-orders', manager, { id: randomUUID(), equipmentId: equipment.id })
     const deniedOrder = technicianPage.waitForResponse(response=>response.url().endsWith(`/service-orders/${managerOrder.id}`))
     await technicianPage.goto(`${origem}/inspecoes/${managerOrder.id}/checklist`)

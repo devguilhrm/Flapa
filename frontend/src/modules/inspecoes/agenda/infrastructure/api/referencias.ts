@@ -3,6 +3,9 @@ import type { EquipamentoAgenda, ModeloAgenda, ResponsavelAgenda } from '../../d
 export type EquipamentoAgendaDto = {
   id: string
   fleetNumber: string
+  categoryId: string
+  manufacturerId: string
+  modelId: string
   categoryName: string
   manufacturerName: string
   modelName: string
@@ -20,6 +23,9 @@ export function converterEquipamentoAgenda(item: EquipamentoAgendaDto): Equipame
   return {
     id: item.id,
     frota: item.fleetNumber,
+    categoriaId: item.categoryId,
+    fabricanteId: item.manufacturerId,
+    modeloId: item.modelId,
     categoria: item.categoryName,
     fabricante: item.manufacturerName,
     modelo: item.modelName,

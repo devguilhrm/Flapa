@@ -51,7 +51,8 @@ public class ChecklistService {
                               item.required(),
                               item.allowsNotApplicable(),
                               item.observationRequired(),
-                              item.evidenceRequired()))
+                              item.evidenceRequired(),
+                              item.instruction()))
                   .toList()));
     }
     version.publish();

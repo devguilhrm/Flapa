@@ -24,6 +24,7 @@
   gap: 6px;
 }
 .catalogo-checklist input:not([type='checkbox']),
+.catalogo-checklist textarea,
 .catalogo-checklist select {
   width: 100%;
   min-height: 44px;

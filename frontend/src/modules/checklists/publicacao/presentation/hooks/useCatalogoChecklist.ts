@@ -158,7 +158,13 @@ export function useCatalogoChecklist() {
     ocupado.current = true
     definirEnviando(true)
     definirErro('')
-    const pedido = comando.current ?? structuredClone(formulario)
+    const pedido = comando.current ?? {
+      ...formulario,
+      groups: formulario.groups.map((grupo) => ({
+        ...grupo,
+        items: grupo.items.map((item) => ({ ...item, observationRequired: true })),
+      })),
+    }
     try {
       validarPublicacaoChecklist(pedido)
       await publicarChecklistComCongelamento(pedido)

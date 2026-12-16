@@ -31,6 +31,7 @@ type ContentDto = {
     grupo_id: string
     codigo: string
     descricao: string
+    instrucao?: string | null
     ordem: number
     obrigatorio: boolean
     permite_nao_aplicavel: boolean
@@ -81,7 +82,7 @@ export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
         findings = source.findings ?? []
       }
       const groups = new Map<string, DadosExecucaoChecklist['checklist']['grupos'][number]>()
-      for (const item of [...content.items].sort((a, b) => a.ordem - b.ordem)) {
+      for (const item of content.items) {
         let group = groups.get(item.grupo_id)
         if (!group) {
           group = { id: item.grupo_id, titulo: item.group_title, itens: [] }
@@ -92,7 +93,7 @@ export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
           grupo_id: item.grupo_id,
           codigo: item.codigo,
           descricao: item.descricao,
-          instrucao: '',
+          instrucao: item.instrucao ?? '',
           obrigatorio: item.obrigatorio,
           permiteNa: item.permite_nao_aplicavel,
           exigeObservacaoNc: item.exige_observacao_nao_conformidade,

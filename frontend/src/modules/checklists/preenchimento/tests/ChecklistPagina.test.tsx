@@ -64,9 +64,10 @@ describe('PaginaChecklist', () => {
     expect(within(item).getByText('Arquivo selecionado: referencia.jpg')).toBeInTheDocument()
     await user.click(within(item).getByLabelText('Não aplicável'))
     const observacao = within(item).getByRole('textbox', {
-      name: 'Observação obrigatória',
+      name: 'Observação (opcional)',
     })
-    expect(observacao).toBeRequired()
+    expect(observacao).not.toBeRequired()
+    expect(within(item).getByText('Justifique com observação ou foto.')).toBeInTheDocument()
     expect(within(item).getByText('Justifique por que o item não se aplica.')).toBeInTheDocument()
     await user.type(observacao, 'Componente ausente neste modelo.')
     expect(

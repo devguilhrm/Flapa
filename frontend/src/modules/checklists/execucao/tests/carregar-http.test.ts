@@ -36,12 +36,21 @@ it('retoma a revisão histórica com perguntas, regras, evidências e pendência
           grupo_id: 'grupo',
           codigo: '01',
           descricao: 'Motor',
-          ordem: 1,
+          ordem: 3,
+          instrucao: 'Verificar com o motor desligado',
           obrigatorio: true,
           permite_nao_aplicavel: false,
           exige_observacao_nao_conformidade: true,
           exige_evidencia_nao_conformidade: true,
           group_title: 'Mecânica',
+        },
+        {
+          id: 'segundo-item',
+          grupo_id: 'segundo-grupo',
+          codigo: '02',
+          descricao: 'Cinto',
+          ordem: 1,
+          group_title: 'Segurança',
         },
       ],
       evidence: [{ id: 'foto', itemId: 'item', name: 'motor.png' }],
@@ -70,8 +79,10 @@ it('retoma a revisão histórica com perguntas, regras, evidências e pendência
     historica: false,
   })
   expect(resultado.checklist).toMatchObject({ id: 'versao', nome: 'Pr?-uso', versao: 4 })
+  expect(resultado.checklist.grupos.map((grupo) => grupo.id)).toEqual(['grupo', 'segundo-grupo'])
   expect(resultado.checklist.grupos[0].itens[0]).toMatchObject({
     id: 'item',
+    instrucao: 'Verificar com o motor desligado',
     permiteNa: false,
     exigeEvidenciaNc: true,
   })
