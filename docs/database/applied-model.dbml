@@ -355,6 +355,7 @@ Ref: pedido_cancelamento_agendamento.agendamento_id > agendamento_ordem_servico.
 Ref: pedido_cancelamento_agendamento.decisor_id > usuario.id
 Ref: pedido_cancelamento_agendamento.solicitante_id > usuario.id
 Table preparacao_revisao {
+  motivo_correcao varchar
   id uuid [pk, not null]
   revisao_id uuid [not null]
   ator_id uuid [not null]

@@ -1,5 +1,6 @@
 import type { PedidoPreparacao, PreparacaoInspecao } from '../../domain/preparacao'
 export type PreparacaoDto = {
+  correctionReason?: string | null
   details: {
     location: string
     operator: string
@@ -11,6 +12,7 @@ export type PreparacaoDto = {
 }
 export function converterPreparacao(dto: PreparacaoDto): PreparacaoInspecao {
   return {
+    motivoCorrecao: dto.correctionReason ?? '',
     local: dto.details.location,
     operador: dto.details.operator,
     observacao: dto.details.notes,
@@ -23,6 +25,7 @@ export function comandoPreparacao(pedido: PedidoPreparacao) {
   const dados = pedido.conteudo
   return {
     id: pedido.id,
+    ...(dados.motivoCorrecao?.trim() ? { correctionReason: dados.motivoCorrecao.trim() } : {}),
     expectedVersion: pedido.versaoBase,
     location: dados.local,
     operator: dados.operador,

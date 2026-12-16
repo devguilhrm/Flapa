@@ -1,5 +1,13 @@
 # Progresso de implementação — Feature 005
 
+## 16/12/2026 — retomada E5, decisão para corrigir leitura selada
+
+Retomada do commit 25599b9. O teste pendente reproduziu 200 indevido em lugar de 403, em target/e5-manager-reading-red.log. `PreparationService` agora compara medidores e instante com a preparação herdada da origem e exige gestor e motivo quando há alteração. A V29 acrescenta motivo ao comando preservado e protege a escrita SQL. Replay compara também motivo e ator antes de recuperar o recibo. O conteúdo retornado inclui a decisão. A interface permite informar o motivo e recupera seu valor salvo.
+
+Validação inicial aprovou 60 testes Surefire e 8 integrações de preparação com PostgreSQL em target/e5-manager-reading-green.log. A execução posterior com prova de escrita direta também aprovou as 8 integrações em target/e5-manager-reading-browser.log. A primeira prova de navegador falhou ao localizar o campo após recarga. O seletor e o rótulo acessível foram ajustados e a reexecução está em target/e5-manager-reading-browser-verified.log. Tipagem, build e arquitetura passaram, com 344 arquivos fiscalizados. Suíte web completa aprovada com 427 testes em 87 arquivos em target/e5-manager-all-web.log. A regressão completa de backend está em target/e5-manager-backend-all.log. Resultado final: regressão completa do backend aprovada com 60 testes Surefire e 81 integrações Failsafe, zero falhas/erros/skips, BUILD SUCCESS em target/e5-manager-backend-all.log. O navegador completo passou com Spring/PostgreSQL/Chromium em target/e5-manager-reading-browser-complete.log, 1 cenário sem falhas/erros/skips. Além do seletor, o roteiro precisou devolver a sessão gestora à agenda depois da nova ação. O cenário aprovado confirma recusa ao técnico, decisão do gestor, motivo após recarga, leitura original preservada e a jornada posterior de confirmação/PDF.
+
+E5 permanece aberta. A matriz conserva 49 IDs concluídos e 101 abertos. Próximos aceites incluem aplicabilidade por modelo, projeção da última leitura e as demais tarefas da execução. E6–E7 seguem após o gate completo da E5.
+
 ## 16/12/2026 — pausa solicitada durante a E5
 
 **Retomar na E5, decisão de gestor para corrigir leitura selada.** E1–E4 conservam seus gates aprovados. A E4 está no commit `5ec126b`. Os incrementos validados da E5 estão no commit `2aef5c1`, e a regra com teste pendente está no WIP `9b1c578`. A matriz permanece em **49 IDs concluídos e 101 abertos**. Nenhum ID adicional é encerrado nesta pausa. E5 continua parcial e E6–E7 aguardam seu gate.

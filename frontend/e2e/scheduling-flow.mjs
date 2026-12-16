@@ -494,6 +494,24 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     expect(rectificationRequests[1]).toBe(rectificationRequests[0])
     const rectified = createdRectification.id
     await expect(technicianPage.getByLabel('Local', { exact: true })).toHaveValue('Pátio Norte E2E')
+    const rectifiedPreparation = technicianPage.getByRole('form', { name: 'Preparação da inspeção' })
+    await rectifiedPreparation.getByLabel('Horímetro (h)', { exact: true }).fill('100.26')
+    await rectifiedPreparation.getByLabel('Motivo da correção de leitura selada', { exact: true }).fill('Conferência de medição')
+    const deniedCorrection = technicianPage.waitForResponse(response => response.url().endsWith(`/revisions/${rectified}/preparation`) && response.status() === 403)
+    await rectifiedPreparation.getByRole('button', { name: 'Salvar preparação', exact: true }).click()
+    expect((await (await deniedCorrection).json()).code).toBe('MANAGER_REQUIRED')
+    await pagina.goto(`${origem}/inspecoes/${order}/checklist`)
+    const managerPreparation = pagina.getByRole('form', { name: 'Preparação da inspeção' })
+    await managerPreparation.getByLabel('Instante da leitura', { exact: true }).fill(`${today}T10:01`)
+    await managerPreparation.getByLabel('Motivo da correção de leitura selada', { exact: true }).fill('Instante conferido pelo gestor E2E')
+    await managerPreparation.getByRole('button', { name: 'Salvar preparação', exact: true }).click()
+    await expect(managerPreparation.getByText('Preparação salva na plataforma.', { exact: true })).toBeVisible()
+    await pagina.reload()
+    await expect(managerPreparation).toBeVisible()
+    await expect(managerPreparation.getByRole('textbox', { name: 'Motivo da correção de leitura selada', exact: true })).toHaveValue('Instante conferido pelo gestor E2E')
+    expect((await api(`service-orders/revisions/${revision}/content`, technician)).preparation.details.observedAt).toBe(`${today}T13:00:00Z`)
+    await pagina.goto(origem)
+    await technicianPage.reload()
     const editableObservation = technicianPage.getByRole('textbox', { name: 'Observação (opcional)', exact: true })
     await expect(editableObservation).toBeVisible()
     await expect(editableObservation).toBeEnabled()
@@ -830,6 +848,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       'E2E agenda aprovado: sessões distintas, início/retomada, resposta, selagem, confirmação, conclusão, PDF e atendimento pela interface, incluindo resposta de emissão perdida e retry com documento único.',
     )
   } catch (error) {
+    console.error('Estado da sessão gestora:', await pagina.locator('body').innerText())
     const failedPage=technicianContext.pages()[0]
     if(failedPage) {
       await failedPage.screenshot({path:fileURLToPath(new URL('../../target/e2e/scheduling-failure.png',import.meta.url)),fullPage:true})

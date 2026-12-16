@@ -71,7 +71,8 @@ public final class OrderResponses {
       UUID actorId,
       long baseVersion,
       PreparationDetails details,
-      Instant receivedAt) {}
+      Instant receivedAt,
+      String correctionReason) {}
 
   public record PreparationDetails(
       String location,

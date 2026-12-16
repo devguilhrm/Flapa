@@ -16,6 +16,10 @@ Equipamento é bloqueado antes de ordem e revisão. A sequência considera event
 
 O manifesto só acrescenta campos de preparação quando eles existem. Revisões históricas sem preparação mantêm seus hashes/bytes e não recebem zero ou backfill inventado. O frontend coordena respostas, fotos e preparação pela versão corrente e conserva o comando após iniciar envio.
 
+## Decisão de correção após selagem em 16/12/2026
+
+O usuário determinou que a correção de medidores após selagem exige decisão de gestor. A V29 acrescenta motivo ao comando preservado. A aplicação e o banco verificam alterações de leitura/instante em relação à preparação herdada da origem. O gestor envia o comando na retificação com motivo e versão. O recibo conserva ator, motivo, conteúdo e versão produzida. A revisão selada e seu documento permanecem associados ao conteúdo confirmado. A comparação cronológica entre os demais eventos continua aplicável.
+
 ## Alternativas e limites
 
 Colunas mutáveis na revisão não conservariam o comando para recuperar o recibo original. Uma tabela por campo não representaria invariantes adicionais. O registro completo é proporcional ao consumidor atual e conserva os comandos anteriores.
