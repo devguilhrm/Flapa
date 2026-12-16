@@ -18,7 +18,7 @@ describe('Radar de métricas', () => {
       within(pareto).getByText('30', { selector: '.manutencao-resumo strong' }),
     ).toBeInTheDocument()
     await usuario.selectOptions(
-      within(pareto).getByRole('combobox', { name: 'Equipamento ou frota' }),
+      screen.getByRole('combobox', { name: 'Equipamento' }),
       'Escavadeira 203',
     )
     expect(
@@ -63,12 +63,12 @@ describe('Radar de métricas', () => {
         render(<RadarMetricasPagina />)
         const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
         await usuario.selectOptions(
-          within(pareto).getByRole('combobox', { name: 'Equipamento ou frota' }),
-          'Escavadeira 203',
+          within(pareto).getByRole('combobox', { name: 'Problema' }),
+          'Sistema hidráulico',
         )
         expect(vibrar).toHaveBeenCalledTimes(reduzido ? 0 : 1)
         expect(
-          within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+          within(pareto).getByText('30', { selector: '.manutencao-resumo strong' }),
         ).toBeInTheDocument()
       } finally {
         window.matchMedia = mediaOriginal
@@ -78,11 +78,13 @@ describe('Radar de métricas', () => {
     },
   )
 
-  it('filtra pelo select do Pareto e restaura toda a frota', async () => {
+  it('filtra pelo único select superior e restaura todos os equipamentos', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)
     const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
-    const filtro = within(pareto).getByRole('combobox', { name: 'Equipamento ou frota' })
+    expect(screen.getAllByRole('combobox', { name: /Equipamento/i })).toHaveLength(1)
+    expect(screen.getByRole('option', { name: 'Todos os equipamentos' })).toBeInTheDocument()
+    const filtro = screen.getByRole('combobox', { name: 'Equipamento' })
     await usuario.selectOptions(filtro, 'Escavadeira 203')
     expect(
       within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
@@ -106,7 +108,6 @@ describe('Radar de métricas', () => {
     render(<RadarMetricasPagina />)
     expect(screen.getByRole('heading', { name: 'Radar de métricas', level: 1 })).toBeInTheDocument()
     expect(screen.getByText('100', { selector: '.radar-resumo strong' })).toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: /Filtrar equipamento/ }))
     await usuario.selectOptions(
       screen.getByRole('combobox', { name: 'Equipamento' }),
       'Escavadeira 203',

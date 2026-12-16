@@ -12,9 +12,9 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 ## Filtro do Pareto no frontend
 
 - Pessoa usuária: manutenção; decisão: identificar causas de falha de um equipamento ou da frota demonstrativa completa.
-- Select no próprio Pareto oferece Toda a frota e cada equipamento da amostra; mantém resumo, série mensal e R(t) sincronizados.
+- Um único select de equipamento, visível no topo do panorama, oferece Todos os equipamentos e cada equipamento da amostra; mantém resumo, Pareto, série mensal e R(t) sincronizados. Não há popup com outro select nem seletor de equipamento no Pareto. O filtro Problema permanece no painel.
 - Barras, percentuais, totais e tabela usam o mesmo recorte; agrupamento por causa/equipamento permanece disponível.
-- Fonte local demonstrativa jan–jun/2026; Toda a frota corresponde à amostra completa, sem agrupamentos de frota inventados.
+- Fonte local demonstrativa jan–jun/2026; Todos os equipamentos corresponde à amostra completa, sem agrupamentos de frota inventados.
 - Controles seguem tokens dos temas, foco visível e alvo de 44 px; animações respeitam movimento reduzido. Feedback tátil breve em ponteiro coarse quando navigator.vibrate existe.
 - Filtro Problema combina a causa registrada (Sistema hidráulico, Pneus, Freios, Elétrica, Arrefecimento e Transmissão) com o equipamento antes da agregação. Todos os problemas limpa somente esse critério. O resumo geral e a confiabilidade continuam usando todas as causas do equipamento, pois a amostra de horas não está discriminada por problema.
 - As causas da amostra permitem o recorte por sistemas inspecionados, mas não possuem vínculo por ID com perguntas/respostas do checklist. Não apresentar esses dados demonstrativos como respostas reais de checklist.

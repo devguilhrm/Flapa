@@ -1,35 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { consultarConfiabilidade } from '../../../../../app/composicao/indicadores'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
 import { PainelConfiabilidade } from '../../../../manutencao/api/presentation/PainelConfiabilidade'
 import { PainelPareto } from '../../../../manutencao/api/presentation/PainelPareto'
+import { FilterSelect } from '../../../../../components/forms/FilterSelect'
 import '../styles/RadarMetricasPagina.css'
 
 export function RadarMetricasPagina() {
   const [equipamento, definirEquipamento] = useState('')
-  const [filtroAberto, definirFiltroAberto] = useState(false)
-  const filtro = useRef<HTMLDivElement>(null)
-  const gatilho = useRef<HTMLButtonElement>(null)
   const { equipamentos, total } = consultarConfiabilidade(equipamento)
-
-  useEffect(() => {
-    if (!filtroAberto) return
-    function fecharFora(evento: PointerEvent) {
-      if (!filtro.current?.contains(evento.target as Node)) definirFiltroAberto(false)
-    }
-    function fecharEscape(evento: KeyboardEvent) {
-      if (evento.key === 'Escape') {
-        definirFiltroAberto(false)
-        gatilho.current?.focus()
-      }
-    }
-    document.addEventListener('pointerdown', fecharFora)
-    document.addEventListener('keydown', fecharEscape)
-    return () => {
-      document.removeEventListener('pointerdown', fecharFora)
-      document.removeEventListener('keydown', fecharEscape)
-    }
-  }, [filtroAberto])
 
   const mostrarHoras = (valor: number | null) =>
     valor === null
@@ -53,49 +32,14 @@ export function RadarMetricasPagina() {
               ao selecionar um equipamento.
             </p>
           </div>
-          <div className="radar-filtro" ref={filtro}>
-            <button
-              ref={gatilho}
-              type="button"
-              aria-expanded={filtroAberto}
-              aria-controls="radar-filtro-painel"
-              onClick={() => definirFiltroAberto(!filtroAberto)}
-            >
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M3 5h14M5 10h10M8 15h4" />
-              </svg>
-              <span>
-                <strong>Filtrar equipamento</strong>
-                <small>{equipamento || 'Toda a amostra'}</small>
-              </span>
-              <svg className="radar-filtro-seta" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="m5 7 5 5 5-5" />
-              </svg>
-            </button>
-            {filtroAberto && (
-              <div
-                id="radar-filtro-painel"
-                className="radar-filtro-painel"
-                role="group"
-                aria-label="Filtro do radar"
-              >
-                <label>
-                  Equipamento
-                  <select
-                    value={equipamento}
-                    onChange={(evento) => definirEquipamento(evento.target.value)}
-                  >
-                    <option value="">Toda a amostra</option>
-                    {equipamentos.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <p>O recorte atualiza o Pareto, os indicadores mensais e R(t) imediatamente.</p>
-              </div>
-            )}
+          <div className="radar-filtro">
+            <FilterSelect
+              label="Equipamento"
+              value={equipamento}
+              options={equipamentos}
+              emptyLabel="Todos os equipamentos"
+              onChange={definirEquipamento}
+            />
           </div>
         </div>
         <div className="radar-resumo" aria-live="polite">
@@ -129,7 +73,7 @@ export function RadarMetricasPagina() {
           “Indisponível” significa que não há base suficiente para calcular a métrica.
         </p>
       </section>
-      <PainelPareto equipamento={equipamento} aoSelecionarEquipamento={definirEquipamento} />
+      <PainelPareto equipamento={equipamento} />
       <PainelConfiabilidade
         equipamentoSelecionado={equipamento}
         aoSelecionarEquipamento={definirEquipamento}

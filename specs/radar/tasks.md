@@ -41,3 +41,15 @@ Suíte completa após a alteração: 61 arquivos e 366 testes aprovados, com o m
 Sem inspeção visual em navegador nesta execução; a captura enviada orientou a simplificação. Contorno de execução do Vitest permanece o descrito acima.
 
 Suíte completa de regressão: 61 arquivos, 366 testes aprovados após a limpeza visual.
+
+## Equipamento em um único select — 16/12/2026
+
+- [x] Regressão antes da implementação: select superior direto indisponível; teste atualizado exige exatamente um seletor de equipamento e a opção Todos os equipamentos.
+- [x] Substituir botão/popup com select por FilterSelect direto no topo; retirar estado, refs, listeners e CSS sem consumidores.
+- [x] Remover seletor/callback/opções de equipamento do Pareto; manter filtro de problema e recorte recebido da página.
+- [x] Seis testes do radar aprovados: seleção, limpeza, sincronização, problema, teclado e feedback tátil com movimento reduzido.
+- [x] Typecheck, build e arquitetura (263 arquivos) aprovados.
+
+Sem inspeção visual em navegador nesta execução. Suíte executada com o contorno de setup absoluto e Web Storage experimental desativado já documentado.
+
+Suíte completa: 61 arquivos, 366 testes aprovados. Formatação dos arquivos alterados e diff --check aprovados.

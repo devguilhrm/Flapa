@@ -16,20 +16,11 @@ function feedbackTatil() {
   }
 }
 
-export function PainelPareto({
-  equipamento = '',
-  aoSelecionarEquipamento,
-}: {
-  equipamento?: string
-  aoSelecionarEquipamento: (equipamento: string) => void
-}) {
+export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
   const [dimensao, definirDimensao] = useState<'causa' | 'equipamento'>('causa')
   const [selecionado, definirSelecionado] = useState<string | null>(null)
   const [problema, definirProblema] = useState('')
   const raiz = useRef<HTMLDivElement>(null)
-  const equipamentos = [...new Set(falhasResolvidas.map((falha) => falha.equipamento))].sort(
-    (a, b) => a.localeCompare(b, 'pt-BR'),
-  )
   const problemas = [...new Set(falhasResolvidas.map((falha) => falha.causa))].sort((a, b) =>
     a.localeCompare(b, 'pt-BR'),
   )
@@ -78,17 +69,6 @@ export function PainelPareto({
       <div className="manutencao-pareto-card">
         <div className="manutencao-pareto-topo">
           <div className="pareto-controles">
-            <FilterSelect
-              label="Equipamento ou frota"
-              options={equipamentos}
-              emptyLabel="Toda a frota"
-              value={equipamento}
-              onChange={(valor) => {
-                aoSelecionarEquipamento(valor)
-                definirSelecionado(null)
-                feedbackTatil()
-              }}
-            />
             <FilterSelect
               label="Problema"
               value={problema}

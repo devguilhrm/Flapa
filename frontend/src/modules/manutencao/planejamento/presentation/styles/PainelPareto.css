@@ -319,7 +319,8 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
 }
 .pagina-radar .pareto-controles {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 300px) auto;
+  justify-content: space-between;
   align-items: end;
   gap: 12px;
   min-width: 0;
@@ -344,11 +345,7 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
 }
 @media (max-width: 700px) {
   .pagina-radar .pareto-controles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .pagina-radar .pareto-controles .manutencao-segmentado {
-    grid-column: 1 / -1;
-    justify-self: start;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .pagina-radar .pareto-controles,
   .pagina-radar .pareto-controles .filter-select-field {
