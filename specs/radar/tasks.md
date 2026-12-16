@@ -29,3 +29,15 @@ Ambiente Windows/Node 26: npm run test:run inicialmente não resolveu setupFiles
 O problema filtra causas da amostra demonstrativa, sem atribuir relações por ID às perguntas do checklist. Não houve inspeção em navegador nem em aparelho físico nesta execução. As alterações anteriores do usuário permanecem fora deste trabalho.
 
 Suíte completa após a alteração: 61 arquivos e 366 testes aprovados, com o mesmo contorno de setup absoluto e Web Storage experimental do Node documentado acima.
+
+## Limpeza visual do radar — 16/12/2026
+
+- [x] Arredondar resumos (16 px), card Pareto (20 px), selects (14 px) e agrupamento, preservando tokens dos temas.
+- [x] Corrigir precedência do raio dos selects sobre a regra global; manter o ajuste restrito ao Pareto.
+- [x] Remover título/explicação internos e legenda duplicados, encurtar descrições dos indicadores e separar filtros em grade responsiva.
+- [x] Preservar cálculos, filtros, interação por teclado e Accordion; cobertura existente usada como regressão, sem testes novos para detalhes visuais.
+- [x] Typecheck, build, arquitetura (263 arquivos), Prettier dos arquivos alterados e diff --check aprovados.
+
+Sem inspeção visual em navegador nesta execução; a captura enviada orientou a simplificação. Contorno de execução do Vitest permanece o descrito acima.
+
+Suíte completa de regressão: 61 arquivos, 366 testes aprovados após a limpeza visual.

@@ -68,30 +68,15 @@ export function PainelPareto({
         <div>
           <span className="manutencao-sobrelinha">ANÁLISE / FALHAS</span>
           <h2 id="pareto-titulo">Diagrama de Pareto</h2>
-          <p>
-            Veja quais causas e equipamentos concentram a amostra de falhas resolvidas de jan–jun de
-            2026.
-          </p>
+          <p>Distribuição das falhas · jan–jun 2026</p>
         </div>
         <div className="manutencao-resumo">
           <strong>{total}</strong>
-          <span aria-live="polite">
-            falhas · {equipamento || 'Toda a frota'} · {problema || 'Todos os problemas'}
-          </span>
-          <strong>
-            {ateOitenta} de {grupos.length}
-          </strong>
-          <span>grupos até atingir 80%</span>
+          <span aria-live="polite">falhas no recorte</span>
         </div>
       </div>
       <div className="manutencao-pareto-card">
         <div className="manutencao-pareto-topo">
-          <div>
-            <h3>Concentração de falhas</h3>
-            <p>
-              Contagem por {dimensao === 'causa' ? 'causa' : 'equipamento'} e percentual acumulado
-            </p>
-          </div>
           <div className="pareto-controles">
             <FilterSelect
               label="Equipamento ou frota"
@@ -147,6 +132,9 @@ export function PainelPareto({
           </span>
           <span>
             <i className="pareto-chave-linha" /> Total acumulado (%)
+          </span>
+          <span>
+            <i className="pareto-chave-meta" /> Referência de 80%
           </span>
         </div>
         {!grupos.length && (
@@ -261,17 +249,6 @@ export function PainelPareto({
           </p>
         )}
         <div className="pareto-rodape">
-          <div className="pareto-legenda">
-            <span>
-              <i className="pareto-chave-barra" /> Falhas
-            </span>
-            <span>
-              <i className="pareto-chave-linha" /> Acumulado
-            </span>
-            <span>
-              <i className="pareto-chave-meta" /> Referência de 80%
-            </span>
-          </div>
           {grupos.length > 0 && (
             <p>
               {ateOitenta} {ateOitenta === 1 ? 'grupo concentra' : 'grupos concentram'} ao menos 80%

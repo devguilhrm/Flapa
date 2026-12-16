@@ -93,9 +93,7 @@ export function RadarMetricasPagina() {
                     ))}
                   </select>
                 </label>
-                <p>
-                  O recorte atualiza o Pareto, os indicadores mensais e R(t) imediatamente.
-                </p>
+                <p>O recorte atualiza o Pareto, os indicadores mensais e R(t) imediatamente.</p>
               </div>
             )}
           </div>
@@ -109,12 +107,12 @@ export function RadarMetricasPagina() {
           <article>
             <span>Tempo médio entre falhas</span>
             <strong>{mostrarHoras(total.mtbf)}</strong>
-            <small>MTBF · maior valor significa maior intervalo médio</small>
+            <small>MTBF · intervalo entre falhas</small>
           </article>
           <article>
             <span>Tempo médio de reparo</span>
             <strong>{mostrarHoras(total.mttr)}</strong>
-            <small>MTTR · menor valor significa reparo mais curto</small>
+            <small>MTTR · duração do reparo</small>
           </article>
           <article>
             <span>Disponibilidade estimada</span>

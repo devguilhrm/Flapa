@@ -1,5 +1,5 @@
 .pagina-radar {
-  --radar-raio: 8px;
+  --radar-raio: 16px;
   --mt-azul: #2d6193;
   --mt-suave: #f5f8fc;
   --mt-borda: var(--flapa-borda);
@@ -246,7 +246,6 @@
   margin-top: 10px;
   font-size: 11px;
 }
-.pagina-radar .manutencao-pareto-card,
 .pagina-radar .confiabilidade-painel,
 .pagina-radar .confiabilidade-tendencia,
 .pagina-radar .confiabilidade-rt {
