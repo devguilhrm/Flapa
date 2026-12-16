@@ -94,11 +94,13 @@ public class OrderController {
           com.asagitech.management.serviceorders.domain.ServiceOrder.Status status,
       @RequestParam(required = false) java.time.Instant from,
       @RequestParam(required = false) java.time.Instant to,
+      @RequestParam(required = false) String q,
+      @RequestParam(defaultValue = "oldest") String sort,
       @RequestParam(defaultValue = "50") int limit,
       @RequestParam(defaultValue = "0") int offset) {
     var page =
         orders.search(
-            identity.subject(), workFrontId, equipmentId, status, from, to, limit, offset);
+            identity.subject(), workFrontId, equipmentId, status, from, to, q, sort, limit, offset);
     return org.springframework.http.ResponseEntity.ok()
         .header("X-Total-Count", Long.toString(page.total()))
         .header("X-Limit", Integer.toString(page.limit()))

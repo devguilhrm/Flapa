@@ -24,6 +24,7 @@ export type InspecaoLista = {
   situacao: SituacaoInspecao
   progresso: number
   versaoOrdem?: number
+  revisaoCorrente?: { id: string; numero: number; versao: number; situacao: 'DRAFT' | 'SEALED' }
   motivoCancelamento?: string | null
 }
 

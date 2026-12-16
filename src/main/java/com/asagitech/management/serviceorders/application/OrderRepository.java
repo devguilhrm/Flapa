@@ -19,6 +19,8 @@ public interface OrderRepository {
       Instant from,
       Instant to,
       UUID owner,
+      String query,
+      boolean latestFirst,
       int limit,
       int offset);
 

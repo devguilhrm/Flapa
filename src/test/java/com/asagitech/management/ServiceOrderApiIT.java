@@ -145,6 +145,36 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void searchesTheCompleteScopedOrderPopulationBeforeCountingAndPaging() throws Exception {
+    var reader = jwt().jwt(token -> token.subject("technician"))
+        .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"));
+    jdbc.sql("""
+        insert into ordem_servico(id,equipamento_id,frente_trabalho_id,criada_por_id,aberta_em,situacao,versao)
+        select gen_random_uuid(), ?, ?, ?, '2026-12-15 10:00:00+00'::timestamptz + i * interval '1 minute', 'OPEN', 1
+        from generate_series(1,105) i
+        """).params(equipment, front, actor).update();
+    UUID last = jdbc.sql("select id from ordem_servico where frente_trabalho_id=? order by aberta_em desc limit 1")
+        .param(front).query(UUID.class).single();
+    http.perform(get("/api/v1/service-orders").with(reader)
+            .param("workFrontId", front.toString()).param("limit", "50")
+            .param("q", last.toString().toUpperCase(java.util.Locale.ROOT)))
+        .andExpect(status().isOk())
+        .andExpect(header().string("X-Total-Count", "1"))
+        .andExpect(header().string("X-Has-Next", "false"))
+        .andExpect(jsonPath("$[0].id").value(last.toString()));
+    http.perform(get("/api/v1/service-orders").with(reader)
+            .param("workFrontId", front.toString()).param("equipmentId", equipment.toString())
+            .param("q", "FL-001").param("status", "OPEN").param("sort", "latest").param("limit", "50"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("X-Total-Count", "105"))
+        .andExpect(header().string("X-Has-Next", "true"))
+        .andExpect(jsonPath("$[0].id").value(last.toString()));
+    http.perform(get("/api/v1/service-orders").with(reader)
+            .param("workFrontId", otherFront.toString()).param("q", last.toString()))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
   void preservesOptionalYearAndInternalCode() throws Exception {
     UUID model = jdbc.sql("select modelo_id from equipamento where id=?").param(equipment).query(UUID.class).single();
     var manager = jwt().jwt(t -> t.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_catalog:write"), new SimpleGrantedAuthority("SCOPE_orders:read"));

@@ -345,7 +345,12 @@ export function useExecucaoChecklist(id?: string, central = false) {
       return true
     } catch (falha) {
       if (leitura !== leituraAtual.current) return false
-      const conflito = statusDoErro(falha) === 409
+      const status = statusDoErro(falha)
+      if (status === 400 || status === 422) {
+        preparoPendente.current = null
+        definirPreparacaoBloqueada(false)
+      }
+      const conflito = status === 409
       conflitoAtivo.current = conflito
       definirEstado(conflito ? 'Conflito de versão' : 'Falha ao salvar')
       definirErro(falha instanceof Error ? falha.message : 'Falha ao salvar preparação.')

@@ -358,6 +358,17 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     const preparedContent = await api(`service-orders/revisions/${revision}/content`, technician)
     expect(preparedContent.preparation.details.odometer).toBe('9007199254740993')
     expect(preparedContent.preparation.baseVersion).toBe(replacement.version)
+    await technicianPage.unroute('**/api/v1/service-orders/revisions/*/preparation')
+    const readingInput = preparation.getByLabel('Horímetro (h)', { exact: true })
+    await readingInput.fill('99')
+    const rejectedReading = technicianPage.waitForResponse(response => response.url().endsWith(`/revisions/${revision}/preparation`) && response.status() === 422)
+    await preparation.getByRole('button', { name: 'Salvar preparação', exact: true }).click()
+    expect((await (await rejectedReading).json()).code).toBe('MEASUREMENT_REGRESSION')
+    await expect(readingInput).toBeEnabled()
+    await expect(preparation.getByLabel('Local', { exact: true })).toHaveValue('Pátio Norte E2E')
+    await readingInput.fill('100.25')
+    await preparation.getByRole('button', { name: 'Salvar preparação', exact: true }).click()
+    await expect(preparation.getByText('Preparação salva na plataforma.', { exact: true })).toBeVisible()
     const preparedRevision = await api(`service-orders/revisions/${revision}`, technician)
     await technicianPage.screenshot({
       path: fileURLToPath(new URL('../../target/e2e/preparation.png', import.meta.url)),
@@ -799,6 +810,21 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await technicianPage.getByLabel('Situação da programação').selectOption('CANCELADA')
     await expect(assigned.getByText('Cancelada', { exact: true })).toBeVisible()
     await expect(assigned.getByRole('link')).toHaveCount(0)
+    const orderIds = Array.from({ length: 101 }, () => randomUUID())
+    for (let index = 0; index < orderIds.length; index += 8) {
+      await Promise.all(orderIds.slice(index, index + 8).map(id => api('service-orders', technician, { id, equipmentId: equipment.id })))
+    }
+    const firstPage = await api(`service-orders?workFrontId=${front}&limit=100`)
+    expect(firstPage).toHaveLength(100)
+    const missingFromFirstPage = orderIds.find(id => !firstPage.some(order => order.id === id))
+    expect(missingFromFirstPage).toBeTruthy()
+    await pagina.goto(`${origem}/inspecoes?${new URLSearchParams({ busca: missingFromFirstPage, inicio: today, fim: today, ordem: 'latest' })}`)
+    const list = pagina.getByRole('region', { name: 'Lista de inspeções', exact: true })
+    await expect(list.getByRole('article')).toHaveCount(1)
+    await expect(list.getByRole('link', { name: 'Abrir inspeção', exact: true })).toHaveAttribute('href', `/inspecoes/${missingFromFirstPage}/checklist`)
+    await pagina.reload()
+    await expect(list.getByRole('article')).toHaveCount(1)
+    await expect(list.getByRole('textbox', { name: 'Buscar inspeção' })).toHaveValue(missingFromFirstPage)
     expect(errors).toEqual([])
     console.log(
       'E2E agenda aprovado: sessões distintas, início/retomada, resposta, selagem, confirmação, conclusão, PDF e atendimento pela interface, incluindo resposta de emissão perdida e retry com documento único.',

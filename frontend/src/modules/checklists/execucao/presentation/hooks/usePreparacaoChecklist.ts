@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { statusDoErro } from '../../../../../lib/erros'
 import { instanteNoFuso } from '../../../../../lib/datetime'
 import type { PreparacaoInspecao } from '../../domain/preparacao'
 import { preparacaoVazia, validarPreparacao } from '../../domain/preparacao'
@@ -84,8 +85,14 @@ export function usePreparacaoChecklist(
         aoEditar(false)
       }
     } catch (falha) {
-      if (montado.current)
-        definirErro(falha instanceof Error ? falha.message : 'Falha ao salvar preparação.')
+      if (!montado.current) return
+      const status = statusDoErro(falha)
+      if (status === 400 || status === 422) {
+        // A API recusou a gravação. O próximo envio deve carregar a correção com outro UUID.
+        comando.current = null
+        definirIniciada(false)
+      }
+      definirErro(falha instanceof Error ? falha.message : 'Falha ao salvar preparação.')
     } finally {
       emAndamento.current = false
       if (montado.current) definirEnviando(false)

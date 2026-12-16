@@ -21,12 +21,15 @@ public class JdbcOrderRepository implements OrderRepository {
       select o.*,e.frota,m.nome as equipment_name,manufacturer.nome as manufacturer_name,
         category.nome as category_name,front.nome as front_name,author.nome as author_name,
         responsible.nome as responsible_name,current_revision.id as revision_id,
+        current_revision.numero as revision_number,
         current_revision.situacao as revision_status,current_revision.versao as revision_version,
         current_revision.versao_checklist_id as checklist_version_id,checklist.nome as checklist_name,
         case when current_revision.id is null then 0 else coalesce((
           select cast(100.0*count(*)/nullif((select count(*) from item_checklist i join grupo_checklist g
           on g.id=i.grupo_id where g.versao_id=current_revision.versao_checklist_id),0) as integer)
           from resposta_ordem_servico a where a.revisao_id=current_revision.id),0) end as progress
+      """ + JdbcOrderRepository.CONTEXT_FROM;
+  private static final String CONTEXT_FROM = """
       from ordem_servico o join equipamento e on e.id=o.equipamento_id
       join modelo_equipamento m on m.id=e.modelo_id
       join fabricante manufacturer on manufacturer.id=m.fabricante_id
@@ -124,6 +127,8 @@ public class JdbcOrderRepository implements OrderRepository {
       Instant from,
       Instant to,
       UUID owner,
+      String query,
+      boolean latestFirst,
       int limit,
       int offset) {
     String where = " where o.frente_trabalho_id=:front";
@@ -149,13 +154,20 @@ public class JdbcOrderRepository implements OrderRepository {
       where += " and o.aberta_em<:to";
       params.put("to", Timestamp.from(to));
     }
+    boolean searching = !query.isBlank();
+    if (searching) {
+      where += " and strpos(lower(concat_ws(' ',cast(o.id as text),e.frota,m.nome,manufacturer.nome,"
+          + "coalesce(responsible.nome,author.nome),checklist.nome)),lower(:query))>0";
+      params.put("query", query);
+    }
     long total =
-        jdbc.sql("select count(*) from ordem_servico o" + where)
+        jdbc.sql("select count(*)" + (searching ? CONTEXT_FROM : " from ordem_servico o") + where)
             .params(params)
             .query(Long.class)
             .single();
+    String sort = latestFirst ? "o.aberta_em desc,o.id desc" : "o.aberta_em,o.id";
     var items =
-        jdbc.sql(CONTEXT + where + " order by o.aberta_em,o.id limit :limit offset :offset")
+        jdbc.sql(CONTEXT + where + " order by " + sort + " limit :limit offset :offset")
             .params(params)
             .param("limit", limit)
             .param("offset", offset)
@@ -264,6 +276,7 @@ public class JdbcOrderRepository implements OrderRepository {
             row.getString("author_name"),
             row.getString("responsible_name"),
             row.getObject("revision_id", UUID.class),
+            row.getObject("revision_number", Integer.class),
             row.getString("revision_status"),
             row.getObject("revision_version", Long.class),
             row.getString("checklist_name"),

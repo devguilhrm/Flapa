@@ -7,6 +7,7 @@ import {
   consultarInspecoesCentrais,
 } from '../../../../../app/composicao/inspecoes'
 import { modoDemonstracao } from '../../../../../app/composicao/sessao'
+import { recorteConsultaOrdens } from '../../application/consultar-central'
 import type { ConsultaInspecoesCentral } from '../../domain/dados'
 import type { NaoConformidade } from '../../../ocorrencias/domain/dados'
 import {
@@ -73,21 +74,26 @@ export function useInspecoes() {
       })
     return () => controller.abort()
   }, [demonstracao, tentativa, gravacoes])
-  const [parametros] = useSearchParams()
+  const [parametros, definirParametros] = useSearchParams()
   const equipamentosDemo = useMemo(
     () => (demonstracao ? servicoEquipamentos.listar() : []),
     [demonstracao],
   )
   const equipamentos = demonstracao ? equipamentosDemo : central.equipamentos
-  const registrosDoServico = useMemo(
-    () =>
-      demonstracao ? inspecoesService.listar().map(adaptarInspecaoDoServico) : central.inspecoes,
-    [demonstracao, central.inspecoes],
-  )
   const [abaAtiva, definirAbaAtiva] = useState<AbaInspecoes>(() =>
     lerAbaParametro(parametros.get('aba')),
   )
   const [termo, definirTermo] = useState(parametros.get('busca') ?? '')
+  const equipamentoOrdem = parametros.get('equipamentoId') ?? ''
+  const inicioOrdem = parametros.get('inicio') ?? ''
+  const fimOrdem = parametros.get('fim') ?? ''
+  const ordemLista = parametros.get('ordem') === 'latest' ? 'latest' : 'oldest'
+  const [recorte, definirRecorte] = useState<ConsultaInspecoesCentral>({
+    equipamentos: [],
+    inspecoes: [],
+  })
+  const [carregandoRecorte, definirCarregandoRecorte] = useState(false)
+  const [erroRecorte, definirErroRecorte] = useState('')
   const [filtro, definirFiltro] = useState<FiltroInspecao>(() =>
     lerFiltroInspecao(parametros.get('situacao')),
   )
@@ -123,6 +129,73 @@ export function useInspecoes() {
     definirIdExpandido(parametros.get('ocorrencia') ?? undefined)
   }, [parametros])
 
+  const temRecorte =
+    !demonstracao &&
+    Boolean(
+      termo.trim() ||
+        filtro !== 'TODAS' ||
+        equipamentoOrdem ||
+        inicioOrdem ||
+        fimOrdem ||
+        ordemLista === 'latest',
+    )
+  useEffect(() => {
+    if (!temRecorte) return
+    const controller = new AbortController()
+    definirCarregandoRecorte(true)
+    definirErroRecorte('')
+    const timer = setTimeout(async () => {
+      try {
+        const consulta = recorteConsultaOrdens(
+          termo,
+          filtro,
+          equipamentoOrdem,
+          inicioOrdem,
+          fimOrdem,
+          ordemLista,
+        )
+        const resultado = await consultarInspecoesCentrais(controller.signal, consulta)
+        if (!controller.signal.aborted) definirRecorte(resultado)
+      } catch (erro) {
+        if (!controller.signal.aborted)
+          definirErroRecorte(
+            erro instanceof Error ? erro.message : 'Não foi possível consultar as ordens.',
+          )
+      } finally {
+        if (!controller.signal.aborted) definirCarregandoRecorte(false)
+      }
+    }, 180)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [
+    temRecorte,
+    termo,
+    filtro,
+    equipamentoOrdem,
+    inicioOrdem,
+    fimOrdem,
+    ordemLista,
+    gravacoes,
+    tentativa,
+  ])
+
+  const registrosDoServico = useMemo(
+    () =>
+      demonstracao ? inspecoesService.listar().map(adaptarInspecaoDoServico) : central.inspecoes,
+    [demonstracao, central.inspecoes],
+  )
+  function definirFiltroOrdem(
+    campo: 'busca' | 'situacao' | 'equipamentoId' | 'inicio' | 'fim' | 'ordem',
+    valor: string,
+  ) {
+    const novos = new URLSearchParams(parametros)
+    if (valor) novos.set(campo, valor)
+    else novos.delete(campo)
+    definirParametros(novos, { replace: true })
+  }
+  const equipamentosRecorte = new Map(recorte.equipamentos.map((item) => [item.id, item]))
   const frente = parametros.get('frente')
   const {
     inspecoesVisiveis,
@@ -137,8 +210,8 @@ export function useInspecoes() {
     registrosDoServico,
     naoConformidades,
     frente: demonstracao ? frente : null,
-    termo,
-    filtro,
+    termo: demonstracao ? termo : '',
+    filtro: demonstracao ? filtro : 'TODAS',
     termoNaoConformidade,
     filtroNaoConformidade,
     termoOcorrencia,
@@ -211,11 +284,30 @@ export function useInspecoes() {
     },
     abaAtiva,
     definirAbaAtiva,
-    inspecoesVisiveis,
+    inspecoesVisiveis: temRecorte
+      ? carregandoRecorte || erroRecorte
+        ? []
+        : recorte.inspecoes.map((item) => ({
+            ...item,
+            equipamento: equipamentosRecorte.get(item.equipamento_id),
+          }))
+      : inspecoesVisiveis,
+    consultaOrdensPendente: temRecorte && carregandoRecorte,
+    erroConsultaOrdens: temRecorte ? erroRecorte : '',
+    equipamentoOrdem,
+    inicioOrdem,
+    fimOrdem,
+    ordemLista,
+    equipamentosOrdens: [...new Map(equipamentos.map((item) => [item.id, item])).values()],
+    definirFiltroOrdem,
     termo,
-    definirTermo,
+    definirTermo: demonstracao
+      ? definirTermo
+      : (valor: string) => definirFiltroOrdem('busca', valor),
     filtro,
-    definirFiltro,
+    definirFiltro: demonstracao
+      ? definirFiltro
+      : (valor: FiltroInspecao) => definirFiltroOrdem('situacao', valor === 'TODAS' ? '' : valor),
     ultimasOcorrencias,
     termoOcorrencia,
     definirTermoOcorrencia,
