@@ -94,6 +94,8 @@ E4 aprovada em 16/12/2026. Os IDs INT036, INT040, INT042, INT043, UI006, UI031 e
 
 ## P5 — Inspeção de ponta a ponta
 
+Checkpoint em 16/12/2026. INT044/INT046 e a recuperação da preparação avançaram com provas API/web/E2E, registradas em progress.md. A decisão de gestor para corrigir leitura selada aguarda executar o teste ampliado e implementar produção/UI. Os IDs deste grupo continuam abertos.
+
 - [ ] INT044 — Completar projeção de lista/detalhe com código, responsável, revisão corrente e dados necessários da tela. Aceite: sem N+1 por linha e sem inventar `revisao_atual` em DTO incompatível.
 - [ ] INT045 — Implementar transições de início e conclusão no domínio/SQL/contrato conforme INT003. Aceite: horário central, versão e responsável persistidos; conclusão não depende de aprovação genérica do gestor.
 - [ ] INT046 — Integrar listagem de OS com busca/frente/equipamento/situação/período/ordenação e metadados. Aceite: preservar abas/div/filtros de Jônathas e navegação; >50 registros consultáveis.
