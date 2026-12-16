@@ -167,7 +167,16 @@ export function AreaRespostas(props: Props) {
               {resposta?.condicao && props.editavel && (
                 <button
                   className="check-text-button check-clear-answer"
-                  onClick={() => props.atualizar(item.id, { condicao: undefined })}
+                  type="button"
+                  onClick={() => {
+                    props.atualizar(item.id, {
+                      condicao: undefined,
+                      observacao: '',
+                      evidenciaNome: undefined,
+                      evidenciaIds: [],
+                    })
+                    mostrarObservacoes((atuais) => ({ ...atuais, [item.id]: false }))
+                  }}
                 >
                   <Icone nome="recolher" tamanho={14} />
                   Limpar resposta

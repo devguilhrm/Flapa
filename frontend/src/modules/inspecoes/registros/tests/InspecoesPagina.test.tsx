@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,6 +25,52 @@ function obterNaoConformidade(codigo: string): HTMLElement {
 }
 
 describe('PaginaInspecoes', () => {
+  it('desliza abas e filtros de situação de forma independente e ignora movimentos verticais', () => {
+    renderizarPagina()
+    function deslizar(alvo: HTMLElement, dx: number, dy = 0) {
+      for (const [tipo, x, y] of [
+        ['pointerdown', 200, 100],
+        ['pointerup', 200 + dx, 100 + dy],
+      ] as const) {
+        const evento = new MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y, button: 0 })
+        Object.defineProperties(evento, { pointerId: { value: 1 }, isPrimary: { value: true } })
+        fireEvent(alvo, evento)
+      }
+    }
+    const abas = screen.getByRole('tablist', { name: 'Seções de inspeções' })
+    deslizar(abas, -100)
+    expect(screen.getByRole('tab', { name: /Não conformidades/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    const filtros = screen.getByRole('group', { name: 'Filtrar não conformidades por situação' })
+    deslizar(filtros, -100)
+    expect(within(filtros).getByRole('button', { name: 'Novas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('tab', { name: /Não conformidades/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    deslizar(filtros, 5, 100)
+    expect(within(filtros).getByRole('button', { name: 'Novas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    deslizar(filtros, 100)
+    expect(within(filtros).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    deslizar(filtros, 100)
+    expect(within(filtros).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    deslizar(abas, 100)
+    expect(screen.getByRole('tab', { name: 'Inspeções' })).toHaveAttribute('aria-selected', 'true')
+  })
   it('mantém o card quando não consegue persistir a remoção', async () => {
     const usuario = userEvent.setup()
     renderizarPagina()

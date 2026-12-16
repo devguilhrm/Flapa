@@ -60,6 +60,7 @@ export function PaginaInspecoes({ perfil = 'administrador' }: { perfil?: Perfil 
       </RevelarCards>
 
       <AbasDeslizantes
+        deslizar
         className="abas-operacao"
         rotulo="Seções de inspeções"
         valor={abaAtiva}

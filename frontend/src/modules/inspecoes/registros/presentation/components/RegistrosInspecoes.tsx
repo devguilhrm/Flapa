@@ -90,6 +90,7 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
         </div>
 
         <AbasDeslizantes
+          deslizar
           filtro
           className="filtros-operacao"
           rotulo="Filtrar inspeções por situação"

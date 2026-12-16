@@ -62,6 +62,7 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
               aria-label="Filtros de ocorrências"
             >
               <AbasDeslizantes
+                deslizar
                 filtro
                 className="filtros-operacao"
                 rotulo="Filtrar ocorrências por situação"

@@ -213,7 +213,7 @@
 .check-item-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
 }
 .check-work .check-text-button.check-clear-answer {
@@ -247,10 +247,7 @@
   }
   .check-item-actions {
     gap: 8px;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
   }
-}
-.check-item-actions .check-add-note {
-  margin-left: auto;
 }

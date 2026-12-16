@@ -70,6 +70,7 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
           </label>
         </div>
         <AbasDeslizantes
+          deslizar
           filtro
           className="filtros-operacao"
           rotulo="Filtrar não conformidades por situação"

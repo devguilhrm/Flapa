@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { ItemChecklist, RespostaChecklist } from '../domain/dados'
 import { AreaRespostas } from '../presentation/components/AreaRespostas'
 
@@ -32,12 +32,40 @@ function Preenchimento({ editavel = true }) {
           [id]: { ...(atuais[id] ?? { observacao: '' }), ...alteracao },
         }))
       }
-      anexar={vi.fn()}
+      anexar={(id, evento) =>
+        definirRespostas((atuais) => ({
+          ...atuais,
+          [id]: { ...atuais[id], evidenciaNome: evento.target.files?.[0]?.name },
+        }))
+      }
     />
   )
 }
 
 describe('AreaRespostas', () => {
+  it('limpa seleção, texto e arquivo pendente sem alterar outro item e permite anexar novamente', async () => {
+    const user = userEvent.setup()
+    render(<Preenchimento />)
+    const pneus = screen.getByRole('heading', { name: 'Pneus' }).closest('article')!
+    const rodas = screen.getByRole('heading', { name: 'Rodas' }).closest('article')!
+    await user.click(within(rodas).getByLabelText('Conforme'))
+    await user.click(within(pneus).getByLabelText('Conforme'))
+    await user.click(within(pneus).getByRole('button', { name: 'Adicionar observação' }))
+    await user.type(within(pneus).getByRole('textbox'), 'Texto a descartar')
+    const arquivo = new File(['imagem'], 'foto.jpg', { type: 'image/jpeg' })
+    await user.upload(within(pneus).getByLabelText('Anexar evidência (opcional)'), arquivo)
+    await user.click(within(pneus).getByRole('button', { name: 'Limpar resposta' }))
+    expect(within(pneus).getByLabelText('Conforme')).not.toBeChecked()
+    expect(within(rodas).getByLabelText('Conforme')).toBeChecked()
+    await user.click(within(pneus).getByLabelText('Conforme'))
+    await user.click(within(pneus).getByRole('button', { name: 'Adicionar observação' }))
+    expect(within(pneus).getByRole('textbox')).toHaveValue('')
+    const upload = within(pneus).getByLabelText<HTMLInputElement>('Anexar evidência (opcional)')
+    expect(upload.files).toHaveLength(0)
+    expect(within(pneus).queryByText('Arquivo selecionado: foto.jpg')).not.toBeInTheDocument()
+    await user.upload(upload, arquivo)
+    expect(within(pneus).getByText('Arquivo selecionado: foto.jpg')).toBeInTheDocument()
+  })
   it('preserva a observação ao limpar a condição e respeita consulta sem edição', async () => {
     const user = userEvent.setup()
     const tela = render(<Preenchimento />)

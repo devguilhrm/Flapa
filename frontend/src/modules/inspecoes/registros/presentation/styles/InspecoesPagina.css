@@ -1689,3 +1689,18 @@ html[data-tema='escuro']
 .shell .pagina-inspecoes .resumo-inspecoes .cartao-resumo-inspecao > span {
   align-self: start;
 }
+.pagina-inspecoes .t-tabs[data-deslizar] {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.pagina-inspecoes .t-tabs[data-deslizar] .t-tab {
+  min-height: 44px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pagina-inspecoes .t-tabs[data-deslizar] {
+    cursor: grab;
+  }
+  .pagina-inspecoes .t-tabs[data-deslizar]:active {
+    cursor: grabbing;
+  }
+}

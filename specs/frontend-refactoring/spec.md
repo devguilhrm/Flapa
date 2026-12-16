@@ -8,6 +8,18 @@ O projeto está em `frontend/`, no repositório FLAPA, branch `feature-003`. O p
 
 ## Comportamento preservado
 
+### Gestos na consulta de inspeções
+
+Na página de inspeções, deslizar para a esquerda na barra superior avança uma aba; para a direita retorna. Cada barra de situações altera somente o próprio filtro. Um gesto exige ao menos 48 px e predominância horizontal, preservando rolagem vertical e zoom. Os extremos não circulam. Cliques, teclado e ações laterais dos cards permanecem independentes.
+
+A direção inicial é reconhecida após 10 px: movimentos verticais não se convertem em troca de aba ao mudar de direção. Gestos cancelados ou com perda de captura não alteram a seleção. Ao deslizar com foco na barra, o foco acompanha a opção selecionada sem rolar a página. O clique gerado ao soltar um deslize é descartado; o clique seguinte e o teclado continuam funcionando. As opções mantêm área de toque mínima de 44 px.
+
+Durante o arraste horizontal, o indicador e o texto selecionado acompanham o ponteiro em até 28 px, com resistência nos extremos e retorno suave ao soltar ou cancelar. Uma dica com seta bidirecional mostra “Clique ou deslize para trocar de aba/filtro”; a seta anima três vezes e a dica desaparece na primeira interação. Movimento reduzido mantém a dica estática e desativa deslocamentos e transições.
+
+### Ajuste do preenchimento de checklist
+
+“Adicionar observação” fica ao lado de “Limpar resposta”, com quebra de linha quando faltar espaço. “Limpar resposta” remove a seleção, o texto da observação e a seleção de evidências do item, recolhe os campos opcionais e permite selecionar novamente o mesmo arquivo. Outros itens permanecem intactos. Tocar novamente na opção de resposta continua apenas desmarcando a condição, preservando o conteúdo. A limpeza da seleção local não representa exclusão de arquivos já enviados ao servidor.
+
 ### Ajuste temporário: cards de inspeções na Visão geral
 
 O gesto de deslizar dos cards de “Inspeções de hoje” fica desativado, inclusive a revelação das ações por teclado. A abertura dos detalhes e os botões existentes de editar/remover continuam funcionando. O componente e suas ações permanecem implementados; para reativar, remova a propriedade `disabled` do `SwipeRow` em `frontend/src/modules/inspecoes/agenda/presentation/components/CardAgenda.tsx` e restaure os cenários de revelação nos testes da agenda.
