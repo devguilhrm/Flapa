@@ -1,4 +1,5 @@
-﻿import { AdministracaoOperacional } from '../../../../acessos/api/presentation/AdministracaoOperacional'
+import { AdministracaoOperacional } from '../../../../acessos/api/presentation/AdministracaoOperacional'
+import { UltimasLeiturasEquipamento } from '../../../../checklists/api/presentation/UltimasLeiturasEquipamento'
 import { HistoricoCadastroEquipamento } from '../components/HistoricoCadastroEquipamento'
 import { AcoesCadastroEquipamento } from '../components/AcoesCadastroEquipamento'
 import { DeclararEstadoEquipamento } from '../components/DeclararEstadoEquipamento'
@@ -282,6 +283,7 @@ export function PaginaEquipamentos() {
             {!demonstracao && selecionado && (
               <>
                 <HistoricoCadastroEquipamento equipamento={selecionado} />
+                <UltimasLeiturasEquipamento id={selecionado.id} frota={selecionado.frota} />
                 <AcoesCadastroEquipamento
                   key={selecionado.id}
                   equipamento={selecionado}

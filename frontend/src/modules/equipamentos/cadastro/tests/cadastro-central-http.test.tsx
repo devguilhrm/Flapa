@@ -78,6 +78,20 @@ beforeEach(async () => {
             categoryId: 'categoria',
           },
         ])
+      if (url.pathname.endsWith('/readings'))
+        return resposta([
+          {
+            meter: 'HOUR_METER',
+            value: '200.25',
+            equipmentId: 'maquina',
+            orderId: 'ordem',
+            revisionId: 'revisao',
+            preparationId: 'preparacao',
+            workFrontId: frente,
+            observedAt: '2026-12-13T12:00:00Z',
+            receivedAt: '2026-12-13T12:01:00Z',
+          },
+        ])
       if (url.pathname.endsWith('work-fronts'))
         return resposta([{ id: frente, name: 'Frente MVP' }])
       if (url.pathname.endsWith('/allocations') || url.pathname.endsWith('/history'))
@@ -166,6 +180,11 @@ describe('Cadastro web com contrato central', () => {
     const pessoa = await preencher()
     await pessoa.click(screen.getByRole('button', { name: 'Salvar equipamento' }))
     const ficha = await screen.findByRole('complementary', { name: 'Cadastro de FL-API' })
+    const leituras = await screen.findByRole('region', { name: 'Últimas leituras de FL-API' })
+    expect(await within(leituras).findByText('200.25 h')).toBeInTheDocument()
+    expect(
+      within(leituras).getByRole('link', { name: 'Consultar inspeção da leitura' }),
+    ).toHaveAttribute('href', '/inspecoes/ordem/checklist?revisaoId=revisao')
     const acoes = screen.getByRole('region', { name: 'Disponibilidade e operação' })
     await pessoa.selectOptions(within(acoes).getByLabelText('Eixo'), 'availability')
     await pessoa.selectOptions(within(acoes).getByLabelText('Novo estado'), 'MAINTENANCE')

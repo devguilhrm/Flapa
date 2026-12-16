@@ -843,6 +843,15 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await pagina.reload()
     await expect(list.getByRole('article')).toHaveCount(1)
     await expect(list.getByRole('textbox', { name: 'Buscar inspeção' })).toHaveValue(missingFromFirstPage)
+    await pagina.goto(`${origem}/equipamentos`)
+    await pagina.getByRole('button', { name: 'Abrir FL-E2E', exact: true }).click()
+    const lastReadings = pagina.getByRole('region', { name: 'Últimas leituras de FL-E2E', exact: true })
+    await expect(lastReadings.getByText('100.25 h', { exact: true })).toBeVisible()
+    await expect(lastReadings.getByText('9007199254740993 km', { exact: true })).toBeVisible()
+    await expect(lastReadings.getByRole('link', { name: 'Consultar inspeção da leitura' }).first()).toHaveAttribute('href', `/inspecoes/${order}/checklist?revisaoId=${rectified}`)
+    await pagina.reload()
+    await pagina.getByRole('button', { name: 'Abrir FL-E2E', exact: true }).click()
+    await expect(lastReadings.getByText('100.25 h', { exact: true })).toBeVisible()
     expect(errors).toEqual([])
     console.log(
       'E2E agenda aprovado: sessões distintas, início/retomada, resposta, selagem, confirmação, conclusão, PDF e atendimento pela interface, incluindo resposta de emissão perdida e retry com documento único.',

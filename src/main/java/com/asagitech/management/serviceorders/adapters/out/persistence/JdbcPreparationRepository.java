@@ -17,6 +17,29 @@ public class JdbcPreparationRepository implements PreparationRepository {
     this.jdbc = jdbc;
   }
 
+  public List<Reading> latestReadings(UUID equipmentId, UUID actorId, boolean manager) {
+    return jdbc.sql("""
+        with current_preparation as (
+          select distinct on (o.id) p.*,o.id as order_id,o.equipamento_id,o.frente_trabalho_id
+          from preparacao_revisao p
+          join revisao_ordem_servico r on r.id=p.revisao_id
+          join ordem_servico o on o.id=r.ordem_servico_id
+          where o.equipamento_id=:equipment and (:manager or coalesce(o.responsavel_id,o.criada_por_id)=:actor)
+            and exists(select 1 from usuario_frente uf where uf.usuario_id=:actor and uf.frente_trabalho_id=o.frente_trabalho_id)
+          order by o.id,r.numero desc,p.versao_base desc
+        )
+        select distinct on (v.meter) v.meter,v.value::text as value,
+          p.equipamento_id as "equipmentId",p.order_id as "orderId",p.revisao_id as "revisionId",
+          p.id as "preparationId",p.frente_trabalho_id as "workFrontId",
+          p.observada_em as "observedAt",p.recebida_em as "receivedAt"
+        from current_preparation p
+        cross join lateral (values ('HOUR_METER',p.horimetro),('ODOMETER',p.quilometragem)) v(meter,value)
+        where v.value is not null and p.observada_em is not null
+        order by v.meter,p.observada_em desc,p.recebida_em desc,p.id desc
+        """).param("equipment", equipmentId).param("actor", actorId).param("manager", manager)
+        .query(Reading.class).list();
+  }
+
   public Optional<UUID> sourceRevision(UUID revisionId) {
     return jdbc.sql("select revisao_origem_id from revisao_ordem_servico where id=? and revisao_origem_id is not null")
         .param(revisionId).query(UUID.class).optional();

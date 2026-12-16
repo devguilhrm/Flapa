@@ -50,7 +50,7 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
-**Retomada em 16/12/2026.** O teste do checkpoint reproduziu 200 indevido em vez de 403. Decisão de gestor com motivo e autoria foi implementada na retificação, com V29 e validações HTTP/SQL. A interface envia e consulta o motivo. E5 permanece aberta para aplicabilidade de medidores por modelo, projeção da última leitura e demais aceites. A matriz conserva 49 IDs concluídos. Evidências em [progress.md](progress.md).
+**Retomada em 16/12/2026.** O teste do checkpoint reproduziu 200 indevido em vez de 403. Decisão de gestor com motivo e autoria foi implementada na retificação, com V29 e validações HTTP/SQL. A interface envia e consulta o motivo. A projeção da última leitura foi integrada à ficha central, com origem, autorização histórica, integração PostgreSQL e navegador aprovados. E5 permanece aberta para aplicabilidade de medidores por modelo e demais aceites. A matriz conserva 49 IDs concluídos. Evidências em [progress.md](progress.md).
 
 - [ ] Lista acima de 50, respostas em lote, arquivos, medidores, campo e reconciliação 409/falha parcial.
 

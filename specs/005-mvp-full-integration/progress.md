@@ -1,5 +1,14 @@
 # Progresso de implementação — Feature 005
 
+## 16/12/2026 — E5, últimas leituras com origem autorizada
+
+Implementado GET `/api/v1/service-orders/equipment/{equipmentId}/readings` pelo caso de uso de preparação. A consulta seleciona o estado corrente de cada inspeção e depois a leitura mais recente por medidor, pelo instante declarado e desempate central. Aplica acesso à frente atual e ao histórico, além da autoria para técnicos, antes de escolher a leitura. A ficha central da frota mostra valores exatos, os dois instantes e o link da revisão de origem, inclusive após recarga. Nenhuma migration aplicada foi alterada.
+
+TDD: a integração reproduziu 404 antes do endpoint em `target/e5-latest-reading-red.log`; a interface reproduziu ausência da região em `target/e5-latest-reading-web-red.log`. Após implementação, passaram 9 integrações de preparação com PostgreSQL e 60 testes Surefire em `target/e5-latest-reading-scope.log`, incluindo chegada invertida, técnico sem autoria e transferência de frente. Suíte web completa: 427 testes em 87 arquivos aprovados em `target/e5-latest-reading-web-final.log`. Tipagem, build, formatação e arquitetura (348 arquivos) aprovados em `target/e5-latest-reading-build.log`. O navegador completo com Spring/PostgreSQL/Chromium passou em `target/e5-latest-reading-browser.log`, comprovando origem e persistência após recarga. Um mock da consulta de histórico precisou distinguir a nova rota; sua correção passou em `target/e5-latest-reading-history-fixed.log`.
+
+E5 permanece aberta, com 49 IDs concluídos e 101 abertos. Próximo recorte: aplicabilidade por modelo e snapshot da revisão, conforme decisão aceita do usuário; depois os demais aceites E5, E6 e E7. INT054 conserva a validação conjunta do fluxo de medidores antes do encerramento.
+
+
 ## 16/12/2026 — retomada E5, decisão para corrigir leitura selada
 
 Retomada do commit 25599b9. O teste pendente reproduziu 200 indevido em lugar de 403, em target/e5-manager-reading-red.log. `PreparationService` agora compara medidores e instante com a preparação herdada da origem e exige gestor e motivo quando há alteração. A V29 acrescenta motivo ao comando preservado e protege a escrita SQL. Replay compara também motivo e ator antes de recuperar o recibo. O conteúdo retornado inclui a decisão. A interface permite informar o motivo e recupera seu valor salvo.

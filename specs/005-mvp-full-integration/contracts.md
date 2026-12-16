@@ -38,6 +38,10 @@ E3: `instruction` é opcional no item da publicação e no catálogo. O conteúd
 ## Decisões a consolidar durante as tarefas de contrato
 
 Não bloqueiam escrever o plano, mas devem ser resolvidas antes da implementação dependente: política de justificativa NA (observação e/ou foto), medição aplicável aos tipos reais, regras exatas de liberação crítica/alta, tratamento de resolução por reinspeção vinculada e origem dos dados legados. Propostas dos documentos anteriores são insumos, não aceite automático. Quando a escolha alterar regra observável, registrar decisão e exemplo na spec antes de codificar.
+## Últimas leituras autorizadas do equipamento — E5
+
+`GET service-orders/equipment/{id}/readings` retorna até uma leitura por medidor. Considera a preparação vigente de cada inspeção, usando a revisão mais recente que contém preparação. Escolhe o evento mais recente por observedAt e desempata pelo recebimento central e UUID. A consulta informa medidor, valor decimal textual, UUIDs de equipamento/ordem/revisão/preparação, frente histórica e instantes declarado/recebido. Exige acesso à frente atual do equipamento e filtra as frentes históricas e a propriedade das ordens antes de selecionar. Ausência retorna lista vazia. Leituras preservadas de OS cancelada permanecem fatos consultáveis.
+
 ## Correção de leitura em retificação — E5
 
 Implementado no incremento da E5 com a V29. O teste do checkpoint reproduziu HTTP 200 em vez de 403 antes da mudança. `InspectionPreparationIT` cobre gestor/motivo, replay, conflito por motivo e escrita SQL direta. Preparação web envia e consulta `correctionReason`. Evidências e validação de navegador constam no progresso.
