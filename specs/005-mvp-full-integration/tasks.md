@@ -1,5 +1,14 @@
 # Entregas MVP — integração FLAPA
 
+## 16/12/2026 — checkpoint de pausa solicitado durante a E5
+
+E1–E4 aprovadas; E5 parcial; E6–E7 aguardam. Matriz preservada em 49 IDs concluídos e 101 abertos. Incrementos validados e commitados: `20fe78e` (gestor e motivo para leitura selada, V29) e `d5e6faf` (últimas leituras autorizadas na ficha). Evidências completas nas seções de progresso correspondentes: 60 Surefire + 81 integrações na correção; 9 integrações de preparação na projeção; 427 testes web e navegador real aprovados.
+
+**Retomar na aplicabilidade de medidores por modelo.** O usuário confirmou não aplicável/opcional/obrigatório, legado não configurado e configuração preservada por revisão. A decisão está na spec. O teste `InspectionPreparationIT#snapshotsModelMeterPolicyAndRequiresApplicableReadings` reproduziu 404 em lugar de 200 em `target/e5-meter-policy-red.log`, antes da produção. Foram gravados os arquivos iniciais MeterConfiguration, ModelMeterPolicyRepository/Service, adaptadores HTTP/JDBC e V30__snapshot_model_meter_policy.sql. São WIP: não estão ligados à configuração Spring nem aos serviços de preparação/selagem/conteúdo. A V30 é nova e ainda não teve sua execução validada; V1–V29 não foram alteradas nesta fatia.
+
+A interrupção ocorreu depois da gravação da V30 e antes das alterações de ligação e do comando de regressão; `target/e5-meter-policy-green.log` não existe. Nenhum teste verde da política foi observado. Antes de continuar, corrigir no novo teste a rota `/rectify` para `/rectifications`; revisar SQL, lock e contrato de leitura entre catálogo/revisão; ligar o bean e aplicar regras no núcleo Java, expor o snapshot em content e preservá-lo no manifesto. Depois implementar interface e completar testes de autorização, concorrência, SQL direto, replay, integração PostgreSQL e navegador. Atualizar contratos/DBML/ADR e rastreabilidade antes de encerrar E5; só então seguir E6 e E7. Não considerar esta política concluída nem iniciar pela E6.
+
+
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
 O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. Após o gate da E4, são **49 aceites concluídos e 101 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).

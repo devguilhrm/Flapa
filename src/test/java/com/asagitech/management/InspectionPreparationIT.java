@@ -106,6 +106,46 @@ class InspectionPreparationIT {
   }
 
   @Test
+  void snapshotsModelMeterPolicyAndRequiresApplicableReadings() throws Exception {
+    String model = "/api/v1/catalog/models/" + new UUID(0,1609) + "/meter-policy";
+    http.perform(get(model).header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.hourMeter").value("UNCONFIGURED"));
+    String legacy = open(2600);
+    String policy = """
+      {"id":"%s","expectedVersion":0,"hourMeter":"REQUIRED","odometer":"NOT_APPLICABLE","reason":"Modelo sem hodômetro"}
+      """.formatted(new UUID(0,2601));
+    postAs(model, actor, policy).andExpect(status().isForbidden());
+    jdbc.sql("update usuario_perfil_operacional set perfil='administrador' where usuario_id=?").param(other).update();
+    postAs(model, other, policy).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+    postAs(model, other, policy).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+    postAs(model, other, policy.replace("Modelo sem", "Alteração sem")).andExpect(status().isConflict());
+    String required = open(2700);
+    postAs(required + "/seal", actor, "{\"expectedVersion\":1,\"findings\":[]}")
+        .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("METER_REQUIRED"));
+    postAs(required + "/preparation", actor, command(2701,1,"100","100","2026-12-16T10:00:00Z"))
+        .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("METER_NOT_APPLICABLE"));
+    String optional = policy.replace(new UUID(0,2601).toString(),new UUID(0,2602).toString())
+        .replace("expectedVersion\":0","expectedVersion\":1").replace("REQUIRED","OPTIONAL");
+    postAs(model, other, optional).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+    http.perform(get(required + "/content").header("X-Actor-Id",actor.toString()))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.meterConfiguration.hourMeter").value("REQUIRED"))
+        .andExpect(jsonPath("$.meterConfiguration.version").value(1));
+    http.perform(get(legacy + "/content").header("X-Actor-Id",actor.toString()))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.meterConfiguration.hourMeter").value("UNCONFIGURED"));
+    postAs(required + "/preparation", actor, command(2702,1,"100","null","2026-12-16T10:00:00Z"))
+        .andExpect(status().isOk());
+    postAs(required + "/seal", actor, "{\"expectedVersion\":2,\"findings\":[]}")
+        .andExpect(status().isOk());
+    String rectified = new UUID(0,2800).toString();
+    postAs(required + "/rectify",actor,"{\"id\":\""+rectified+"\",\"reason\":\"Conferência da revisão\"}")
+        .andExpect(status().isOk());
+    http.perform(get("/api/v1/service-orders/revisions/"+rectified+"/content").header("X-Actor-Id",actor.toString()))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.meterConfiguration.version").value(1));
+    org.junit.jupiter.api.Assertions.assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
+      () -> jdbc.sql("update revisao_ordem_servico set politica_medidor_id=null where id=?").param(new UUID(0,2800)).update());
+  }
+
+  @Test
   void preservesPreparationReceiptAndSealedContent() throws Exception {
     String revision = open(1700), body = command(1900, 1, "100.25", "1200", "2026-12-13T10:00:00Z");
     postAs(revision + "/preparation", other, body).andExpect(status().isForbidden());
