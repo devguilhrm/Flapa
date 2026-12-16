@@ -8,3 +8,11 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Retorna fórmula/basis/status, apuração central, amostra e sourceIds, total, série mensal incluindo lacunas, Pareto de causas/equipamentos e reliability. Sem base ou denominador, razões são null; exemplos locais não participam.
 - GET `/records/{id}` recupera fonte e valores, revalidando frente histórica. Persistência preserva ator/horário e snapshots.
 - Migrations comprovam unicidade, integridade do total das causas e imutabilidade no PostgreSQL.
+
+## Filtro do Pareto no frontend
+
+- Pessoa usuária: manutenção; decisão: identificar causas de falha de um equipamento ou da frota demonstrativa completa.
+- Select no próprio Pareto oferece Toda a frota e cada equipamento da amostra; mantém resumo, série mensal e R(t) sincronizados.
+- Barras, percentuais, totais e tabela usam o mesmo recorte; agrupamento por causa/equipamento permanece disponível.
+- Fonte local demonstrativa jan–jun/2026; Toda a frota corresponde à amostra completa, sem agrupamentos de frota inventados.
+- Controles seguem tokens dos temas, foco visível e alvo de 44 px; animações respeitam movimento reduzido. Feedback tátil breve em ponteiro coarse quando navigator.vibrate existe.

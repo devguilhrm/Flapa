@@ -1,14 +1,32 @@
-import { animate, stagger } from 'animejs'
+﻿import { animate, stagger } from 'animejs'
 import { useRef, useState } from 'react'
 import { falhasResolvidasManutencao as falhasResolvidas } from '../../../../../app/composicao/agenda'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import { calcularPareto } from '../../domain/regras'
 import '../styles/PainelPareto.css'
 
-export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
+function feedbackTatil() {
+  if (
+    window.matchMedia?.('(pointer: coarse)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    navigator.vibrate?.(8)
+  }
+}
+
+export function PainelPareto({
+  equipamento = '',
+  aoSelecionarEquipamento,
+}: {
+  equipamento?: string
+  aoSelecionarEquipamento: (equipamento: string) => void
+}) {
   const [dimensao, definirDimensao] = useState<'causa' | 'equipamento'>('causa')
   const [selecionado, definirSelecionado] = useState<string | null>(null)
   const raiz = useRef<HTMLDivElement>(null)
+  const equipamentos = [...new Set(falhasResolvidas.map((falha) => falha.equipamento))].sort(
+    (a, b) => a.localeCompare(b, 'pt-BR'),
+  )
   const amostra = equipamento
     ? falhasResolvidas.filter((falha) => falha.equipamento === equipamento)
     : falhasResolvidas
@@ -49,7 +67,7 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
         </div>
         <div className="manutencao-resumo">
           <strong>{total}</strong>
-          <span>falhas na amostra</span>
+          <span aria-live="polite">falhas · {equipamento || 'Toda a frota'}</span>
           <strong>
             {ateOitenta} de {grupos.length}
           </strong>
@@ -64,27 +82,49 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
               Contagem por {dimensao === 'causa' ? 'causa' : 'equipamento'} e percentual acumulado
             </p>
           </div>
-          <div className="manutencao-segmentado" role="group" aria-label="Agrupar falhas por">
-            <button
-              type="button"
-              aria-pressed={dimensao === 'causa'}
-              onClick={() => {
-                definirDimensao('causa')
-                definirSelecionado(null)
-              }}
-            >
-              Causa
-            </button>
-            <button
-              type="button"
-              aria-pressed={dimensao === 'equipamento'}
-              onClick={() => {
-                definirDimensao('equipamento')
-                definirSelecionado(null)
-              }}
-            >
-              Equipamento
-            </button>
+          <div className="pareto-controles">
+            <label className="pareto-filtro">
+              Equipamento ou frota
+              <select
+                value={equipamento}
+                onChange={(evento) => {
+                  aoSelecionarEquipamento(evento.target.value)
+                  definirSelecionado(null)
+                  feedbackTatil()
+                }}
+              >
+                <option value="">Toda a frota</option>
+                {equipamentos.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="manutencao-segmentado" role="group" aria-label="Agrupar falhas por">
+              <button
+                type="button"
+                aria-pressed={dimensao === 'causa'}
+                onClick={() => {
+                  definirDimensao('causa')
+                  definirSelecionado(null)
+                  feedbackTatil()
+                }}
+              >
+                Causa
+              </button>
+              <button
+                type="button"
+                aria-pressed={dimensao === 'equipamento'}
+                onClick={() => {
+                  definirDimensao('equipamento')
+                  definirSelecionado(null)
+                  feedbackTatil()
+                }}
+              >
+                Equipamento
+              </button>
+            </div>
           </div>
         </div>
         <div className="pareto-legenda pareto-legenda-superior" aria-label="Séries do Pareto">
@@ -126,7 +166,10 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
                       key={grupo.nome}
                       aria-label={`${grupo.nome}: ${grupo.quantidade} falhas, ${grupo.acumulado}% acumulado`}
                       aria-pressed={selecionado === grupo.nome}
-                      onClick={() => definirSelecionado(grupo.nome)}
+                      onClick={() => {
+                        definirSelecionado(grupo.nome)
+                        feedbackTatil()
+                      }}
                     >
                       <span
                         className="pareto-barra-preenchimento"

@@ -3,3 +3,5 @@
 Núcleo Java puro RadarMetrics para somas ponderadas, Pareto e modelo exponencial. RadarService coordena autorização e replay; RadarStore é a fronteira de persistência. JdbcRadarStore registra amostra/causas na transação local e lê todos os fatos autorizados da janela, sem truncar o denominador do Pareto. Não há escrita em tabelas de outros módulos.
 
 V12 cria dados novos, sem backfill artificial. Constraints diferidas validam as causas ao commit; snapshots preservam frente e frota. Testes HTTP/PostgreSQL verificam fluxo real e testes Java verificam matemática e ausência de denominador.
+
+Frontend Pareto: manter o estado de equipamento na página do radar, passando o callback pelo contrato público de apresentação de manutenção. O painel deriva opções da amostra existente e filtra antes do cálculo do Pareto; Toda a frota restaura a amostra inteira. CSS local usa tokens dos temas/transições e o hook de animação existente mantém limpeza e movimento reduzido. Vibração é melhoria progressiva na interação em ponteiro coarse.

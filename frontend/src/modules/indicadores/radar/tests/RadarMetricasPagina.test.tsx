@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+﻿import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { RadarMetricasPagina } from '../presentation/pages/RadarMetricasPagina'
@@ -8,6 +8,62 @@ vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({
 }))
 
 describe('Radar de métricas', () => {
+  it.each([false, true])(
+    'respeita movimento reduzido=%s no feedback tátil mobile',
+    async (reduzido) => {
+      const usuario = userEvent.setup()
+      const vibrar = vi.fn()
+      const mediaOriginal = window.matchMedia
+      const vibracaoOriginal = Object.getOwnPropertyDescriptor(navigator, 'vibrate')
+      window.matchMedia = vi.fn(
+        (consulta: string) =>
+          ({
+            matches: consulta === '(pointer: coarse)' || reduzido,
+          }) as MediaQueryList,
+      )
+      Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrar })
+      try {
+        render(<RadarMetricasPagina />)
+        const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
+        await usuario.selectOptions(
+          within(pareto).getByRole('combobox', { name: 'Equipamento ou frota' }),
+          'Escavadeira 203',
+        )
+        expect(vibrar).toHaveBeenCalledTimes(reduzido ? 0 : 1)
+        expect(
+          within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+        ).toBeInTheDocument()
+      } finally {
+        window.matchMedia = mediaOriginal
+        if (vibracaoOriginal) Object.defineProperty(navigator, 'vibrate', vibracaoOriginal)
+        else Reflect.deleteProperty(navigator, 'vibrate')
+      }
+    },
+  )
+
+  it('filtra pelo select do Pareto e restaura toda a frota', async () => {
+    const usuario = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
+    const filtro = within(pareto).getByRole('combobox', { name: 'Equipamento ou frota' })
+    await usuario.selectOptions(filtro, 'Escavadeira 203')
+    expect(
+      within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('36', { selector: '.radar-resumo strong' })).toBeInTheDocument()
+    await usuario.click(within(pareto).getByRole('button', { name: 'Equipamento' }))
+    expect(
+      within(pareto)
+        .getByRole('group', { name: 'Consultar grupos por equipamento' })
+        .querySelectorAll('button'),
+    ).toHaveLength(1)
+    await usuario.selectOptions(filtro, '')
+    expect(
+      within(pareto).getByText('100', { selector: '.manutencao-resumo strong' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('100', { selector: '.radar-resumo strong' })).toBeInTheDocument()
+  })
+
   it('sincroniza o equipamento entre resumo, tendência e R(t)', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)

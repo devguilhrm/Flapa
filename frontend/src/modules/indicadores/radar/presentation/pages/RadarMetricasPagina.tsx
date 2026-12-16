@@ -94,8 +94,7 @@ export function RadarMetricasPagina() {
                   </select>
                 </label>
                 <p>
-                  O recorte atualiza os indicadores mensais e R(t) imediatamente. O Pareto mostra
-                  toda a amostra.
+                  O recorte atualiza o Pareto, os indicadores mensais e R(t) imediatamente.
                 </p>
               </div>
             )}
@@ -132,7 +131,7 @@ export function RadarMetricasPagina() {
           “Indisponível” significa que não há base suficiente para calcular a métrica.
         </p>
       </section>
-      <PainelPareto equipamento={equipamento} />
+      <PainelPareto equipamento={equipamento} aoSelecionarEquipamento={definirEquipamento} />
       <PainelConfiabilidade
         equipamentoSelecionado={equipamento}
         aoSelecionarEquipamento={definirEquipamento}
