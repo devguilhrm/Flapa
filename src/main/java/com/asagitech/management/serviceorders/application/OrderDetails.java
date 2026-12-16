@@ -27,6 +27,7 @@ public record OrderDetails(
       String authorName,
       String responsibleName,
       UUID revisionId,
+      Integer revisionNumber,
       String revisionStatus,
       Long revisionVersion,
       String checklistName,

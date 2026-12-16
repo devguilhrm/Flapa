@@ -12,11 +12,11 @@ export async function cancelarOrdemHttp(id: string, versao: number, motivo: stri
 }
 
 export const consultaInspecoesHttp: RepositorioConsultaInspecoes = {
-  async listar(frenteId, signal) {
+  async listar(frenteId, signal, consulta = {}) {
     const resultado: ConsultaInspecoesCentral = { equipamentos: [], inspecoes: [] }
     for (let offset = 0; ; ) {
       const pagina = await requisitarPaginaApi<OrdemDto>(
-        `service-orders?${new URLSearchParams({ workFrontId: frenteId, limit: '100', offset: String(offset) })}`,
+        `service-orders?${new URLSearchParams({ ...consulta, workFrontId: frenteId, limit: '100', offset: String(offset) })}`,
         { signal },
       )
       for (const item of pagina.itens) {

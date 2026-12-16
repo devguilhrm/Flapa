@@ -95,6 +95,7 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
             <span aria-hidden="true">⌕</span>
             <input
               value={termo}
+              maxLength={255}
               onChange={(evento) => definirTermo(evento.target.value)}
               placeholder="Buscar inspeção..."
               aria-label="Buscar inspeção"
@@ -115,7 +116,67 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
           )}
         />
 
-        {inspecoesVisiveis.length ? (
+        {!estado.demonstracao && (
+          <div className="filtros-ocorrencias-grade">
+            <label className="campo-filtro-ocorrencia">
+              Equipamento da ordem
+              <select
+                value={estado.equipamentoOrdem}
+                onChange={(evento) =>
+                  estado.definirFiltroOrdem('equipamentoId', evento.target.value)
+                }
+              >
+                <option value="">Todos os equipamentos</option>
+                {estado.equipamentosOrdens.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.frota} · {item.modelo}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="campo-filtro-ocorrencia">
+              Abertura desde
+              <input
+                type="date"
+                value={estado.inicioOrdem}
+                onChange={(evento) => estado.definirFiltroOrdem('inicio', evento.target.value)}
+              />
+            </label>
+            <label className="campo-filtro-ocorrencia">
+              Abertura até
+              <input
+                type="date"
+                value={estado.fimOrdem}
+                onChange={(evento) => estado.definirFiltroOrdem('fim', evento.target.value)}
+              />
+            </label>
+            <label className="campo-filtro-ocorrencia">
+              Ordenar inspeções
+              <select
+                value={estado.ordemLista}
+                onChange={(evento) =>
+                  estado.definirFiltroOrdem(
+                    'ordem',
+                    evento.target.value === 'latest' ? 'latest' : '',
+                  )
+                }
+              >
+                <option value="oldest">Mais antigas primeiro</option>
+                <option value="latest">Mais recentes primeiro</option>
+              </select>
+            </label>
+          </div>
+        )}
+        {estado.erroConsultaOrdens ? (
+          <div role="alert">
+            <p>{estado.erroConsultaOrdens}</p>
+            <button type="button" onClick={estado.recarregar}>
+              Repetir consulta
+            </button>
+          </div>
+        ) : estado.consultaOrdensPendente ? (
+          <p role="status">Consultando ordens para os filtros selecionados…</p>
+        ) : inspecoesVisiveis.length ? (
           <div className="lista-cartoes-inspecoes">
             {inspecoesVisiveis.map((inspecao) => (
               <article
@@ -141,6 +202,12 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
                   </span>
                 </h3>
                 <p className="tipo-inspecao">{inspecao.titulo}</p>
+                {inspecao.revisaoCorrente && (
+                  <p>
+                    Revisão {inspecao.revisaoCorrente.numero} ·{' '}
+                    {inspecao.revisaoCorrente.situacao === 'SEALED' ? 'Selada' : 'Rascunho'}
+                  </p>
+                )}
                 {!estado.demonstracao && (
                   <Link to={`/inspecoes/${inspecao.id}/checklist`}>Abrir inspeção</Link>
                 )}

@@ -7,6 +7,7 @@ import com.asagitech.management.platform.api.BusinessException;
 import com.asagitech.management.platform.api.TransactionRunner;
 import com.asagitech.management.serviceorders.domain.ServiceOrder;
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
 
 public class OrderService {
@@ -83,6 +84,8 @@ public class OrderService {
       ServiceOrder.Status status,
       java.time.Instant from,
       java.time.Instant to,
+      String query,
+      String sort,
       int limit,
       int offset) {
     UUID actor = access.actor(subject);
@@ -90,11 +93,14 @@ public class OrderService {
     if (limit < 1
         || limit > 100
         || offset < 0
+        || (query != null && query.length() > 255)
+        || !List.of("oldest", "latest").contains(sort)
         || (from != null && to != null && !from.isBefore(to)))
       throw new BusinessException(
           INVALID, "INVALID_QUERY", "Verifique os filtros e a pagina\u00e7\u00e3o.");
     return orders.search(
-        front, equipmentId, status, from, to, access.manages(actor) ? null : actor, limit, offset);
+        front, equipmentId, status, from, to, access.manages(actor) ? null : actor,
+        query == null ? "" : query.strip(), "latest".equals(sort), limit, offset);
   }
 
   public OrderDetails cancel(String subject, UUID id, long expectedVersion, String reason) {

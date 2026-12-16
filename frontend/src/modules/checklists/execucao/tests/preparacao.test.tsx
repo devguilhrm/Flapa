@@ -83,6 +83,44 @@ it('preserva campos e comando no retry após perda de resposta', async () => {
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
   expect(fetch.mock.calls[0][1].body).toBe(fetch.mock.calls[1][1].body)
 })
+it('corrige a leitura rejeitada sem perder a preparação e envia um novo comando', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ code: 'MEASUREMENT_REGRESSION', detail: 'Corrija a leitura.' }),
+        { status: 422 },
+      ),
+    )
+    .mockResolvedValueOnce(new Response(JSON.stringify({ version: 4 })))
+  vi.stubGlobal('fetch', fetch)
+  const user = userEvent.setup()
+  pagina()
+  const form = within(await screen.findByRole('form', { name: 'Preparação da inspeção' }))
+  await user.type(form.getByLabelText('Local'), 'Pátio da frente')
+  const leitura = form.getByLabelText('Horímetro (h)')
+  await user.type(leitura, '99')
+  fireEvent.change(form.getByLabelText('Instante da leitura'), {
+    target: { value: '2026-12-16T10:00' },
+  })
+  await user.click(form.getByRole('button', { name: 'Salvar preparação' }))
+  expect(await form.findByRole('alert')).toHaveTextContent('Corrija a leitura.')
+  expect(leitura).toBeEnabled()
+  expect(leitura).toHaveValue('99')
+  expect(form.getByLabelText('Local')).toHaveValue('Pátio da frente')
+  await user.clear(leitura)
+  await user.type(leitura, '105')
+  await user.click(form.getByRole('button', { name: 'Salvar preparação' }))
+  expect(await form.findByText('Preparação salva na plataforma.')).toBeInTheDocument()
+  const [anterior, corrigido] = fetch.mock.calls.map(([, init]) => JSON.parse(String(init.body)))
+  expect(corrigido.id).not.toBe(anterior.id)
+  expect(corrigido).toMatchObject({
+    expectedVersion: 3,
+    location: 'Pátio da frente',
+    hourMeter: '105',
+  })
+})
+
 it('mantém edição e oferece recarga explícita diante de conflito', async () => {
   vi.stubGlobal(
     'fetch',

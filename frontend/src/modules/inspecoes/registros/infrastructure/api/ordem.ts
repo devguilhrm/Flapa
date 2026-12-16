@@ -21,6 +21,7 @@ export type OrdemDto = {
     authorName: string
     responsibleName: string | null
     revisionId: string | null
+    revisionNumber?: number | null
     revisionStatus: 'DRAFT' | 'SEALED' | null
     revisionVersion: number | null
     checklistName: string | null
@@ -65,6 +66,18 @@ export function converterOrdem(item: OrdemDto): {
     situacao: estados[item.status],
     progresso: contexto.progress,
     versaoOrdem: item.version,
+    revisaoCorrente:
+      contexto.revisionId &&
+      contexto.revisionNumber &&
+      contexto.revisionVersion &&
+      contexto.revisionStatus
+        ? {
+            id: contexto.revisionId,
+            numero: contexto.revisionNumber,
+            versao: contexto.revisionVersion,
+            situacao: contexto.revisionStatus,
+          }
+        : undefined,
     motivoCancelamento: item.cancellationReason,
   }
   return { equipamento, inspecao }

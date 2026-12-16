@@ -147,6 +147,45 @@ it('cancela a ordem iniciada pelo UUID e versão da ordem, sem cancelar a reserv
   ])
 })
 
+it('envia ordenação, busca literal e período de Recife na consulta central da lista', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'gestor',
+    nome: 'Gestor',
+    email: '',
+    perfil: 'administrador',
+    frenteId: 'frente',
+  })
+  const transporte = vi.fn(
+    async (_url: string) =>
+      new Response('[]', {
+        headers: { 'X-Has-Next': 'false', 'X-Total-Count': '0', 'X-Limit': '100', 'X-Offset': '0' },
+      }),
+  )
+  vi.stubGlobal('fetch', transporte)
+  function Registros() {
+    return <RegistrosInspecoes estado={useInspecoes()} />
+  }
+  render(
+    <MemoryRouter
+      initialEntries={['/inspecoes?busca=FL-123&inicio=2026-12-15&fim=2026-12-16&ordem=latest']}
+    >
+      <Registros />
+    </MemoryRouter>,
+  )
+  await waitFor(() => {
+    const chamada = transporte.mock.calls.find(
+      ([url]) => url.includes('service-orders?') && url.includes('q=FL-123'),
+    )
+    expect(chamada).toBeDefined()
+    const parametros = new URL(chamada![0], 'http://localhost').searchParams
+    expect(parametros.get('workFrontId')).toBe('frente')
+    expect(parametros.get('sort')).toBe('latest')
+    expect(parametros.get('from')).toBe('2026-12-15T03:00:00.000Z')
+    expect(parametros.get('to')).toBe('2026-12-17T03:00:00.000Z')
+  })
+})
+
 it('recupera NC com origem e ciclo centrais, sem exemplos locais', async () => {
   vi.stubEnv('VITE_DATA_MODE', 'api')
   vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
