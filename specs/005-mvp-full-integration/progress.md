@@ -1,5 +1,25 @@
 # Progresso de implementação — Feature 005
 
+## 16/12/2026 — pausa solicitada durante a E5
+
+**Retomar na E5, decisão de gestor para corrigir leitura selada.** E1–E4 conservam seus gates aprovados. A E4 está no commit `5ec126b`. Os incrementos validados da E5 estão no commit `2aef5c1`, e a regra com teste pendente está no WIP `9b1c578`. A matriz permanece em **49 IDs concluídos e 101 abertos**. Nenhum ID adicional é encerrado nesta pausa. E5 continua parcial e E6–E7 aguardam seu gate.
+
+### Incrementos implementados e validados
+
+- Busca de ordens no servidor por `q`, combinada com equipamento, situação e período antes da contagem e paginação. `sort=oldest/latest` preserva ordenação determinística por abertura e UUID. A projeção inclui número da revisão corrente. A lista web reproduz busca, equipamento, período e ordenação pela URL, consultando todas as páginas do recorte. O teste HTTP com 105 ordens reproduziu total 105 em vez de 1 antes da correção em `target/e5-order-query-red.log`. Depois passaram 60 testes Surefire e 35 integrações `ServiceOrderApiIT`, zero falhas/erros/skips, `BUILD SUCCESS` em `target/e5-order-query-green.log`.
+- Preparação rejeitada com 400/422 permite corrigir campos e gerar um novo UUID na mesma versão. A regressão reproduziu o campo travado em `target/e5-preparation-red.log`. Falha de transporte conserva identidade e conteúdo do comando para recuperar ACK. Os 58 testes de execução passaram em `target/e5-preparation-green.log`.
+- Teste de URL reproduziu ausência de busca central em `target/e5-order-filters-web-red.log`. Tipagem e arquitetura passaram, com 344 arquivos fiscalizados. Regressão de registros e execução aprovou **87 testes em 18 arquivos** em `target/e5-order-web-green.log`.
+- `mvnw.cmd -o --batch-mode -Dit.test=MvpBrowserE2E -De2e.node=<Node22> verify` aprovou 60 testes Surefire e 1 E2E, zero falhas/erros/skips, `BUILD SUCCESS` em `target/e5-order-preparation-browser.log`. Spring/PostgreSQL/Chromium comprovaram recusa de leitura regressiva, correção pela tela sem perder contexto, retry de ACK, mais de 100 ordens e busca pela URL de uma ordem ausente da primeira página, inclusive após recarga. O roteiro também percorreu a jornada anterior até documento/retificação.
+
+A suíte completa de 424 testes web, build e lint em `target/e4-*` corresponde ao gate da E4. Na E5 foram executadas as seleções e o E2E acima. O gate completo de E5 ainda está pendente. Nenhuma migration foi criada ou alterada nesta fatia. Schema vigente V1–V28.
+
+### Ponto exato para retomar
+
+O usuário decidiu que **corrigir medidor após selagem exige decisão de um gestor**. Spec e contratos registram essa decisão. `InspectionPreparationIT.preservesInheritedPreparationAndRejectsDirectSqlMutation` foi ampliado para exigir recusa ao técnico, motivo do gestor, recuperação idempotente, conflito por motivo divergente e autoria/motivo consultáveis na preparação. **A implementação produtiva dessa decisão ainda não começou. O teste ampliado ainda não foi executado.** A chamada Maven foi interrompida antes de gerar `target/e5-manager-reading-red.log`, inexistente na conferência deste checkpoint. A suíte que selecionar esse teste pode falhar até implementar a regra. Esse teste está sendo preservado em commit marcado como trabalho em andamento.
+
+Na retomada, executar primeiro `mvnw.cmd -o --batch-mode -Dit.test=InspectionPreparationIT#preservesInheritedPreparationAndRejectsDirectSqlMutation verify` com Java 25, confirmar a falha de negócio e só então implementar o contrato no núcleo e adaptadores. O teste espera `correctionReason` e a autoria da decisão no conteúdo retornado. A V23 preserva comandos e impõe sequência no PostgreSQL. Investigar a evolução por nova migration, sem alterar checksum aplicado, incluindo trilha/recibo, lock equipamento → ordem → revisão, autorização na frente histórica e preservação dos bytes/hash da origem. Completar UI da decisão e prova de navegador. Depois seguir aplicabilidade por modelo, projeção da última leitura e demais aceites E5 antes de E6 e E7.
+
+
 ## 16/12/2026 — gate da E4 aprovado
 
 A programação por ocorrência parte de uma NC central. O formulário envia o UUID da NC, fixa o equipamento correspondente e preserva a origem após consulta e recarga. Agenda da home, calendário do gestor, quadro e agenda pessoal usam `schedule`. O quadro desfaz uma edição pelo comando central versionado. A agenda pessoal consulta por responsável e período de Recife, mostra duração e permite ver programações encerradas. A OS usa seu comando próprio de cancelamento com versão e motivo. A reserva iniciada preserva seu vínculo histórico e só pode ser cancelada após cancelar a OS. A E4 reutilizou as migrations V17 e V22 e os contratos existentes.

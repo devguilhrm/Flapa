@@ -50,6 +50,8 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
+**Checkpoint de pausa em 16/12/2026.** Busca/ordenação/período da lista e correção de preparação recusada têm testes API/web e E2E aprovados. Retomar pelo teste ampliado `InspectionPreparationIT.preservesInheritedPreparationAndRejectsDirectSqlMutation`, ainda não executado, para exigir decisão de gestor com motivo na correção de leitura selada. A implementação dessa regra está pendente. E5 permanece aberta e a matriz conserva 49 IDs concluídos. Evidências e comando de retomada em [progress.md](progress.md).
+
 - [ ] Lista acima de 50, respostas em lote, arquivos, medidores, campo e reconciliação 409/falha parcial.
 
 IDs absorvidos — INT002 (medições), INT044–INT050, INT053–INT055, INT057–INT058, UI027, UI029, UI033.
