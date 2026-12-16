@@ -1,5 +1,35 @@
 # Progresso de implementação — Feature 005
 
+## 16/12/2026 — checkpoint de pausa no início da E4
+
+E2 e E3 tiveram seus gates aprovados. A matriz registra **42 de 150 IDs concluídos**, com 108 abertos. INT026 segue até a liberação na E6. INT002 conserva os recortes de E5 e E6. As evidências e os comandos executados estão nas seções abaixo.
+
+A E4 parou na leitura dos contratos e dos consumidores, antes de alterações ou testes novos dessa entrega. Retomar pelo formulário de programação. O backend já recebe `nonconformityId` e verifica o equipamento vinculado, mas `useAgendamentoCentral` ainda não envia esse UUID e `converterProgramacao` não o preserva na tela. Escrever a regressão para uma programação de ocorrência, integrar a seleção da NC autorizada e confirmar que o vínculo aparece após recarga no quadro, calendário e agenda pessoal. Depois validar período da agenda pessoal e os comandos distintos de cancelamento de programação e de OS iniciada. Registrar o gate antes de seguir E5 → E6 → E7.
+
+## 16/12/2026 — E3 em validação
+
+A V28 torna opcional a instrução do item e mantém o histórico sem instruções inventadas. A publicação valida seu tamanho, inclui conteúdo no fingerprint somente quando há instrução e mantém fingerprints antigos. Catálogo e execução consultam a versão preservada. A regressão de API reproduziu instrução ausente no catálogo e a regressão web reproduziu grupos fora de ordem; ambas passaram após a correção. A tela de preparação filtra a frota autorizada por UUID de fabricante, categoria e modelo. O teste de modelos homônimos passou depois de preservar os UUIDs.
+
+Conforme o aceite de NA, as duas telas oferecem observação ou foto verificada. A regressão de interface reproduziu o textarea marcado como obrigatório e foi corrigida. A API continua recusando NA em item que proíbe essa condição. Evidências: 15 testes Surefire, incluindo arquitetura, e 9 Failsafe em `target/e3-affected-backend.log`; 21 testes web afetados em `target/e3-affected-web.log`; 7 testes de preparação e agenda em `target/e3-linked-filters-green.log`.
+
+O primeiro E2E completo da E3 passou em `target/e3-browser-final.log`. Ele comprovou instruções distintas em versões antiga e nova, filtros por UUID, recusa de categoria incompatível, foto como única justificativa válida de NA e recarga da resposta.
+
+Apliquei às novas publicações a exigência de observação em NC do aceite da seção 5 de `docs/mvp-consolidation/product-scope-adaptations.md`. Foto continua configurável por pergunta. A regressão de API reproduziu HTTP 200 em vez de 422 para nova versão com observação desativada (`target/e3-nc-publication-red.log`). A validação web também reproduziu a aceitação anterior (`target/e3-nc-publication-web-red.log`). A consulta e o replay de versões antigas conservam sua política de observação.
+
+**Gate da E3 aprovado.** A suíte conjunta passou em 60 testes Surefire e 80 integrações Failsafe de backend. O único cenário reprovado nessa execução foi o navegador, pelo seletor de descrição já preenchida (`target/e3-gate-backend.log`). A correção do seletor passou no E2E completo, 1 cenário sem falhas, erros ou skips (`target/e3-gate-browser-rerun.log`). Frontend: 420 testes em 87 arquivos, build, lint e arquitetura com 344 arquivos aprovados (`target/e3-gate-{web,build,lint}.log`). INT033–INT035 e UI026 encerradas. INT002 conserva os recortes de E5 e E6. Total de 42 IDs concluídos e 108 abertos. Próxima entrega: E4.
+
+## 16/12/2026 — retomada da E2: filtros, disponibilidade e operação
+
+O `MvpBrowserE2E` passou com Spring, PostgreSQL e Chromium. O recorte de frota comprovou 105 equipamentos, busca central de um cadastro baixado na segunda página, totais do conjunto filtrado, filtro de modelo por UUID, remoção de chip, falha de transporte, retry e recarga. Corrigidos os dois problemas do roteiro de navegador: `Response.ok` do Fetch é propriedade e a ficha exige abrir a linha antes de consultar seu título. Evidência em `target/e2-filters-states-browser.log`.
+
+V27 persiste disponibilidade e operação sem preencher o legado. O gestor declara um eixo por comando com motivo e versão. O histórico registra qual valor foi declarado, ator e instante. O navegador registrou os dois eixos e mostrou os valores após baixa, reativação, transferência e recarga. No PostgreSQL, o novo cenário HTTP começou com 404 e passou depois da implementação. A seleção `ServiceOrderApiIT#recordsIndependentFleetStatesWithVersionAndAudit,MvpAccessApiIT` aprovou 16 testes. A liberação continua na E6 conforme a decisão de escopo.
+
+A inspeção avulsa oferece leitura por câmera quando o navegador disponibiliza `BarcodeDetector`, além da entrada por código e da seleção manual. Os caminhos consultam a mesma frota autorizada. Um código inválido limpa a seleção. O teste de componente confirma a seleção pelo valor lido e a liberação do vídeo, simulando o dispositivo. A execução de navegador já confirmou a busca de código real e a recusa de código inexistente pela entrada manual.
+
+`./mvnw verify` aprovou 60 testes Surefire e 79 Failsafe, sem falhas, erros ou skips, incluindo aplicação da V27 e recusa de escrita SQL inválida. Frontend: 417 testes em 87 arquivos aprovados. Tipagem, build, formatação e arquitetura passaram, com 344 arquivos fiscalizados. Evidências em `target/e2-resume-backend-all.log`, `target/e2-resume-web-all.log`, `target/e2-resume-build.log` e `target/e2-resume-lint.log`.
+
+**Gate da E2 aprovado em 16/12/2026.** O E2E final também confirmou uma segunda sessão consultando a mesma ficha, QR desconhecido limpando equipamento/checklist e escolha manual recuperando a versão publicada pelo UUID. Um cenário passou, sem falhas, erros ou skips em `target/e2-resume-browser-confirmed.log`. Total de 38 aceites concluídos e 112 abertos. INT026 segue parcial até a liberação da E6. Próxima entrega: E3.
+
 ## 15/12/2026 — checkpoint de pausa solicitado pelo usuário
 
 **Ponto de retomada: E2, INT023/UI024, filtros e totais centrais da frota.** E1 conserva o gate de base aprovado. E2 ainda está aberta; E3–E12 não foram iniciadas nesta continuação. A matriz permanece em **28 IDs concluídos e 122 abertos**. O commit `84dab0d` encerrou apenas INT028 (administração mínima). Nenhum outro ID é encerrado neste checkpoint.

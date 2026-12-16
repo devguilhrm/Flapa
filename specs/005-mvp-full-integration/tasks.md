@@ -2,7 +2,7 @@
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre todos os 150 IDs, com dependências, base existente e trabalho residual. Na importação foram preservados 15 aceites concluídos e 135 abertos. A conclusão web encerrou INT041, INT056 e INT070, totalizando 18 aceites concluídos e 132 abertos naquela etapa. Após INT051 e INT072, catálogo/publicação/rascunho central encerraram INT030–INT032: **28 aceites concluídos e 122 abertos**. O agrupamento conserva o estado de implementação. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. Após o gate da E3, são **42 aceites concluídos e 108 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Ordem obrigatória E1–E12
 
@@ -21,9 +21,10 @@ IDs absorvidos — INT013, INT016, UI002, UI003.
 
 ### E2 — Frota, referências, estados e QR
 
-- [ ] Cadastro assíncrono, UUIDs de referências, filtros/totais acima de 50, lotação concorrente, baixa/reativação e QR com entrada manual.
+- [x] Cadastro assíncrono, UUIDs de referências, filtros/totais acima de 50, lotação concorrente, baixa/reativação e QR com entrada manual.
+- [x] Disponibilidade e operação independentes com motivo, versão, histórico e legado sem estado declarado.
 
-**Checkpoint de pausa em 15/12/2026:** INT023/UI024 em implementação. Consulta central e testes frontend avançaram; o novo E2E falha no helper `fleet-flow.mjs` ao chamar `response.ok()` e ainda não prova a fatia com PostgreSQL/Chromium. Corrigir o helper e executar o gate antes de marcar qualquer ID adicional. Decisão de INT026 recebida: disponibilidade e operação independentes, legado “não informado”, liberação reservada à E6. Detalhes e comandos em [progress.md](progress.md).
+**Gate aprovado em 16/12/2026.** A inspeção por QR oferece entrada manual em todos os navegadores e câmera onde suportada. INT026 permanece parcial até validar a decisão de liberação na E6. Ver [progress.md](progress.md).
 
 IDs absorvidos — INT019–INT028, UI023–UI025.
 
@@ -37,11 +38,13 @@ INT028 concluída em 15/12/2026: administração central de frentes, usuários e
 
 ### E3 — Checklist administrativo e de campo
 
-- [ ] Conforme/NC/NA, obrigatoriedades e publicação até nova execução, preservando versões anteriores.
+- [x] Conforme/NC/NA, obrigatoriedades e publicação até nova execução, preservando versões anteriores. Gate aprovado em 16/12/2026.
 
 IDs absorvidos — INT002 (NA/NC/publicação), INT033–INT035, UI026.
 
 ### E4 — Agenda e planejamento
+
+**Checkpoint de pausa em 16/12/2026.** A E4 está na leitura dos contratos. Retomar pelo envio e pela leitura do UUID da NC na programação. Em seguida, integrar o período da agenda pessoal e os cancelamentos distintos. Consulte [progress.md](progress.md).
 
 - [ ] Calendário/quadro/modais pelos mesmos IDs, origem NC, agenda pessoal e cancelamento distinto de OS iniciada.
 
@@ -106,8 +109,8 @@ Acesso declaratório, catálogo, frota e publicação existentes. Completar as t
 Dependências — MVP09 transversal.
 
 - [ ] Contexto e referências por ator/frente, invalidação e tratamento de falhas.
-- [ ] Equipamentos e referências recuperáveis em outra sessão, campos/filtros/comandos e histórico de lotação.
-- [ ] Publicação e seleção do checklist compatível, preservando conteúdo e versão da execução.
+- [x] Equipamentos e referências recuperáveis em outra sessão, campos/filtros/comandos e histórico de lotação. Validado na E2.
+- [x] Publicação e seleção do checklist compatível, preservando conteúdo e versão da execução. Validado na E3.
 
 IDs principais na matriz — INT002, INT003, INT009, INT010, INT011, INT012, INT013, INT014, INT015, INT016, INT017, INT018, INT019, INT020, INT021, INT022, INT023, INT024, INT025, INT026, INT027, INT028, INT029, INT030, INT031, INT032, INT033, INT034, INT035, UI002, UI003, UI023, UI024, UI025, UI026.
 

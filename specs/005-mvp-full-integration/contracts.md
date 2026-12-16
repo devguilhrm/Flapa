@@ -5,7 +5,7 @@ Prefixo comum `/api/v1`. Rotas nesta seção “Existente” foram localizadas n
 | Consumidor | Existente no Spring | Adaptação/extensionamento necessário |
 | --- | --- | --- |
 | Seleção operacional | `GET catalog/users`, `GET catalog/work-fronts`, POST de cadastro/vínculo | Bootstrap mínimo e diretório inicial sem Bearer no perfil MVP; usuário com perfil operacional e frentes; `X-Actor-Id` após escolha. |
-| Equipamentos | `GET/POST catalog/equipment`, detalhe, `references/{kind}`, history, allocations; POST edit/transfer/deactivate | DTO completo dos campos do cadastro, filtro/paginação; comando de reativação e consulta por QR; estados operacionais com semântica separada. |
+| Equipamentos | `GET/POST catalog/equipment`, detalhe, `references/{kind}`, history, allocations; POST edit/transfer/deactivate/reactivate/operational-state | Filtros por UUID, situação e identificação, ordenação por frota/ID e metadados de paginação. Disponibilidade e operação são estados independentes e anuláveis. A consulta de QR usa o catálogo autorizado da frente. Liberação segue na E6. |
 | Checklist | POST `catalog/checklists`; GET `catalog/checklists` e `/{versionId}`; GET/POST `catalog/checklist-drafts/{id}` e lista de rascunhos; consultas por equipamento existentes | Catálogo corporativo com categoryId/q e headers; versão preservada com grupos/regras/autoria/data. Rascunho privado versionado aceita definição incompleta; replay recupera snapshot original, conflito exige escolha explícita. Interface em `/checklists/catalogo` para técnico e gestor; publicação preserva versões de execuções anteriores. |
 | Ordens | `GET/POST service-orders`, detalhe, history, POST cancel | Projeção com código, responsável, revisão atual, contexto e tempos; início/conclusão observáveis; filtros de tela, enums, pesquisa e paginação documentados. |
 | Revisão | POST `service-orders/{orderId}/revisions`, GET `service-orders/revisions/{id}`, content, pending | Adaptador de execução usa histórico para selecionar revisão corrente e carrega conteúdo/pending. Content inclui `checklist: {id,number,name}` da versão preservada. Identificação de frota/equipamento/categoria e responsável vem de context da OS; ausência é explícita, sem inferir executor pelo autor. |
@@ -25,6 +25,8 @@ Prefixo comum `/api/v1`. Rotas nesta seção “Existente” foram localizadas n
 | Preferências/admin | Cadastros de usuário/frente e referências; preferências web locais | Definir efeito real por controle; tema permanece local; avisos centrais por usuário só quando backend consumir preferência; resumo externo não entregue não pode anunciar sucesso. |
 
 ## Requisitos transversais de DTO e UI
+
+E3: `instruction` é opcional no item da publicação e no catálogo. O conteúdo da revisão devolve `instrucao` na ordem de grupos e itens do servidor. A V28 preserva NULL para versões sem instrução. Filtros de fabricante, categoria e modelo usam UUIDs da frota autorizada. A seleção de checklist consulta a elegibilidade pelo UUID do equipamento.
 
 - Criar inventário campo a campo antes do adaptador de cada fatia: JSON real, tipo TS, nulo, enum, unidade, origem e regra de edição. DTO de transporte permanece em infrastructure/api; contrato consumido fica no domínio proprietário.
 - Resposta vazia não equivale a falha de rede. Carregando, vazio, erro, conflito, pendência offline e sucesso central devem ser distinguíveis.

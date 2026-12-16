@@ -167,3 +167,7 @@ Este trabalho é documental. Não se afirma execução nova dos testes: resultad
 ## Complemento V26 — 15/12/2026
 
 Ano de fabricação (`ano_fabricacao`, inteiro entre 1 e 9999) e código interno (`codigo_interno`, texto de até 160 caracteres) são opcionais. O intervalo do ano representa sua capacidade de formato, sem validação por data corrente. Ausência permanece NULL, sem backfill. Código interno conserva caixa e não substitui a série física. Transferência, baixa e reativação preservam ambos. Patrimônio continua sem unicidade; série continua globalmente única pela V14. JSON de escrita/detalhe: identification.manufactureYear/internalCode; projeção de lista: manufactureYear/internalCode.
+
+## Complemento V27
+
+As colunas `disponibilidade` e `operacao` preservam declarações independentes. A migration mantém NULL nos registros sem informação. O comando do gestor altera um eixo sob lock e grava o valor declarado, o motivo e a autoria em `historico_equipamento` na mesma transação. Baixa, reativação e transferência preservam os valores.

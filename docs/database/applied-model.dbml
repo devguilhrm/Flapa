@@ -113,6 +113,8 @@ Table equipamento {
   qr_token varchar
   ano_fabricacao int4
   codigo_interno varchar
+  disponibilidade varchar
+  operacao varchar
 }
 Ref: equipamento.modelo_id > modelo_equipamento.id
 Table evento_processado {
@@ -213,6 +215,8 @@ Table historico_equipamento {
   motivo text
   versao int8 [not null]
   ocorrido_em timestamptz [not null]
+  disponibilidade varchar
+  operacao varchar
 }
 Ref: historico_equipamento.equipamento_id > equipamento.id
 Ref: historico_equipamento.ator_id > usuario.id
@@ -236,6 +240,7 @@ Table item_checklist {
   permite_nao_aplicavel bool [not null]
   exige_observacao_nao_conformidade bool [not null]
   exige_evidencia_nao_conformidade bool [not null]
+  instrucao text
 }
 Ref: item_checklist.grupo_id > grupo_checklist.id
 Table lotacao_equipamento {

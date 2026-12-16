@@ -192,3 +192,11 @@ O painel em /equipamentos cadastra frentes, pessoas com perfil e vínculo e asso
 ## Consulta central da frota — E2 / INT023 / UI024
 
 Busca e filtros cadastrais devem usar o GET paginado existente da frota: identificação, situação e referências UUID no escopo da frente selecionada. A lista percorre todas as páginas filtradas; cartões contam o conjunto filtrado completo, inclusive baixados. Opções permanecem recuperáveis ao limpar o recorte. Período de eventos se aplica ao calendário histórico, sem simular data cadastral desconhecida. Falha da consulta mostra erro/retry e não apresenta um filtro local como resultado central. Respostas atrasadas são descartadas. Aceite inclui mais de 100 registros e busca por equipamento da última página.
+
+## Conteúdo executável do checklist — E3
+
+A publicação aceita instrução opcional de até 4000 caracteres por item. Ausência ou texto em branco representa falta de instrução. A instrução acompanha a pergunta na versão publicada, no catálogo por equipamento e no conteúdo da revisão, na ordem publicada de grupos e itens. Publicar uma versão seguinte preserva as instruções anteriores. Reenviar a mesma versão com instrução diferente retorna conflito; versões emitidas sem instrução conservam sua identidade de publicação.
+
+Quando o item permite NA, o usuário pode justificar com observação, foto verificada ou ambas. A tela mantém os dois controles disponíveis e mostra a pendência enquanto nenhuma justificativa estiver confirmada. Quando o item não permite NA, a API recusa a resposta. Resposta conforme permite observação e foto opcionais, mesmo se a regra exigir evidências em NC.
+
+Pela decisão aceita na seção 5 da consolidação, novas versões exigem observação em NC em todas as perguntas. Foto em NC continua configurável por pergunta. O catálogo informa essa regra para a nova versão e mantém a regra de observação gravada nas versões antigas. Reenvio idêntico de publicação já registrada recupera o resultado histórico.

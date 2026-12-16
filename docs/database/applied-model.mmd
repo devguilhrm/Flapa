@@ -91,6 +91,8 @@ erDiagram
     varchar qr_token
     int4 ano_fabricacao
     varchar codigo_interno
+    varchar disponibilidade
+    varchar operacao
   }
   evento_processado {
     varchar consumidor
@@ -172,6 +174,8 @@ erDiagram
     text motivo
     int8 versao
     timestamptz ocorrido_em
+    varchar disponibilidade
+    varchar operacao
   }
   historico_nao_conformidade {
     uuid id PK
@@ -191,6 +195,7 @@ erDiagram
     bool permite_nao_aplicavel
     bool exige_observacao_nao_conformidade
     bool exige_evidencia_nao_conformidade
+    text instrucao
   }
   lotacao_equipamento {
     uuid id PK

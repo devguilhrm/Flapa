@@ -35,7 +35,7 @@ Swagger UI em `/swagger-ui.html`; especificação gerada em `/v3/api-docs` (JSON
 | GET `/catalog/checklist-drafts/{id}` | `id, version, definition, updatedAt`; outro autor recebe 404 |
 | POST `/catalog/checklist-drafts/{id}` | `expectedVersion, definition`; zero cria, versão desatualizada/carga diferente conflita |
 | GET `/catalog/work-fronts` | Frentes do usuário autenticado |
-| GET `/catalog/equipment` | `workFrontId, limit=50, offset=0` |
+| GET `/catalog/equipment` | `workFrontId`, `includeInactive`, `active`, `q`, `manufacturerId`, `categoryId`, `modelId`, `fleetNumber`, `assetNumber`, `licensePlate`, `plateEnding`, `limit=50`, `offset=0` |
 | GET `/catalog/equipment/{id}/checklists` | Versões publicadas compatíveis |
 | GET `/catalog/equipment/{id}/checklists/{version}` | Metadados e perguntas |
 | GET `/catalog/components`, `/catalog/defect-types` | Classificações disponíveis |
@@ -156,6 +156,8 @@ Selagem aceita replay do mesmo autor, versão-base e conjunto completo de classi
 ## Frota e publicação versionada
 
 `POST /catalog/equipment` mantém o corpo existente e agora passa pelo EquipmentService com autorização na frente inicial. `GET /catalog/equipment/{id}` retorna identidade, modelo, frente, frota normalizada, ativo e versão. `GET /catalog/equipment/references/{kind}` fornece manufacturers/categories/models com limit/offset. `GET /catalog/equipment/{id}/allocations` lista lotações autorizadas; `/history` retorna alterações auditadas. GET exige orders:read, comandos exigem catalog:write e usuário ativo.
+
+`POST /catalog/equipment/{id}/operational-state` recebe `expectedVersion`, `reason` e um eixo por comando: `availability` (`AVAILABLE`, `MAINTENANCE`) ou `operation` (`STOPPED`, `OPERATING`). A lista e o detalhe expõem os dois campos, com NULL enquanto não informados. O histórico preserva o valor declarado e a versão. O comando exige gestor no perfil MVP ou o escopo de escrita de catálogo no perfil autenticado.
 
 Comandos POST por ID: `/edit` recebe expectedVersion/modelId/fleetNumber, `/transfer` recebe expectedVersion/workFrontId/reason, `/deactivate` recebe expectedVersion/reason. Transferência exige acesso nas duas frentes; versões antigas retornam VERSION_CONFLICT. Reenvio idêntico da última transição recupera o resultado sem duplicar histórico. Baixa preserva a lotação para autorização e impede novas ordens/reservas; dados históricos continuam preservados.
 

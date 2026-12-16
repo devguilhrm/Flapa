@@ -4,6 +4,8 @@
 
 **Proprietário:** `fleet`. **Tabela aplicada:** `historico_equipamento`. Esta página descreve o estado real, não o modelo alvo futuro.
 
+A V27 acrescenta o valor auditado de disponibilidade ou operação conforme a ação. O check exige que o valor corresponda ao eixo declarado. Eventos de cadastro, lotação e situação patrimonial conservam ambos os campos nulos.
+
 ## 1. O que esta linha representa
 
 Guarda ação, ator, motivo, versão e horário da transição de equipamento; também apoia reconhecimento de replay.
