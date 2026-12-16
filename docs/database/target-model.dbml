@@ -184,6 +184,8 @@ Table equipamento {
   numero_serie varchar(160) [unique]
   ano_fabricacao integer
   codigo_interno varchar(160)
+  disponibilidade varchar(11)
+  operacao varchar(9)
   ativo boolean [not null]
   criado_em timestamptz [not null, default: `now()`]
   indexes {

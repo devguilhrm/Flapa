@@ -65,6 +65,8 @@ Frota, patrimônio, placa, série, QR, fabricante, categoria, modelo, ano e fren
 
 **Decisão aceita em 15/12/2026:** placa, patrimônio, série, ano e código interno opcionais; patrimônio sem unicidade; série globalmente única (preservar a V14 aplicada); código interno livre e separado da série física. Transferência não troca esses identificadores automaticamente. Implementação e validação dos campos residuais seguem na E2.
 
+**Decisão aceita em 15/12/2026:** disponibilidade e operação são declarações independentes, alteradas pelo gestor com motivo, versão e histórico. Registro sem declaração aparece como “Não informado”. Liberação é uma decisão distinta, tratada na E6.
+
 ### Explicação de E05 e E06
 
 Transferir significa mover a máquina da frente Norte para a Sul. São questões distintas: quem pode ordenar a mudança e o que acontece com uma inspeção já marcada na Norte.

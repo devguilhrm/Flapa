@@ -6,7 +6,7 @@
 
 ## 1. O que esta linha representa
 
-Contém código, descrição, ordem e flags usadas ao responder e calcular pendências.
+Contém código, descrição, instrução, ordem e regras usadas ao responder e calcular pendências. A V28 acrescenta a instrução opcional sem preencher registros anteriores.
 
 ## 2. Campos: leitura do esquema e do significado
 
@@ -23,6 +23,7 @@ Tipos e nulabilidade abaixo vêm do DBML aplicado. Ele é exportado do PostgreSQ
 | `permite_nao_aplicavel` | `bool` | Não | Define se NA é aceito para este item. |
 | `exige_observacao_nao_conformidade` | `bool` | Não | Exige observação quando a resposta é NC. |
 | `exige_evidencia_nao_conformidade` | `bool` | Não | Exige evidência aceita quando a resposta é NC. |
+| `instrucao` | `text` | Sim | Orientação junto da pergunta, preservada na versão e limitada a 4000 caracteres. |
 
 ## 3. Relações e identidade
 
@@ -51,6 +52,7 @@ Valida grupos, itens e códigos e constrói fingerprint do conteúdo. O comporta
 - **`addGroup`:** Valida a adição local enquanto não publicado; não permite que a lista externa substitua regras.
 - **`publish`:** Verifica grupos e itens da versão inteira, com conjuntos para IDs/códigos repetidos, antes de congelar o objeto.
 - **`publicationFingerprint`:** Ordena o conteúdo segundo a estrutura da publicação e usa serialização de campos com tamanho explícito para identificar o replay.
+- **`requireObservationsForNewPublication`:** Exige observação em NC nas novas publicações. O adaptador recupera reenvios idênticos antes de aplicar essa regra para preservar o contrato histórico.
 
 ### 4.2. JdbcChecklistRepository
 
