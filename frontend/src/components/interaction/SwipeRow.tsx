@@ -50,6 +50,7 @@ export interface SwipeRowProps {
   commitAt?: number
   fullSwipe?: boolean
   disabled?: boolean
+  swipeEnabled?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
   onAction?: (action: SwipeAction) => void
@@ -134,6 +135,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   commitAt = 0.6,
   fullSwipe = true,
   disabled = false,
+  swipeEnabled = true,
   open: openProp,
   onOpenChange,
   onAction,
@@ -299,7 +301,8 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
         !(dragHandleSelector && (e.target as Element).closest(dragHandleSelector)))
     )
       return
-    if (disabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0) return
+    if (disabled || !swipeEnabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0)
+      return
     x.stop()
     heading.current = null
     grip.current = {

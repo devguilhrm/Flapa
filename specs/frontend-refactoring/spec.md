@@ -22,7 +22,7 @@ Durante o arraste horizontal, o indicador e o texto selecionado acompanham o pon
 
 ### Ajuste temporário: cards de inspeções na Visão geral
 
-O gesto de deslizar dos cards de “Inspeções de hoje” fica desativado, inclusive a revelação das ações por teclado. A abertura dos detalhes e os botões existentes de editar/remover continuam funcionando. O componente e suas ações permanecem implementados; para reativar, remova a propriedade `disabled` do `SwipeRow` em `frontend/src/modules/inspecoes/agenda/presentation/components/CardAgenda.tsx` e restaure os cenários de revelação nos testes da agenda.
+Somente o gesto de deslizar dos cards de “Inspeções de hoje” fica desativado. Clique e teclado continuam revelando as ações de editar/excluir; detalhes e desfazer continuam funcionando. O componente e suas ações permanecem implementados; para reativar o gesto, remova `swipeEnabled={false}` do `SwipeRow` em `frontend/src/modules/inspecoes/agenda/presentation/components/CardAgenda.tsx`. Os demais consumidores mantêm o gesto habilitado por padrão.
 
 - Cadastro, filtros, detalhes, histórico, calendário e identificação de equipamentos.
 - Checklist por categoria, seleção de equipamento, respostas, observações, evidências, progresso e recuperação de rascunho.

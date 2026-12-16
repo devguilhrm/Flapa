@@ -505,8 +505,8 @@ export function CardAgenda({
                         data-removendo={removendo === item.id}
                       >
                         <SwipeRow
-                          // Desativado temporariamente na Visão geral. Remova disabled para reativar o gesto e as ações por teclado.
-                          disabled
+                          // Apenas o arraste está desativado. Remova swipeEnabled={false} para reativá-lo; clique e teclado seguem disponíveis.
+                          swipeEnabled={false}
                           actions={[
                             {
                               id: 'delete',
