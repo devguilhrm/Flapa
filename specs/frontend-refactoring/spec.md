@@ -8,6 +8,10 @@ O projeto está em `frontend/`, no repositório FLAPA, branch `feature-003`. O p
 
 ## Comportamento preservado
 
+### Ajuste temporário: cards de inspeções na Visão geral
+
+O gesto de deslizar dos cards de “Inspeções de hoje” fica desativado, inclusive a revelação das ações por teclado. A abertura dos detalhes e os botões existentes de editar/remover continuam funcionando. O componente e suas ações permanecem implementados; para reativar, remova a propriedade `disabled` do `SwipeRow` em `frontend/src/modules/inspecoes/agenda/presentation/components/CardAgenda.tsx` e restaure os cenários de revelação nos testes da agenda.
+
 - Cadastro, filtros, detalhes, histórico, calendário e identificação de equipamentos.
 - Checklist por categoria, seleção de equipamento, respostas, observações, evidências, progresso e recuperação de rascunho.
 - Listagem, pesquisa e filtros de ordens, além da agenda e das abas de ocorrências e NC.

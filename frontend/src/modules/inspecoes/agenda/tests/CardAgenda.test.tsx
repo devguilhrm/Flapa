@@ -20,7 +20,7 @@ afterEach(() => {
 })
 
 describe('Card de agenda', () => {
-  it('revela editar e excluir ao deslizar o resumo sem abrir os detalhes', async () => {
+  it('mantém as ações de deslizar desativadas e permite abrir os detalhes pelo resumo', async () => {
     const usuario = userEvent.setup()
     render(<CardAgenda />)
     const card = screen.getByRole('group', { name: 'Ações da inspeção EXC-200' })
@@ -44,27 +44,21 @@ describe('Card de agenda', () => {
       fireEvent(resumo, evento)
     }
     expect(resumo).toHaveAttribute('aria-expanded', 'false')
-    expect(within(card).getByRole('button', { name: 'Excluir' })).toBeInTheDocument()
-    await usuario.click(within(card).getByRole('button', { name: 'Editar' }))
-    expect(
-      screen.getByRole('form', { name: 'Editar inspeção de exemplo de EXC-200' }),
-    ).toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
+    await usuario.click(resumo)
+    expect(resumo).toHaveAttribute('aria-expanded', 'true')
   })
-  it('permite revelar as ações por teclado e excluir com opção de desfazer', async () => {
+  it('mantém as ações de deslizar desativadas por teclado', async () => {
     const usuario = userEvent.setup()
     render(<CardAgenda />)
     const card = screen.getByRole('group', { name: 'Ações da inspeção EXC-200' })
     const revelar = within(card).getByRole('button', { name: 'Mostrar ações' })
     revelar.focus()
     await usuario.keyboard('{ArrowLeft}')
-    expect(within(card).getByRole('button', { name: 'Editar' })).toBeInTheDocument()
-    await usuario.click(within(card).getByRole('button', { name: 'Excluir' }))
-    await screen.findByText('Inspeção removida')
-    expect(
-      screen.queryByRole('group', { name: 'Ações da inspeção EXC-200' }),
-    ).not.toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
-    expect(screen.getByRole('group', { name: 'Ações da inspeção EXC-200' })).toBeInTheDocument()
+    expect(revelar).toHaveAttribute('tabindex', '-1')
+    expect(within(card).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
   })
   it('filtra a lista ao selecionar uma faixa do gráfico e permite limpar', async () => {
     const usuario = userEvent.setup()
