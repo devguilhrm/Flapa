@@ -4,7 +4,7 @@ import type {
   ReferenciaFrota,
   RepositorioCadastroCentral,
 } from '../domain/cadastro-central'
-import type { Equipamento } from '../domain/dados'
+import type { Disponibilidade, Equipamento, Operacao } from '../domain/dados'
 
 type EquipamentoDto = {
   id: string
@@ -25,6 +25,8 @@ type EquipamentoDto = {
   manufactureYear?: number | null
   internalCode?: string | null
   qrToken: string | null
+  availability?: Disponibilidade | null
+  operation?: Operacao | null
 }
 type ReferenciaDto = { id: string; name: string; manufacturerId?: string; categoryId?: string }
 function converter(item: EquipamentoDto): Equipamento {
@@ -48,6 +50,8 @@ function converter(item: EquipamentoDto): Equipamento {
     qr_token: item.qrToken,
     anoFabricacao: item.manufactureYear?.toString(),
     codigoInterno: item.internalCode,
+    disponibilidade: item.availability,
+    operacao: item.operation,
   }
 }
 function corpo(comando: ComandoCadastroEquipamento) {
@@ -99,6 +103,8 @@ export const repositorioCadastroHttp: RepositorioCadastroCentral = {
           reason: string | null
           version: number
           occurredAt: string
+          availability?: Disponibilidade | null
+          operation?: Operacao | null
         }[]
       >(`${alvo}/history`, { signal }),
     ])
@@ -115,6 +121,8 @@ export const repositorioCadastroHttp: RepositorioCadastroCentral = {
         motivo: item.reason,
         versao: item.version,
         ocorridoEm: item.occurredAt,
+        disponibilidade: item.availability,
+        operacao: item.operation,
       })),
     }
   },
@@ -177,6 +185,12 @@ export const repositorioCadastroHttp: RepositorioCadastroCentral = {
     await requisitarApi(`catalog/equipment/${id}/${ativo ? 'reactivate' : 'deactivate'}`, {
       method: 'POST',
       body: JSON.stringify({ expectedVersion: versao, reason: motivo }),
+    })
+  },
+  async declararEstado(id, comando) {
+    await requisitarApi(`catalog/equipment/${id}/operational-state`, {
+      method: 'POST',
+      body: JSON.stringify(comando),
     })
   },
 }

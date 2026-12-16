@@ -1,3 +1,8 @@
+export const disponibilidades = { AVAILABLE: 'Disponível', MAINTENANCE: 'Em manutenção' }
+export const situacoesOperacionais = { STOPPED: 'Parado', OPERATING: 'Operando' }
+export type Disponibilidade = keyof typeof disponibilidades
+export type Operacao = keyof typeof situacoesOperacionais
+
 export type Equipamento = {
   id: string
   versao?: number
@@ -24,4 +29,6 @@ export type Equipamento = {
   entradaFrotaEm?: string
   entradaFrotaDemonstrativa?: boolean
   ativo: boolean
+  disponibilidade?: Disponibilidade | null
+  operacao?: Operacao | null
 }

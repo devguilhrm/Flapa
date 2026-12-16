@@ -50,7 +50,9 @@ where e.id=? and l.fim is null
                     r.getBoolean("ativo"),
                     r.getLong("versao"),
                     new com.asagitech.management.fleet.domain.EquipmentIdentification(
-                        r.getString("patrimonio"), r.getString("placa"), r.getString("numero_serie"), r.getString("qr_token"), r.getObject("ano_fabricacao", Integer.class), r.getString("codigo_interno"))))
+                        r.getString("patrimonio"), r.getString("placa"), r.getString("numero_serie"), r.getString("qr_token"), r.getObject("ano_fabricacao", Integer.class), r.getString("codigo_interno")),
+                    r.getString("disponibilidade") == null ? null : Equipment.Availability.valueOf(r.getString("disponibilidade")),
+                    r.getString("operacao") == null ? null : Equipment.Operation.valueOf(r.getString("operacao"))))
         .optional();
   }
 
@@ -65,10 +67,16 @@ where e.id=? and l.fim is null
 
   public void save(
       Equipment before, Equipment after, UUID actor, String action, String reason, Instant now) {
-    jdbc.sql("update equipamento set modelo_id=?,frota=?,ativo=?,versao=?,patrimonio=?,placa=?,numero_serie=?,qr_token=?,ano_fabricacao=?,codigo_interno=? where id=?")
+    jdbc.sql("""
+        update equipamento set modelo_id=?,frota=?,ativo=?,versao=?,patrimonio=?,placa=?,
+        numero_serie=?,qr_token=?,ano_fabricacao=?,codigo_interno=?,disponibilidade=?,operacao=? where id=?
+        """)
         .params(after.modelId(), after.fleetNumber(), after.active(), after.version(),
             after.identification().assetNumber(), after.identification().licensePlate(),
-            after.identification().serialNumber(), after.identification().qrToken(), after.identification().manufactureYear(), after.identification().internalCode(), after.id())
+            after.identification().serialNumber(), after.identification().qrToken(),
+            after.identification().manufactureYear(), after.identification().internalCode(),
+            after.availability() == null ? null : after.availability().name(),
+            after.operation() == null ? null : after.operation().name(), after.id())
         .update();
     if (!before.workFrontId().equals(after.workFrontId())) {
       jdbc.sql("update lotacao_equipamento set fim=? where equipamento_id=? and fim is null")
@@ -86,8 +94,14 @@ where e.id=? and l.fim is null
   }
 
   private void history(Equipment e, UUID actor, String action, String reason, Instant now) {
-    jdbc.sql("insert into historico_equipamento values(?,?,?,?,?,?,?)")
-        .params(UUID.randomUUID(), e.id(), actor, action, reason, e.version(), Timestamp.from(now))
+    jdbc.sql("""
+        insert into historico_equipamento
+        (id,equipamento_id,ator_id,acao,motivo,versao,ocorrido_em,disponibilidade,operacao)
+        values(?,?,?,?,?,?,?,?,?)
+        """)
+        .params(UUID.randomUUID(), e.id(), actor, action, reason, e.version(), Timestamp.from(now),
+            action.equals("AVAILABILITY_CHANGED") ? e.availability().name() : null,
+            action.equals("OPERATION_CHANGED") ? e.operation().name() : null)
         .update();
   }
 
@@ -107,7 +121,8 @@ where e.id=? and l.fim is null
   public List<Map<String, Object>> history(UUID id) {
     return jdbc.sql(
             "select ator_id as \"actorId\",acao as action,motivo as reason,versao as"
-                + " version,ocorrido_em as \"occurredAt\" from historico_equipamento where"
+                + " version,ocorrido_em as \"occurredAt\",disponibilidade as availability,operacao as operation"
+                + " from historico_equipamento where"
                 + " equipamento_id=? order by versao")
         .param(id)
         .query()

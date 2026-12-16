@@ -96,6 +96,13 @@ class MvpAccessApiIT {
           .header("X-Actor-Id", actor.toString()).contentType("application/json").content(command))
           .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
     }
+    http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+        "/api/v1/catalog/equipment/" + equipment + "/operational-state")
+        .header("X-Actor-Id", actor.toString()).contentType("application/json")
+        .content("""
+            {"expectedVersion":1,"reason":"Alteração indevida","availability":"MAINTENANCE"}
+            """))
+        .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
     for (String path : java.util.List.of("manufacturers", "categories", "models")) {
       String reference = "{\"id\":\"" + UUID.randomUUID() + "\",\"name\":\"Referência indevida\","
           + "\"manufacturerId\":\"" + manufacturer + "\",\"categoryId\":\"" + category + "\"}";

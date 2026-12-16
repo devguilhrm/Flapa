@@ -1,5 +1,7 @@
 package com.asagitech.management.fleet.adapters.in.http;
 
+import com.asagitech.management.fleet.domain.Equipment.Availability;
+import com.asagitech.management.fleet.domain.Equipment.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.*;
@@ -32,7 +34,8 @@ public final class FleetResponses {
           UUID categoryId,
       String categoryName, UUID manufacturerId, String manufacturerName,
       UUID workFrontId, String workFrontName, boolean active, long version,
-      String assetNumber, String licensePlate, String serialNumber, String qrToken, Integer manufactureYear, String internalCode) {}
+      String assetNumber, String licensePlate, String serialNumber, String qrToken, Integer manufactureYear,
+      String internalCode, Availability availability, Operation operation) {}
 
   @Schema(name = "FleetHistoryEvent")
   public record HistoryEvent(
@@ -40,5 +43,5 @@ public final class FleetResponses {
       String action,
       @Schema(types = {"string", "null"}) String reason,
       long version,
-      Instant occurredAt) {}
+      Instant occurredAt, Availability availability, Operation operation) {}
 }

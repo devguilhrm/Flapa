@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
-import type { Equipamento } from '../../domain/dados'
+import { disponibilidades, situacoesOperacionais, type Equipamento } from '../../domain/dados'
 
 type Props = { equipamento: Equipamento; aoFechar: () => void; aoEditar: () => void }
 
@@ -13,7 +13,12 @@ function CampoDetalhe({ rotulo, valor }: { rotulo: string; valor?: string | null
   )
 }
 
-export function DetalheEquipamento({ equipamento, aoFechar, aoEditar }: Props) {
+export function DetalheEquipamento({
+  equipamento,
+  aoFechar,
+  aoEditar,
+  central,
+}: Props & { central?: boolean }) {
   const titulo = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     titulo.current?.focus()
@@ -60,6 +65,18 @@ export function DetalheEquipamento({ equipamento, aoFechar, aoEditar }: Props) {
         <CampoDetalhe rotulo="Placa" valor={equipamento.placa} />
         <CampoDetalhe rotulo="Número de série" valor={equipamento.numeroSerie} />
         <CampoDetalhe rotulo="Frente atual" valor={equipamento.frenteAtual} />
+        {central && (
+          <>
+            <CampoDetalhe
+              rotulo="Disponibilidade"
+              valor={equipamento.disponibilidade && disponibilidades[equipamento.disponibilidade]}
+            />
+            <CampoDetalhe
+              rotulo="Operação"
+              valor={equipamento.operacao && situacoesOperacionais[equipamento.operacao]}
+            />
+          </>
+        )}
         <div>
           <dt>Entrada na frota / empresa</dt>
           <dd>

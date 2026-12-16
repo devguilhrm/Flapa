@@ -76,5 +76,6 @@ export function criarCadastroCentral(
     historico: repositorio.historico,
     transferir: repositorio.transferir,
     alterarSituacao: repositorio.situacao,
+    declararEstado: repositorio.declararEstado,
   }
 }

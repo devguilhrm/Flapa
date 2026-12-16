@@ -6,7 +6,14 @@ import java.util.*;
 /** Ativo de frota; a frente corrente muda sem reescrever execuções históricas. */
 public record Equipment(
     UUID id, UUID modelId, UUID workFrontId, String fleetNumber, boolean active, long version,
-    EquipmentIdentification identification) {
+    EquipmentIdentification identification, Availability availability, Operation operation) {
+  public enum Availability { AVAILABLE, MAINTENANCE }
+  public enum Operation { STOPPED, OPERATING }
+
+  public Equipment(UUID id, UUID modelId, UUID workFrontId, String fleetNumber, boolean active,
+      long version, EquipmentIdentification identification) {
+    this(id, modelId, workFrontId, fleetNumber, active, version, identification, null, null);
+  }
   public Equipment(UUID id, UUID modelId, UUID workFrontId, String fleetNumber, boolean active, long version) {
     this(id, modelId, workFrontId, fleetNumber, active, version, EquipmentIdentification.empty());
   }
@@ -42,7 +49,7 @@ public record Equipment(
 
   public Equipment edit(UUID model, String fleet, EquipmentIdentification identity) {
     requireActive();
-    return new Equipment(id, model, workFrontId, fleet, true, version + 1, identity);
+    return new Equipment(id, model, workFrontId, fleet, true, version + 1, identity, availability, operation);
   }
 
   public Equipment transfer(UUID front, String reason) {
@@ -51,14 +58,14 @@ public record Equipment(
     requireActive();
     if (workFrontId.equals(front))
       throw new IllegalArgumentException("Equipamento já está nesta frente.");
-    return new Equipment(id, modelId, front, fleetNumber, true, version + 1, identification);
+    return new Equipment(id, modelId, front, fleetNumber, true, version + 1, identification, availability, operation);
   }
 
   public Equipment deactivate(String reason) {
     requireActive();
     if (reason == null || reason.isBlank() || reason.length() > 4000)
       throw new IllegalArgumentException("Informe o motivo da baixa.");
-    return new Equipment(id, modelId, workFrontId, fleetNumber, false, version + 1, identification);
+    return withActive(false);
   }
 
   public Equipment reactivate(String reason) {
@@ -67,6 +74,22 @@ public record Equipment(
           "EQUIPMENT_ALREADY_ACTIVE", "Equipamento já está ativo.");
     if (reason == null || reason.isBlank() || reason.length() > 4000)
       throw new IllegalArgumentException("Informe o motivo da reativação.");
-    return new Equipment(id, modelId, workFrontId, fleetNumber, true, version + 1, identification);
+    return withActive(true);
+  }
+
+  private Equipment withActive(boolean active) {
+    return new Equipment(id, modelId, workFrontId, fleetNumber, active, version + 1,
+        identification, availability, operation);
+  }
+
+  public Equipment declareState(Availability availabilityChange, Operation operationChange, String reason) {
+    requireActive();
+    if ((availabilityChange == null) == (operationChange == null))
+      throw new IllegalArgumentException("Informe uma alteração de disponibilidade ou operação.");
+    if (reason == null || reason.isBlank() || reason.strip().length() > 4000)
+      throw new IllegalArgumentException("Informe o motivo da alteração com até 4000 caracteres.");
+    return new Equipment(id, modelId, workFrontId, fleetNumber, true, version + 1, identification,
+        availabilityChange == null ? availability : availabilityChange,
+        operationChange == null ? operation : operationChange);
   }
 }
