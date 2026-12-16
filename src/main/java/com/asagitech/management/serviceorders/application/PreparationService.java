@@ -34,6 +34,13 @@ public class PreparationService {
 
   public record Receipt(UUID revisionId, UUID preparationId, long version) {}
 
+  public List<PreparationRepository.Reading> latestReadings(String subject, UUID equipmentId) {
+    UUID actor = access.actor(subject);
+    var equipment = fleet.current(equipmentId);
+    access.requireWorkFront(actor, equipment.workFrontId());
+    return preparations.latestReadings(equipmentId, actor, access.manages(actor));
+  }
+
   public Receipt record(
       String subject, UUID revisionId, UUID id, long baseVersion, InspectionPreparation details,
       String correctionReason) {

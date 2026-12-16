@@ -1,4 +1,4 @@
-﻿import userEvent from '@testing-library/user-event'
+import userEvent from '@testing-library/user-event'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PaginaEquipamentos } from '../presentation/pages/EquipamentosPagina'
@@ -33,24 +33,26 @@ it('consulta lotações e motivos reais no detalhe, sem reconstruir o passado pe
       async (url: string) =>
         new Response(
           JSON.stringify(
-            url.endsWith('/allocations')
-              ? [
-                  {
-                    id: 'lotacao',
-                    workFrontId: 'frente-antiga',
-                    startedAt: '2026-12-01T10:00:00Z',
-                    endedAt: '2026-12-10T10:00:00Z',
-                  },
-                ]
-              : [
-                  {
-                    actorId: 'gestor',
-                    action: 'TRANSFERRED',
-                    reason: 'Transferência auditada',
-                    version: 3,
-                    occurredAt: '2026-12-10T10:00:00Z',
-                  },
-                ],
+            url.endsWith('/readings')
+              ? []
+              : url.endsWith('/allocations')
+                ? [
+                    {
+                      id: 'lotacao',
+                      workFrontId: 'frente-antiga',
+                      startedAt: '2026-12-01T10:00:00Z',
+                      endedAt: '2026-12-10T10:00:00Z',
+                    },
+                  ]
+                : [
+                    {
+                      actorId: 'gestor',
+                      action: 'TRANSFERRED',
+                      reason: 'Transferência auditada',
+                      version: 3,
+                      occurredAt: '2026-12-10T10:00:00Z',
+                    },
+                  ],
           ),
         ),
     ),

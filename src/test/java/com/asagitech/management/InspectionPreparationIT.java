@@ -270,6 +270,31 @@ class InspectionPreparationIT {
   }
 
   @Test
+  void latestReadingsUseEventTimeAndPreserveOrderScope() throws Exception {
+    String early = open(1700), late = open(1701);
+    postAs(late + "/preparation", actor, command(1900,1,"200.25","2000","2026-12-13T12:00:00Z"))
+        .andExpect(status().isOk());
+    postAs(early + "/preparation", actor, command(1901,1,"100.25","1000","2026-12-13T10:00:00Z"))
+        .andExpect(status().isOk());
+    String path = "/api/v1/service-orders/equipment/" + machine + "/readings";
+    http.perform(get(path).header("X-Actor-Id",actor.toString())).andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(2))
+        .andExpect(jsonPath("$[?(@.meter=='HOUR_METER')].value").value(org.hamcrest.Matchers.contains("200.25")))
+        .andExpect(jsonPath("$[0].orderId").value(new UUID(0,1701).toString()));
+    http.perform(get(path).header("X-Actor-Id",other.toString())).andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(0));
+    UUID destination = new UUID(0, 2200);
+    jdbc.sql("insert into frente_trabalho values (?,'DEST','Destino')").param(destination).update();
+    jdbc.sql("update lotacao_equipamento set fim=clock_timestamp() where equipamento_id=? and fim is null").param(machine).update();
+    jdbc.sql("insert into lotacao_equipamento values (?,?,?,clock_timestamp(),null)").params(UUID.randomUUID(),machine,destination).update();
+    http.perform(get(path).header("X-Actor-Id",actor.toString())).andExpect(status().isForbidden());
+    jdbc.sql("insert into usuario_frente values (?,?)").params(actor,destination).update();
+    jdbc.sql("delete from usuario_frente where usuario_id=? and frente_trabalho_id=?").params(actor,front).update();
+    http.perform(get(path).header("X-Actor-Id",actor.toString())).andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(0));
+  }
+
+  @Test
   void rejectsRegressionInsideTheSameInspection() throws Exception {
     String revision = open(1700);
     postAs(
