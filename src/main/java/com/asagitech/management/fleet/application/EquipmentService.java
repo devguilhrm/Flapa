@@ -2,6 +2,8 @@ package com.asagitech.management.fleet.application;
 
 import com.asagitech.management.access.api.AccessPolicy;
 import com.asagitech.management.fleet.domain.Equipment;
+import com.asagitech.management.fleet.domain.Equipment.Availability;
+import com.asagitech.management.fleet.domain.Equipment.Operation;
 import com.asagitech.management.platform.api.*;
 import java.time.Clock;
 import java.util.*;
@@ -111,7 +113,8 @@ public class EquipmentService {
         () -> {
           var before = authorized(subject, id, true);
           var identity = identification == null ? before.identification() : identification;
-          var desired = new Equipment(id, model, before.workFrontId(), fleet, true, version + 1, identity);
+          var desired = new Equipment(id, model, before.workFrontId(), fleet, true, version + 1,
+              identity, before.availability(), before.operation());
           if (before.equals(desired) && repository.matches(id, before.version(), "EDITED", null))
             return before;
           before.requireVersion(version);
@@ -153,6 +156,22 @@ public class EquipmentService {
               before, after, access.actor(subject), "DEACTIVATED", reason.strip(), clock.instant());
           return after;
         });
+  }
+
+  public Equipment declareState(String subject, UUID id, long version,
+      Availability availability, Operation operation, String reason) {
+    return transactions.execute(() -> {
+      var before = authorized(subject, id, true);
+      var after = before.declareState(availability, operation, reason);
+      String action = availability != null ? "AVAILABILITY_CHANGED" : "OPERATION_CHANGED";
+      String justification = reason.strip();
+      if (before.version() == version + 1 && before.availability() == after.availability()
+          && before.operation() == after.operation()
+          && repository.matches(id, before.version(), action, justification)) return before;
+      before.requireVersion(version);
+      repository.save(before, after, access.actor(subject), action, justification, clock.instant());
+      return after;
+    });
   }
 
   public Equipment reactivate(String subject, UUID id, long version, String reason) {

@@ -1,4 +1,9 @@
-import type { Equipamento } from './dados'
+import type { Disponibilidade, Equipamento, Operacao } from './dados'
+
+export type DeclaracaoOperacional = { expectedVersion: number; reason: string } & (
+  | { availability: Disponibilidade; operation?: never }
+  | { operation: Operacao; availability?: never }
+)
 
 export type ReferenciaFrota = {
   id: string
@@ -44,6 +49,7 @@ export type RepositorioCadastroCentral = {
   editar: (comando: ComandoCadastroEquipamento) => Promise<void>
   transferir: (id: string, versao: number, frenteId: string, motivo: string) => Promise<void>
   situacao: (id: string, versao: number, ativo: boolean, motivo: string) => Promise<void>
+  declararEstado: (id: string, comando: DeclaracaoOperacional) => Promise<void>
 }
 
 export type ConsultaFrota = {
@@ -66,5 +72,7 @@ export type HistoricoCadastro = {
     motivo: string | null
     versao: number
     ocorridoEm: string
+    disponibilidade?: Disponibilidade | null
+    operacao?: Operacao | null
   }[]
 }

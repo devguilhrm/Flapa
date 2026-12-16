@@ -1,6 +1,7 @@
 ﻿import { AdministracaoOperacional } from '../../../../acessos/api/presentation/AdministracaoOperacional'
 import { HistoricoCadastroEquipamento } from '../components/HistoricoCadastroEquipamento'
 import { AcoesCadastroEquipamento } from '../components/AcoesCadastroEquipamento'
+import { DeclararEstadoEquipamento } from '../components/DeclararEstadoEquipamento'
 import { CadastrosReferenciasFrota } from '../components/CadastrosReferenciasFrota'
 import { useRef, useState } from 'react'
 import { Icone } from '../../../../../components/Icone'
@@ -33,6 +34,7 @@ export function PaginaEquipamentos() {
     carregando,
     salvando,
     alterarCadastro,
+    declararEstado,
     erroAlteracao,
     equipamentos,
     busca,
@@ -270,6 +272,7 @@ export function PaginaEquipamentos() {
                   <DetalheEquipamento
                     key={selecionado.id}
                     equipamento={selecionado}
+                    central={!demonstracao}
                     aoFechar={fecharDetalhe}
                     aoEditar={() => abrirFormulario(selecionado.id)}
                   />
@@ -280,11 +283,20 @@ export function PaginaEquipamentos() {
               <>
                 <HistoricoCadastroEquipamento equipamento={selecionado} />
                 <AcoesCadastroEquipamento
+                  key={selecionado.id}
                   equipamento={selecionado}
                   frentes={referencias.frentes}
                   salvando={salvando}
                   aoAlterar={alterarCadastro}
                 />
+                {selecionado.ativo && selecionado.versao !== undefined && (
+                  <DeclararEstadoEquipamento
+                    key={selecionado.id}
+                    versao={selecionado.versao}
+                    salvando={salvando}
+                    aoDeclarar={declararEstado}
+                  />
+                )}
               </>
             )}
           </div>

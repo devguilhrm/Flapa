@@ -23,6 +23,9 @@ public class EquipmentController {
 
   public record LifecycleChange(long expectedVersion, String reason) {}
 
+  public record OperationalStateChange(long expectedVersion, String reason,
+      Equipment.Availability availability, Equipment.Operation operation) {}
+
   private final EquipmentService service;
 
   private final tools.jackson.databind.ObjectMapper json;
@@ -85,6 +88,15 @@ public class EquipmentController {
   public Equipment deactivate(
       @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity, @PathVariable UUID id, @RequestBody LifecycleChange body) {
     return service.deactivate(identity.subject(), id, body.expectedVersion(), body.reason());
+  }
+
+  @PostMapping("/{id}/operational-state")
+  @Operation(summary = "Registrar disponibilidade ou operação com motivo e versão-base")
+  public Equipment declareState(
+      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
+      @PathVariable UUID id, @RequestBody OperationalStateChange body) {
+    return service.declareState(identity.subject(), id, body.expectedVersion(), body.availability(),
+        body.operation(), body.reason());
   }
 
   @PostMapping("/{id}/reactivate")

@@ -23,6 +23,8 @@ type Item = {
   licensePlate: string | null
   serialNumber: string | null
   qrToken: string | null
+  availability?: string
+  operation?: string
 }
 let itens: Item[]
 let conflito: boolean
@@ -78,6 +80,18 @@ beforeEach(async () => {
         ])
       if (url.pathname.endsWith('work-fronts'))
         return resposta([{ id: frente, name: 'Frente MVP' }])
+      if (url.pathname.endsWith('/allocations') || url.pathname.endsWith('/history'))
+        return resposta([])
+      if (url.pathname.endsWith('/operational-state') && init?.method === 'POST') {
+        const comando = JSON.parse(String(init.body))
+        expect(comando).toEqual({
+          expectedVersion: 1,
+          availability: 'MAINTENANCE',
+          reason: 'Revisão planejada',
+        })
+        itens[0] = { ...itens[0], availability: comando.availability, version: 2 }
+        return resposta(itens[0])
+      }
       if (url.pathname.endsWith('catalog/equipment') && init?.method === 'POST') {
         if (conflito)
           return new Response(
@@ -148,6 +162,21 @@ async function preencher() {
   return pessoa
 }
 describe('Cadastro web com contrato central', () => {
+  it('declara disponibilidade com motivo e mantém operação sem informação', async () => {
+    const pessoa = await preencher()
+    await pessoa.click(screen.getByRole('button', { name: 'Salvar equipamento' }))
+    const ficha = await screen.findByRole('complementary', { name: 'Cadastro de FL-API' })
+    const acoes = screen.getByRole('region', { name: 'Disponibilidade e operação' })
+    await pessoa.selectOptions(within(acoes).getByLabelText('Eixo'), 'availability')
+    await pessoa.selectOptions(within(acoes).getByLabelText('Novo estado'), 'MAINTENANCE')
+    await pessoa.type(within(acoes).getByLabelText('Motivo da alteração'), 'Revisão planejada')
+    await pessoa.click(within(acoes).getByRole('button', { name: 'Registrar estado' }))
+    expect(await within(ficha).findByText('Em manutenção')).toBeVisible()
+    expect(within(ficha).getByText('Operação').nextElementSibling).toHaveTextContent(
+      'Não informado',
+    )
+  })
+
   it('consulta a busca central após carregar mais de 100 cadastros e resume o recorte filtrado', async () => {
     itens = Array.from({ length: 105 }, (_, indice) => ({
       id: `equip-${indice}`,
@@ -219,10 +248,9 @@ describe('Cadastro web com contrato central', () => {
     render(<PaginaEquipamentos />)
     await screen.findByText('Cadastros do servidor')
     const pessoa = userEvent.setup()
-    await pessoa.click(screen.getByRole('button', { name: 'Filtros', exact: true }))
+    await pessoa.click(screen.getByRole('button', { name: 'Filtros' }))
     const modelo = within(screen.getByRole('dialog')).getByRole('combobox', {
       name: 'Modelo',
-      exact: true,
     })
     expect(within(modelo).getByRole('option', { name: 'Modelo real' })).toHaveValue('modelo')
   })

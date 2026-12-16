@@ -5,7 +5,7 @@ import {
 } from '../../../../../app/composicao/equipamentos'
 import { modoDemonstracao } from '../../../../../app/composicao/sessao'
 import { ErroApi } from '../../../../../lib/erro-api'
-import type { ReferenciasFrota } from '../../domain/cadastro-central'
+import type { DeclaracaoOperacional, ReferenciasFrota } from '../../domain/cadastro-central'
 import { consultarEquipamentos as consultarFrota } from '../../application/consultar'
 import type { Equipamento } from '../../domain/dados'
 import { filtrosVazios, type FiltrosEquipamentos } from '../../domain/filtros'
@@ -262,28 +262,37 @@ export function useEquipamentos() {
     motivo: string,
     frenteId?: string,
   ) {
-    if (!selecionado?.versao || salvando) return false
-    definirSalvando(true)
-    definirErroAlteracao('')
-    try {
+    const equipamento = selecionado
+    if (!equipamento?.versao) return false
+    const versao = equipamento.versao
+    return confirmarAlteracao(async () => {
       if (operacao === 'transferencia') {
         if (!frenteId) throw new Error('Selecione a frente de destino.')
         if (!motivo.trim()) throw new Error('Informe o motivo da transferência.')
         await cadastroCentralEquipamentos.transferir(
-          selecionado.id,
-          selecionado.versao,
+          equipamento.id,
+          versao,
           frenteId,
           motivo.trim(),
         )
       } else {
         if (!motivo.trim()) throw new Error('Informe o motivo da mudança de situação.')
         await cadastroCentralEquipamentos.alterarSituacao(
-          selecionado.id,
-          selecionado.versao,
-          !selecionado.ativo,
+          equipamento.id,
+          versao,
+          !equipamento.ativo,
           motivo.trim(),
         )
       }
+    })
+  }
+
+  async function confirmarAlteracao(gravar: () => Promise<void>) {
+    if (salvando) return false
+    definirSalvando(true)
+    definirErroAlteracao('')
+    try {
+      await gravar()
       const resultado = await cadastroCentralEquipamentos.consultar()
       if (!montado.current) return false
       definirConsulta({ equipamentos: resultado.equipamentos, erro: '' })
@@ -325,6 +334,12 @@ export function useEquipamentos() {
     salvando,
     erroAlteracao,
     alterarCadastro,
+    declararEstado: (comando: DeclaracaoOperacional) => {
+      const id = selecionado?.id
+      return id
+        ? confirmarAlteracao(() => cadastroCentralEquipamentos.declararEstado(id, comando))
+        : Promise.resolve(false)
+    },
     equipamentos,
     busca,
     definirBusca,

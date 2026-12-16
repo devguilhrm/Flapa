@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { cadastroCentralEquipamentos } from '../../../../../app/composicao/equipamentos'
 import type { HistoricoCadastro } from '../../domain/cadastro-central'
-import type { Equipamento } from '../../domain/dados'
+import { disponibilidades, situacoesOperacionais, type Equipamento } from '../../domain/dados'
 
 const acoes: Record<string, string> = {
   CREATED: 'Cadastro',
@@ -9,6 +9,8 @@ const acoes: Record<string, string> = {
   TRANSFERRED: 'Transferência',
   DEACTIVATED: 'Baixa',
   REACTIVATED: 'Reativação',
+  AVAILABILITY_CHANGED: 'Disponibilidade',
+  OPERATION_CHANGED: 'Operação',
 }
 const dataHora = (valor: string) =>
   new Intl.DateTimeFormat('pt-BR', {
@@ -80,6 +82,8 @@ export function HistoricoCadastroEquipamento({ equipamento }: { equipamento: Equ
                   <time dateTime={item.ocorridoEm}>{dataHora(item.ocorridoEm)}</time>
                 </p>
                 {item.motivo && <p>{item.motivo}</p>}
+                {item.disponibilidade && <p>{disponibilidades[item.disponibilidade]}</p>}
+                {item.operacao && <p>{situacoesOperacionais[item.operacao]}</p>}
               </li>
             ))}
           </ol>

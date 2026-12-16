@@ -98,6 +98,53 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void recordsIndependentFleetStatesWithVersionAndAudit() throws Exception {
+    var manager = jwt().jwt(t -> t.subject("technician")).authorities(
+        new SimpleGrantedAuthority("SCOPE_catalog:write"), new SimpleGrantedAuthority("SCOPE_orders:read"));
+    String url = "/api/v1/catalog/equipment/" + equipment;
+    String availability = """
+        {"expectedVersion":1,"reason":"Oficina programada","availability":"MAINTENANCE"}
+        """;
+    http.perform(get(url).with(manager)).andExpect(status().isOk())
+        .andExpect(jsonPath("$.availability").doesNotExist()).andExpect(jsonPath("$.operation").doesNotExist());
+    http.perform(post(url + "/operational-state").with(manager).contentType("application/json")
+        .content("""
+            {"expectedVersion":1,"reason":"Dois eixos","availability":"MAINTENANCE","operation":"STOPPED"}
+            """)).andExpect(status().isUnprocessableEntity());
+    assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
+        () -> jdbc.sql("update equipamento set disponibilidade='INVALID' where id=?").param(equipment).update());
+    http.perform(post(url + "/operational-state").with(manager).contentType("application/json")
+        .content(availability)).andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(2)).andExpect(jsonPath("$.availability").value("MAINTENANCE"))
+        .andExpect(jsonPath("$.operation").doesNotExist());
+    http.perform(post(url + "/operational-state").with(manager).contentType("application/json")
+        .content(availability)).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+    http.perform(post(url + "/operational-state").with(manager).contentType("application/json")
+        .content(availability.replace("MAINTENANCE", "AVAILABLE"))).andExpect(status().isConflict());
+    http.perform(post(url + "/operational-state").with(manager).contentType("application/json")
+        .content("""
+            {"expectedVersion":2,"reason":"Atividade retomada","operation":"OPERATING"}
+            """)).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(3));
+    http.perform(post(url + "/deactivate").with(manager).contentType("application/json")
+        .content("""
+            {"expectedVersion":3,"reason":"Baixa cadastral"}
+            """)).andExpect(status().isOk());
+    http.perform(post(url + "/reactivate").with(manager).contentType("application/json")
+        .content("""
+            {"expectedVersion":4,"reason":"Reativação cadastral"}
+            """)).andExpect(status().isOk());
+    http.perform(get("/api/v1/catalog/equipment").param("workFrontId", front.toString()).with(manager))
+        .andExpect(status().isOk()).andExpect(jsonPath("$[0].active").value(true))
+        .andExpect(jsonPath("$[0].availability").value("MAINTENANCE"))
+        .andExpect(jsonPath("$[0].operation").value("OPERATING"));
+    http.perform(get(url + "/history").with(manager)).andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].reason").value("Oficina programada"))
+        .andExpect(jsonPath("$[0].actorId").value(actor.toString()))
+        .andExpect(jsonPath("$[0].availability").value("MAINTENANCE"))
+        .andExpect(jsonPath("$[1].operation").value("OPERATING"));
+  }
+
+  @Test
   void preservesOptionalYearAndInternalCode() throws Exception {
     UUID model = jdbc.sql("select modelo_id from equipamento where id=?").param(equipment).query(UUID.class).single();
     var manager = jwt().jwt(t -> t.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_catalog:write"), new SimpleGrantedAuthority("SCOPE_orders:read"));
