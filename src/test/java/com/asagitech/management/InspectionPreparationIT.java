@@ -209,12 +209,27 @@ class InspectionPreparationIT {
     String target = "/api/v1/service-orders/revisions/" + new UUID(0, 1801);
     http.perform(get(target + "/content").header("X-Actor-Id", actor.toString()))
         .andExpect(jsonPath("$.preparation.details.location").value("Pátio Norte"));
-    postAs(
-            target + "/preparation",
-            actor,
-            command(1901, 1, "101.25", "9007199254740994", "2026-12-13T11:00:00Z")
-                .replace("Pátio Norte", "Pátio Sul"))
-        .andExpect(status().isOk());
+    String correction = command(1901, 1, "101.25", "9007199254740994", "2026-12-13T11:00:00Z")
+        .replace("Pátio Norte", "Pátio Sul");
+    postAs(target + "/preparation", actor, correction)
+        .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    UUID manager = new UUID(0, 1613);
+    jdbc.sql("insert into usuario values (?,'preparation-manager','Gestor',true)").param(manager).update();
+    jdbc.sql("insert into usuario_perfil_operacional values (?,'administrador')").param(manager).update();
+    jdbc.sql("insert into usuario_frente values (?,?)").params(manager, front).update();
+    postAs(target + "/preparation", manager, correction)
+        .andExpect(status().isUnprocessableEntity());
+    String approved = correction.stripTrailing().replace("\"observedAt\"", "\"correctionReason\":\"Leitura conferida no equipamento\",\"observedAt\"");
+    postAs(target + "/preparation", manager, approved).andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(2));
+    postAs(target + "/preparation", manager, approved).andExpect(status().isOk())
+        .andExpect(jsonPath("$.version").value(2));
+    postAs(target + "/preparation", manager, approved.replace("Leitura conferida", "Outro motivo"))
+        .andExpect(status().isConflict());
+    http.perform(get(target + "/content").header("X-Actor-Id", actor.toString()))
+        .andExpect(jsonPath("$.preparation.correctionReason").value("Leitura conferida no equipamento"))
+        .andExpect(jsonPath("$.preparation.actorId").value(manager.toString()))
+        .andExpect(jsonPath("$.preparation.details.hourMeter").value("101.25"));
     Assertions.assertEquals(
         before,
         jdbc.sql("select manifesto from revisao_ordem_servico where id=?")

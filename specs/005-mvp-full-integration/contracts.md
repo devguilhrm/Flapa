@@ -38,6 +38,16 @@ E3: `instruction` é opcional no item da publicação e no catálogo. O conteúd
 ## Decisões a consolidar durante as tarefas de contrato
 
 Não bloqueiam escrever o plano, mas devem ser resolvidas antes da implementação dependente: política de justificativa NA (observação e/ou foto), medição aplicável aos tipos reais, regras exatas de liberação crítica/alta, tratamento de resolução por reinspeção vinculada e origem dos dados legados. Propostas dos documentos anteriores são insumos, não aceite automático. Quando a escolha alterar regra observável, registrar decisão e exemplo na spec antes de codificar.
+## Correção de leitura em retificação — E5
+
+**Contrato alvo pendente de implementação no checkpoint de 16/12/2026.** O teste foi ampliado e aguarda execução do vermelho. A decisão abaixo ainda não é oferecida pelo backend nem pela interface.
+
+O rascunho de uma retificação herda os medidores da revisão selada. Mudar leitura ou horário desse rascunho exige gestor autorizado na frente histórica. A decisão usa o comando existente `POST service-orders/revisions/{id}/preparation` com `correctionReason`, identidade estável e a versão corrente da revisão. O recibo revalida ator e motivo. A trilha conserva autor, instante, motivo e os valores registrados na preparação nova. Os valores e o manifesto selados continuam vinculados à revisão de origem. Mudanças apenas no contexto da preparação mantêm a mesma regra do rascunho. Troca física ou reset não é uma substituição de leitura selada.
+
+## Consulta de ordens de serviço — E5
+
+`GET /api/v1/service-orders` combina `q` com frente autorizada, equipamento, situação e intervalo de abertura `[from,to)`. Busca literal, sem diferenciar caixa, considera ID, frota, modelo do equipamento, checklist corrente e nome do responsável. O servidor aplica os filtros antes de contar e paginar. `sort=oldest` conserva a ordem atual por abertura e UUID. `sort=latest` inverte essa ordem. Respostas de lista e detalhe preservam o ID, número e versão da revisão corrente em `context` quando houver revisão.
+
 ## Origem da programação — E4
 
 Reserva de rotina omite `nonconformityId`. Ao agendar diretamente de uma NC central, `POST /api/v1/schedule` envia o UUID da NC e o UUID do seu equipamento. O equipamento fica fixo no formulário de ocorrência. O servidor valida acesso e compatibilidade no comando existente. `context.nonconformityId` distingue ocorrência de rotina também após reprogramação e recarga. A V17 já armazena esse vínculo.
