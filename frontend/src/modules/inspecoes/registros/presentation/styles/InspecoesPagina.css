@@ -875,6 +875,9 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   max-width: 1250px;
   margin-inline: auto;
 }
+.shell .pagina-inspecoes #painel-nao-conformidades {
+  max-width: 1040px;
+}
 /* O calendário de período precisa ultrapassar a altura da consulta sem ser cortado. */
 .shell .pagina-inspecoes .consulta-inspecoes-redimensionavel {
   --resize-dur: 400ms;
@@ -1064,6 +1067,11 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
 }
 .shell .pagina-inspecoes .controles-consulta-inspecoes {
   margin-bottom: 18px;
+}
+.shell .pagina-inspecoes .resumo-nao-conformidades + .controles-consulta-inspecoes {
+  /* Meio entre os 780 px do resumo e a largura disponível dos filtros. */
+  width: min(100%, calc(50% + 390px));
+  margin-inline: auto;
 }
 .shell .pagina-inspecoes .busca-inspecoes {
   display: flex;
