@@ -51,7 +51,7 @@
 }
 .pagina-radar .manutencao-segmentado button:focus-visible,
 .pagina-radar .pareto-coluna:focus-visible,
-.pagina-radar .pareto-detalhes summary:focus-visible {
+.pagina-radar .pareto-detalhes .t-acc-head:focus-visible {
   outline: 2px solid var(--flapa-primaria);
   outline-offset: 2px;
 }
@@ -281,11 +281,10 @@
   padding-top: 12px;
   border-top: 1px solid var(--mt-borda);
 }
-.pagina-radar .pareto-detalhes summary {
+.pagina-radar .pareto-detalhes .t-acc-head {
   min-height: 44px;
   display: flex;
   align-items: center;
-  width: max-content;
   color: var(--mt-azul);
   font-size: 12px;
   font-weight: 700;
@@ -345,41 +344,18 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   gap: 12px;
   min-width: 0;
 }
-.pagina-radar .pareto-filtro {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
+.pagina-radar .pareto-vazio {
+  padding: 24px 12px;
   color: var(--mt-secundario);
-  font-size: 12px;
-  font-weight: 600;
-}
-.pagina-radar .pareto-filtro select {
-  min-height: 44px;
-  width: 100%;
-  max-width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--mt-borda);
-  border-radius: 5px;
-  background: var(--mt-suave);
-  color: var(--mt-texto);
-  font: inherit;
-  cursor: pointer;
-}
-.pagina-radar .pareto-filtro select:focus-visible {
-  outline: 2px solid var(--flapa-primaria);
-  outline-offset: 2px;
-}
-html[data-tema='escuro'] .pagina-radar .pareto-filtro select {
-  color-scheme: dark;
+  text-align: center;
 }
 @media (max-width: 700px) {
   .pagina-radar .pareto-controles,
-  .pagina-radar .pareto-filtro {
+  .pagina-radar .pareto-controles .filter-select-field {
     width: 100%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pagina-radar .pareto-filtro select,
   .pagina-radar .manutencao-segmentado button,
   .pagina-radar .pareto-coluna {
     transition:
@@ -392,12 +368,6 @@ html[data-tema='escuro'] .pagina-radar .pareto-filtro select {
   }
   .pagina-radar .manutencao-segmentado button:active {
     transform: scale(0.97);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .pagina-radar .pareto-filtro select:hover {
-      border-color: var(--flapa-primaria);
-      transform: translateY(-2px);
-    }
   }
 }
 @keyframes pareto-revelar {

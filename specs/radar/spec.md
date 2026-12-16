@@ -16,3 +16,7 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Barras, percentuais, totais e tabela usam o mesmo recorte; agrupamento por causa/equipamento permanece disponível.
 - Fonte local demonstrativa jan–jun/2026; Toda a frota corresponde à amostra completa, sem agrupamentos de frota inventados.
 - Controles seguem tokens dos temas, foco visível e alvo de 44 px; animações respeitam movimento reduzido. Feedback tátil breve em ponteiro coarse quando navigator.vibrate existe.
+- Filtro Problema combina a causa registrada (Sistema hidráulico, Pneus, Freios, Elétrica, Arrefecimento e Transmissão) com o equipamento antes da agregação. Todos os problemas limpa somente esse critério. O resumo geral e a confiabilidade continuam usando todas as causas do equipamento, pois a amostra de horas não está discriminada por problema.
+- As causas da amostra permitem o recorte por sistemas inspecionados, mas não possuem vínculo por ID com perguntas/respostas do checklist. Não apresentar esses dados demonstrativos como respostas reais de checklist.
+- Combinação sem ocorrências mostra estado vazio e total zero, sem afirmar concentração de 80%. As opções permanecem disponíveis para mudar o recorte.
+- Select compartilhado com o popup de Equipamentos preserva sua aparência (46 px, raio 12 px, tokens de superfície/texto/foco). Ver valores do gráfico usa Accordion expand de Transitions.dev pelo componente Recolhivel existente, com teclado, Escape, aria-expanded e painel fechado inert.

@@ -2,6 +2,8 @@
 import { useRef, useState } from 'react'
 import { falhasResolvidasManutencao as falhasResolvidas } from '../../../../../app/composicao/agenda'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
+import { FilterSelect } from '../../../../../components/forms/FilterSelect'
+import { Recolhivel } from '../../../../../components/layout/Recolhivel'
 import { calcularPareto } from '../../domain/regras'
 import '../styles/PainelPareto.css'
 
@@ -23,13 +25,19 @@ export function PainelPareto({
 }) {
   const [dimensao, definirDimensao] = useState<'causa' | 'equipamento'>('causa')
   const [selecionado, definirSelecionado] = useState<string | null>(null)
+  const [problema, definirProblema] = useState('')
   const raiz = useRef<HTMLDivElement>(null)
   const equipamentos = [...new Set(falhasResolvidas.map((falha) => falha.equipamento))].sort(
     (a, b) => a.localeCompare(b, 'pt-BR'),
   )
-  const amostra = equipamento
-    ? falhasResolvidas.filter((falha) => falha.equipamento === equipamento)
-    : falhasResolvidas
+  const problemas = [...new Set(falhasResolvidas.map((falha) => falha.causa))].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR'),
+  )
+  const amostra = falhasResolvidas.filter(
+    (falha) =>
+      (!equipamento || falha.equipamento === equipamento) &&
+      (!problema || falha.causa === problema),
+  )
   const grupos = calcularPareto(amostra, dimensao)
   const total = grupos.reduce((soma, grupo) => soma + grupo.quantidade, 0)
   const maximo = Math.max(1, ...grupos.map((grupo) => grupo.quantidade))
@@ -37,7 +45,7 @@ export function PainelPareto({
     .map((grupo, indice) => `${((indice + 0.5) / grupos.length) * 100},${100 - grupo.acumulado}`)
     .join(' ')
   const areaAcumulada = `0,100 ${pontos} 100,100`
-  useAnimacaoGrafico(raiz, `${dimensao}:${equipamento}`, (finalizar) => {
+  useAnimacaoGrafico(raiz, `${dimensao}:${equipamento}:${problema}`, (finalizar) => {
     if (!grupos.length) {
       finalizar()
       return
@@ -67,7 +75,9 @@ export function PainelPareto({
         </div>
         <div className="manutencao-resumo">
           <strong>{total}</strong>
-          <span aria-live="polite">falhas · {equipamento || 'Toda a frota'}</span>
+          <span aria-live="polite">
+            falhas · {equipamento || 'Toda a frota'} · {problema || 'Todos os problemas'}
+          </span>
           <strong>
             {ateOitenta} de {grupos.length}
           </strong>
@@ -83,24 +93,28 @@ export function PainelPareto({
             </p>
           </div>
           <div className="pareto-controles">
-            <label className="pareto-filtro">
-              Equipamento ou frota
-              <select
-                value={equipamento}
-                onChange={(evento) => {
-                  aoSelecionarEquipamento(evento.target.value)
-                  definirSelecionado(null)
-                  feedbackTatil()
-                }}
-              >
-                <option value="">Toda a frota</option>
-                {equipamentos.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <FilterSelect
+              label="Equipamento ou frota"
+              options={equipamentos}
+              emptyLabel="Toda a frota"
+              value={equipamento}
+              onChange={(valor) => {
+                aoSelecionarEquipamento(valor)
+                definirSelecionado(null)
+                feedbackTatil()
+              }}
+            />
+            <FilterSelect
+              label="Problema"
+              value={problema}
+              options={problemas}
+              emptyLabel="Todos os problemas"
+              onChange={(valor) => {
+                definirProblema(valor)
+                definirSelecionado(null)
+                feedbackTatil()
+              }}
+            />
             <div className="manutencao-segmentado" role="group" aria-label="Agrupar falhas por">
               <button
                 type="button"
@@ -135,7 +149,12 @@ export function PainelPareto({
             <i className="pareto-chave-linha" /> Total acumulado (%)
           </span>
         </div>
-        <div className="manutencao-grafico-rolagem">
+        {!grupos.length && (
+          <p className="pareto-vazio" role="status">
+            Nenhuma falha encontrada para este equipamento e problema.
+          </p>
+        )}
+        <div className="manutencao-grafico-rolagem" hidden={!grupos.length}>
           <div className="pareto-plot-com-eixos">
             <div className="pareto-eixo pareto-eixo-esquerdo" aria-hidden="true">
               {[1, 0.75, 0.5, 0.25, 0].map((parte) => (
@@ -155,7 +174,9 @@ export function PainelPareto({
                 </div>
                 <div
                   className="pareto-colunas"
-                  style={{ gridTemplateColumns: `repeat(${grupos.length}, minmax(0, 1fr))` }}
+                  style={{
+                    gridTemplateColumns: `repeat(${Math.max(1, grupos.length)}, minmax(0, 1fr))`,
+                  }}
                   role="group"
                   aria-label={`Consultar grupos por ${dimensao}`}
                 >
@@ -213,7 +234,9 @@ export function PainelPareto({
               </div>
               <div
                 className="pareto-rotulos"
-                style={{ gridTemplateColumns: `repeat(${grupos.length}, minmax(0, 1fr))` }}
+                style={{
+                  gridTemplateColumns: `repeat(${Math.max(1, grupos.length)}, minmax(0, 1fr))`,
+                }}
               >
                 {grupos.map((grupo) => (
                   <span key={grupo.nome}>{grupo.nome}</span>
@@ -249,13 +272,18 @@ export function PainelPareto({
               <i className="pareto-chave-meta" /> Referência de 80%
             </span>
           </div>
-          <p>
-            {ateOitenta} {ateOitenta === 1 ? 'grupo concentra' : 'grupos concentram'} ao menos 80%
-            da amostra.
-          </p>
+          {grupos.length > 0 && (
+            <p>
+              {ateOitenta} {ateOitenta === 1 ? 'grupo concentra' : 'grupos concentram'} ao menos 80%
+              da amostra.
+            </p>
+          )}
         </div>
-        <details className="pareto-detalhes">
-          <summary>Ver valores do gráfico</summary>
+        <Recolhivel
+          classe="pareto-detalhes"
+          titulo="Ver valores do gráfico"
+          nome="Ver valores do gráfico"
+        >
           <table>
             <thead>
               <tr>
@@ -274,7 +302,7 @@ export function PainelPareto({
               ))}
             </tbody>
           </table>
-        </details>
+        </Recolhivel>
       </div>
     </section>
   )

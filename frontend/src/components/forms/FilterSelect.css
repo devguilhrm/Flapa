@@ -1,0 +1,35 @@
+.filter-select-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--flapa-texto);
+  font: 600 12px/1.5 var(--fonte-interface);
+}
+.filter-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 12px;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie-suave);
+  font: 400 14px/1.5 var(--fonte-interface);
+  text-overflow: ellipsis;
+  transition:
+    border-color var(--hover-dur) var(--hover-ease),
+    box-shadow var(--hover-dur) var(--hover-ease);
+}
+.filter-select:focus-visible {
+  outline: 3px solid var(--flapa-foco);
+  outline-offset: 2px;
+}
+html[data-tema='escuro'] .filter-select {
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-select {
+    transition: none;
+  }
+}

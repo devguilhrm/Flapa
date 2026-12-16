@@ -8,6 +8,43 @@ vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({
 }))
 
 describe('Radar de métricas', () => {
+  it('combina problema e equipamento, recalcula a tabela e permite limpar o problema', async () => {
+    const usuario = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
+    const problema = within(pareto).getByRole('combobox', { name: 'Problema' })
+    await usuario.selectOptions(problema, 'Sistema hidráulico')
+    expect(
+      within(pareto).getByText('30', { selector: '.manutencao-resumo strong' }),
+    ).toBeInTheDocument()
+    await usuario.selectOptions(
+      within(pareto).getByRole('combobox', { name: 'Equipamento ou frota' }),
+      'Escavadeira 203',
+    )
+    expect(
+      within(pareto).getByText('18', { selector: '.manutencao-resumo strong' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('36', { selector: '.radar-resumo strong' })).toBeInTheDocument()
+    const valores = within(pareto).getByRole('button', { name: 'Ver valores do gráfico' })
+    expect(valores).toHaveAttribute('aria-expanded', 'false')
+    await usuario.click(valores)
+    expect(valores).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      within(pareto).getByRole('row', { name: 'Sistema hidráulico 18 100%' }),
+    ).toBeInTheDocument()
+    await usuario.selectOptions(problema, 'Pneus')
+    expect(
+      within(pareto).getByText('Nenhuma falha encontrada para este equipamento e problema.'),
+    ).toBeInTheDocument()
+    expect(within(pareto).queryByText(/ao menos 80%/)).not.toBeInTheDocument()
+    await usuario.selectOptions(problema, '')
+    expect(
+      within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+    ).toBeInTheDocument()
+    await usuario.click(valores)
+    expect(valores).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it.each([false, true])(
     'respeita movimento reduzido=%s no feedback tátil mobile',
     async (reduzido) => {
