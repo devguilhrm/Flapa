@@ -1,8 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from './App'
+import { execucaoChecklistService } from './composicao/execucao-checklist'
+import { preferenciaModoChecklist } from './composicao/checklists'
 import { TemaProvider } from './ThemeProvider'
 
 function montar(caminho: string) {
@@ -99,3 +101,42 @@ it('preserva a causa da falha de restauração e permite consultar novamente', a
   expect(await screen.findByRole('alert')).toHaveTextContent('Verifique a conexão')
   expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeEnabled()
 })
+
+it('abre o UUID operacional na API mesmo com a preferência demonstrativa local', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  sessionStorage.setItem(
+    'flapa:ator-operacional:v1',
+    JSON.stringify({ usuarioId: 'tec', frenteId: 'frente' }),
+  )
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json({
+        users: [
+          {
+            id: 'tec',
+            name: 'Técnico',
+            role: 'tecnico',
+            workFronts: [{ id: 'frente', code: 'F', name: 'Frente' }],
+          },
+        ],
+      }),
+    ),
+  )
+  vi.spyOn(preferenciaModoChecklist, 'carregar').mockReturnValue(true)
+  const carregar = vi.spyOn(execucaoChecklistService, 'carregar').mockResolvedValue({
+    inspecao: {
+      id: 'os-real',
+      codigo: 'OS',
+      equipamento: 'FL-1',
+      categoria: 'Trator',
+      inspetor: 'Técnico',
+    },
+    revisao: { id: 'rev-real', numero: 1, status: 'RASCUNHO', versaoLock: 1, podeEditar: true },
+    checklist: { id: 'lista', nome: 'Checklist central', tipo: '', versao: 1, grupos: [] },
+    respostas: {},
+    pendencias: {},
+  })
+  montar('/inspecoes/os-real/checklist')
+  await waitFor(() => expect(carregar).toHaveBeenCalledWith('os-real', false), { timeout: 10000 })
+}, 15000)
