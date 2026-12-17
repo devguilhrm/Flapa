@@ -866,6 +866,25 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     console.log(
       'E2E agenda aprovado: sessões distintas, início/retomada, resposta, selagem, confirmação, conclusão, PDF e atendimento pela interface, incluindo resposta de emissão perdida e retry com documento único.',
     )
+    await api(`service-orders/revisions/${newRevision}/preparation`, technician, {
+      id: randomUUID(), expectedVersion: 1, location: 'Preparação central concorrente', operator: '', notes: '',
+      hourMeter: '101', odometer: null, observedAt: new Date().toISOString(),
+    })
+    await technicianPage.getByLabel('Conforme', { exact: true }).check()
+    const localObservation = technicianPage.getByRole('textbox', { name: 'Observação (opcional)', exact: true })
+    await localObservation.fill('Conteúdo local preservado após conflito')
+    await expect(technicianPage.getByRole('status').filter({ hasText: /^Conflito de versão$/ })).toBeVisible()
+    await technicianContext.setOffline(true)
+    const discard = technicianPage.getByRole('button', { name: 'Descartar alterações locais e recarregar', exact: true })
+    await discard.click()
+    await expect(discard).toBeEnabled()
+    await expect(localObservation).toHaveValue('Conteúdo local preservado após conflito')
+    await expect(technicianPage.getByRole('status').filter({ hasText: /^Conflito de versão$/ })).toBeVisible()
+    await technicianContext.setOffline(false)
+    await discard.click()
+    await expect(technicianPage.getByLabel('Conforme', { exact: true })).not.toBeChecked()
+    await expect(configuredPreparation.getByLabel('Local', { exact: true })).toHaveValue('Preparação central concorrente')
+
   } catch (error) {
     console.error('Estado da sessão gestora:', await pagina.locator('body').innerText())
     const failedPage=technicianContext.pages()[0]

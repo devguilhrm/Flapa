@@ -204,3 +204,6 @@ A publicação aceita instrução opcional de até 4000 caracteres por item. Aus
 Quando o item permite NA, o usuário pode justificar com observação, foto verificada ou ambas. A tela mantém os dois controles disponíveis e mostra a pendência enquanto nenhuma justificativa estiver confirmada. Quando o item não permite NA, a API recusa a resposta. Resposta conforme permite observação e foto opcionais, mesmo se a regra exigir evidências em NC.
 
 Pela decisão aceita na seção 5 da consolidação, novas versões exigem observação em NC em todas as perguntas. Foto em NC continua configurável por pergunta. O catálogo informa essa regra para a nova versão e mantém a regra de observação gravada nas versões antigas. Reenvio idêntico de publicação já registrada recupera o resultado histórico.
+
+### Reconciliação indisponível (E5 / INT057)
+Uma tentativa explícita de recarregar após conflito somente substitui a edição quando a consulta central termina com sucesso. Falha de rede conserva respostas, revisão e bloqueio de reenvio por conflito; nova consulta continua disponível.

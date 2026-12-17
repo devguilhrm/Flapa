@@ -59,6 +59,8 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
+Incremento 17/12: INT057 preserva edição e conflito quando a consulta de reconciliação falha. Vermelho, 430 testes web, build/lint e navegador com conflito PostgreSQL/rede offline aprovados; ver progress.md. Demais aceites seguem em revisão.
+
 **Checkpoint de pausa em 17/12/2026.** Backend completo aprovado com 84 integrações. Política por modelo e painel validados; correção de entrada operacional por URL aprovada em teste selecionado. Reexecução confirmada nesta retomada: 429 testes web, build/lint e E2E real aprovados. O timeout não se repetiu. Prosseguir pela revisão dos aceites residuais da E5 antes de E6/E7. E5 permanece aberta. Detalhes em [progress.md](progress.md).
 
 **Retomada em 17/12/2026.** A configuração de medidores da V30 já alimenta a preparação, a selagem e o conteúdo da revisão. O painel gestor por modelo foi ligado à API. Validar a jornada no navegador e a concorrência de gravação. Em seguida, revisar os aceites ainda abertos da execução antes da E6. Evidências em [progress.md](progress.md).
