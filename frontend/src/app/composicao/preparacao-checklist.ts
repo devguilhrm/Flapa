@@ -1,5 +1,5 @@
 import { criarRegistroPreparacao } from '../../modules/checklists/execucao/application/preparar'
-import { preparacaoHttp } from '../../modules/checklists/execucao/infrastructure/preparacao-http'
+import { continuidadeChecklist } from './execucao-checklist'
 export { consultarLeiturasHttp as consultarLeiturasEquipamento } from '../../modules/checklists/execucao/infrastructure/leituras-http'
 
-export const registrarPreparacao = criarRegistroPreparacao(preparacaoHttp)
+export const registrarPreparacao = criarRegistroPreparacao({ registrar: continuidadeChecklist.registrarPreparacao })

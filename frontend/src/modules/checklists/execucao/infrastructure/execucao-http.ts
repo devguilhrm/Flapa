@@ -1,3 +1,4 @@
+import { converterRespostas } from './api/respostas'
 import { requisitarApi } from '../../../../lib/api'
 import type { RespostaChecklist } from '../../preenchimento/domain/dados'
 import { falha } from '../application/erro-revisao'
@@ -157,16 +158,7 @@ export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
       versaoBase: number,
       respostas: Record<string, RespostaChecklist>,
     ) {
-      const conditions = {
-        CONFORME: 'CONFORMING',
-        NAO_CONFORME: 'NONCONFORMING',
-        NAO_APLICAVEL: 'NOT_APPLICABLE',
-      } as const
-      const responses = Object.entries(respostas).flatMap(([itemId, resposta]) =>
-        resposta.condicao
-          ? [{ itemId, condition: conditions[resposta.condicao], observation: resposta.observacao }]
-          : [],
-      )
+      const responses = converterRespostas(respostas)
       if (!responses.length) return { versaoLock: versaoBase }
       const atualizada = await requisitarApi<{ version: number }>(
         `service-orders/revisions/${revisaoId}/answers`,

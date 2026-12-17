@@ -1,6 +1,7 @@
 import type { GrupoChecklist, RespostaChecklist } from '../../preenchimento/domain/dados'
 
 export type DadosExecucaoChecklist = {
+  continuidade?: { local: boolean; pendentes: number; versaoCentral: number; conflito: boolean }
   revisoes?: import('./revisoes').RevisaoInspecao[]
   anomaliasExistentes?: import('./conclusao').AnomaliaConclusao[]
   configuracaoMedidores?: import('../../../equipamentos/api/domain').ConfiguracaoMedidores

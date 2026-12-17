@@ -170,3 +170,17 @@ it('mantém edição e oferece recarga explícita diante de conflito', async () 
     within(form).getByRole('button', { name: 'Descartar preparação local e recarregar' }),
   ).toBeEnabled()
 })
+
+it('oferece preparação offline explícita da mesma execução central', async () => {
+  pagina()
+  expect(await screen.findByRole('button', { name: 'Preparar edição offline' })).toBeEnabled()
+  expect(screen.queryByRole('button', { name: 'Criar inspeção local' })).not.toBeInTheDocument()
+})
+
+it('permite registrar o contexto da preparação na revisão offline preparada', async () => {
+  vi.mocked(execucaoChecklistService.carregar).mockResolvedValueOnce({ ...dados, continuidade: { local: true, pendentes: 0, versaoCentral: 3, conflito: false } })
+  pagina()
+  const form = await screen.findByRole('form', { name: 'Preparação da inspeção' })
+  expect(within(form).getByLabelText('Local')).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Revisar e concluir inspeção' })).toBeDisabled()
+})
