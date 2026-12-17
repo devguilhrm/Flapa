@@ -1102,10 +1102,9 @@ html[data-tema='escuro'] .confiabilidade-serie[data-metrica='disponibilidade'] {
   }
 }
 .confiabilidade-periodo-detalhe {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: start;
   gap: 5px 12px;
   margin-top: 12px;
   padding: 11px 13px;
@@ -1116,12 +1115,20 @@ html[data-tema='escuro'] .confiabilidade-serie[data-metrica='disponibilidade'] {
   font-size: 12px;
 }
 .confiabilidade-periodo-detalhe span {
+  align-self: center;
   color: var(--mt-secundario);
+  text-align: right;
 }
 .confiabilidade-mes-navegacao {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 8px;
+  height: 44px;
+}
+.confiabilidade-mes-navegacao strong {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .confiabilidade-mes-navegacao button {
   display: grid;
@@ -1146,4 +1153,15 @@ html[data-tema='escuro'] .confiabilidade-serie[data-metrica='disponibilidade'] {
 }
 .confiabilidade-detalhes tr[data-selecionado='true'] {
   background: var(--flapa-primaria-suave);
+}
+@media (max-width: 640px) {
+  .confiabilidade-periodo-detalhe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .confiabilidade-mes-navegacao {
+    width: min(168px, 100%);
+  }
+  .confiabilidade-periodo-detalhe span {
+    text-align: left;
+  }
 }

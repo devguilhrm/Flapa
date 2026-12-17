@@ -2,6 +2,8 @@
 
 ## Navegação mensal da confiabilidade
 
+- Nas barras de confiabilidade e Pareto, as setas ocupam colunas fixas de 44 px e o rótulo central tem espaço reservado, sem deslocamento ao trocar mês ou grupo. Nomes longos no Pareto usam reticências. Em telas de até 640 px, os detalhes ficam sempre abaixo da navegação para evitar quebra de linha variável.
+
 - A barra abaixo de Evolução mensal inicia visível com o último mês disponível, falhas resolvidas e horas de operação/reparo do equipamento selecionado.
 - Mês anterior e Próximo mês percorrem a série disponível e ficam desabilitados nos limites. Selecionar um mês no gráfico atualiza a mesma barra; a tabela destaca o mês da barra.
 - As setas também posicionam a guia vertical e o ponto destacado no mês correspondente, exibindo o tooltip do indicador selecionado com seus valores. O tooltip permanece visível após o clique, sem exigir passar o mouse pela curva.
