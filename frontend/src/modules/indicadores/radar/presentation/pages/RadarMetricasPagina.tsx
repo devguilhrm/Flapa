@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import { Recolhivel } from '../../../../../components/layout/Recolhivel'
 import { consultarConfiabilidade } from '../../../../../app/composicao/indicadores'
-import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
 import { PainelConfiabilidade } from '../../../../manutencao/api/presentation/PainelConfiabilidade'
 import { PainelPareto } from '../../../../manutencao/api/presentation/PainelPareto'
-import { FilterSelect } from '../../../../../components/forms/FilterSelect'
+import { AccordionSelect } from '../../../../../components/forms/AccordionSelect'
 import '../styles/RadarMetricasPagina.css'
 
 export function RadarMetricasPagina() {
@@ -16,20 +16,25 @@ export function RadarMetricasPagina() {
       : `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`
   return (
     <main className="pagina-manutencao pagina-operacional pagina-radar">
-      <CabecalhoOperacional
-        contexto="GESTÃO / INDICADORES"
-        titulo="Radar de métricas"
-        descricao="Veja onde as falhas se concentram e como afetam a operação."
-        detalhe="Amostra demonstrativa · jan–jun 2026"
-      />
       <section className="radar-introducao" aria-label="Recorte e indicadores principais">
         <div className="radar-introducao-topo">
           <div>
-            <h2>{equipamento || 'Todos os equipamentos'}</h2>
+            <div className="radar-titulo-detalhes">
+              <h2>{equipamento || 'Todos os equipamentos'}</h2>
+              <Recolhivel
+                classe="radar-info"
+                titulo="Sobre os indicadores"
+                nome="Sobre os indicadores"
+              >
+                <p>Amostra local demonstrativa. Indisponível: sem base suficiente para cálculo.</p>
+                <p>A disponibilidade considera operação e reparo corretivo da amostra.</p>
+              </Recolhivel>
+            </div>
             <p>Indicadores de janeiro a junho de 2026.</p>
           </div>
           <div className="radar-filtro">
-            <FilterSelect
+            <span className="radar-filtro-rotulo">Equipamento</span>
+            <AccordionSelect
               label="Equipamento"
               value={equipamento}
               options={equipamentos}
@@ -61,12 +66,8 @@ export function RadarMetricasPagina() {
                 ? 'Indisponível'
                 : `${total.disponibilidade.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`}
             </strong>
-            <small>Operação e reparo corretivo da amostra</small>
           </article>
         </div>
-        <p className="radar-origem">
-          Amostra local demonstrativa. Indisponível: sem base suficiente para cálculo.
-        </p>
       </section>
       <PainelPareto equipamento={equipamento} />
       <PainelConfiabilidade

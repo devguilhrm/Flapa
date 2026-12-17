@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Recolhivel } from '../../../../../components/layout/Recolhivel'
 import { consultarConfiabilidade } from '../../../../../app/composicao/indicadores'
 import type { MetricaConfiabilidade } from '../../domain/dados'
 import { indicadores, mostrarMetrica, mostrarPeriodo } from '../indicadores'
@@ -39,8 +40,23 @@ export function PainelConfiabilidade({
       <div className="confiabilidade-painel">
         <div className="confiabilidade-controles">
           <div>
-            <h3>Indicadores de confiabilidade</h3>
-            <p>Valores agregados do recorte selecionado</p>
+            <div className="radar-titulo-detalhes">
+              <h3>Indicadores de confiabilidade</h3>
+              <Recolhivel classe="radar-info" titulo="Fórmulas e origem" nome="Fórmulas e origem">
+                <p>Valores agregados do recorte selecionado.</p>
+                {indicadores.map((item) => (
+                  <p key={item.chave}>
+                    <strong>{item.nome}:</strong> {item.formula}
+                  </p>
+                ))}
+                <p>
+                  Amostra JSON de janeiro a junho de 2026. A disponibilidade considera somente
+                  operação e reparos corretivos desta amostra; paradas planejadas ficam fora. Os
+                  valores são recalculados ao trocar o equipamento, sem telemetria ou atualização
+                  operacional em tempo real.
+                </p>
+              </Recolhivel>
+            </div>
           </div>
           {equipamentoSelecionado === undefined && (
             <label>
@@ -71,7 +87,6 @@ export function PainelConfiabilidade({
             >
               <span>{item.nome}</span>
               <strong>{mostrarMetrica(total[item.chave], item.chave)}</strong>
-              <small>{item.formula}</small>
             </button>
           ))}
         </div>
@@ -141,12 +156,6 @@ export function PainelConfiabilidade({
             </table>
           </div>
         </details>
-        <p className="confiabilidade-origem">
-          Amostra JSON de janeiro a junho de 2026. A disponibilidade considera somente operação e
-          reparos corretivos desta amostra; paradas planejadas ficam fora. Os valores são
-          recalculados ao trocar o equipamento, sem telemetria ou atualização operacional em tempo
-          real.
-        </p>
       </div>
     </section>
   )

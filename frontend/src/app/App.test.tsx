@@ -72,7 +72,7 @@ describe('Rotas por perfil', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { name: 'Radar de métricas', level: 1 },
+        { name: 'Todos os equipamentos', level: 2 },
         { timeout: 5000 },
       ),
     ).toBeInTheDocument()
@@ -84,7 +84,7 @@ describe('Rotas por perfil', () => {
     sessionStorage.setItem('flapa:usuario-demonstracao', 'admin@flapa.local')
     montar('/manutencao')
     expect(
-      await screen.findByRole('heading', { name: 'Radar de métricas', level: 1 }),
+      await screen.findByRole('heading', { name: 'Todos os equipamentos', level: 2 }),
     ).toBeInTheDocument()
   })
 
@@ -118,7 +118,7 @@ describe('Rotas por perfil', () => {
     expect(screen.getByRole('button', { name: 'Semana' })).toBeInTheDocument()
     await usuario.click(screen.getByRole('link', { name: 'Radar de métricas' }))
     expect(
-      await screen.findByRole('heading', { name: 'Radar de métricas', level: 1 }),
+      await screen.findByRole('heading', { name: 'Todos os equipamentos', level: 2 }),
     ).toBeInTheDocument()
     await usuario.click(screen.getByRole('link', { name: 'Equipamentos' }))
     expect(await screen.findByRole('button', { name: 'Abrir FL-INTEGRACAO' })).toBeInTheDocument()

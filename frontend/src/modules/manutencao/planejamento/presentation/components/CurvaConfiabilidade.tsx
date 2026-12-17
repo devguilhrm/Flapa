@@ -1,3 +1,4 @@
+import { Recolhivel } from '../../../../../components/layout/Recolhivel'
 import { animate } from 'animejs'
 import { useEffect, useRef, useState } from 'react'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
@@ -97,7 +98,34 @@ export function CurvaConfiabilidade({
       <div className="confiabilidade-rt-cabecalho">
         <div>
           <span className="rt-sobrelinha">PROBABILIDADE DE OPERAÇÃO</span>
-          <h4 id="confiabilidade-rt-titulo">Confiabilidade R(t)</h4>
+          <div className="radar-titulo-detalhes">
+            <h4 id="confiabilidade-rt-titulo">Confiabilidade R(t)</h4>
+            <Recolhivel classe="radar-info" titulo="Como ler R(t)" nome="Como ler R(t)">
+              <div id="confiabilidade-rt-ajuda" className="rt-explicacao">
+                <strong>Como ler esta estimativa</strong>
+                <p>
+                  A linha verde mostra a chance de operar sem falha até a hora indicada. A vermelha
+                  mostra a chance acumulada de falha no mesmo intervalo. O círculo azul marca a hora
+                  consultada. “Risco na próxima hora” considera apenas equipamentos que chegaram
+                  funcionando até esse ponto.
+                </p>
+                <p>
+                  O cálculo usa o tempo médio entre falhas (MTBF) de{' '}
+                  {mtbf === null
+                    ? 'um recorte sem dados suficientes'
+                    : `${mtbf.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h neste recorte`}
+                  . Assume risco constante ao longo do tempo. É uma estimativa demonstrativa baseada
+                  na amostra, não uma previsão individual nem garantia de operação.
+                </p>
+                <details>
+                  <summary>Ver fórmula utilizada</summary>
+                  <p>
+                    R(t) = e<sup>−t/MTBF</sup> · F(t) = 1 − R(t).
+                  </p>
+                </details>
+              </div>
+            </Recolhivel>
+          </div>
           <p>Qual é a chance de um equipamento funcionar sem falha durante o período escolhido?</p>
         </div>
         <div className="rt-filtro" ref={filtro}>
@@ -397,29 +425,6 @@ export function CurvaConfiabilidade({
           </div>
         </details>
       )}
-      <div id="confiabilidade-rt-ajuda" className="rt-explicacao">
-        <strong>Como ler esta estimativa</strong>
-        <p>
-          A linha verde mostra a chance de operar sem falha até a hora indicada. A vermelha mostra a
-          chance acumulada de falha no mesmo intervalo. O círculo azul marca a hora consultada.
-          “Risco na próxima hora” considera apenas equipamentos que chegaram funcionando até esse
-          ponto.
-        </p>
-        <p>
-          O cálculo usa o tempo médio entre falhas (MTBF) de{' '}
-          {mtbf === null
-            ? 'um recorte sem dados suficientes'
-            : `${mtbf.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h neste recorte`}
-          . Assume risco constante ao longo do tempo. É uma estimativa demonstrativa baseada na
-          amostra, não uma previsão individual nem garantia de operação.
-        </p>
-        <details>
-          <summary>Ver fórmula utilizada</summary>
-          <p>
-            R(t) = e<sup>−t/MTBF</sup> · F(t) = 1 − R(t).
-          </p>
-        </details>
-      </div>
     </section>
   )
 }

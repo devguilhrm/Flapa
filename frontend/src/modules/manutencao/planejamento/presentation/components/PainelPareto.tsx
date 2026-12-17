@@ -9,7 +9,7 @@ import { animate, stagger } from 'animejs'
 import { useRef, useState } from 'react'
 import { falhasResolvidasManutencao as falhasResolvidas } from '../../../../../app/composicao/agenda'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
-import { FilterSelect } from '../../../../../components/forms/FilterSelect'
+import { AccordionSelect } from '../../../../../components/forms/AccordionSelect'
 import { Recolhivel } from '../../../../../components/layout/Recolhivel'
 import { calcularPareto } from '../../domain/regras'
 import '../styles/PainelPareto.css'
@@ -79,8 +79,13 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
     <section className="manutencao-secao" aria-labelledby="pareto-titulo">
       <div className="manutencao-secao-cabecalho">
         <div>
-          <h2 id="pareto-titulo">Diagrama de Pareto</h2>
-          <p>Distribuição das falhas</p>
+          <div className="radar-titulo-detalhes">
+            <h2 id="pareto-titulo">Diagrama de Pareto</h2>
+            <Recolhivel classe="radar-info" titulo="Sobre o Pareto" nome="Sobre o Pareto">
+              <p>Distribuição das falhas por causa ou equipamento no recorte selecionado.</p>
+              <p>As datas da amostra são fictícias, de janeiro a junho de 2026.</p>
+            </Recolhivel>
+          </div>
         </div>
         <div className="manutencao-resumo">
           <strong>{total}</strong>
@@ -131,6 +136,17 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
           </div>
           <div className="manutencao-pareto-topo">
             <div className="pareto-controles">
+              <AccordionSelect
+                label="Problema"
+                emptyLabel="Todos os problemas"
+                value={problema}
+                options={problemas}
+                onChange={(valor) => {
+                  definirProblema(valor)
+                  definirSelecionado(null)
+                  feedbackTatil()
+                }}
+              />
               <div className="manutencao-segmentado" role="group" aria-label="Agrupar falhas por">
                 <button
                   type="button"
@@ -155,17 +171,6 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
                   Equipamento
                 </button>
               </div>
-              <FilterSelect
-                label={<span className="pareto-filter-label">Problema</span>}
-                value={problema}
-                options={problemas}
-                emptyLabel="Todos os problemas"
-                onChange={(valor) => {
-                  definirProblema(valor)
-                  definirSelecionado(null)
-                  feedbackTatil()
-                }}
-              />
             </div>
           </div>
         </div>

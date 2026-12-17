@@ -11,7 +11,7 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 
 ## Filtro do Pareto no frontend
 
-- No desktop, o agrupamento Causa/Equipamento fica à esquerda do filtro Problema, com ambos à direita do painel, com espaçamento de 12 px. Em telas pequenas, os controles ocupam a largura disponível e empilham quando necessário.
+- No desktop, Problema fica acima do agrupamento Causa/Equipamento, ambos à direita do painel, com espaçamento de 12 px. O agrupamento tem largura máxima de 388 px e alinha à direita, espelhando a navegação do período à esquerda. Em telas pequenas, os controles ocupam a largura disponível e empilham quando necessário.
 
 - Pessoa usuária: manutenção; decisão: identificar causas de falha de um equipamento ou da frota demonstrativa completa.
 - Um único select de equipamento, visível no topo do panorama, oferece Todos os equipamentos e cada equipamento da amostra; mantém resumo, Pareto, série mensal e R(t) sincronizados. Não há popup com outro select nem seletor de equipamento no Pareto. O filtro Problema permanece no painel.
@@ -21,13 +21,35 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Filtro Problema combina a causa registrada (Sistema hidráulico, Pneus, Freios, Elétrica, Arrefecimento e Transmissão) com o equipamento antes da agregação. Todos os problemas limpa somente esse critério. O resumo geral e a confiabilidade continuam usando todas as causas do equipamento, pois a amostra de horas não está discriminada por problema.
 - As causas da amostra permitem o recorte por sistemas inspecionados, mas não possuem vínculo por ID com perguntas/respostas do checklist. Não apresentar esses dados demonstrativos como respostas reais de checklist.
 - Combinação sem ocorrências mostra estado vazio e total zero, sem afirmar concentração de 80%. As opções permanecem disponíveis para mudar o recorte.
-- Select compartilhado com o popup de Equipamentos preserva sua aparência (46 px, raio 12 px, tokens de superfície/texto/foco). Ver valores do gráfico usa Accordion expand de Transitions.dev pelo componente Recolhivel existente, com teclado, Escape, aria-expanded e painel fechado inert.
+- Seletores do radar usam AccordionSelect compartilhado, com altura de 48 px, raio de 24 px e tokens de superfície/texto/foco. O popup da página Equipamentos mantém seu seletor próprio. Ver valores do gráfico usa Accordion expand de Transitions.dev pelo componente Recolhivel existente, com teclado, Escape, aria-expanded e painel fechado inert.
 - Ajuste visual solicitado: no Pareto, card com raio 20 px, selects com raio 14 px/altura 48 px e agrupamento arredondado; estilo local prevalece sobre o raio global de select. Resumos do radar usam raio 16 px. Cabeçalho curto, total do recorte, filtros em grade responsiva e legenda única reduzem repetições; a concentração de 80% permanece no rodapé. Não altera cálculos ou filtros.
 
 - Pareto possui calendário Mês/Semana/Ano, período anterior/próximo e Hoje; intervalo inclusivo combina equipamento e problema antes da agregação. Inicia no ano de 2026 para apresentar a amostra. Datas fictícias identificadas distribuem as 100 falhas demonstrativas entre janeiro e junho; não representam registros operacionais. Total, barras, acumulado e tabela compartilham o intervalo; período sem dados mostra zero e estado vazio.
 
-- Revisão visual: calendário e filtros do Pareto compartilham uma barra flexível, sem linha vazia reservada. Causa/Equipamento permanece antes de Problema; em telas estreitas os controles quebram conforme o espaço. Período aparece uma vez na navegação. Notas demonstrativas permanecem visíveis; resumo compacto e sombras reduzidas priorizam valores e gráficos.
+- Revisão visual: calendário e filtros do Pareto compartilham uma barra responsiva, sem linha vazia reservada. Problema permanece acima de Causa/Equipamento; em telas estreitas os controles empilham. Período aparece uma vez na navegação. Notas demonstrativas permanecem visíveis; resumo compacto e sombras reduzidas priorizam valores e gráficos.
 
-- Simetria dos filtros: grade com duas colunas iguais e duas linhas de 48 px, com espaços de 12 px. Modo e agrupamento alinham na primeira linha; navegação e problema na segunda. Rótulo Problema permanece acessível, sem deslocar o select. Abaixo de 640 px, as colunas empilham.
+- Simetria dos filtros: grade com duas colunas iguais e duas linhas de 48 px, com espaços de 12 px. Modo e problema alinham na primeira linha; navegação e agrupamento na segunda. Rótulo Problema permanece acessível, sem deslocar o select. Abaixo de 640 px, as colunas empilham.
 
 - Controles do Pareto usam formato arredondado: raio externo de 24 px e opções/indicador interno de 20 px, preservando altura e grade simétrica.
+
+## Informações complementares recolhidas
+
+- Radar usa largura de 100%, limitada a 1120 px e centralizada, igual à página de Equipamentos.
+- Equipamento no topo usa o mesmo seletor Accordion de Problema, com rótulo visível, opção Todos os equipamentos e seleção sincronizada com resumo, Pareto, série mensal e R(t). Ambos compartilham o componente de apresentação, teclado e tokens.
+- O limite de largura aplica-se dentro do contêiner de transição da rota; a página não é filha direta de `.content`.
+
+- Cabeçalho introdutório removido por solicitação: a página inicia no recorte de equipamentos e indicadores, sem o bloco Gestão / Indicadores, título Radar de métricas, descrição e nota do cabeçalho. A origem demonstrativa continua nos painéis e nas informações complementares.
+
+- Transições: aplicar ou limpar filtros prepara a animação antes da pintura do navegador, sem mostrar o gráfico final e apagá-lo em seguida. Após a primeira entrada na tela, alterações não aguardam um novo IntersectionObserver. Movimento reduzido mostra diretamente o resultado.
+- Período, Hoje e Problema no Pareto usam Inter, 13 px e peso 500, mantendo dimensões e alinhamento dos controles.
+- Navegação do período limita a coluna de datas a 220 px para reduzir o espaço lateral vazio; setas usam 24 px, preservando botões de 44 × 48 px e o tamanho do botão Hoje.
+- O seletor Problema não mostra o realce retangular nativo de toque/clique. Navegação por teclado preserva o foco visível.
+- Problema usa menu personalizado com Accordion expand do snippet oficial `frontend/transitions/accordion.md`: altura 0fr/1fr, opacidade, blur e seta com tokens `--acc-*`. Abre por clique/teclado, permite setas/Home/End/busca por texto e confirmação, fecha por Escape, Tab, seleção e clique externo; opções fechadas ficam inert. Movimento reduzido desativa transições. Os demais selects permanecem iguais.
+
+- Manutenção consulta valores, filtros e gráficos na mesma estrutura e ordem existentes.
+- Fórmulas, origem detalhada e interpretação iniciam recolhidas, com botões próximos aos títulos. Escape fecha e devolve o foco; conteúdo fechado permanece inert.
+- Identificação demonstrativa, recorte, legendas, validações e estados vazios continuam visíveis. Tabelas mantêm os controles existentes; cálculos e sincronização dos filtros são preservados.
+- Ajuste de densidade: título e botão compartilham a primeira linha; o conteúdo expandido ocupa toda a largura abaixo dos dois, sem coluna vazia sob o título. Filtros e totais alinham no topo; em celular, título e botão empilham. Não reservar espaço para explicações fechadas.
+- Em R(t), a ajuda expandida ocupa também a coluna abaixo de Filtrar análise, usando toda a largura do card. O filtro continua no topo à direita no desktop e empilha no celular.
+
+Validação em 17/12/2026: regressão falhou pela ausência dos botões antes da implementação e passou após a alteração. Suíte frontend: 61 arquivos e 368 testes aprovados com `npm run test:run -- --config vitest.validation.config.mts` e `NODE_OPTIONS=--no-experimental-webstorage` (Node 26). `npm run build` e `npm run architecture:check` aprovados. Revisão visual em navegador não executada neste ambiente.

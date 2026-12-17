@@ -1,3 +1,8 @@
+.shell .pagina-radar {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
 .pagina-radar {
   --radar-raio: 16px;
   --mt-azul: #2d6193;
@@ -94,11 +99,11 @@
   max-width: 100%;
   flex: none;
 }
-.shell .pagina-radar .radar-filtro .filter-select {
-  min-height: 48px;
-  border-radius: 14px;
-  background-color: var(--mt-suave);
+.radar-filtro-rotulo {
+  display: block;
+  margin-bottom: 6px;
   color: var(--mt-texto);
+  font: 600 12px/1.5 var(--fonte-interface);
 }
 .radar-resumo {
   display: grid;
@@ -232,6 +237,131 @@ html[data-tema='escuro'] .pagina-radar {
 }
 
 /* Hierarquia compacta: dados e gráficos precedem notas de apoio. */
+.pagina-radar [data-animacao='aguardando'] .pareto-barra-preenchimento {
+  transform: scaleY(0);
+}
+.pagina-radar [data-animacao='aguardando'] .pareto-linha,
+.pagina-radar .confiabilidade-visual[data-animacao='aguardando'] .confiabilidade-traco,
+.pagina-radar .confiabilidade-visual[data-animacao='aguardando'] .confiabilidade-area,
+.pagina-radar .confiabilidade-visual[data-animacao='aguardando'] .confiabilidade-ponto {
+  opacity: 0;
+}
+.pagina-radar .radar-titulo-detalhes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 16px;
+  min-width: 0;
+}
+.pagina-radar .radar-info {
+  display: contents;
+}
+.pagina-radar .radar-info > .t-acc-head {
+  justify-self: start;
+  width: auto;
+  min-height: 44px;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: var(--flapa-primaria);
+  font-size: 12px;
+}
+.pagina-radar .radar-info > .t-acc-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.pagina-radar .radar-introducao-topo,
+.pagina-radar .manutencao-secao-cabecalho,
+.pagina-radar .confiabilidade-controles,
+.pagina-radar .confiabilidade-rt-cabecalho {
+  align-items: start;
+}
+.pagina-radar .radar-introducao-topo > div:first-child,
+.pagina-radar .manutencao-secao-cabecalho > div:first-child,
+.pagina-radar .confiabilidade-controles > div:first-child,
+.pagina-radar .confiabilidade-rt-cabecalho > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.pagina-radar .radar-info .t-acc-content p {
+  max-width: none;
+}
+/* A ajuda de R(t) atravessa também a coluna do filtro. */
+.pagina-radar .confiabilidade-rt-cabecalho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(180px, 320px);
+  gap: 0 16px;
+}
+.pagina-radar .confiabilidade-rt-cabecalho > div:first-child,
+.pagina-radar .confiabilidade-rt-cabecalho .radar-titulo-detalhes {
+  display: contents;
+}
+.pagina-radar .confiabilidade-rt-cabecalho .rt-sobrelinha {
+  grid-column: 1 / 3;
+  grid-row: 1;
+}
+.pagina-radar .confiabilidade-rt-cabecalho h4 {
+  grid-column: 1;
+  grid-row: 2;
+}
+.pagina-radar .confiabilidade-rt-cabecalho .t-acc-head {
+  grid-column: 2;
+  grid-row: 2;
+}
+.pagina-radar .confiabilidade-rt-cabecalho .rt-filtro {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  width: 100%;
+}
+.pagina-radar .confiabilidade-rt-cabecalho .t-acc-panel {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+.pagina-radar .confiabilidade-rt-cabecalho > div:first-child > p {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  max-width: none;
+}
+@media (max-width: 640px) {
+  .pagina-radar .radar-titulo-detalhes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pagina-radar .confiabilidade-rt-cabecalho {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .pagina-radar .confiabilidade-rt-cabecalho .rt-sobrelinha,
+  .pagina-radar .confiabilidade-rt-cabecalho h4,
+  .pagina-radar .confiabilidade-rt-cabecalho .t-acc-head,
+  .pagina-radar .confiabilidade-rt-cabecalho .rt-filtro,
+  .pagina-radar .confiabilidade-rt-cabecalho .t-acc-panel,
+  .pagina-radar .confiabilidade-rt-cabecalho > div:first-child > p {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+.pagina-radar .radar-info > .t-acc-head:focus-visible {
+  outline: 2px solid var(--flapa-primaria);
+  outline-offset: 2px;
+}
+.pagina-radar .radar-info .t-acc-content {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--mt-suave);
+  color: var(--mt-texto);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.pagina-radar .radar-info .t-acc-content p + p {
+  margin-top: 8px;
+}
+.pagina-radar .radar-info .rt-explicacao {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
 .pagina-radar {
   gap: 20px;
 }

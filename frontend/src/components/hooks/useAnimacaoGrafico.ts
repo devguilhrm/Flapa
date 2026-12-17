@@ -1,5 +1,5 @@
 import { createScope, type Scope } from 'animejs'
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 /** Cada conjunto de dados anima quando fica visível. Replay usa o mesmo ciclo. */
 export function useAnimacaoGrafico(
@@ -9,12 +9,14 @@ export function useAnimacaoGrafico(
 ) {
   const desenhoAtual = useRef(desenhar)
   desenhoAtual.current = desenhar
+  const jaVisivel = useRef(false)
   const [reproducao, definirReproducao] = useState(0)
   const [reduzido, definirReduzido] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
 
-  useEffect(() => {
+  // Prepara o estado inicial antes da pintura, inclusive ao trocar filtros.
+  useLayoutEffect(() => {
     const elemento = raiz.current
     if (!elemento) return
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -31,8 +33,10 @@ export function useAnimacaoGrafico(
       finalizar()
     }
     const iniciar = () => {
+      if (iniciou) return
       observador?.disconnect()
       iniciou = true
+      jaVisivel.current = true
       elemento.dataset.animacao = 'ativa'
       scope = createScope({ root: raiz }).add(() => desenhoAtual.current(finalizar))
     }
@@ -41,7 +45,7 @@ export function useAnimacaoGrafico(
         finalizar()
         return
       }
-      if (reproducao > 0 || typeof IntersectionObserver === 'undefined') {
+      if (jaVisivel.current || reproducao > 0 || typeof IntersectionObserver === 'undefined') {
         iniciar()
         return
       }
