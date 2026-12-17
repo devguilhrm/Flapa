@@ -183,6 +183,36 @@ describe('Radar de métricas', () => {
     expect(screen.getByText(/36 falhas resolvidas/)).toBeInTheDocument()
   })
 
+  it('navega pelos grupos do Pareto e sincroniza barra, tooltip e seleção', async () => {
+    const usuario = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    const painel = within(screen.getByRole('region', { name: 'Diagrama de Pareto' }))
+    const anterior = painel.getByRole('button', { name: 'Grupo anterior do Pareto' })
+    const proximo = painel.getByRole('button', { name: 'Próximo grupo do Pareto' })
+    const barras = within(
+      painel.getByRole('group', { name: 'Consultar grupos por causa' }),
+    ).getAllByRole('button')
+    expect(anterior).toBeDisabled()
+    await usuario.click(proximo)
+    const nome = barras[1].getAttribute('aria-label')!.split(':')[0]
+    expect(painel.getByRole('status')).toHaveTextContent(nome)
+    expect(painel.getByRole('tooltip')).toHaveTextContent(nome)
+    expect(barras[1]).toHaveAttribute('aria-pressed', 'true')
+    const posicao = document.querySelector('.pareto-inspecao circle')?.getAttribute('cx')
+    await usuario.click(anterior)
+    expect(barras[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(document.querySelector('.pareto-inspecao circle')?.getAttribute('cx')).not.toBe(posicao)
+    for (let i = 1; i < barras.length; i++) await usuario.click(proximo)
+    expect(proximo).toBeDisabled()
+    await usuario.click(barras[1])
+    expect(painel.getByRole('tooltip')).toHaveTextContent(nome)
+    await usuario.click(painel.getByRole('button', { name: 'Próximo período do Pareto' }))
+    expect(
+      painel.queryByRole('button', { name: 'Próximo grupo do Pareto' }),
+    ).not.toBeInTheDocument()
+    expect(painel.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
   it('permite investigar um grupo do Pareto por teclado e mantém a tabela alinhada', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)
@@ -192,7 +222,9 @@ describe('Radar de métricas', () => {
     await usuario.keyboard('{Enter}')
     expect(barra).toHaveAttribute('aria-pressed', 'true')
     const nome = barra.getAttribute('aria-label')?.split(':')[0]
-    expect(screen.getByRole('status')).toHaveTextContent(nome ?? '')
+    expect(
+      within(screen.getByRole('region', { name: 'Diagrama de Pareto' })).getByRole('status'),
+    ).toHaveTextContent(nome ?? '')
     await usuario.click(screen.getByText('Ver valores do gráfico'))
     const linha = screen.getByRole('row', { name: new RegExp(nome ?? '') })
     expect(linha).toHaveAttribute('data-selecionado', 'true')

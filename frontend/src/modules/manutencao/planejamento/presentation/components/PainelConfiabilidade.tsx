@@ -16,11 +16,18 @@ export function PainelConfiabilidade({
   const definirEquipamento = aoSelecionarEquipamento ?? definirEquipamentoLocal
   const [metrica, definirMetrica] = useState<MetricaConfiabilidade>('disponibilidade')
   const [periodoSelecionado, definirPeriodoSelecionado] = useState<string | null>(null)
+  const [inspecaoSolicitada, solicitarInspecao] = useState<{ periodo: string } | null>(null)
   const { equipamentos, serie, total } = consultarConfiabilidade(equipamento)
   const periodo = serie.length
     ? `${mostrarPeriodo(serie[0].periodo)} a ${mostrarPeriodo(serie[serie.length - 1].periodo)}`
     : 'Sem período'
-  const mesSelecionado = serie.find((item) => item.periodo === periodoSelecionado)
+  const mesSelecionado = serie.find((item) => item.periodo === periodoSelecionado) ?? serie.at(-1)
+  const indiceSelecionado = serie.findIndex((item) => item === mesSelecionado)
+
+  function navegarMes(periodo: string) {
+    definirPeriodoSelecionado(periodo)
+    solicitarInspecao({ periodo })
+  }
 
   return (
     <section
@@ -106,12 +113,31 @@ export function PainelConfiabilidade({
             equipamento={equipamento}
             selecionarMetrica={definirMetrica}
             aoSelecionarPeriodo={definirPeriodoSelecionado}
+            inspecaoSolicitada={inspecaoSolicitada}
           />
           {mesSelecionado && (
             <div className="confiabilidade-periodo-detalhe" role="status">
-              <strong key={`periodo-${mesSelecionado.periodo}`}>
-                {mostrarPeriodo(mesSelecionado.periodo)}
-              </strong>
+              <div className="confiabilidade-mes-navegacao">
+                <button
+                  type="button"
+                  aria-label="Mês anterior"
+                  disabled={indiceSelecionado <= 0}
+                  onClick={() => navegarMes(serie[indiceSelecionado - 1].periodo)}
+                >
+                  ‹
+                </button>
+                <strong key={`periodo-${mesSelecionado.periodo}`}>
+                  {mostrarPeriodo(mesSelecionado.periodo)}
+                </strong>
+                <button
+                  type="button"
+                  aria-label="Próximo mês"
+                  disabled={indiceSelecionado >= serie.length - 1}
+                  onClick={() => navegarMes(serie[indiceSelecionado + 1].periodo)}
+                >
+                  ›
+                </button>
+              </div>
               <span key={`valores-${mesSelecionado.periodo}`}>
                 {mesSelecionado.falhasResolvidas} falhas resolvidas ·{' '}
                 {mesSelecionado.horasOperacao.toLocaleString('pt-BR')} h de operação ·{' '}
@@ -144,7 +170,10 @@ export function PainelConfiabilidade({
               </thead>
               <tbody>
                 {serie.map((item) => (
-                  <tr key={item.periodo} data-selecionado={periodoSelecionado === item.periodo}>
+                  <tr
+                    key={item.periodo}
+                    data-selecionado={mesSelecionado?.periodo === item.periodo}
+                  >
                     <th scope="row">{mostrarPeriodo(item.periodo)}</th>
                     <td>{item.falhasResolvidas}</td>
                     <td>{item.horasOperacao.toLocaleString('pt-BR')} h</td>

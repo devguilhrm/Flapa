@@ -1,5 +1,12 @@
 # Radar central de métricas
 
+## Navegação mensal da confiabilidade
+
+- A barra abaixo de Evolução mensal inicia visível com o último mês disponível, falhas resolvidas e horas de operação/reparo do equipamento selecionado.
+- Mês anterior e Próximo mês percorrem a série disponível e ficam desabilitados nos limites. Selecionar um mês no gráfico atualiza a mesma barra; a tabela destaca o mês da barra.
+- As setas também posicionam a guia vertical e o ponto destacado no mês correspondente, exibindo o tooltip do indicador selecionado com seus valores. O tooltip permanece visível após o clique, sem exigir passar o mouse pela curva.
+- Trocar equipamento preserva o mês quando disponível, recalculando seus valores; caso contrário, apresenta o último mês disponível. Série vazia não apresenta detalhes mensais.
+
 Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), baseado nos cálculos do frontend Saga-senai.
 
 - POST `/api/v1/indicators/radar/records`: maintenance:supervise, usuário ativo, acesso ao equipamento; UUID, equipmentId, period YYYY-MM, operatingHours, repairHours, resolvedFailures, sourceReference e causes (name/quantity).
@@ -10,6 +17,8 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Migrations comprovam unicidade, integridade do total das causas e imutabilidade no PostgreSQL.
 
 ## Filtro do Pareto no frontend
+
+- A barra sob o Pareto inicia no primeiro grupo do recorte. Grupo anterior e Próximo grupo percorrem as barras na ordem do gráfico, mantendo nome, falhas, acumulado, seleção da tabela e tooltip sincronizados. A inspeção destaca o ponto acumulado e sua guia vertical. Os botões desabilitam nos limites; com um único grupo ambos ficam desabilitados, e sem dados a barra não aparece. Clicar diretamente numa barra define o ponto de partida da navegação. Filtros e calendário continuam definindo o recorte.
 
 - No desktop, Problema fica acima do agrupamento Causa/Equipamento, ambos à direita do painel, com espaçamento de 12 px. O agrupamento tem largura máxima de 388 px e alinha à direita, espelhando a navegação do período à esquerda. Em telas pequenas, os controles ocupam a largura disponível e empilham quando necessário.
 

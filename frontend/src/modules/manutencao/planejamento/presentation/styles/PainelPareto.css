@@ -249,6 +249,64 @@
 .pagina-radar .pareto-selecao span {
   color: var(--mt-secundario);
 }
+.pagina-radar .pareto-grupo-navegacao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pagina-radar .pareto-grupo-navegacao strong {
+  overflow-wrap: anywhere;
+}
+.pagina-radar .pareto-grupo-navegacao button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--mt-borda);
+  border-radius: 8px;
+  background: var(--flapa-superficie-suave);
+  color: var(--mt-texto);
+  font-size: 24px;
+  cursor: pointer;
+}
+.pagina-radar .pareto-grupo-navegacao button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pagina-radar .pareto-grupo-navegacao button:focus-visible {
+  outline: 2px solid var(--mt-texto);
+  outline-offset: 2px;
+}
+.pagina-radar .pareto-inspecao line {
+  stroke: var(--mt-azul);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.pagina-radar .pareto-tooltip {
+  position: absolute;
+  z-index: 5;
+  top: 40%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 6px;
+  width: min(200px, 55%);
+  padding: 12px;
+  border: 1px solid var(--mt-borda);
+  border-radius: 10px;
+  background: var(--flapa-superficie);
+  color: var(--mt-texto);
+  box-shadow: 0 8px 20px #17304c26;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.pagina-radar .pareto-tooltip span {
+  color: var(--mt-secundario);
+}
 .pagina-radar .pareto-rodape {
   display: flex;
   align-items: center;

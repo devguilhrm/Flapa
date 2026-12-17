@@ -8,6 +8,37 @@ vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({
 }))
 
 describe('painel de confiabilidade', () => {
+  it('mostra o último mês e navega pela amostra sem ultrapassar os limites', async () => {
+    const usuario = userEvent.setup()
+    render(<PainelConfiabilidade />)
+    const barra = screen.getByRole('status')
+    const anterior = screen.getByRole('button', { name: 'Mês anterior' })
+    const seguinte = screen.getByRole('button', { name: 'Próximo mês' })
+    expect(barra).toHaveTextContent('jun/26')
+    expect(barra).toHaveTextContent('13 falhas resolvidas')
+    expect(seguinte).toBeDisabled()
+    await usuario.click(anterior)
+    expect(barra).toHaveTextContent('mai/26')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Disponibilidade · mai/26')
+    const marcador = document.querySelector('.confiabilidade-inspecao circle')
+    const posicaoMaio = marcador?.getAttribute('cx')
+    await usuario.click(seguinte)
+    expect(barra).toHaveTextContent('jun/26')
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Disponibilidade · jun/26')
+    expect(document.querySelector('.confiabilidade-inspecao circle')?.getAttribute('cx')).not.toBe(
+      posicaoMaio,
+    )
+    for (let i = 0; i < 5; i++) await usuario.click(anterior)
+    expect(barra).toHaveTextContent('jan/26')
+    expect(anterior).toBeDisabled()
+    await usuario.selectOptions(
+      screen.getByRole('combobox', { name: 'Equipamento' }),
+      'Escavadeira 203',
+    )
+    expect(barra).toHaveTextContent('jan/26')
+    expect(barra).toHaveTextContent('h de operação')
+  })
+
   it('sincroniza recorte, indicador, gráfico e tabela', async () => {
     const usuario = userEvent.setup()
     const tela = render(<PainelConfiabilidade />)

@@ -73,7 +73,14 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
     },
   )
   const ateOitenta = grupos.findIndex((grupo) => grupo.acumulado >= 80) + 1
-  const grupoAtivo = grupos.find((grupo) => grupo.nome === selecionado)
+  const grupoAtivo = grupos.find((grupo) => grupo.nome === selecionado) ?? grupos[0]
+  const indiceAtivo = grupos.findIndex((grupo) => grupo === grupoAtivo)
+  const inspecaoVisivel = selecionado === grupoAtivo?.nome && !!grupoAtivo
+
+  function navegarGrupo(indice: number) {
+    definirSelecionado(grupos[indice].nome)
+    feedbackTatil()
+  }
 
   return (
     <section className="manutencao-secao" aria-labelledby="pareto-titulo">
@@ -227,7 +234,7 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
                       type="button"
                       key={grupo.nome}
                       aria-label={`${grupo.nome}: ${grupo.quantidade} falhas, ${grupo.acumulado}% acumulado`}
-                      aria-pressed={selecionado === grupo.nome}
+                      aria-pressed={grupoAtivo?.nome === grupo.nome}
                       onClick={() => {
                         definirSelecionado(grupo.nome)
                         feedbackTatil()
@@ -258,7 +265,37 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
                       r="1.1"
                     />
                   ))}
+                  {inspecaoVisivel && (
+                    <g className="pareto-inspecao">
+                      <line
+                        x1={((indiceAtivo + 0.5) / grupos.length) * 100}
+                        x2={((indiceAtivo + 0.5) / grupos.length) * 100}
+                        y1="0"
+                        y2="100"
+                      />
+                      <circle
+                        cx={((indiceAtivo + 0.5) / grupos.length) * 100}
+                        cy={100 - grupoAtivo.acumulado}
+                        r="2"
+                      />
+                    </g>
+                  )}
                 </svg>
+                {inspecaoVisivel && (
+                  <div
+                    className="pareto-tooltip"
+                    role="tooltip"
+                    style={{
+                      left: `${Math.max(20, Math.min(80, ((indiceAtivo + 0.5) / grupos.length) * 100))}%`,
+                    }}
+                  >
+                    <strong>{grupoAtivo.nome}</strong>
+                    <span>
+                      {grupoAtivo.quantidade} {grupoAtivo.quantidade === 1 ? 'falha' : 'falhas'}
+                    </span>
+                    <span>{grupoAtivo.acumulado}% acumulado</span>
+                  </div>
+                )}
                 <div className="pareto-acumulado-rotulos" aria-hidden="true">
                   {grupos.map((grupo, indice) => (
                     <span
@@ -292,14 +329,32 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
           </div>
         </div>
         {grupoAtivo && (
-          <p className="pareto-selecao" role="status">
-            <strong>{grupoAtivo.nome}</strong>
+          <div className="pareto-selecao" role="status">
+            <div className="pareto-grupo-navegacao">
+              <button
+                type="button"
+                aria-label="Grupo anterior do Pareto"
+                disabled={indiceAtivo <= 0}
+                onClick={() => navegarGrupo(indiceAtivo - 1)}
+              >
+                ‹
+              </button>
+              <strong>{grupoAtivo.nome}</strong>
+              <button
+                type="button"
+                aria-label="Próximo grupo do Pareto"
+                disabled={indiceAtivo >= grupos.length - 1}
+                onClick={() => navegarGrupo(indiceAtivo + 1)}
+              >
+                ›
+              </button>
+            </div>
             <span>
               {grupoAtivo.quantidade}{' '}
               {grupoAtivo.quantidade === 1 ? 'falha resolvida' : 'falhas resolvidas'} ·{' '}
               {grupoAtivo.acumulado}% acumulado até este grupo na amostra
             </span>
-          </p>
+          </div>
         )}
         <div className="pareto-rodape">
           {grupos.length > 0 && (
@@ -324,7 +379,7 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
             </thead>
             <tbody>
               {grupos.map((grupo) => (
-                <tr key={grupo.nome} data-selecionado={selecionado === grupo.nome}>
+                <tr key={grupo.nome} data-selecionado={grupoAtivo?.nome === grupo.nome}>
                   <th scope="row">{grupo.nome}</th>
                   <td>{grupo.quantidade}</td>
                   <td>{grupo.acumulado}%</td>
