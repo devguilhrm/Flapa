@@ -8,6 +8,23 @@ vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({
 }))
 
 describe('Radar de métricas', () => {
+  it('filtra o Pareto pelo ano do calendário', async () => {
+    const user = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    const panel = within(screen.getByRole('region', { name: 'Diagrama de Pareto' }))
+    await user.click(panel.getByRole('button', { name: 'Próximo período do Pareto' }))
+    expect(panel.getByText('0', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    await user.click(panel.getByRole('button', { name: 'Período anterior do Pareto' }))
+    expect(panel.getByText('100', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    await user.click(panel.getByRole('button', { name: 'Mês' }))
+    expect(panel.getByText('21', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    await user.click(panel.getByRole('button', { name: 'Semana' }))
+    expect(panel.getByText('0', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    await user.click(panel.getByRole('button', { name: 'Próximo período do Pareto' }))
+    expect(panel.getByText('15', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    await user.selectOptions(panel.getByRole('combobox', { name: 'Problema' }), 'Sistema hidráulico')
+    expect(panel.getByText('5', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+  })
   it('combina problema e equipamento, recalcula a tabela e permite limpar o problema', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)

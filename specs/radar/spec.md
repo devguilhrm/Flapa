@@ -11,6 +11,8 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 
 ## Filtro do Pareto no frontend
 
+- No desktop, o agrupamento Causa/Equipamento fica à esquerda do filtro Problema, com ambos à direita do painel, com espaçamento de 12 px. Em telas pequenas, os controles ocupam a largura disponível e empilham quando necessário.
+
 - Pessoa usuária: manutenção; decisão: identificar causas de falha de um equipamento ou da frota demonstrativa completa.
 - Um único select de equipamento, visível no topo do panorama, oferece Todos os equipamentos e cada equipamento da amostra; mantém resumo, Pareto, série mensal e R(t) sincronizados. Não há popup com outro select nem seletor de equipamento no Pareto. O filtro Problema permanece no painel.
 - Barras, percentuais, totais e tabela usam o mesmo recorte; agrupamento por causa/equipamento permanece disponível.
@@ -21,3 +23,7 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Combinação sem ocorrências mostra estado vazio e total zero, sem afirmar concentração de 80%. As opções permanecem disponíveis para mudar o recorte.
 - Select compartilhado com o popup de Equipamentos preserva sua aparência (46 px, raio 12 px, tokens de superfície/texto/foco). Ver valores do gráfico usa Accordion expand de Transitions.dev pelo componente Recolhivel existente, com teclado, Escape, aria-expanded e painel fechado inert.
 - Ajuste visual solicitado: no Pareto, card com raio 20 px, selects com raio 14 px/altura 48 px e agrupamento arredondado; estilo local prevalece sobre o raio global de select. Resumos do radar usam raio 16 px. Cabeçalho curto, total do recorte, filtros em grade responsiva e legenda única reduzem repetições; a concentração de 80% permanece no rodapé. Não altera cálculos ou filtros.
+
+- Pareto possui calendário Mês/Semana/Ano, período anterior/próximo e Hoje; intervalo inclusivo combina equipamento e problema antes da agregação. Inicia no ano de 2026 para apresentar a amostra. Datas fictícias identificadas distribuem as 100 falhas demonstrativas entre janeiro e junho; não representam registros operacionais. Total, barras, acumulado e tabela compartilham o intervalo; período sem dados mostra zero e estado vazio.
+
+- Revisão visual: calendário e filtros do Pareto compartilham uma barra flexível, sem linha vazia reservada. Causa/Equipamento permanece antes de Problema; em telas estreitas os controles quebram conforme o espaço. Período aparece uma vez na navegação. Notas demonstrativas permanecem visíveis; resumo compacto e sombras reduzidas priorizam valores e gráficos.

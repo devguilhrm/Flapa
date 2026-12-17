@@ -25,12 +25,8 @@ export function RadarMetricasPagina() {
       <section className="radar-introducao" aria-label="Recorte e indicadores principais">
         <div className="radar-introducao-topo">
           <div>
-            <span className="radar-sobrelinha">PANORAMA DA AMOSTRA</span>
             <h2>{equipamento || 'Todos os equipamentos'}</h2>
-            <p>
-              Falhas resolvidas e horas de operação registradas na amostra local. Os valores mudam
-              ao selecionar um equipamento.
-            </p>
+            <p>Indicadores de janeiro a junho de 2026.</p>
           </div>
           <div className="radar-filtro">
             <FilterSelect
@@ -51,12 +47,12 @@ export function RadarMetricasPagina() {
           <article>
             <span>Tempo médio entre falhas</span>
             <strong>{mostrarHoras(total.mtbf)}</strong>
-            <small>MTBF · intervalo entre falhas</small>
+            <small>MTBF</small>
           </article>
           <article>
             <span>Tempo médio de reparo</span>
             <strong>{mostrarHoras(total.mttr)}</strong>
-            <small>MTTR · duração do reparo</small>
+            <small>MTTR</small>
           </article>
           <article>
             <span>Disponibilidade estimada</span>
@@ -69,8 +65,7 @@ export function RadarMetricasPagina() {
           </article>
         </div>
         <p className="radar-origem">
-          Dados demonstrativos locais. Zero falhas significa nenhum evento resolvido no recorte;
-          “Indisponível” significa que não há base suficiente para calcular a métrica.
+          Amostra local demonstrativa. Indisponível: sem base suficiente para cálculo.
         </p>
       </section>
       <PainelPareto equipamento={equipamento} />

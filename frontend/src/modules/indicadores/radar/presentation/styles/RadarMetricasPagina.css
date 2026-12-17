@@ -230,3 +230,22 @@ html[data-tema='escuro'] .pagina-radar {
   --mt-texto: #edf4fb;
   --mt-secundario: #b4c6d8;
 }
+
+/* Hierarquia compacta: dados e gráficos precedem notas de apoio. */
+.pagina-radar {
+  gap: 20px;
+}
+.pagina-radar .radar-resumo article {
+  min-height: 128px;
+  gap: 8px;
+  box-shadow: none;
+}
+.pagina-radar .manutencao-pareto-card {
+  box-shadow: none;
+}
+.pagina-radar .manutencao-secao-cabecalho {
+  margin-bottom: 12px;
+}
+.pagina-radar .manutencao-secao-cabecalho h2 {
+  font-size: clamp(21px, 2vw, 26px);
+}
