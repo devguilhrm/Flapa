@@ -479,6 +479,38 @@ class InspectionPreparationIT {
     Assertions.assertEquals(0L, jdbc.sql("select count(*) from evento_saida").query(Long.class).single());
   }
 
+  @Test
+  void preservesPngAndJpegBytesAndRejectsInvalidUploadsWithoutChangingRevision() throws Exception {
+    String revision = open(2900);
+    postAs(revision + "/answers", actor, "{\"expectedVersion\":1,\"responses\":[{\"itemId\":\""+item+"\",\"condition\":\"CONFORMING\",\"observation\":\"Foto de campo\"}]}")
+        .andExpect(status().isOk());
+    var image = new java.awt.image.BufferedImage(2,2,java.awt.image.BufferedImage.TYPE_INT_RGB);
+    long base = 2;
+    for (String format : java.util.List.of("png","jpeg")) {
+      var bytes = new java.io.ByteArrayOutputStream();
+      Assertions.assertTrue(javax.imageio.ImageIO.write(image,format,bytes));
+      UUID fileId = new UUID(0,2900+base);
+      var upload = new org.springframework.mock.web.MockMultipartFile("file","campo."+format,"image/"+format,bytes.toByteArray());
+      for (int retry=0;retry<2;retry++) {
+        http.perform(multipart(revision+"/items/"+item+"/evidence").file(upload)
+            .param("id",fileId.toString()).param("expectedVersion",Long.toString(base)).header("X-Actor-Id",actor.toString()))
+          .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(base+1));
+      }
+      http.perform(get("/api/v1/service-orders/evidence/"+fileId).header("X-Actor-Id",actor.toString()))
+        .andExpect(status().isOk()).andExpect(content().contentType("image/"+format)).andExpect(content().bytes(bytes.toByteArray()));
+      http.perform(get("/api/v1/service-orders/evidence/"+fileId).header("X-Actor-Id",other.toString()))
+        .andExpect(status().isForbidden());
+      base++;
+    }
+    for (byte[] invalid : java.util.List.of(new byte[0],"<html>imagem inválida</html>".getBytes(java.nio.charset.StandardCharsets.UTF_8),new byte[10*1024*1024+1])) {
+      http.perform(multipart(revision+"/items/"+item+"/evidence")
+          .file(new org.springframework.mock.web.MockMultipartFile("file","invalida.png","image/png",invalid))
+          .param("id",UUID.randomUUID().toString()).param("expectedVersion","4").header("X-Actor-Id",actor.toString()))
+        .andExpect(status().isUnprocessableEntity());
+    }
+    http.perform(get(revision).header("X-Actor-Id",actor.toString())).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(4));
+    Assertions.assertEquals(2L,jdbc.sql("select count(*) from evidencia_resposta").query(Long.class).single());
+  }
   org.springframework.test.web.servlet.ResultActions postAs(String path, UUID actor, String body)
       throws Exception {
     return http.perform(
