@@ -1,5 +1,14 @@
 # Progresso de implementação — Feature 005
 
+## 17/12/2026 — E5, edição preservada na reconciliação indisponível
+
+INT057 avançou: a recarga explícita após conflito agora só substitui revisão/respostas e limpa o comando de preparação quando a consulta central termina com sucesso. Falha de rede conserva a edição e o bloqueio de reenvio por conflito. Mudança de contexto continua descartando dados do contexto anterior. Vermelho observado: revisão tornou-se undefined em `target/e5-reconciliation-red.log`. A primeira tentativa de alteração não atingiu o bloco por diferença LF/CRLF; a correção efetiva aprovou 60 testes de execução em `target/e5-reconciliation-affected.log` e a tipagem.
+
+Prova integrada: o roteiro grava preparação concorrente real, provoca 409 nas respostas, desliga a rede no contexto Chromium, pede recarga, confere observação local e conflito preservados e reconcilia com PostgreSQL após restabelecer a rede. A primeira execução falhou por seletor ambíguo de status/rodapé. O seletor corrigido passou no E2E completo: 60 Surefire e 1 MvpBrowserE2E, zero falhas/erros/skips, BUILD SUCCESS em `target/e5-reconciliation-browser-confirmed.log`. Não há respostas de sucesso simuladas nessa prova.
+
+Regressão web completa: 430 testes em 88 arquivos aprovados (`target/e5-reconciliation-web-final.log`); tipagem/build/lint/arquitetura aprovados, 350 arquivos fiscalizados (`target/e5-reconciliation-build.log`, `target/e5-reconciliation-lint.log`). Contratos e ADR006 foram conciliados com V29/V30 e a projeção de leituras já implementadas. Não houve migration nova. E5 permanece aberta até revisar os demais aceites; E6/E7 ainda aguardam seu gate. Matriz mantém 49 IDs concluídos e 101 abertos.
+
+
 ## 17/12/2026 — retomada e verificação do checkpoint de medidores
 
 Retomada do checkpoint fe52eb4. Sem alteração produtiva nesta verificação. A seleção de inspeções aprovou 72 testes em 19 arquivos, inclusive a pesquisa de NC anteriormente com timeout (`target/e5-resume-inspections.log`). A suíte completa executada sem Maven concorrente aprovou 429 testes em 88 arquivos (`target/e5-resume-web-all.log`). Nenhum aumento de timeout foi necessário. Tipagem/build e lint aprovados; arquitetura fiscalizou 350 arquivos (`target/e5-resume-build.log`, `target/e5-resume-lint.log`).

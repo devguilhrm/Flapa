@@ -63,6 +63,33 @@ function criarWrapper() {
 }
 
 describe('useExecucaoChecklist', () => {
+  it('preserva a edição e o conflito quando a consulta de reconciliação falha', async () => {
+    const { result } = renderHook(() => useExecucaoChecklist(), { wrapper: criarWrapper() })
+    await waitFor(() => expect(result.current.dados).not.toBeNull())
+    act(() =>
+      result.current.atualizar('item-1', {
+        condicao: 'CONFORME',
+        observacao: 'Conferido em campo',
+      }),
+    )
+    salvar.mockRejectedValueOnce(Object.assign(new Error('Conflito'), { status: 409 }))
+    await act(async () => {
+      await result.current.salvar()
+    })
+    carregar.mockRejectedValueOnce(new Error('Rede indisponível'))
+    await act(async () => {
+      await result.current.recarregarSemConflito()
+    })
+    expect(result.current.dados?.revisao.id).toBe('inspecao-1')
+    expect(result.current.respostas['item-1'].observacao).toBe('Conferido em campo')
+    expect(result.current.estado).toBe('Conflito de versão')
+    expect(result.current.erro).toBe('Rede indisponível')
+    await act(async () => {
+      await result.current.salvar()
+    })
+    expect(salvar).toHaveBeenCalledTimes(1)
+  })
+
   it('preserva a leitura mais recente quando a resposta anterior chega depois da troca de modo', async () => {
     let concluirAnterior!: (valor: typeof dadosExecucao) => void
     const anterior = new Promise<typeof dadosExecucao>((resolve) => {

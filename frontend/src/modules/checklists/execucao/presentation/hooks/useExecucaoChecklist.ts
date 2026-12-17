@@ -66,33 +66,40 @@ export function useExecucaoChecklist(id?: string, central = false) {
   const versaoAtual = useRef(0)
   const leituraAtual = useRef(0)
 
-  const carregar = useCallback(async () => {
-    const leitura = ++leituraAtual.current
-    if (temporizador.current) clearTimeout(temporizador.current)
-    salvando.current = false
-    pendente.current = false
-    definirErro('')
-    preparoPendente.current = null
-    definirPreparacaoBloqueada(false)
-    definirDados(null)
-    definirRespostas({})
-    try {
-      const carregado = revisaoSelecionada
-        ? await execucaoChecklistService.carregar(inspecaoId, modoDemo, revisaoSelecionada)
-        : await execucaoChecklistService.carregar(inspecaoId, modoDemo)
-      if (leitura !== leituraAtual.current) return
-      definirDados(carregado)
-      versaoAtual.current = carregado.revisao.versaoLock
-      definirRespostas(carregado.respostas)
-      respostaAtual.current = carregado.respostas
-      respostasRecebidas.current = carregado.respostas
-      conflitoAtivo.current = false
-      definirEstado('Salvo')
-    } catch (falha) {
-      if (leitura !== leituraAtual.current) return
-      definirErro(falha instanceof Error ? falha.message : 'Falha ao carregar a inspeção.')
-    }
-  }, [inspecaoId, modoDemo, revisaoSelecionada])
+  const carregar = useCallback(
+    async (preservarEdicao = false) => {
+      const leitura = ++leituraAtual.current
+      if (temporizador.current) clearTimeout(temporizador.current)
+      salvando.current = false
+      pendente.current = false
+      definirErro('')
+      if (!preservarEdicao) {
+        preparoPendente.current = null
+        definirPreparacaoBloqueada(false)
+        definirDados(null)
+        definirRespostas({})
+      }
+      try {
+        const carregado = revisaoSelecionada
+          ? await execucaoChecklistService.carregar(inspecaoId, modoDemo, revisaoSelecionada)
+          : await execucaoChecklistService.carregar(inspecaoId, modoDemo)
+        if (leitura !== leituraAtual.current) return
+        preparoPendente.current = null
+        definirPreparacaoBloqueada(false)
+        definirDados(carregado)
+        versaoAtual.current = carregado.revisao.versaoLock
+        definirRespostas(carregado.respostas)
+        respostaAtual.current = carregado.respostas
+        respostasRecebidas.current = carregado.respostas
+        conflitoAtivo.current = false
+        definirEstado('Salvo')
+      } catch (falha) {
+        if (leitura !== leituraAtual.current) return
+        definirErro(falha instanceof Error ? falha.message : 'Falha ao carregar a inspeção.')
+      }
+    },
+    [inspecaoId, modoDemo, revisaoSelecionada],
+  )
 
   useEffect(() => {
     void carregar()
@@ -384,7 +391,7 @@ export function useExecucaoChecklist(id?: string, central = false) {
 
   async function recarregarSemConflito() {
     definirRecarregando(true)
-    await carregar()
+    await carregar(true)
     definirRecarregando(false)
   }
 
