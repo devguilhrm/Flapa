@@ -1,5 +1,14 @@
 # Progresso de implementação — Feature 005
 
+## 17/12/2026 — retomada e verificação do checkpoint de medidores
+
+Retomada do checkpoint fe52eb4. Sem alteração produtiva nesta verificação. A seleção de inspeções aprovou 72 testes em 19 arquivos, inclusive a pesquisa de NC anteriormente com timeout (`target/e5-resume-inspections.log`). A suíte completa executada sem Maven concorrente aprovou 429 testes em 88 arquivos (`target/e5-resume-web-all.log`). Nenhum aumento de timeout foi necessário. Tipagem/build e lint aprovados; arquitetura fiscalizou 350 arquivos (`target/e5-resume-build.log`, `target/e5-resume-lint.log`).
+
+O E2E atualizado passou com Java 25, Spring, PostgreSQL e Chromium reais: 60 testes Surefire e 1 MvpBrowserE2E, zero falhas/erros/skips, BUILD SUCCESS (`target/e5-resume-browser.log`, `target/e2e/node.log`). A saída 1 do invólucro PowerShell corresponde a mensagens nativas em stderr; os relatórios registram sucesso. A prova cobre a entrada da OS por URL depois da correção 52a95b0 e preserva a jornada de medidores, retificação, confirmação e documento. Backend completo com 84 integrações permanece evidenciado na execução anterior; não foi repetido nesta verificação.
+
+Próximo trabalho: revisar e implementar os residuais INT044–INT050, INT053–INT055, INT057–INT058, UI027/UI029/UI033 pelo código e contratos existentes, com TDD antes de produção. E5 permanece parcial; E6 e E7 aguardam seu gate. Matriz preservada em 49 IDs concluídos e 101 abertos. Esta verificação resolve as pendências de reexecução do checkpoint anterior e não representa conclusão da Onda 1.
+
+
 ## 17/12/2026 — checkpoint de pausa solicitado
 
 E1–E4 aprovadas. E5 continua parcial, com 49 IDs concluídos e 101 abertos. A política por modelo foi ligada e validada. A regressão completa de backend passou com 60 Surefire e 84 integrações, sem falhas ou skips (`target/e5-meter-backend-final.log`). A concorrência de políticas comprova um vencedor e um conflito na mesma versão-base.
