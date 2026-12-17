@@ -59,6 +59,8 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
+Decisão 17/12: antecipar antes da E6 o offline necessário à UI027 (INT092–INT096), preservando execução, arquivos, fila e recibos. Implementar por fatias com provas duráveis; a E10 conserva seus demais aceites.
+
 INT050/INT053/INT054 encerradas em 17/12: multipart PNG/JPEG e medidores com provas HTTP/PostgreSQL/UI/E2E. Estado atual: **52 IDs concluídos e 98 abertos**. Demais aceites da E5 continuam abertos; ver progress.md.
 
 UI027: cabeçalho só anuncia salvo no estado confirmado. TDD, 431 testes web, build/lint e E2E real aprovados em 17/12; alternador offline ainda não encerrado. Ver progress.md.

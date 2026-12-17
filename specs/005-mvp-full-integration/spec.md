@@ -207,3 +207,6 @@ Pela decisão aceita na seção 5 da consolidação, novas versões exigem obser
 
 ### Reconciliação indisponível (E5 / INT057)
 Uma tentativa explícita de recarregar após conflito somente substitui a edição quando a consulta central termina com sucesso. Falha de rede conserva respostas, revisão e bloqueio de reenvio por conflito; nova consulta continua disponível.
+
+### Antecipação offline necessária à UI027 — decisão de 17/12/2026
+O usuário determinou antecipar a dependência offline da UI027 antes da E6. A execução preparada mantém os mesmos UUIDs de OS/revisão e a versão-base central. Edição, arquivos e fila são duráveis e segregados por ator/frente. Alternar local/servidor não consulta exemplos nem cria outra inspeção. Conteúdo torna-se imutável após início de envio; perda de ACK recupera o recibo. Conflito preserva material exportável e exige decisão explícita. Estado local, recebimento central e conclusão/PDF são distintos. A implementação começa pela preparação e edição de revisão existente; abertura sem rede e demais capacidades da E10 seguem rastreadas separadamente até suas provas.

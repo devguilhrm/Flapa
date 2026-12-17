@@ -1,5 +1,14 @@
 # Progresso de implementação — Feature 005
 
+## 17/12/2026 — offline da UI027 antecipado por decisão do usuário
+
+O usuário escolheu antecipar o offline necessário à UI027 antes da E6, em vez de encerrar somente seu recorte online. Spec e tasks registram a decisão. E5 continua responsável por preparar a execução existente, manter UUID/versão, persistir edição/arquivos/fila por ator/frente, recuperar ACK e tratar conflito sem sobrescrita. Não criar segunda inspeção nem usar o adaptador demonstrativo como rascunho operacional. A E10 conserva seus demais aceites.
+
+Referências inspecionadas: docs/offline-guide.md, SyncService, SyncController, JsonOperationCodec e OrderOperationAdapter. O protocolo suporta SAVE_ANSWERS com recibo durável; fotos usam multipart idempotente. Preparação não possui comando sync dedicado: reutilizar seu contrato HTTP idempotente ou evoluir o codec somente após regressão específica. A sessão hoje exige consulta online no reinício; abertura offline exigirá preparação explícita e restauração local segregada, sem dispensar revalidação no envio central.
+
+Regressão completa atual do backend: 60 Surefire e 85 integrações PostgreSQL/Kafka, zero falhas/erros/skips, BUILD SUCCESS (`target/e5-backend-review-final.log`). Nenhuma produção offline foi alterada nesta decisão. Próximo passo: teste observável da preparação offline, depois armazenamento IndexedDB e fila atômica, integração da alternância à execução real e prova de reinício/ACK/conflito no navegador.
+
+
 ## 17/12/2026 — E5, aceites de upload e medidores encerrados
 
 INT050, INT053 e INT054 encerradas após confrontar código e provas. A nova caracterização integrada `InspectionPreparationIT.preservesPngAndJpegBytesAndRejectsInvalidUploadsWithoutChangingRevision` envia PNG e JPEG gerados com ImageIO pelo multipart real, recupera exatamente os bytes e o MIME, recusa download por outro técnico e repete os comandos sem duplicar. Arquivos vazios, bytes HTML e arquivo acima de 10 MB recebem 422, mantendo a revisão 4 e somente duas evidências. Sem alteração de produção: a lacuna era a evidência JPEG explícita. Passaram 60 Surefire e 12 integrações de preparação com PostgreSQL, zero falhas/erros/skips, BUILD SUCCESS (`target/e5-evidence-formats.log`).
