@@ -59,6 +59,8 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
+UI027: cabeçalho só anuncia salvo no estado confirmado. TDD, 431 testes web, build/lint e E2E real aprovados em 17/12; alternador offline ainda não encerrado. Ver progress.md.
+
 Incremento 17/12: INT057 preserva edição e conflito quando a consulta de reconciliação falha. Vermelho, 430 testes web, build/lint e navegador com conflito PostgreSQL/rede offline aprovados; ver progress.md. Demais aceites seguem em revisão.
 
 **Checkpoint de pausa em 17/12/2026.** Backend completo aprovado com 84 integrações. Política por modelo e painel validados; correção de entrada operacional por URL aprovada em teste selecionado. Reexecução confirmada nesta retomada: 429 testes web, build/lint e E2E real aprovados. O timeout não se repetiu. Prosseguir pela revisão dos aceites residuais da E5 antes de E6/E7. E5 permanece aberta. Detalhes em [progress.md](progress.md).

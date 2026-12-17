@@ -29,6 +29,19 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('Checklist da inspeção', () => {
+  it('não anuncia rascunho salvo enquanto a edição está pendente', async () => {
+    const user = userEvent.setup()
+    renderPagina()
+    const grupo = await screen.findByRole('group', {
+      name: /resposta para ESCAVADEIRA-PNEUS-RODAS-DEMO/i,
+    })
+    await user.click(within(grupo).getByLabelText('Conforme'))
+    expect(screen.queryByText('Rascunho salvo neste dispositivo')).not.toBeInTheDocument()
+    expect(screen.getByText('Rascunho neste dispositivo · Alterações pendentes')).toBeVisible()
+    await user.click(screen.getAllByRole('button', { name: /salvar rascunho/i })[0])
+    expect(await screen.findByText('Rascunho salvo neste dispositivo')).toBeVisible()
+  })
+
   it('carrega inspeção, revisão e modelo demonstrativos pela rota própria', async () => {
     renderPagina()
 

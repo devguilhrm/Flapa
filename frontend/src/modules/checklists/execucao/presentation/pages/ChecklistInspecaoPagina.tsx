@@ -81,7 +81,13 @@ export function PaginaChecklistInspecao({
             {dados.checklist.versao}
           </span>
         }
-        detalhe={modoDemo ? 'Rascunho salvo neste dispositivo' : 'Respostas salvas na plataforma'}
+        detalhe={
+          estado === 'Salvo'
+            ? modoDemo
+              ? 'Rascunho salvo neste dispositivo'
+              : 'Respostas salvas na plataforma'
+            : `${modoDemo ? 'Rascunho neste dispositivo' : 'Revisão central'} · ${estado}`
+        }
         acao={
           editavel && (
             <button className="button primary" type="button" onClick={() => void salvar()}>
