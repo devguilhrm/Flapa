@@ -109,8 +109,10 @@ export function PainelConfiabilidade({
           />
           {mesSelecionado && (
             <div className="confiabilidade-periodo-detalhe" role="status">
-              <strong>{mostrarPeriodo(mesSelecionado.periodo)}</strong>
-              <span>
+              <strong key={`periodo-${mesSelecionado.periodo}`}>
+                {mostrarPeriodo(mesSelecionado.periodo)}
+              </strong>
+              <span key={`valores-${mesSelecionado.periodo}`}>
                 {mesSelecionado.falhasResolvidas} falhas resolvidas ·{' '}
                 {mesSelecionado.horasOperacao.toLocaleString('pt-BR')} h de operação ·{' '}
                 {mesSelecionado.horasReparo.toLocaleString('pt-BR')} h de reparo

@@ -83,6 +83,10 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
             <h2 id="pareto-titulo">Diagrama de Pareto</h2>
             <Recolhivel classe="radar-info" titulo="Sobre o Pareto" nome="Sobre o Pareto">
               <p>Distribuição das falhas por causa ou equipamento no recorte selecionado.</p>
+              <p>
+                Os 80% são uma referência do princípio de Pareto, não uma média. O percentual
+                acumulado soma a participação de cada grupo no total de falhas do recorte.
+              </p>
               <p>As datas da amostra são fictícias, de janeiro a junho de 2026.</p>
             </Recolhivel>
           </div>

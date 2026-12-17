@@ -31,10 +31,20 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Simetria dos filtros: grade com duas colunas iguais e duas linhas de 48 px, com espaços de 12 px. Modo e problema alinham na primeira linha; navegação e agrupamento na segunda. Rótulo Problema permanece acessível, sem deslocar o select. Abaixo de 640 px, as colunas empilham.
 
 - Controles do Pareto usam formato arredondado: raio externo de 24 px e opções/indicador interno de 20 px, preservando altura e grade simétrica.
+- Mês/Semana/Ano tem borda de 2 px e preenchimento uniforme de 4 px. As opções respeitam a altura interna disponível, sem mínimo de 40 px que ultrapasse a área útil, centralizando o destaque azul no controle de 48 px.
+- Sobre o Pareto esclarece que 80% é uma referência do princípio de Pareto, não uma média; o acumulado soma a participação dos grupos no total do recorte.
 
 ## Informações complementares recolhidas
 
+- Revisão de formatação: manter exatamente os blocos, sua ordem, filtros e cálculos. Consolidar regras CSS repetidas e formatação dos arquivos da página; toque/clique remove o realce nativo e o contorno de foco por ponteiro, enquanto qualquer interação por teclado restaura o foco acessível. Backup local atualizado antes desta revisão, com hashes e restauração por `scripts/restore-radar-backup.ps1`.
+
+- Arraste de R(t): toque e mouse atualizam a inspeção no máximo uma vez por frame, usando a última posição recebida; soltar preserva o valor final. Geometria estática das curvas só é recalculada ao mudar MTBF/horizonte. Captura do ponteiro mantém o gesto ao sair do gráfico, cancelamento/desmontagem limpa frames pendentes e teclado continua imediato. Rolagem vertical permanece disponível.
+
 - Radar usa largura de 100%, limitada a 1120 px e centralizada, igual à página de Equipamentos.
+- Os quatro cards do resumo ficam sobre uma superfície cinza-clara compartilhada (`--mt-suave`), com borda, raio de 20 px e preenchimento de 16 px, seguindo a referência dos resumos de inspeções e os tokens do tema escuro.
+- Cards do resumo usam sombra suave para destacar sua superfície sobre o fundo cinza.
+- Confiabilidade: trocar a série destacada interpola espessura, pontos e preenchimento; tooltip acompanha a posição com os tokens de hover. Valores do indicador selecionado e detalhes de cada mês entram com deslocamento de 4 px e opacidade de 0,75 a 1, sem reiniciar o desenho das curvas. Movimento reduzido remove essas transições e entradas.
+- Resumo colorido, indicadores MTBF/MTTR/disponibilidade e cards R(t) usam relevo com luz superior e sombra inferior. Hover com mouse inclina discretamente (2°/−1°), eleva 3 px e amplia 1,01; toque não aplica hover persistente. Movimento reduzido remove transformações e transições. O modo escuro usa superfícies azul-escuras, sombras próprias, cores de destaque claras e preserva a faixa do indicador selecionado e as bordas semânticas de R(t).
 - Equipamento no topo usa o mesmo seletor Accordion de Problema, com rótulo visível, opção Todos os equipamentos e seleção sincronizada com resumo, Pareto, série mensal e R(t). Ambos compartilham o componente de apresentação, teclado e tokens.
 - O limite de largura aplica-se dentro do contêiner de transição da rota; a página não é filha direta de `.content`.
 
@@ -53,3 +63,5 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Em R(t), a ajuda expandida ocupa também a coluna abaixo de Filtrar análise, usando toda a largura do card. O filtro continua no topo à direita no desktop e empilha no celular.
 
 Validação em 17/12/2026: regressão falhou pela ausência dos botões antes da implementação e passou após a alteração. Suíte frontend: 61 arquivos e 368 testes aprovados com `npm run test:run -- --config vitest.validation.config.mts` e `NODE_OPTIONS=--no-experimental-webstorage` (Node 26). `npm run build` e `npm run architecture:check` aprovados. Revisão visual em navegador não executada neste ambiente.
+
+Revisão final em 17/12/2026: 64 arquivos e 375 testes aprovados com a mesma configuração; build/typecheck e arquitetura aprovados. Prettier executado nos componentes, seletores, estilos e testes da página. Estrutura JSX dos cinco componentes principais comparada ao snapshot e preservada. Backup validado por SHA-256 nos 484 arquivos e restauração simulada com `-WhatIf`. O foco por ponteiro/teclado possui regressão; revisão visual em navegador e medição em celular real permanecem pendentes.

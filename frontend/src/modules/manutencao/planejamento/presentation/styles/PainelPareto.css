@@ -412,6 +412,19 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   min-height: 40px;
   padding-block: 0;
 }
+.shell .pagina-radar .pareto-calendario > .t-tabs {
+  padding: 4px;
+  gap: 4px;
+  border: 2px solid var(--mt-borda);
+}
+.shell .pagina-radar .pareto-calendario > .t-tabs > .t-tab {
+  min-height: 0;
+}
+.shell .pagina-radar .pareto-calendario > .t-tabs > .t-tabs-pill {
+  box-shadow:
+    inset 0 0 0 1px #ffffff26,
+    0 2px 5px #17304c20;
+}
 .pagina-radar .pareto-toolbar .manutencao-segmentado {
   width: min(100%, 388px);
   justify-self: end;

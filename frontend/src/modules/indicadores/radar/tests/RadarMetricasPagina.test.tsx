@@ -8,6 +8,17 @@ vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({
 }))
 
 describe('Radar de métricas', () => {
+  it('distingue clique de teclado para remover o realce de toque sem perder o foco acessível', async () => {
+    const usuario = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    const pagina = screen.getByRole('main')
+    const periodo = within(screen.getByRole('group', { name: 'Período do Pareto' }))
+    await usuario.click(periodo.getByRole('button', { name: 'Ano' }))
+    expect(pagina).toHaveAttribute('data-input-mode', 'pointer')
+    await usuario.keyboard('{ArrowLeft}')
+    expect(pagina).toHaveAttribute('data-input-mode', 'keyboard')
+    expect(periodo.getByRole('button', { name: 'Semana' })).toHaveFocus()
+  })
   it('recolhe detalhes e permite fechar por teclado', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)

@@ -15,7 +15,15 @@ export function RadarMetricasPagina() {
       ? 'Indisponível'
       : `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`
   return (
-    <main className="pagina-manutencao pagina-operacional pagina-radar">
+    <main
+      className="pagina-manutencao pagina-operacional pagina-radar"
+      onPointerDownCapture={(evento) => {
+        evento.currentTarget.dataset.inputMode = 'pointer'
+      }}
+      onKeyDownCapture={(evento) => {
+        evento.currentTarget.dataset.inputMode = 'keyboard'
+      }}
+    >
       <section className="radar-introducao" aria-label="Recorte e indicadores principais">
         <div className="radar-introducao-topo">
           <div>
