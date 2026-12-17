@@ -29,6 +29,12 @@ it('retoma a revisão histórica com perguntas, regras, evidências e pendência
       responses: [{ itemId: 'item', condition: 'NONCONFORMING', observation: 'Vazamento' }],
     },
     'service-orders/revisions/atual/content': {
+      meterConfiguration: {
+        id: 'politica',
+        version: 1,
+        hourMeter: 'REQUIRED',
+        odometer: 'NOT_APPLICABLE',
+      },
       checklist: { id: 'versao', name: 'Pr?-uso', number: 4 },
       items: [
         {
@@ -77,6 +83,12 @@ it('retoma a revisão histórica com perguntas, regras, evidências e pendência
     podeEditar: true,
     podeRetificar: false,
     historica: false,
+  })
+  expect(resultado.configuracaoMedidores).toEqual({
+    id: 'politica',
+    version: 1,
+    hourMeter: 'REQUIRED',
+    odometer: 'NOT_APPLICABLE',
   })
   expect(resultado.checklist).toMatchObject({ id: 'versao', nome: 'Pr?-uso', versao: 4 })
   expect(resultado.checklist.grupos.map((grupo) => grupo.id)).toEqual(['grupo', 'segundo-grupo'])

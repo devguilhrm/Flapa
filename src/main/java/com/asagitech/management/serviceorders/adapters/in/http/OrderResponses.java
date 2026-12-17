@@ -1,5 +1,6 @@
 package com.asagitech.management.serviceorders.adapters.in.http;
 
+import com.asagitech.management.fleet.api.MeterConfiguration;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.*;
@@ -59,6 +60,7 @@ public final class OrderResponses {
   @Schema(name = "ServiceordersContent")
   public record Content(
       Checklist checklist,
+      MeterConfiguration meterConfiguration,
       @Schema(types = {"object", "null"}) Preparation preparation,
       List<Item> items,
       List<Evidence> evidence,

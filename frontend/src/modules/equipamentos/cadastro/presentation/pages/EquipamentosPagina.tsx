@@ -293,7 +293,7 @@ export function PaginaEquipamentos() {
                 />
                 {selecionado.ativo && selecionado.versao !== undefined && (
                   <DeclararEstadoEquipamento
-                    key={selecionado.id}
+                    key={`estado-${selecionado.id}`}
                     versao={selecionado.versao}
                     salvando={salvando}
                     aoDeclarar={declararEstado}

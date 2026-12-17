@@ -354,6 +354,18 @@ Table pedido_cancelamento_agendamento {
 Ref: pedido_cancelamento_agendamento.agendamento_id > agendamento_ordem_servico.id
 Ref: pedido_cancelamento_agendamento.decisor_id > usuario.id
 Ref: pedido_cancelamento_agendamento.solicitante_id > usuario.id
+Table politica_medidor_modelo {
+  id uuid [pk, not null]
+  modelo_id uuid [not null]
+  versao int8 [not null]
+  horimetro text [not null]
+  hodometro text [not null]
+  motivo varchar [not null]
+  ator_id uuid [not null]
+  recebida_em timestamptz [not null]
+}
+Ref: politica_medidor_modelo.modelo_id > modelo_equipamento.id
+Ref: politica_medidor_modelo.ator_id > usuario.id
 Table preparacao_revisao {
   motivo_correcao varchar
   id uuid [pk, not null]
@@ -404,7 +416,9 @@ Table revisao_ordem_servico {
   revisao_origem_id uuid
   motivo_retificacao text
   selada_por_id uuid
+  politica_medidor_id uuid
 }
+Ref: revisao_ordem_servico.politica_medidor_id > politica_medidor_modelo.id
 Ref: revisao_ordem_servico.ordem_servico_id > ordem_servico.id
 Ref: revisao_ordem_servico.revisao_origem_id > revisao_ordem_servico.id
 Ref: revisao_ordem_servico.criada_por_id > usuario.id

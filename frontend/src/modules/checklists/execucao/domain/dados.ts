@@ -3,6 +3,7 @@ import type { GrupoChecklist, RespostaChecklist } from '../../preenchimento/doma
 export type DadosExecucaoChecklist = {
   revisoes?: import('./revisoes').RevisaoInspecao[]
   anomaliasExistentes?: import('./conclusao').AnomaliaConclusao[]
+  configuracaoMedidores?: import('../../../equipamentos/api/domain').ConfiguracaoMedidores
   preparacao?: import('./preparacao').PreparacaoInspecao
   inspecao: { id: string; codigo: string; equipamento: string; categoria: string; inspetor: string }
   revisao: {

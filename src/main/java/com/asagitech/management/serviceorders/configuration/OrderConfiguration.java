@@ -59,8 +59,9 @@ public class OrderConfiguration {
       RevisionRepository repository,
       RevisionService revisions,
       CompletionRepository completion,
+      PreparationRepository preparations,
       AccessPolicy access,
       TransactionRunner transactions) {
-    return new CompletionService(repository, revisions, completion, access, transactions);
+    return new CompletionService(repository, revisions, completion, preparations, access, transactions);
   }
 }

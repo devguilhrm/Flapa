@@ -127,6 +127,11 @@ class InspectionPreparationIT {
     String optional = policy.replace(new UUID(0,2601).toString(),new UUID(0,2602).toString())
         .replace("expectedVersion\":0","expectedVersion\":1").replace("REQUIRED","OPTIONAL");
     postAs(model, other, optional).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+    String next = open(2900);
+    http.perform(get(next + "/content").header("X-Actor-Id", actor.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.meterConfiguration.hourMeter").value("OPTIONAL"))
+        .andExpect(jsonPath("$.meterConfiguration.version").value(2));
     http.perform(get(required + "/content").header("X-Actor-Id",actor.toString()))
         .andExpect(status().isOk()).andExpect(jsonPath("$.meterConfiguration.hourMeter").value("REQUIRED"))
         .andExpect(jsonPath("$.meterConfiguration.version").value(1));
@@ -134,15 +139,46 @@ class InspectionPreparationIT {
         .andExpect(status().isOk()).andExpect(jsonPath("$.meterConfiguration.hourMeter").value("UNCONFIGURED"));
     postAs(required + "/preparation", actor, command(2702,1,"100","null","2026-12-16T10:00:00Z"))
         .andExpect(status().isOk());
+    var rejection = org.junit.jupiter.api.Assertions.assertThrows(
+        org.springframework.dao.DataIntegrityViolationException.class,
+        () -> jdbc.sql("""
+            insert into preparacao_revisao
+              (id,revisao_id,ator_id,versao_base,local_execucao,operador,observacao,horimetro,quilometragem,observada_em)
+            select ?,revisao_id,ator_id,versao_base+1,local_execucao,operador,observacao,horimetro,100,observada_em
+              from preparacao_revisao where id=?
+            """).params(new UUID(0, 2703), new UUID(0, 2702)).update());
+    org.junit.jupiter.api.Assertions.assertTrue(rejection.getMessage().contains("Medidor nao aplicavel"));
     postAs(required + "/seal", actor, "{\"expectedVersion\":2,\"findings\":[]}")
         .andExpect(status().isOk());
-    String rectified = new UUID(0,2800).toString();
-    postAs(required + "/rectify",actor,"{\"id\":\""+rectified+"\",\"reason\":\"Conferência da revisão\"}")
+    String rectified = new UUID(0,2801).toString();
+    postAs(required + "/rectifications",actor,"{\"id\":\""+rectified+"\",\"reason\":\"Conferência da revisão\"}")
         .andExpect(status().isOk());
     http.perform(get("/api/v1/service-orders/revisions/"+rectified+"/content").header("X-Actor-Id",actor.toString()))
         .andExpect(status().isOk()).andExpect(jsonPath("$.meterConfiguration.version").value(1));
     org.junit.jupiter.api.Assertions.assertThrows(org.springframework.dao.DataIntegrityViolationException.class,
-      () -> jdbc.sql("update revisao_ordem_servico set politica_medidor_id=null where id=?").param(new UUID(0,2800)).update());
+      () -> jdbc.sql("update revisao_ordem_servico set politica_medidor_id=null where id=?").param(new UUID(0,2801)).update());
+  }
+
+  @Test
+  void concurrentMeterPoliciesFromTheSameBaseHaveOnlyOneWinner() throws Exception {
+    jdbc.sql("update usuario_perfil_operacional set perfil='administrador' where usuario_id in (?,?)")
+        .params(actor, other).update();
+    String route = "/api/v1/catalog/models/" + new UUID(0, 1609) + "/meter-policy";
+    var barrier = new java.util.concurrent.CyclicBarrier(2);
+    try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var results = java.util.List.of(actor, other).stream().map(manager -> executor.submit(() -> {
+        barrier.await(5, java.util.concurrent.TimeUnit.SECONDS);
+        return postAs(route, manager, """
+            {"id":"%s","expectedVersion":0,"hourMeter":"REQUIRED","odometer":"OPTIONAL","reason":"Manual"}
+            """.formatted(UUID.randomUUID())).andReturn().getResponse().getStatus();
+      })).toList();
+      var statuses = new java.util.ArrayList<Integer>();
+      for (var result : results) statuses.add(result.get(10, java.util.concurrent.TimeUnit.SECONDS));
+      statuses.sort(Integer::compareTo);
+      org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(200, 409), statuses);
+    }
+    org.junit.jupiter.api.Assertions.assertEquals(1L,
+        jdbc.sql("select count(*) from politica_medidor_modelo").query(Long.class).single());
   }
 
   @Test

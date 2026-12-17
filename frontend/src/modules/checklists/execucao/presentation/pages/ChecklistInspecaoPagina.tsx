@@ -151,6 +151,7 @@ export function PaginaChecklistInspecao({
         <PreparacaoChecklist
           key={`preparacao-${dados.revisao.id}`}
           inicial={dados.preparacao}
+          configuracao={dados.configuracaoMedidores}
           editavel={revisaoEditavel && !conclusao.aberto}
           ocupado={evidenciaOcupada || conclusao.enviando}
           pendente={preparacaoSuja}

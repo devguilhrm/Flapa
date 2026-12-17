@@ -73,6 +73,8 @@ export function criarCadastroCentral(
       if (comando.versao === undefined) await repositorio.criar(comando)
       else await repositorio.editar(comando)
     },
+    consultarMedidores: repositorio.consultarMedidores,
+    salvarMedidores: repositorio.salvarMedidores,
     historico: repositorio.historico,
     transferir: repositorio.transferir,
     alterarSituacao: repositorio.situacao,

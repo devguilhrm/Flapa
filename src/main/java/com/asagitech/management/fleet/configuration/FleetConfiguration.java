@@ -10,6 +10,12 @@ import org.springframework.context.annotation.*;
 @Profile("!base")
 public class FleetConfiguration {
   @Bean
+  ModelMeterPolicyService modelMeterPolicyService(ModelMeterPolicyRepository repository,
+      AccessPolicy access, TransactionRunner transactions) {
+    return new ModelMeterPolicyService(repository, access, transactions);
+  }
+
+  @Bean
   EquipmentService equipmentService(
       EquipmentRepository repository,
       AccessPolicy access,
