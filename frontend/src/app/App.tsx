@@ -6,7 +6,7 @@ import { MovimentoCampos } from '../components/feedback/MovimentoCampos'
 import type { Perfil } from '../modules/acessos/sessao/domain/sessao'
 import { SessaoProvider, useSessao } from '../modules/acessos/sessao/presentation/hooks/useSessao'
 import { LoginPagina } from '../modules/acessos/sessao/presentation/pages/LoginPagina'
-import { operacoesSessao } from './composicao/sessao'
+import { modoDemonstracao, operacoesSessao } from './composicao/sessao'
 import { LayoutAplicacao } from './layout/AppLayout'
 import { destinoInicial } from './navigation'
 
@@ -152,7 +152,7 @@ function Rotas() {
             path="inspecoes/:inspecaoId/checklist"
             element={
               <Acesso perfis={['tecnico', 'administrador']}>
-                <PaginaChecklistInspecao />
+                <PaginaChecklistInspecao central={!modoDemonstracao()} />
               </Acesso>
             }
           />
