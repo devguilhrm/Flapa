@@ -879,6 +879,8 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await discard.click()
     await expect(discard).toBeEnabled()
     await expect(localObservation).toHaveValue('Conteúdo local preservado após conflito')
+    await expect(technicianPage.getByText('Revisão central · Conflito de versão', { exact: true })).toBeVisible()
+    await expect(technicianPage.getByText('Respostas salvas na plataforma', { exact: true })).not.toBeVisible()
     await expect(technicianPage.getByRole('status').filter({ hasText: /^Conflito de versão$/ })).toBeVisible()
     await technicianContext.setOffline(false)
     await discard.click()

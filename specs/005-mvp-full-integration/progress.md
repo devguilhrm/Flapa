@@ -1,5 +1,12 @@
 # Progresso de implementação — Feature 005
 
+## 17/12/2026 — E5, indicação fiel do salvamento
+
+O cabeçalho de execução agora anuncia salvo somente no estado Salvo. Durante edição, envio, conflito ou falha, informa origem e estado real, preservando as indicações local/central. O teste de interface reproduziu rascunho anunciado como salvo durante alteração pendente (`target/e5-save-indication-red.log`). Depois passaram 61 testes do módulo e a tipagem (`target/e5-save-indication-green.log`). A suíte completa aprovou 431 testes em 88 arquivos (`target/e5-save-indication-web-final.log`), e build/lint/arquitetura (350 arquivos) passaram (`target/e5-save-indication-build.log`, `target/e5-save-indication-lint.log`).
+
+O E2E real aprovou a indicação central durante conflito sem anunciar salvamento e conservou a jornada de recuperação: 60 Surefire e 1 MvpBrowserE2E, zero falhas/erros/skips, BUILD SUCCESS em `target/e5-save-indication-browser.log`. UI027 avançou nesse recorte; o alternador offline continua uma dependência distinta e não foi declarado concluído. E5 permanece em revisão de aceites; E6/E7 não foram encerradas. A matriz conserva 49 IDs concluídos e 101 abertos.
+
+
 ## 17/12/2026 — E5, edição preservada na reconciliação indisponível
 
 INT057 avançou: a recarga explícita após conflito agora só substitui revisão/respostas e limpa o comando de preparação quando a consulta central termina com sucesso. Falha de rede conserva a edição e o bloqueio de reenvio por conflito. Mudança de contexto continua descartando dados do contexto anterior. Vermelho observado: revisão tornou-se undefined em `target/e5-reconciliation-red.log`. A primeira tentativa de alteração não atingiu o bloco por diferença LF/CRLF; a correção efetiva aprovou 60 testes de execução em `target/e5-reconciliation-affected.log` e a tipagem.
