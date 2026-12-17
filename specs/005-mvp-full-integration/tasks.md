@@ -1,17 +1,18 @@
 # Entregas MVP — integração FLAPA
 
-## 16/12/2026 — checkpoint de pausa solicitado durante a E5
+## Checkpoint atual — 17/12/2026, pausa solicitada na E5
 
-E1–E4 aprovadas; E5 parcial; E6–E7 aguardam. Matriz preservada em 49 IDs concluídos e 101 abertos. Incrementos validados e commitados: `20fe78e` (gestor e motivo para leitura selada, V29) e `d5e6faf` (últimas leituras autorizadas na ficha). Evidências completas nas seções de progresso correspondentes: 60 Surefire + 81 integrações na correção; 9 integrações de preparação na projeção; 427 testes web e navegador real aprovados.
+**Retomar na E5: offline necessário à UI027, antecipado por decisão do usuário antes da E6.** E1–E4 aprovadas; E5 parcial; E6/E7 não iniciadas nesta continuação. Matriz: **52 IDs concluídos e 98 abertos**. INT050/INT053/INT054 encerradas com evidências no progress.md. Não declarar E5 ou offline concluídos.
 
-**Retomar na aplicabilidade de medidores por modelo.** O usuário confirmou não aplicável/opcional/obrigatório, legado não configurado e configuração preservada por revisão. A decisão está na spec. O teste `InspectionPreparationIT#snapshotsModelMeterPolicyAndRequiresApplicableReadings` reproduziu 404 em lugar de 200 em `target/e5-meter-policy-red.log`, antes da produção. Foram gravados os arquivos iniciais MeterConfiguration, ModelMeterPolicyRepository/Service, adaptadores HTTP/JDBC e V30__snapshot_model_meter_policy.sql. São WIP: não estão ligados à configuração Spring nem aos serviços de preparação/selagem/conteúdo. A V30 é nova e ainda não teve sua execução validada; V1–V29 não foram alteradas nesta fatia.
+A implementação parcial prepara a revisão existente, persiste snapshot/fila em IndexedDB por ator/frente, mantém UUID/versão-base, envia respostas por sync com recibos e fotos/preparação por HTTP idempotente. Há consulta de bytes locais e serialização de exportação. A interface já oferece preparar/sincronizar e distingue confirmação local de central. Conclusão central permanece bloqueada no modo local.
 
-A interrupção ocorreu depois da gravação da V30 e antes das alterações de ligação e do comando de regressão; `target/e5-meter-policy-green.log` não existe. Nenhum teste verde da política foi observado. Antes de continuar, corrigir no novo teste a rota `/rectify` para `/rectifications`; revisar SQL, lock e contrato de leitura entre catálogo/revisão; ligar o bean e aplicar regras no núcleo Java, expor o snapshot em content e preservá-lo no manifesto. Depois implementar interface e completar testes de autorização, concorrência, SQL direto, replay, integração PostgreSQL e navegador. Atualizar contratos/DBML/ADR e rastreabilidade antes de encerrar E5; só então seguir E6 e E7. Não considerar esta política concluída nem iniciar pela E6.
+Últimas provas observadas: 14 testes de continuidade/preparação aprovados e tipagem aprovada (`target/e5-offline-photo-preparation-green.log`). Os 68 testes de execução aprovados em `target/e5-offline-first-affected.log` antecedem a última extensão de fotos/preparação. A suíte completa de 431 testes, build/lint e E2E em `target/e5-save-indication-*` também antecede o offline. Backend completo: 60 Surefire e 85 integrações, PostgreSQL/Kafka, BUILD SUCCESS (`target/e5-backend-review-final.log`). Não há prova de navegador do offline nem validação integrada do IndexedDB atual.
 
+Próximos passos: ligar exportação e descarte explícito à UI; atualizar contagem de pendências após respostas/fotos/preparação; completar restauração do contexto e abertura da aplicação sem rede após recarga/reinício; revisar concorrência e troca de ator durante callbacks; testar bytes/fila atômicos, quota, payload imutável, ACK perdido e conflito com IndexedDB/servidor reais. Formatar e executar tipagem, arquitetura, testes web completos e E2E da fatia atual. Validar os demais aceites da E5 e só então registrar seu gate. Quando E5 estiver concluída, atualizar checkpoint/progress.md, realizar commits e pausar antes da E6, conforme última orientação.
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. Após o gate da E4, são **49 aceites concluídos e 101 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. O estado atual é de **52 aceites concluídos e 98 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Ordem obrigatória E1–E12
 
@@ -67,11 +68,8 @@ UI027: cabeçalho só anuncia salvo no estado confirmado. TDD, 431 testes web, b
 
 Incremento 17/12: INT057 preserva edição e conflito quando a consulta de reconciliação falha. Vermelho, 430 testes web, build/lint e navegador com conflito PostgreSQL/rede offline aprovados; ver progress.md. Demais aceites seguem em revisão.
 
-**Checkpoint de pausa em 17/12/2026.** Backend completo aprovado com 84 integrações. Política por modelo e painel validados; correção de entrada operacional por URL aprovada em teste selecionado. Reexecução confirmada nesta retomada: 429 testes web, build/lint e E2E real aprovados. O timeout não se repetiu. Prosseguir pela revisão dos aceites residuais da E5 antes de E6/E7. E5 permanece aberta. Detalhes em [progress.md](progress.md).
 
-**Retomada em 17/12/2026.** A configuração de medidores da V30 já alimenta a preparação, a selagem e o conteúdo da revisão. O painel gestor por modelo foi ligado à API. Validar a jornada no navegador e a concorrência de gravação. Em seguida, revisar os aceites ainda abertos da execução antes da E6. Evidências em [progress.md](progress.md).
 
-**Retomada em 16/12/2026.** O teste do checkpoint reproduziu 200 indevido em vez de 403. Decisão de gestor com motivo e autoria foi implementada na retificação, com V29 e validações HTTP/SQL. A interface envia e consulta o motivo. A projeção da última leitura foi integrada à ficha central, com origem, autorização histórica, integração PostgreSQL e navegador aprovados. E5 permanece aberta para aplicabilidade de medidores por modelo e demais aceites. A matriz conserva 49 IDs concluídos. Evidências em [progress.md](progress.md).
 
 - [ ] Lista acima de 50, respostas em lote, arquivos, medidores, campo e reconciliação 409/falha parcial.
 

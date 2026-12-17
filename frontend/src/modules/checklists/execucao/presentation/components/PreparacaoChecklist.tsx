@@ -16,6 +16,7 @@ const aplicabilidade: Record<AplicabilidadeMedidor, string> = {
 
 export function PreparacaoChecklist({
   inicial,
+  local = false,
   configuracao,
   editavel,
   ocupado,
@@ -25,6 +26,7 @@ export function PreparacaoChecklist({
   recarregar,
 }: {
   configuracao?: ConfiguracaoMedidores
+  local?: boolean
   inicial?: PreparacaoInspecao
   editavel: boolean
   ocupado: boolean
@@ -143,7 +145,7 @@ export function PreparacaoChecklist({
       {pendente && !estado.erro && (
         <p role="status">Alterações da preparação ainda não enviadas.</p>
       )}
-      {estado.salva && <p role="status">Preparação salva na plataforma.</p>}
+      {estado.salva && <p role="status">{local ? 'Preparação salva no dispositivo; envio pendente.' : 'Preparação salva na plataforma.'}</p>}
       {editavel && (
         <button type="submit" className="button secondary" disabled={ocupado || estado.enviando}>
           {estado.enviando

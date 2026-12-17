@@ -1,5 +1,18 @@
 # Progresso de implementação — Feature 005
 
+## 17/12/2026 — checkpoint de pausa na implementação offline da E5
+
+Pausa solicitada pelo usuário. E5 continua parcial; E1–E4 conservam seus gates; E6/E7 aguardam. Matriz preservada em 52 IDs concluídos e 98 abertos. O usuário determinou antecipar offline da UI027 antes da E6 e, quando E5 for concluída, registrar seu gate/commits e pausar. Os checkpoints antigos foram retirados de tasks.md; o histórico deste progress.md foi preservado.
+
+Trabalho parcial gravado: continuar.ts coordena preparação da mesma OS/revisão, fila de respostas/fotos/preparação, estado SENDING/ACKNOWLEDGED/CONFLICT/REJECTED e preservação de conteúdo; continuidade.ts define seus contratos. continuidade-indexeddb.ts grava snapshot, bytes e operações na mesma transação, com índices por revisão/arquivo e escopo por ator/frente. continuidade-http.ts usa sync/operations para respostas e contratos idempotentes existentes para multipart/preparação. O conversor de respostas online foi compartilhado com sync. ContinuidadeChecklist já liga preparar/sincronizar; a página distingue salvamento local e bloqueia conclusão antes de sincronizar. Arquivos preparados podem ser consultados localmente; há serialização de exportação com base64. Nenhuma migration SQL foi criada ou alterada.
+
+TDD observado: ausência do botão em `target/e5-offline-prepare-red.log`; recusa de foto offline em `target/e5-offline-photo-red.log`; preparação offline desabilitada em `target/e5-offline-preparation-red.log`. Núcleo inicial aprovou 6 casos em `target/e5-offline-core.log`. A primeira ligação aprovou 68 testes em 14 arquivos em `target/e5-offline-first-affected.log`. Após estender fotos/preparação, passaram 14 testes em 2 arquivos (`target/e5-offline-photo-preparation-green.log`) e `tsc --noEmit` terminou com saída 0. Os testes de aplicação usam fakes de portas; não representam comprovação integrada de IndexedDB, reinício ou rede offline.
+
+Ainda faltam: ligar exportação/descarte explícito à apresentação; atualizar metadados/contagens de fila após gravações; habilitar restauração de contexto previamente preparado e carregamento da aplicação sem rede; revisar callbacks contra troca de ator/frente e disputas entre abas; comprovar preservação de arquivos/recibos e resolução de conflito em navegador real. Os métodos de exportar/descartar já existem no núcleo, mas ainda não são controles completos da interface. Formatação/lint/build/suíte web completa e E2E não foram executados após esta última extensão. Não confundir as aprovações anteriores de 431 testes e E2E com aprovação deste WIP offline.
+
+Retomar por esse trabalho, sem iniciar E6. Base backend completa permanece aprovada em `target/e5-backend-review-final.log` (60 Surefire + 85 integrações PostgreSQL/Kafka); os commits anteriores c938616/a719926/2338035/21a84f3 registram reconciliação, indicação de salvamento, aceites de upload/medidores e decisão de antecipar offline. Esta pausa não encerra novos IDs.
+
+
 ## 17/12/2026 — offline da UI027 antecipado por decisão do usuário
 
 O usuário escolheu antecipar o offline necessário à UI027 antes da E6, em vez de encerrar somente seu recorte online. Spec e tasks registram a decisão. E5 continua responsável por preparar a execução existente, manter UUID/versão, persistir edição/arquivos/fila por ator/frente, recuperar ACK e tratar conflito sem sobrescrita. Não criar segunda inspeção nem usar o adaptador demonstrativo como rascunho operacional. A E10 conserva seus demais aceites.

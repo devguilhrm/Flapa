@@ -1,3 +1,4 @@
+import { ContinuidadeChecklist } from '../components/ContinuidadeChecklist'
 import { consultarEvidencia } from '../../../../../app/composicao/evidencias-checklist'
 import { HistoricoRevisoesChecklist } from '../components/HistoricoRevisoesChecklist'
 import { RetificacaoChecklist } from '../components/RetificacaoChecklist'
@@ -85,8 +86,10 @@ export function PaginaChecklistInspecao({
           estado === 'Salvo'
             ? modoDemo
               ? 'Rascunho salvo neste dispositivo'
-              : 'Respostas salvas na plataforma'
-            : `${modoDemo ? 'Rascunho neste dispositivo' : 'Revisão central'} · ${estado}`
+              : dados.continuidade?.local
+                ? 'Dados salvos no dispositivo'
+                : 'Respostas salvas na plataforma'
+            : `${modoDemo ? 'Rascunho neste dispositivo' : dados.continuidade?.local ? 'Edição offline' : 'Revisão central'} · ${estado}`
         }
         acao={
           editavel && (
@@ -153,10 +156,18 @@ export function PaginaChecklistInspecao({
         </div>
       </section>
 
+      {!modoDemo && revisaoEditavel && (
+        <ContinuidadeChecklist
+          dados={dados}
+          bloqueado={estado !== 'Salvo' || evidenciaOcupada || preparacaoSuja || conclusao.enviando}
+          recarregar={recarregarSemConflito}
+        />
+      )}
       {!modoDemo && (
         <PreparacaoChecklist
           key={`preparacao-${dados.revisao.id}`}
           inicial={dados.preparacao}
+          local={dados.continuidade?.local}
           configuracao={dados.configuracaoMedidores}
           editavel={revisaoEditavel && !conclusao.aberto}
           ocupado={evidenciaOcupada || conclusao.enviando}
@@ -171,7 +182,7 @@ export function PaginaChecklistInspecao({
         respostas={respostas}
         atualizar={atualizar}
         anexar={(id, evento) => void anexar(id, evento)}
-        removerEvidencia={removerEvidencia}
+        removerEvidencia={dados.continuidade?.local ? undefined : removerEvidencia}
         consultarEvidencia={
           modoDemo
             ? undefined
@@ -213,7 +224,11 @@ export function PaginaChecklistInspecao({
           estado={conclusao}
           dados={dados}
           habilitado={
-            estado === 'Salvo' && !evidenciaOcupada && !preparacaoSuja && quantidadePendencias === 0
+            estado === 'Salvo' &&
+            !dados.continuidade?.local &&
+            !evidenciaOcupada &&
+            !preparacaoSuja &&
+            quantidadePendencias === 0
           }
         />
       )}
