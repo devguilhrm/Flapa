@@ -156,7 +156,7 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
                 </button>
               </div>
               <FilterSelect
-                label="Problema"
+                label={<span className="pareto-filter-label">Problema</span>}
                 value={problema}
                 options={problemas}
                 emptyLabel="Todos os problemas"

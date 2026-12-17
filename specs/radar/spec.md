@@ -27,3 +27,7 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Pareto possui calendário Mês/Semana/Ano, período anterior/próximo e Hoje; intervalo inclusivo combina equipamento e problema antes da agregação. Inicia no ano de 2026 para apresentar a amostra. Datas fictícias identificadas distribuem as 100 falhas demonstrativas entre janeiro e junho; não representam registros operacionais. Total, barras, acumulado e tabela compartilham o intervalo; período sem dados mostra zero e estado vazio.
 
 - Revisão visual: calendário e filtros do Pareto compartilham uma barra flexível, sem linha vazia reservada. Causa/Equipamento permanece antes de Problema; em telas estreitas os controles quebram conforme o espaço. Período aparece uma vez na navegação. Notas demonstrativas permanecem visíveis; resumo compacto e sombras reduzidas priorizam valores e gráficos.
+
+- Simetria dos filtros: grade com duas colunas iguais e duas linhas de 48 px, com espaços de 12 px. Modo e agrupamento alinham na primeira linha; navegação e problema na segunda. Rótulo Problema permanece acessível, sem deslocar o select. Abaixo de 640 px, as colunas empilham.
+
+- Controles do Pareto usam formato arredondado: raio externo de 24 px e opções/indicador interno de 20 px, preservando altura e grade simétrica.
