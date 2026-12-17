@@ -1,5 +1,14 @@
 # Progresso de implementação — Feature 005
 
+## 17/12/2026 — E5, aceites de upload e medidores encerrados
+
+INT050, INT053 e INT054 encerradas após confrontar código e provas. A nova caracterização integrada `InspectionPreparationIT.preservesPngAndJpegBytesAndRejectsInvalidUploadsWithoutChangingRevision` envia PNG e JPEG gerados com ImageIO pelo multipart real, recupera exatamente os bytes e o MIME, recusa download por outro técnico e repete os comandos sem duplicar. Arquivos vazios, bytes HTML e arquivo acima de 10 MB recebem 422, mantendo a revisão 4 e somente duas evidências. Sem alteração de produção: a lacuna era a evidência JPEG explícita. Passaram 60 Surefire e 12 integrações de preparação com PostgreSQL, zero falhas/erros/skips, BUILD SUCCESS (`target/e5-evidence-formats.log`).
+
+O adaptador multipart/versão e erros está coberto em evidencia-http.test.ts; o navegador real usa input de arquivo, download e substituição, conforme as execuções completas `target/e5-save-indication-browser.log` e `target/e5-reconciliation-browser-confirmed.log`. Os medidores contam com provas da V23/V29/V30, concorrência e sequência em InspectionPreparationIT; contexto/valores exatos, correção autorizada, obrigatoriedade/aplicabilidade, recarga, origem e ACK perdido estão demonstrados no navegador. Testes web, build e lint da base atual passaram com 431 testes em 88 arquivos e 350 arquivos na arquitetura, conforme seção anterior.
+
+Matriz conferida: 150 IDs; agora 52 concluídos e 98 abertos. E5 ainda parcial: revisar os demais INT044–INT049/INT055/INT057–INT058 e UI027/UI029/UI033 antes de encerrar seu gate. E6 e E7 seguem na ordem acordada. Reset físico e offline durável não foram declarados entregues.
+
+
 ## 17/12/2026 — E5, indicação fiel do salvamento
 
 O cabeçalho de execução agora anuncia salvo somente no estado Salvo. Durante edição, envio, conflito ou falha, informa origem e estado real, preservando as indicações local/central. O teste de interface reproduziu rascunho anunciado como salvo durante alteração pendente (`target/e5-save-indication-red.log`). Depois passaram 61 testes do módulo e a tipagem (`target/e5-save-indication-green.log`). A suíte completa aprovou 431 testes em 88 arquivos (`target/e5-save-indication-web-final.log`), e build/lint/arquitetura (350 arquivos) passaram (`target/e5-save-indication-build.log`, `target/e5-save-indication-lint.log`).

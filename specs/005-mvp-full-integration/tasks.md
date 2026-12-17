@@ -59,6 +59,8 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
+INT050/INT053/INT054 encerradas em 17/12: multipart PNG/JPEG e medidores com provas HTTP/PostgreSQL/UI/E2E. Estado atual: **52 IDs concluídos e 98 abertos**. Demais aceites da E5 continuam abertos; ver progress.md.
+
 UI027: cabeçalho só anuncia salvo no estado confirmado. TDD, 431 testes web, build/lint e E2E real aprovados em 17/12; alternador offline ainda não encerrado. Ver progress.md.
 
 Incremento 17/12: INT057 preserva edição e conflito quando a consulta de reconciliação falha. Vermelho, 430 testes web, build/lint e navegador com conflito PostgreSQL/rede offline aprovados; ver progress.md. Demais aceites seguem em revisão.
