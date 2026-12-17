@@ -26,6 +26,10 @@ Prefixo comum `/api/v1`. Rotas nesta seção “Existente” foram localizadas n
 
 ## Requisitos transversais de DTO e UI
 
+**Medidores por modelo (E5, V30).** `GET /api/v1/catalog/models/{modelId}/meter-policy` devolve `{id,version,hourMeter,odometer}`. Sem configuração, o UUID é nulo, a versão é zero e os modos são `UNCONFIGURED`. O POST exige gestor, UUID de comando, `expectedVersion`, os dois modos e `reason`. Os modos graváveis são `NOT_APPLICABLE`, `OPTIONAL` e `REQUIRED`. Reenvio idêntico recupera o recibo. Mudança na mesma versão-base recebe 409.
+
+O conteúdo da revisão inclui `meterConfiguration`. O PostgreSQL fixa a configuração na criação e preserva a versão de origem na retificação. Preparação com medidor não aplicável recebe `METER_NOT_APPLICABLE`; selagem sem leitura obrigatória recebe `METER_REQUIRED`. A configuração registrada integra o manifesto das novas selagens. Revisões sem configuração mantêm o formato de manifesto anterior.
+
 E3: `instruction` é opcional no item da publicação e no catálogo. O conteúdo da revisão devolve `instrucao` na ordem de grupos e itens do servidor. A V28 preserva NULL para versões sem instrução. Filtros de fabricante, categoria e modelo usam UUIDs da frota autorizada. A seleção de checklist consulta a elegibilidade pelo UUID do equipamento.
 
 - Criar inventário campo a campo antes do adaptador de cada fatia: JSON real, tipo TS, nulo, enum, unidade, origem e regra de edição. DTO de transporte permanece em infrastructure/api; contrato consumido fica no domínio proprietário.

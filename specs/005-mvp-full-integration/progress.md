@@ -1,5 +1,21 @@
 # Progresso de implementação — Feature 005
 
+## 17/12/2026 — checkpoint de pausa solicitado
+
+E1–E4 aprovadas. E5 continua parcial, com 49 IDs concluídos e 101 abertos. A política por modelo foi ligada e validada. A regressão completa de backend passou com 60 Surefire e 84 integrações, sem falhas ou skips (`target/e5-meter-backend-final.log`). A concorrência de políticas comprova um vencedor e um conflito na mesma versão-base.
+
+A última alteração corrigiu a entrada de uma OS operacional por URL, que consultava o modo demonstrativo quando essa preferência estava ativa. A regressão reproduziu `carregar('os-real',true)` e passou com `false`, junto do teste do painel de medidores, em 4 cenários (`target/e5-central-entry-green.log`). O roteiro de navegador foi adaptado para abrir a OS diretamente. Essa alteração posterior ainda exige reexecução do E2E.
+
+A suíte web ampla anterior terminou com 427 aprovações e duas falhas (`target/e5-meter-web-all.log`). A falha da entrada operacional foi corrigida e revalidada na seleção acima. A outra foi timeout de 5 segundos em `InspecoesPagina.test.tsx`, no cenário de pesquisa de NC. Retomar reexecutando esse cenário e a suíte completa sem concorrência com Maven, depois build/lint e o E2E atualizado. Não apresentar essa suíte ampla como aprovada.
+
+Após a verificação, revisar os aceites restantes da E5 e atualizar a matriz somente com evidências completas. E6 e E7 seguem após o gate da E5. Nenhum ID adicional foi encerrado nesta pausa.
+
+## 17/12/2026 — retomada da E5, política de medidores por modelo
+
+A V30 foi aplicada no PostgreSQL. A API liga o cadastro de políticas à preparação e à selagem. O conteúdo devolve a configuração da revisão, o manifesto registra a política configurada e a retificação herda a versão da origem. O painel de referências da frota carrega e grava a política por UUID de modelo. O formulário conserva o corpo no reenvio após perda de resposta. A preparação mostra a aplicabilidade e bloqueia a edição dos medidores não aplicáveis.
+
+A primeira execução aplicou a migration e chegou até a retificação, onde a fixture usava o UUID da própria revisão de origem. Corrigidos o caminho canônico da retificação e o UUID da fixture. A reexecução observou 6 testes arquiteturais e 12 integrações aprovadas em `target/e5-meter-policy-verified.log`. Os vermelhos web reproduziram snapshot descartado e painel ausente. Os três cenários selecionados de UI passaram em `target/e5-meter-ui-verified.log`, incluindo reenvio do mesmo corpo. Build, tipagem e lint passaram. `target/e5-meter-integration.log` registra 10 integrações de preparação e 1 E2E real aprovados, com recusa da escrita direta de leitura não aplicável, configuração pelo gestor e ficha técnica recebendo e aplicando a política.
+
 ## 16/12/2026 — checkpoint de pausa solicitado durante a E5
 
 E1–E4 aprovadas; E5 parcial; E6–E7 aguardam. Matriz preservada em 49 IDs concluídos e 101 abertos. Incrementos validados e commitados: `20fe78e` (gestor e motivo para leitura selada, V29) e `d5e6faf` (últimas leituras autorizadas na ficha). Evidências completas nas seções de progresso correspondentes: 60 Surefire + 81 integrações na correção; 9 integrações de preparação na projeção; 427 testes web e navegador real aprovados.
