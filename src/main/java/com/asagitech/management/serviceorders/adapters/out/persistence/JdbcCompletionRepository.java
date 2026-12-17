@@ -1,5 +1,6 @@
 package com.asagitech.management.serviceorders.adapters.out.persistence;
 
+import com.asagitech.management.serviceorders.application.RevisionRepository;
 import com.asagitech.management.nonconformities.api.NonconformityRegistration;
 import com.asagitech.management.platform.api.CanonicalManifest;
 import com.asagitech.management.serviceorders.application.CompletionRepository;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Repository;
 @Profile("!base")
 public class JdbcCompletionRepository implements CompletionRepository {
   private final JdbcClient jdbc;
+  private final RevisionRepository revisions;
   private final com.asagitech.management.serviceorders.application.PreparationRepository
       preparations;
   private final NonconformityRegistration nonconformities;
@@ -19,10 +21,12 @@ public class JdbcCompletionRepository implements CompletionRepository {
 
   public JdbcCompletionRepository(
       JdbcClient jdbc,
+      RevisionRepository revisions,
       com.asagitech.management.serviceorders.application.PreparationRepository preparations,
       com.asagitech.management.platform.api.EventOutbox outbox,
       NonconformityRegistration nonconformities) {
     this.jdbc = jdbc;
+    this.revisions = revisions;
     this.preparations = preparations;
     this.outbox = outbox;
     this.nonconformities = nonconformities;
@@ -88,6 +92,10 @@ where r.revisao_id=? and not exists(select 1 from evidencia_removida removed whe
           return row.getString(1);
         })
         .list();
+    var meters = revisions.meterConfiguration(revisionId);
+    if (meters.id() != null)
+      fields.addAll(List.of("politica_medidores", meters.id().toString(), Long.toString(meters.version()),
+          meters.hourMeter().name(), meters.odometer().name()));
     preparations
         .current(revisionId)
         .ifPresent(entry -> {

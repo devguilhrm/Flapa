@@ -1,5 +1,6 @@
 package com.asagitech.management.serviceorders.application;
 
+import com.asagitech.management.fleet.api.MeterConfiguration.Mode;
 import com.asagitech.management.access.api.AccessPolicy;
 import com.asagitech.management.fleet.api.EquipmentAccess;
 import com.asagitech.management.platform.api.*;
@@ -73,6 +74,11 @@ public class PreparationService {
       repository.lock(revisionId);
       var revision = revisions.get(subject, revisionId);
       revision.toDomain().requireEditable(baseVersion);
+      var configuration = repository.meterConfiguration(revisionId);
+      if ((configuration.hourMeter() == Mode.NOT_APPLICABLE && details.hourMeter() != null)
+          || (configuration.odometer() == Mode.NOT_APPLICABLE && details.odometer() != null))
+        throw new BusinessException(BusinessException.Kind.INVALID, "METER_NOT_APPLICABLE",
+            "Remova a leitura do medidor não aplicável a esta revisão.");
       var source = preparations.sourceRevision(revisionId);
       if (source.isPresent()) {
         var original = preparations.current(source.get()).map(PreparationRepository.Entry::details)

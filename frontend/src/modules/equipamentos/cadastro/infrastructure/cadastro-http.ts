@@ -90,6 +90,13 @@ async function referencias(caminho: string, signal?: AbortSignal): Promise<Refer
   }
 }
 export const repositorioCadastroHttp: RepositorioCadastroCentral = {
+  consultarMedidores: (id, signal) =>
+    requisitarApi(`catalog/models/${encodeURIComponent(id)}/meter-policy`, { signal }),
+  salvarMedidores: (id, comando) =>
+    requisitarApi(`catalog/models/${encodeURIComponent(id)}/meter-policy`, {
+      method: 'POST',
+      body: JSON.stringify(comando),
+    }),
   async historico(id, signal) {
     const alvo = `catalog/equipment/${encodeURIComponent(id)}`
     const [lotacoes, eventos] = await Promise.all([

@@ -23,6 +23,7 @@ type RevisionDto = {
   responses: { itemId: string; condition: Condition; observation: string | null }[]
 }
 type ContentDto = {
+  meterConfiguration?: DadosExecucaoChecklist['configuracaoMedidores']
   findings?: AnomaliaPreservadaDto[]
   preparation?: PreparacaoDto | null
   checklist: { id: string; number: number; name: string }
@@ -125,6 +126,7 @@ export function criarExecucaoHttp(): RepositorioExecucaoChecklist<File> {
         inspecao: converterIdentificacaoInspecao(order),
         revisoes: converterHistoricoRevisoes(history),
         anomaliasExistentes: findings.map(converterAnomaliaPreservada),
+        configuracaoMedidores: content.meterConfiguration,
         preparacao: content.preparation ? converterPreparacao(content.preparation) : undefined,
         revisao: {
           id: revision.id,

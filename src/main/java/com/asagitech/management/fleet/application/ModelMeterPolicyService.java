@@ -16,8 +16,8 @@ public class ModelMeterPolicyService {
   public MeterConfiguration record(String subject, UUID modelId, UUID id, long baseVersion,
       MeterConfiguration.Mode hourMeter, MeterConfiguration.Mode odometer, String reason) {
     UUID actor=access.actor(subject); access.requireManager(actor);
-    Objects.requireNonNull(id); Objects.requireNonNull(hourMeter); Objects.requireNonNull(odometer);
-    if (baseVersion<0 || hourMeter==MeterConfiguration.Mode.UNCONFIGURED || odometer==MeterConfiguration.Mode.UNCONFIGURED
+    if (id==null || hourMeter==null || odometer==null || baseVersion<0
+        || hourMeter==MeterConfiguration.Mode.UNCONFIGURED || odometer==MeterConfiguration.Mode.UNCONFIGURED
         || reason==null || reason.isBlank() || reason.strip().length()>4000)
       throw new IllegalArgumentException("Informe aplicabilidade, versão e motivo válidos.");
     var command=new ModelMeterPolicyRepository.Policy(id,modelId,baseVersion,hourMeter,odometer,reason.strip(),actor);

@@ -1,9 +1,22 @@
+import { useId } from 'react'
+import type {
+  AplicabilidadeMedidor,
+  ConfiguracaoMedidores,
+} from '../../../../equipamentos/api/domain'
 import type { PreparacaoInspecao } from '../../domain/preparacao'
 import { usePreparacaoChecklist } from '../hooks/usePreparacaoChecklist'
 import '../styles/PreparacaoChecklist.css'
 
+const aplicabilidade: Record<AplicabilidadeMedidor, string> = {
+  UNCONFIGURED: 'não configurado',
+  NOT_APPLICABLE: 'não aplicável',
+  OPTIONAL: 'opcional',
+  REQUIRED: 'obrigatório para selar',
+}
+
 export function PreparacaoChecklist({
   inicial,
+  configuracao,
   editavel,
   ocupado,
   pendente,
@@ -11,6 +24,7 @@ export function PreparacaoChecklist({
   aoEditar,
   recarregar,
 }: {
+  configuracao?: ConfiguracaoMedidores
   inicial?: PreparacaoInspecao
   editavel: boolean
   ocupado: boolean
@@ -19,6 +33,7 @@ export function PreparacaoChecklist({
   aoEditar: (pendente: boolean) => void
   recarregar: () => Promise<void>
 }) {
+  const camposId = useId()
   const estado = usePreparacaoChecklist(inicial, gravar, aoEditar)
   const bloqueado = !editavel || ocupado || estado.iniciada
   return (
@@ -54,7 +69,13 @@ export function PreparacaoChecklist({
         </label>
         <label>
           Horímetro (h)
+          {configuracao && (
+            <small id={`${camposId}-horimetro`}>{aplicabilidade[configuracao.hourMeter]}</small>
+          )}
           <input
+            aria-label="Horímetro (h)"
+            aria-describedby={configuracao ? `${camposId}-horimetro` : undefined}
+            disabled={configuracao?.hourMeter === 'NOT_APPLICABLE'}
             inputMode="decimal"
             value={estado.conteudo.horimetro}
             onChange={(evento) =>
@@ -64,7 +85,13 @@ export function PreparacaoChecklist({
         </label>
         <label>
           Hodômetro (km)
+          {configuracao && (
+            <small id={`${camposId}-hodometro`}>{aplicabilidade[configuracao.odometer]}</small>
+          )}
           <input
+            aria-label="Hodômetro (km)"
+            aria-describedby={configuracao ? `${camposId}-hodometro` : undefined}
+            disabled={configuracao?.odometer === 'NOT_APPLICABLE'}
             inputMode="numeric"
             value={estado.conteudo.quilometragem}
             onChange={(evento) => estado.alterar({ quilometragem: evento.target.value })}

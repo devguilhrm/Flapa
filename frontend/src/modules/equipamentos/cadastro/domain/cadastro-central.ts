@@ -31,6 +31,14 @@ export type ComandoCadastroEquipamento = {
   qrToken?: string | null
 }
 export type RepositorioCadastroCentral = {
+  consultarMedidores: (
+    modeloId: string,
+    signal?: AbortSignal,
+  ) => Promise<import('./medidores').ConfiguracaoMedidores>
+  salvarMedidores: (
+    modeloId: string,
+    comando: import('./medidores').ComandoMedidores,
+  ) => Promise<import('./medidores').ConfiguracaoMedidores>
   cadastrarReferencia: (
     tipo: 'manufacturers' | 'categories' | 'models',
     id: string,

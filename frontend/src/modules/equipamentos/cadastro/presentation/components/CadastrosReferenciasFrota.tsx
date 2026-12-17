@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { cadastroCentralEquipamentos } from '../../../../../app/composicao/equipamentos'
+import { PoliticaMedidoresModelo } from './PoliticaMedidoresModelo'
 import type { ReferenciasFrota } from '../../domain/cadastro-central'
 
 export function CadastrosReferenciasFrota({
@@ -120,6 +121,7 @@ export function CadastrosReferenciasFrota({
         {mensagem && <p role="status">{mensagem}</p>}
         {erro && <p role="alert">{erro}</p>}
       </form>
+      <PoliticaMedidoresModelo modelos={referencias.modelos} />
     </details>
   )
 }

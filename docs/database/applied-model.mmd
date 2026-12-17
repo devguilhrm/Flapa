@@ -280,7 +280,18 @@ erDiagram
     text motivo_decisao
     timestamptz decidido_em
   }
+  politica_medidor_modelo {
+    uuid id PK
+    uuid modelo_id
+    int8 versao
+    text horimetro
+    text hodometro
+    varchar motivo
+    uuid ator_id
+    timestamptz recebida_em
+  }
   preparacao_revisao {
+    varchar motivo_correcao
     uuid id PK
     uuid revisao_id
     uuid ator_id
@@ -324,6 +335,7 @@ erDiagram
     uuid revisao_origem_id
     text motivo_retificacao
     uuid selada_por_id
+    uuid politica_medidor_id
   }
   tipo_defeito {
     uuid id PK
@@ -435,11 +447,14 @@ erDiagram
   agendamento_ordem_servico ||--o{ pedido_cancelamento_agendamento : "agendamento_id"
   usuario |o--o{ pedido_cancelamento_agendamento : "decisor_id"
   usuario ||--o{ pedido_cancelamento_agendamento : "solicitante_id"
+  modelo_equipamento ||--o{ politica_medidor_modelo : "modelo_id"
+  usuario ||--o{ politica_medidor_modelo : "ator_id"
   revisao_ordem_servico ||--o{ preparacao_revisao : "revisao_id"
   usuario ||--o{ preparacao_revisao : "ator_id"
   revisao_ordem_servico ||--o{ relatorio_ordem_servico : "revisao_id"
   item_checklist ||--o{ resposta_ordem_servico : "item_id"
   revisao_ordem_servico ||--o{ resposta_ordem_servico : "revisao_id"
+  politica_medidor_modelo |o--o{ revisao_ordem_servico : "politica_medidor_id"
   ordem_servico ||--o{ revisao_ordem_servico : "ordem_servico_id"
   revisao_ordem_servico |o--o{ revisao_ordem_servico : "revisao_origem_id"
   usuario ||--o{ revisao_ordem_servico : "criada_por_id"

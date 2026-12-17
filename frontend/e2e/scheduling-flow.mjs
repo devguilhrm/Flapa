@@ -203,15 +203,6 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     const retired = randomUUID()
     await uploadPicture(retired, 2)
     await pagina.goto(`${origem}/inspecoes/${order}/checklist`)
-    await pagina
-      .getByRole('button', { name: /Alternar modo de armazenamento/ })
-      .first()
-      .waitFor({ state: 'visible' })
-    const localMode = pagina.getByRole('button', {
-      name: 'Alternar modo de armazenamento. Atual: local',
-      exact: true,
-    })
-    if (await localMode.first().isVisible()) await localMode.first().click()
     await expect(pagina.getByText('Desligue o motor antes de verificar.', { exact: true })).toBeVisible()
     await pagina
       .getByRole('button', { name: 'Remover evidência estado-e2e.png', exact: true })
@@ -852,6 +843,25 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await pagina.reload()
     await pagina.getByRole('button', { name: 'Abrir FL-E2E', exact: true }).click()
     await expect(lastReadings.getByText('100.25 h', { exact: true })).toBeVisible()
+    await pagina.getByText('Gerenciar fabricantes, categorias e modelos', { exact: true }).click()
+    const meterPolicy = pagina.getByRole('form', { name: 'Configuração de medidores por modelo' })
+    await meterPolicy.getByLabel('Modelo para configurar medidores').selectOption(equipment.modelId)
+    await meterPolicy.getByLabel('Horímetro do modelo').selectOption('REQUIRED')
+    await meterPolicy.getByLabel('Hodômetro do modelo').selectOption('NOT_APPLICABLE')
+    await meterPolicy.getByLabel('Motivo da configuração').fill('Manual do equipamento')
+    await meterPolicy.getByRole('button', { name: 'Salvar configuração de medidores' }).click()
+    await expect(meterPolicy.getByText('Configuração de medidores confirmada.')).toBeVisible()
+    const newOrder = randomUUID(), newRevision = randomUUID()
+    await api('service-orders/inspections', technician, {
+      id: newOrder, revisionId: newRevision, equipmentId: equipment.id, checklistVersionId: latestPublishedVersion,
+    })
+    await technicianPage.goto(`${origem}/inspecoes/${newOrder}/checklist`)
+    const configuredPreparation = technicianPage.getByRole('form', { name: 'Preparação da inspeção' })
+    await expect(configuredPreparation.getByLabel('Hodômetro (km)', { exact: true })).toBeDisabled()
+    await expect(configuredPreparation.getByLabel('Horímetro (h)', { exact: true }))
+      .toHaveAccessibleDescription('obrigatório para selar')
+    const configuredContent = await api(`service-orders/revisions/${newRevision}/content`, technician)
+    expect(configuredContent.meterConfiguration).toMatchObject({ version: 1, hourMeter: 'REQUIRED', odometer: 'NOT_APPLICABLE' })
     expect(errors).toEqual([])
     console.log(
       'E2E agenda aprovado: sessões distintas, início/retomada, resposta, selagem, confirmação, conclusão, PDF e atendimento pela interface, incluindo resposta de emissão perdida e retry com documento único.',

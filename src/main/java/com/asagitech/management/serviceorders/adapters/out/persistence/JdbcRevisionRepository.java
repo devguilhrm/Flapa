@@ -1,5 +1,7 @@
 package com.asagitech.management.serviceorders.adapters.out.persistence;
 
+import com.asagitech.management.fleet.api.MeterConfiguration.Mode;
+import com.asagitech.management.fleet.api.MeterConfiguration;
 import static com.asagitech.management.platform.api.BusinessException.Kind.*;
 
 import com.asagitech.management.platform.api.BusinessException;
@@ -267,6 +269,19 @@ public class JdbcRevisionRepository implements RevisionRepository {
   }
 
   @Override
+  public MeterConfiguration meterConfiguration(UUID revisionId) {
+    return jdbc.sql("""
+        select p.id,p.versao,p.horimetro,p.hodometro from revisao_ordem_servico r
+        join politica_medidor_modelo p on p.id=r.politica_medidor_id where r.id=?
+        """).param(revisionId)
+        .query((row, index) -> new MeterConfiguration(
+            row.getObject("id", UUID.class), row.getLong("versao"),
+            Mode.valueOf(row.getString("horimetro")),
+            Mode.valueOf(row.getString("hodometro"))))
+        .optional().orElseGet(MeterConfiguration::unconfigured);
+  }
+
+  @Override
   public Map<String, Object> content(UUID id) {
     var content =
         new LinkedHashMap<String, Object>(
@@ -322,6 +337,7 @@ public class JdbcRevisionRepository implements RevisionRepository {
                     .param(id)
                     .query()
                     .listOfRows()));
+    content.put("meterConfiguration", meterConfiguration(id));
     content.put("preparation", preparations.current(id).orElse(null));
     return content;
   }
