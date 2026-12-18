@@ -47,6 +47,28 @@ function ponteiro(alvo: HTMLElement, tipo: string, x: number, y = 100, id = 1, b
 }
 
 describe('PainelRespostas', () => {
+  it('orienta o gesto, indica quando soltar e restaura a dica ao cancelar', () => {
+    render(<Exemplo />)
+    const painel = screen.getByRole('group', { name: 'Resposta atual' })
+    expect(screen.getByText('Arraste para a próxima pergunta')).toBeInTheDocument()
+    ponteiro(painel, 'pointerdown', 240)
+    ponteiro(painel, 'pointermove', 210)
+    expect(screen.getByText('Continue arrastando para avançar')).toBeInTheDocument()
+    ponteiro(painel, 'pointermove', 150)
+    expect(screen.getByText('Solte para avançar')).toBeInTheDocument()
+    ponteiro(painel, 'pointercancel', 150)
+    expect(screen.getByText('Arraste para a próxima pergunta')).toBeInTheDocument()
+  })
+
+  it('explica o limite sem oferecer uma troca inexistente', () => {
+    render(<Exemplo />)
+    const painel = screen.getByRole('group', { name: 'Resposta atual' })
+    ponteiro(painel, 'pointerdown', 100)
+    ponteiro(painel, 'pointermove', 220)
+    expect(screen.getByText('Você está na primeira pergunta')).toBeInTheDocument()
+    ponteiro(painel, 'pointerup', 220)
+    expect(screen.getByText('Pergunta 1')).toBeInTheDocument()
+  })
   it('mantém o gesto quando o toque transfere a captura do filho para o painel', () => {
     render(<Exemplo />)
     const painel = screen.getByRole('group', { name: 'Resposta atual' })

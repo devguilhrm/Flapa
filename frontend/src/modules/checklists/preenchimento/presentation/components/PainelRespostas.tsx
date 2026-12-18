@@ -37,6 +37,7 @@ export function PainelRespostas(props: Props) {
     [],
   )
   const [fase, definirFase] = useState('idle')
+  const [deslocamento, definirDeslocamento] = useState(0)
   const reduzir = useReducedMotion()
   const x = useMotionValue(0)
   const opacidade = useMotionValue(1)
@@ -56,10 +57,10 @@ export function PainelRespostas(props: Props) {
       return Number.isFinite(valor) ? valor : padrao
     }
     return {
-      abrir: numero('--panel-open-dur', 160) / 1000,
-      fechar: numero('--panel-close-dur', 100) / 1000,
-      distancia: numero('--panel-translate-x', 100),
-      blur: numero('--panel-blur', 2),
+      abrir: numero('--panel-open-dur', 260) / 1000,
+      fechar: numero('--panel-close-dur', 180) / 1000,
+      distancia: numero('--panel-translate-x', 56),
+      blur: numero('--panel-blur', 0),
       ease: (estilo
         ?.getPropertyValue('--panel-ease')
         .match(/[\d.]+/g)
@@ -98,6 +99,7 @@ export function PainelRespostas(props: Props) {
     if (anterior.current === props.id) return
     anterior.current = props.id
     gesto.current = null
+    definirDeslocamento(0)
     const valores = tokens()
     x.set(reduzir ? 0 : props.direcao * valores.distancia)
     opacidade.set(reduzir ? 1 : 0)
@@ -109,10 +111,11 @@ export function PainelRespostas(props: Props) {
 
   function retornar() {
     parar()
+    definirDeslocamento(0)
     ocupado.current = false
     definirFase('idle')
     if (reduzir) x.set(0)
-    else animacoes.current = [animate(x, 0, { type: 'spring', duration: 0.18, bounce: 0.1 })]
+    else animacoes.current = [animate(x, 0, { type: 'spring', duration: 0.32, bounce: 0.08 })]
   }
 
   function trocar(direcao: -1 | 1, concluir = () => props.navegar(direcao)) {
@@ -133,7 +136,7 @@ export function PainelRespostas(props: Props) {
     const largura = viewport.current?.getBoundingClientRect().width || 320
     const transicao = { duration: valores.fechar, ease: valores.ease }
     animacoes.current = [
-      animate(x, -direcao * largura, transicao),
+      animate(x, -direcao * Math.min(largura, Math.abs(x.get()) + valores.distancia), transicao),
       animate(opacidade, 0, transicao),
       animate(desfoque, valores.blur, transicao),
     ]
@@ -169,14 +172,36 @@ export function PainelRespostas(props: Props) {
     evento.preventDefault()
     const limite = dx < 0 ? !props.podeAvancar : !props.podeVoltar
     const largura = viewport.current?.getBoundingClientRect().width || 320
-    if (!reduzir) x.set(limite ? dx * 0.15 : Math.max(-largura, Math.min(largura, dx)))
+    definirDeslocamento(dx)
+    // Resistência progressiva evita um corte brusco nas bordas e deslocamentos excessivos.
+    const distancia = Math.abs(dx)
+    const resistencia = limite ? 32 : largura * 0.65
+    if (!reduzir) x.set(Math.sign(dx) * resistencia * (1 - Math.exp(-distancia / resistencia)))
   }
+
+  const avancando = deslocamento < 0
+  const noLimite = avancando ? !props.podeAvancar : !props.podeVoltar
+  const dica =
+    fase === 'dragging'
+      ? noLimite
+        ? avancando
+          ? 'Você está na última pergunta'
+          : 'Você está na primeira pergunta'
+        : `${Math.abs(deslocamento) >= 60 ? 'Solte' : 'Continue arrastando'} para ${avancando ? 'avançar' : 'voltar'}`
+      : props.podeAvancar
+        ? props.podeVoltar
+          ? 'Arraste para trocar de pergunta'
+          : 'Arraste para a próxima pergunta'
+        : props.podeVoltar
+          ? 'Arraste para a pergunta anterior'
+          : 'Todas as perguntas neste painel'
 
   return (
     <div
       className="check-panel-viewport"
       ref={viewport}
       data-phase={fase}
+      data-ready={fase === 'dragging' && !noLimite && Math.abs(deslocamento) >= 60}
       onPointerDown={(evento) => {
         if (evento.isPrimary === false) {
           cancelar()
@@ -222,6 +247,11 @@ export function PainelRespostas(props: Props) {
         suprimirClique.current = false
       }}
     >
+      <div className="check-panel-gesture" aria-hidden="true">
+        <span className="check-panel-gesture-arrow">{props.podeVoltar ? '‹' : ''}</span>
+        <span>{dica}</span>
+        <span className="check-panel-gesture-arrow">{props.podeAvancar ? '›' : ''}</span>
+      </div>
       <motion.div
         className="t-panel-slide check-answer-panel"
         style={{ x, opacity: opacidade, filter: filtro }}

@@ -1152,7 +1152,35 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   margin: 0 auto;
 }
 .shell .pagina-inspecoes .filtros-registros > .filtros-operacao {
+  --tabs-pill-bg: #fff;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
   padding-inline: 6px;
+}
+.shell .pagina-inspecoes .filtros-registros > .filtros-operacao .t-tab {
+  width: 75%;
+  justify-self: center;
+  min-height: 44px;
+  padding-block: 0;
+  color: #194366;
+  background: #c7cbd0;
+}
+.shell .pagina-inspecoes .filtros-registros > .filtros-operacao :is(.t-tab, .t-tabs-pill) {
+  border-radius: 22px;
+}
+.shell .pagina-inspecoes .filtros-registros > .filtros-operacao .t-tab[data-ativo='true'] {
+  color: #2d6193;
+  background: transparent;
+}
+@container consulta-ordens (max-width: 600px) {
+  .shell .pagina-inspecoes .filtros-registros > .filtros-operacao {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell .pagina-inspecoes .filtros-registros > .filtros-operacao .t-tab:last-child {
+    grid-column: 1 / -1;
+    width: calc(37.5% - 4.5px);
+  }
 }
 .shell .pagina-inspecoes .filtros-registros > .controles-consulta-inspecoes {
   width: min(100%, max(75%, 520px));
@@ -1719,6 +1747,76 @@ html[data-tema='escuro']
   background: var(--flapa-superficie-suave);
   border-color: var(--flapa-borda);
   color-scheme: dark;
+}
+
+/* Feedback local: não interfere no transform usado pelos gestos e pelo indicador de abas. */
+@media (prefers-reduced-motion: no-preference) {
+  .shell
+    .pagina-inspecoes
+    :is(
+      .botao-mais-detalhes,
+      .botao-detalhes-nc,
+      .botao-limpar-filtros,
+      .aviso-remocao-registro button,
+      .manutencao-erro button,
+      .filtros-operacao .t-tab
+    ) {
+    transition:
+      translate 160ms var(--resize-ease),
+      scale 160ms var(--resize-ease);
+  }
+  .shell
+    .pagina-inspecoes
+    :is(
+      .botao-mais-detalhes,
+      .botao-detalhes-nc,
+      .botao-limpar-filtros,
+      .aviso-remocao-registro button,
+      .manutencao-erro button,
+      .filtros-operacao .t-tab
+    ):not(:disabled):active {
+    translate: 0 1px;
+    scale: 0.97;
+    transition-duration: 80ms;
+  }
+  .shell .pagina-inspecoes .busca-inspecoes:focus-within {
+    translate: 0 -2px;
+  }
+  .shell
+    .pagina-inspecoes
+    :is(.aviso-inspecoes, .aviso-remocao-registro, .manutencao-erro, .vazio-inspecoes) {
+    animation: consulta-feedback-entrar 220ms var(--resize-ease) both;
+  }
+  .shell .pagina-inspecoes .botao-mais-detalhes > svg {
+    transition: scale 180ms var(--resize-ease);
+  }
+  .shell .pagina-inspecoes .botao-mais-detalhes[aria-expanded='true'] > svg {
+    scale: 1.12;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shell
+    .pagina-inspecoes
+    :is(
+      .botao-mais-detalhes,
+      .botao-detalhes-nc,
+      .botao-limpar-filtros,
+      .aviso-remocao-registro button,
+      .manutencao-erro button,
+      .filtros-operacao .t-tab
+    ):not(:disabled):hover:not(:active) {
+    translate: 0 -2px;
+  }
+}
+@keyframes consulta-feedback-entrar {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 /* Alinhamento dos títulos, números e descrições dos indicadores de inspeção. */

@@ -1,9 +1,9 @@
 /* Panel reveal de transitions.dev: eixo horizontal, com captura e retorno de SwipeRow. */
 .check-panel-viewport {
-  --panel-open-dur: 160ms;
-  --panel-close-dur: 100ms;
-  --panel-translate-x: 100px;
-  --panel-blur: 2px;
+  --panel-open-dur: 260ms;
+  --panel-close-dur: 180ms;
+  --panel-translate-x: 56px;
+  --panel-blur: 0px;
   --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
   min-width: 0;
   max-width: 100%;
@@ -21,7 +21,37 @@
 .check-answer-panel {
   min-width: 0;
   background: var(--flapa-superficie);
-  will-change: transform, opacity, filter;
+}
+.check-panel-viewport:not([data-phase='idle']) .check-answer-panel {
+  will-change: transform, opacity;
+}
+.check-panel-gesture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 8px;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+  transition: color 160ms ease;
+}
+.check-panel-gesture-arrow {
+  width: 16px;
+  font-size: 24px;
+  transition: transform 180ms var(--panel-ease);
+}
+.check-panel-viewport[data-ready='true'] .check-panel-gesture {
+  color: var(--flapa-texto);
+  font-weight: 600;
+}
+.check-panel-viewport[data-ready='true'] .check-panel-gesture-arrow:first-child {
+  transform: translateX(-4px);
+}
+.check-panel-viewport[data-ready='true'] .check-panel-gesture-arrow:last-child {
+  transform: translateX(4px);
 }
 .check-answer-panel :is(textarea, input) {
   user-select: text;
@@ -41,5 +71,10 @@
   }
   .check-answer-panel {
     will-change: auto;
+  }
+  .check-panel-viewport .check-panel-gesture,
+  .check-panel-viewport .check-panel-gesture-arrow {
+    transition: none;
+    transform: none;
   }
 }

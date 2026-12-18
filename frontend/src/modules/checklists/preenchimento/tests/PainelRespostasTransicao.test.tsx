@@ -51,6 +51,33 @@ beforeEach(() => {
 })
 
 describe('Transição acionada por botão', () => {
+  it('conclui o arrasto antes de trocar a pergunta e mantém a nova entrada protegida', async () => {
+    render(<Exemplo />)
+    const pergunta = screen.getByText('Grupo 1')
+    const painel = pergunta.closest('.check-panel-viewport')!
+    for (const [tipo, clientX] of [
+      ['pointerdown', 240],
+      ['pointermove', 140],
+      ['pointerup', 140],
+    ] as const) {
+      const evento = new MouseEvent(tipo, {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+        clientY: 100,
+      })
+      Object.defineProperty(evento, 'pointerId', { value: 1 })
+      fireEvent(pergunta, evento)
+    }
+    expect(painel).toHaveAttribute('data-phase', 'exiting')
+    expect(screen.getByText('Grupo 1')).toBeInTheDocument()
+    await act(async () => concluirAnimacoes.splice(0).forEach((concluir) => concluir()))
+    expect(screen.getByText('Grupo 2')).toBeInTheDocument()
+    expect(painel).toHaveAttribute('data-phase', 'entering')
+    await act(async () => concluirAnimacoes.splice(0).forEach((concluir) => concluir()))
+    expect(painel).toHaveAttribute('data-phase', 'idle')
+  })
+
   it('anima a saída antes de trocar o conteúdo e ignora cliques repetidos durante a transição', async () => {
     render(<Exemplo />)
     const proximo = screen.getByRole('button', { name: 'Próximo grupo' })
