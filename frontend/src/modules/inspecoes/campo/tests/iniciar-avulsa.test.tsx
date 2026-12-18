@@ -1,11 +1,25 @@
 ﻿import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { agendaCentral } from '../../../../app/composicao/agenda'
 import { PaginaInspecaoCampo } from '../presentation/pages/PaginaInspecaoCampo'
+beforeEach(() => {
+  localStorage.clear()
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    locks: {
+      request: async (
+        _chave: string,
+        _opcoes: unknown,
+        executar: (lock: object) => Promise<unknown>,
+      ) => executar({}),
+    },
+  })
+})
 
 afterEach(() => {
+  localStorage.clear()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
@@ -110,7 +124,7 @@ it('filtra modelos homônimos pelo UUID e oferece apenas o checklist do equipame
   )
 })
 
-it('seleciona equipamento real e conserva os UUIDs da abertura avulsa depois de perder a resposta', async () => {
+it('conserva os UUIDs da abertura avulsa após perder a resposta e reabrir a página', async () => {
   referenciasCentrais()
   vi.stubGlobal(
     'fetch',
@@ -118,7 +132,7 @@ it('seleciona equipamento real e conserva os UUIDs da abertura avulsa depois de 
       throw new TypeError('ACK perdido')
     }),
   )
-  render(
+  const montagem = render(
     <MemoryRouter initialEntries={['/inspecao-campo']}>
       <PaginaInspecaoCampo />
     </MemoryRouter>,
@@ -134,7 +148,14 @@ it('seleciona equipamento real e conserva os UUIDs da abertura avulsa depois de 
   )
   await pessoa.click(screen.getByRole('button', { name: 'Iniciar inspeção' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Verifique a conexão')
-  await pessoa.click(screen.getByRole('button', { name: 'Reenviar abertura' }))
+  montagem.unmount()
+  render(
+    <MemoryRouter initialEntries={['/inspecao-campo']}>
+      <PaginaInspecaoCampo />
+    </MemoryRouter>,
+  )
+  await pessoa.click(await screen.findByRole('button', { name: 'Reenviar abertura' }))
+  await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2))
   const comandos = vi.mocked(fetch).mock.calls.map(([, init]) => JSON.parse(String(init?.body)))
   expect(comandos).toHaveLength(2)
   expect(comandos[0]).toEqual(comandos[1])
