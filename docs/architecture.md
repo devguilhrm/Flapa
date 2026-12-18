@@ -34,6 +34,8 @@ Cadastros simples usam comandos e consultas diretos: não se inventa um agregado
 
 Os modelos explícitos, consumidores, invariantes e tabelas estão no [mapa de domínio](domain-modeling.md). `RevisionDetails` e outras projeções continuam representando a saída dos casos de uso. Não são entidades de persistência. `SyncService` coordena operações offline; `JdbcSyncStore` persiste dispositivos e recibos; `JsonOperationCodec` preserva o hash do protocolo v1.
 
+No web, a continuidade da revisão existente usa contratos em `checklists/execucao/domain`, coordenação em `application/continuar.ts` e adaptadores IndexedDB/HTTP. A composição conecta esse fluxo à execução central; a apresentação não escreve no banco local nem monta comandos HTTP. Snapshot, fotos e operações compartilham uma transação e são segregados por ator/frente. O shell público usa service worker; respostas da API não entram nesse cache. Decisão, alternativas e limites em [ADR 008](adr/008-prepared-web-execution.md).
+
 ```mermaid
 flowchart LR
   Client[Web ou APK] --> HTTP[Adaptadores HTTP]
@@ -87,4 +89,3 @@ Uma categoria por modelo de checklist atende ao contrato atual. Classificação 
 springdoc-openapi gera a especificação e o Swagger UI a partir dos adaptadores HTTP. Anotações de documentação permanecem nos controllers; domínio e aplicação não dependem da biblioteca. Configuração, Bearer e health público são definidos em `OpenApiConfiguration`. Ver [guia](swagger-guide.md).
 
 Consultas HTTP usam records explícitos dos adaptadores proprietários. Mapas SQL internos são convertidos na borda com o ObjectMapper configurado, sem introduzir Jackson no núcleo. `ApiError` é o contrato comum de transporte para advice MVC e handlers de segurança; inclui erros por campo sem valores submetidos. A listagem de NC aplica frente histórica e filtros antes de paginar e recupera o ciclo aberto em consulta SQL, sem carregar o agregado de escrita.
-  
