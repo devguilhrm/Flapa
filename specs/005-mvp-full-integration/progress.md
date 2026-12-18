@@ -1,5 +1,14 @@
 # Progresso de implementação — Feature 005
 
+## 18/12/2026 — retomada, pendências centrais e deduplicação de NA
+
+O teste pendente foi reproduzido em `target/e5-resume-pending-red.log`. A fixture fornecia pendência central, mas montava o hook com a preferência demonstrativa padrão. Ela agora solicita o contexto central explicitamente; a regra que separa demonstração e operação foi preservada. Uma regressão adicional reproduziu duas mensagens para a mesma justificativa NA (`target/e5-na-dedup-red.log`). A mensagem local foi alinhada ao contrato central, permitindo a deduplicação existente sem apagar pendências adicionais nem sobrescrever respostas em edição.
+
+A seleção aprovou 146 testes em 25 arquivos (`target/e5-resume-affected-green.log`). A suíte web completa aprovou 458 testes em 90 arquivos (`target/e5-close-web.log`). Build/tipagem passaram (`target/e5-close-build.log`). O lint inicialmente pediu formatação da fixture; após Prettier, formatação e arquitetura passaram, com 360 arquivos fiscalizados (`target/e5-close-lint-confirmed.log`).
+
+O E2E ampliado ultrapassou a falha anterior da agenda. A primeira execução parou num seletor ambíguo entre instrução e pendência NA (`target/e5-close-browser.log`). O roteiro passou a distinguir esses elementos e verificar uma única pendência, que desaparece após a foto. Reexecução completa aprovada com Spring/PostgreSQL/Chromium: 60 Surefire e 1 MvpBrowserE2E, zero falhas/erros/skips, BUILD SUCCESS (`target/e5-close-browser-confirmed.log`). Inclui abertura avulsa com ACK perdido e recarga, roteiro central e offline com processo reiniciado, fotos, quota, duas abas, recibos e conflito/exportação/descarte reais. Verify completo aprovado com 60 Surefire e 85 integrações PostgreSQL/Kafka (`target/e5-close-backend.log`), zero falhas/erros/skips. Nenhuma migration, dependência ou produção Java foi alterada nesta correção.
+
+
 ## 18/12/2026 — checkpoint de interrupção solicitado durante a E5
 
 Implementação interrompida por orientação do usuário, **antes do gate da E5**. E1–E4 continuam aprovadas; E6/E7 não foram iniciadas nesta retomada. A matriz INT/UI e `tasks-detailed.md` permanecem em **52 de 150 IDs concluídos, 98 abertos**: os novos aceites ainda não foram encerrados. Os arquivos desta retomada foram preservados em commits locais, sem push. Não considerar a E5 nem a continuidade offline concluídas.
