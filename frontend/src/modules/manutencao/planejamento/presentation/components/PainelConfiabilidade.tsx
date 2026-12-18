@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Icone } from '../../../../../components/Icone'
+import { AccordionSelect } from '../../../../../components/forms/AccordionSelect'
 import { Recolhivel } from '../../../../../components/layout/Recolhivel'
 import { consultarConfiabilidade } from '../../../../../app/composicao/indicadores'
 import type { MetricaConfiabilidade } from '../../domain/dados'
@@ -36,9 +38,10 @@ export function PainelConfiabilidade({
     >
       <div className="manutencao-secao-cabecalho">
         <div>
-          <span className="manutencao-sobrelinha">ANÁLISE / CONFIABILIDADE</span>
-          <h2 id="confiabilidade-titulo">MTBF, MTTR e disponibilidade</h2>
-          <p>Acompanhe a tendência mensal dos equipamentos da amostra.</p>
+          <h2 id="confiabilidade-titulo" className="radar-titulo-icone">
+            <Icone nome="grafico" tamanho={24} />
+            MTBF, MTTR e disponibilidade
+          </h2>
         </div>
         <p className="confiabilidade-periodo">
           {periodo} · {total.falhasResolvidas} falhas resolvidas
@@ -50,17 +53,14 @@ export function PainelConfiabilidade({
             <div className="radar-titulo-detalhes">
               <h3>Indicadores de confiabilidade</h3>
               <Recolhivel classe="radar-info" titulo="Fórmulas e origem" nome="Fórmulas e origem">
-                <p>Valores agregados do recorte selecionado.</p>
                 {indicadores.map((item) => (
                   <p key={item.chave}>
                     <strong>{item.nome}:</strong> {item.formula}
                   </p>
                 ))}
                 <p>
-                  Amostra JSON de janeiro a junho de 2026. A disponibilidade considera somente
-                  operação e reparos corretivos desta amostra; paradas planejadas ficam fora. Os
-                  valores são recalculados ao trocar o equipamento, sem telemetria ou atualização
-                  operacional em tempo real.
+                  Amostra demonstrativa de janeiro a junho de 2026. A disponibilidade considera
+                  operação e reparos corretivos; exclui paradas planejadas.
                 </p>
               </Recolhivel>
             </div>
@@ -92,7 +92,19 @@ export function PainelConfiabilidade({
               onClick={() => definirMetrica(item.chave)}
               key={item.chave}
             >
-              <span>{item.nome}</span>
+              <span className="radar-indicador-rotulo">
+                <Icone
+                  nome={
+                    item.chave === 'mtbf'
+                      ? 'relogio'
+                      : item.chave === 'mttr'
+                        ? 'configuracoes'
+                        : 'manutencao'
+                  }
+                  tamanho={18}
+                />
+                {item.nome}
+              </span>
               <strong>{mostrarMetrica(total[item.chave], item.chave)}</strong>
             </button>
           ))}
@@ -100,12 +112,27 @@ export function PainelConfiabilidade({
         <div className="confiabilidade-tendencia">
           <div className="confiabilidade-tendencia-cabecalho">
             <div>
-              <h4>Evolução mensal · três indicadores</h4>
+              <h4 className="radar-titulo-icone">
+                <Icone nome="calendario" tamanho={20} />
+                Evolução mensal · três indicadores
+              </h4>
               <p>Selecione uma curva ou um mês para conferir os valores da amostra.</p>
             </div>
-            <span>
-              {equipamento || 'Toda a amostra'} · {periodo}
-            </span>
+            <div className="confiabilidade-filtro-equipamento">
+              <span>
+                {equipamento || 'Toda a amostra'} · {periodo}
+              </span>
+              {equipamentoSelecionado !== undefined && (
+                <AccordionSelect
+                  label="Equipamento da evolução mensal"
+                  searchable
+                  emptyLabel="Todos os equipamentos"
+                  value={equipamento}
+                  options={equipamentos}
+                  onChange={definirEquipamento}
+                />
+              )}
+            </div>
           </div>
           <GraficoConfiabilidade
             serie={serie}

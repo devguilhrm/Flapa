@@ -26,6 +26,22 @@
   font-size: 17px;
   letter-spacing: -0.025em;
 }
+.confiabilidade-filtro-equipamento {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 280px);
+  min-width: 0;
+}
+.confiabilidade-rt-cabecalho > .rt-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.rt-filtro > .confiabilidade-filtro-equipamento {
+  width: 100%;
+}
 .confiabilidade-controles p,
 .confiabilidade-tendencia-cabecalho p {
   margin: 0;
@@ -132,7 +148,7 @@
   font-size: 15px;
   letter-spacing: -0.025em;
 }
-.confiabilidade-tendencia-cabecalho > span {
+.confiabilidade-tendencia-cabecalho > .confiabilidade-filtro-equipamento > span {
   color: var(--mt-secundario);
   font-size: 12px;
   font-weight: 700;
@@ -712,7 +728,7 @@ html[data-tema='escuro'] .confiabilidade-serie[data-metrica='disponibilidade'] {
   .confiabilidade-tendencia {
     padding: 14px;
   }
-  .confiabilidade-tendencia-cabecalho > span {
+  .confiabilidade-tendencia-cabecalho > .confiabilidade-filtro-equipamento > span {
     text-align: left;
   }
   .confiabilidade-rolagem-aviso {
@@ -778,14 +794,6 @@ html[data-tema='escuro'] .confiabilidade-serie[data-metrica='disponibilidade'] {
 .confiabilidade-rt-cabecalho p {
   max-width: 54ch;
   font-size: 13px;
-}
-.rt-sobrelinha {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--mt-azul);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
 }
 .rt-filtro {
   position: relative;
@@ -958,16 +966,6 @@ html[data-tema='escuro'] .confiabilidade-serie[data-metrica='disponibilidade'] {
   background: var(--flapa-superficie);
   box-shadow: 0 2px 10px #17304c0a;
 }
-.rt-leitura {
-  margin: 0 0 18px;
-  padding: 15px 18px;
-  border-left: 3px solid var(--rt-verde);
-  border-radius: 4px;
-  background: var(--flapa-superficie);
-  color: var(--mt-texto);
-  font-size: 13px;
-  line-height: 1.6;
-}
 .rt-legenda {
   gap: 8px 18px;
   padding: 11px 14px;
@@ -1087,9 +1085,6 @@ html[data-tema='escuro'] .confiabilidade-serie[data-metrica='disponibilidade'] {
   }
   .rt-resumos {
     grid-template-columns: 1fr;
-  }
-  .rt-leitura {
-    padding: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

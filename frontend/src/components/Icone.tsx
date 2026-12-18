@@ -24,8 +24,10 @@ export type NomeIcone =
   | 'recolher'
   | 'relogio'
   | 'cancelar'
+  | 'grafico'
 
 const desenhos: Record<NomeIcone, ReactNode> = {
+  grafico: <path d="M3 3v18h18M7 15l4-5 4 3 5-7M16 6h4v4" />,
   home: (
     <>
       <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z" />

@@ -5,11 +5,6 @@
   border-radius: 20px;
   background: var(--flapa-superficie);
 }
-.pagina-radar .manutencao-pareto-topo {
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--mt-borda);
-}
 .pagina-radar .manutencao-segmentado {
   display: flex;
   flex: none;
@@ -381,14 +376,6 @@ html[data-tema='escuro'] .pagina-radar .manutencao-grafico {
 html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   color: #f0b2ca;
 }
-.pagina-radar .pareto-controles {
-  display: grid;
-  grid-template-columns: auto minmax(0, 300px);
-  justify-content: end;
-  align-items: end;
-  gap: 12px;
-  min-width: 0;
-}
 .pagina-radar .pareto-detalhes .t-acc-head {
   border-radius: 12px;
 }
@@ -396,19 +383,6 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   padding: 24px 12px;
   color: var(--mt-secundario);
   text-align: center;
-}
-@media (max-width: 700px) {
-  .pagina-radar .pareto-controles {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .pagina-radar .pareto-controles {
-    width: 100%;
-  }
-}
-@media (max-width: 430px) {
-  .pagina-radar .pareto-controles {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pagina-radar .manutencao-segmentado button,
@@ -438,29 +412,15 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
 
 .pagina-radar .pareto-toolbar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
+  grid-template-columns: 248px 184px repeat(2, minmax(0, 1fr));
+  align-items: center;
   gap: 12px;
   margin-bottom: 12px;
 }
-.pagina-radar .pareto-toolbar .pareto-calendario,
-.pagina-radar .pareto-toolbar .pareto-controles {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 48px 48px;
-  align-items: stretch;
-  gap: 12px;
+.pagina-radar .pareto-toolbar .pareto-calendario {
   min-width: 0;
   margin: 0;
 }
-.pagina-radar .pareto-toolbar .manutencao-pareto-topo {
-  display: block;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.pagina-radar .pareto-toolbar .t-tabs,
 .pagina-radar .pareto-toolbar .manutencao-segmentado {
   display: flex;
   width: 100%;
@@ -468,52 +428,43 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   min-height: 48px;
   box-sizing: border-box;
   align-items: stretch;
+  justify-self: start;
 }
-.pagina-radar .pareto-toolbar .t-tab,
 .pagina-radar .pareto-toolbar .manutencao-segmentado button {
   flex: 1;
   min-width: 0;
   min-height: 40px;
   padding-block: 0;
-}
-.shell .pagina-radar .pareto-calendario > .t-tabs {
-  padding: 4px;
-  gap: 4px;
-  border: 2px solid var(--mt-borda);
-}
-.shell .pagina-radar .pareto-calendario > .t-tabs > .t-tab {
-  min-height: 0;
-}
-.shell .pagina-radar .pareto-calendario > .t-tabs > .t-tabs-pill {
-  box-shadow:
-    inset 0 0 0 1px #ffffff26,
-    0 2px 5px #17304c20;
-}
-.pagina-radar .pareto-toolbar .manutencao-segmentado {
-  width: min(100%, 388px);
-  justify-self: end;
+  padding-inline: 8px;
+  font-size: 11px;
 }
 .pagina-radar .pareto-calendario-navegacao {
   display: grid;
-  grid-template-columns: 44px minmax(0, 220px) 44px 56px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 .pagina-radar .pareto-calendario-navegacao span {
   text-align: center;
-  font: 500 13px/1.5 var(--fonte-interface);
+  font: 650 14px/1.2 var(--fonte-interface);
+  color: var(--mt-texto);
   font-variant-numeric: tabular-nums;
 }
 .pagina-radar .pareto-calendario-navegacao button {
+  display: grid;
+  place-items: center;
   font: 500 13px/1.5 var(--fonte-interface);
   height: 48px;
   min-width: 44px;
   border: 1px solid var(--mt-borda);
   border-radius: 12px;
-  background: var(--mt-suave);
-  color: var(--mt-texto);
+  background: var(--flapa-superficie);
+  color: var(--mt-secundario);
   cursor: pointer;
+}
+.pagina-radar .pareto-calendario-navegacao button:first-child > .icone-sistema {
+  transform: rotate(180deg);
 }
 .pagina-radar .pareto-calendario-navegacao button:focus-visible {
   outline: 2px solid var(--flapa-primaria);
@@ -523,10 +474,17 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   font-size: 24px;
   line-height: 1;
 }
-.pagina-radar .pareto-amostra {
-  margin: 0 0 12px;
-  color: var(--mt-secundario);
-  font-size: 11px;
+.pagina-radar .pareto-toolbar .radar-filtro {
+  width: 100%;
+  min-width: 0;
+}
+.pagina-radar .pareto-toolbar .radar-filtro-rotulo {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .pagina-radar .pareto-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 640px) {
   .pagina-radar .pareto-selecao {
@@ -543,13 +501,9 @@ html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   }
 }
 
-.shell .pagina-radar .pareto-toolbar .t-tabs,
-.shell .pagina-radar .pareto-toolbar .manutencao-segmentado,
-.shell .pagina-radar .pareto-calendario-navegacao button {
+.shell .pagina-radar .pareto-toolbar .manutencao-segmentado {
   border-radius: 24px;
 }
-.shell .pagina-radar .pareto-toolbar .t-tab,
-.shell .pagina-radar .pareto-toolbar .t-tabs-pill,
 .shell .pagina-radar .pareto-toolbar .manutencao-segmentado button {
   border-radius: 20px;
 }

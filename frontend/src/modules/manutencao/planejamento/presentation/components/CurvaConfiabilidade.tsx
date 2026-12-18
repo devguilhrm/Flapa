@@ -1,4 +1,6 @@
 import { Recolhivel } from '../../../../../components/layout/Recolhivel'
+import { AccordionSelect } from '../../../../../components/forms/AccordionSelect'
+import { Icone } from '../../../../../components/Icone'
 import { animate } from 'animejs'
 import { memo, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
@@ -234,12 +236,13 @@ export function CurvaConfiabilidade({
     <section className="confiabilidade-rt" aria-labelledby="confiabilidade-rt-titulo">
       <div className="confiabilidade-rt-cabecalho">
         <div>
-          <span className="rt-sobrelinha">PROBABILIDADE DE OPERAÇÃO</span>
           <div className="radar-titulo-detalhes">
-            <h4 id="confiabilidade-rt-titulo">Confiabilidade R(t)</h4>
+            <h4 id="confiabilidade-rt-titulo" className="radar-titulo-icone">
+              <Icone nome="grafico" tamanho={22} />
+              Confiabilidade R(t)
+            </h4>
             <Recolhivel classe="radar-info" titulo="Como ler R(t)" nome="Como ler R(t)">
               <div id="confiabilidade-rt-ajuda" className="rt-explicacao">
-                <strong>Como ler esta estimativa</strong>
                 <p>
                   A linha verde mostra a chance de operar sem falha até a hora indicada. A vermelha
                   mostra a chance acumulada de falha no mesmo intervalo. O círculo azul marca a hora
@@ -263,9 +266,20 @@ export function CurvaConfiabilidade({
               </div>
             </Recolhivel>
           </div>
-          <p>Qual é a chance de um equipamento funcionar sem falha durante o período escolhido?</p>
         </div>
         <div className="rt-filtro" ref={filtro}>
+          {!mostrarFiltroEquipamento && (
+            <div className="confiabilidade-filtro-equipamento">
+              <AccordionSelect
+                label="Equipamento da confiabilidade R(t)"
+                searchable
+                emptyLabel="Todos os equipamentos"
+                value={equipamento}
+                options={equipamentos}
+                onChange={selecionarEquipamento}
+              />
+            </div>
+          )}
           <button
             ref={gatilho}
             type="button"
@@ -345,7 +359,6 @@ export function CurvaConfiabilidade({
                   aria-label="Horizonte de operação (horas)"
                 />
               </label>
-              <p>O gráfico e os indicadores mudam assim que você altera um filtro.</p>
             </div>
           )}
         </div>
@@ -354,35 +367,34 @@ export function CurvaConfiabilidade({
       <div className="rt-contexto">
         <span>{equipamento || 'Toda a amostra'}</span>
         <span>Horizonte de {horizonteValido ? `${formatoDecimal.format(horas)} horas` : '—'}</span>
-        <span>Modelo baseado no histórico da amostra</span>
       </div>
 
       <div className="rt-resumos" aria-live="polite">
         <div>
-          <span>Chance de operar sem falha</span>
+          <span className="radar-indicador-rotulo">
+            <Icone nome="checklist" tamanho={18} />
+            Chance de operar sem falha
+          </span>
           <strong>{percentual(confiabilidade)}</strong>
           <small>Até {formatoDecimal.format(instante)} h · R(t)</small>
         </div>
         <div>
-          <span>Chance de falhar até esse ponto</span>
+          <span className="radar-indicador-rotulo">
+            <Icone nome="aviso" tamanho={18} />
+            Chance de falhar até esse ponto
+          </span>
           <strong>{percentual(falha)}</strong>
           <small>Probabilidade acumulada · F(t)</small>
         </div>
         <div>
-          <span>Risco na próxima hora</span>
+          <span className="radar-indicador-rotulo">
+            <Icone nome="relogio" tamanho={18} />
+            Risco na próxima hora
+          </span>
           <strong>{percentual(riscoUmaHora)}</strong>
           <small>Se ainda estiver funcionando</small>
         </div>
       </div>
-
-      {podeCalcular && (
-        <p className="rt-leitura" aria-live="polite">
-          Em <strong>{formatoDecimal.format(instante)} horas</strong>, a estimativa para{' '}
-          <strong>{equipamento || 'um equipamento da amostra'}</strong> é de{' '}
-          <strong>{percentual(confiabilidade)} de chance de continuar sem falha</strong>. A chance
-          de já ter ocorrido uma falha nesse intervalo é de <strong>{percentual(falha)}</strong>.
-        </p>
-      )}
 
       <div className="rt-legenda" aria-label="Séries do gráfico">
         <span className="rt-legenda-confiabilidade">Confiabilidade R(t)</span>

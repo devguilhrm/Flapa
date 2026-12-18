@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Recolhivel } from '../../../../../components/layout/Recolhivel'
+import { Icone } from '../../../../../components/Icone'
 import { consultarConfiabilidade } from '../../../../../app/composicao/indicadores'
 import { PainelConfiabilidade } from '../../../../manutencao/api/presentation/PainelConfiabilidade'
 import { PainelPareto } from '../../../../manutencao/api/presentation/PainelPareto'
@@ -28,47 +28,43 @@ export function RadarMetricasPagina() {
         <div className="radar-introducao-topo">
           <div>
             <div className="radar-titulo-detalhes">
-              <h2>{equipamento || 'Todos os equipamentos'}</h2>
-              <Recolhivel
-                classe="radar-info"
-                titulo="Sobre os indicadores"
-                nome="Sobre os indicadores"
-              >
-                <p>Amostra local demonstrativa. Indisponível: sem base suficiente para cálculo.</p>
-                <p>A disponibilidade considera operação e reparo corretivo da amostra.</p>
-              </Recolhivel>
+              <h2 className="radar-titulo-icone">
+                <Icone nome="equipamentos" tamanho={22} />
+                {equipamento || 'Todos os equipamentos'}
+              </h2>
             </div>
-            <p>Indicadores de janeiro a junho de 2026.</p>
-          </div>
-          <div className="radar-filtro">
-            <span className="radar-filtro-rotulo">Equipamento</span>
-            <AccordionSelect
-              label="Equipamento"
-              value={equipamento}
-              options={equipamentos}
-              emptyLabel="Todos os equipamentos"
-              onChange={definirEquipamento}
-            />
           </div>
         </div>
         <div className="radar-resumo" aria-live="polite">
           <article>
-            <span>Falhas resolvidas</span>
+            <span className="radar-indicador-rotulo">
+              <Icone nome="checklist" tamanho={18} />
+              Falhas resolvidas
+            </span>
             <strong>{total.falhasResolvidas}</strong>
             <small>Jan–jun 2026 · {equipamento || 'toda a amostra'}</small>
           </article>
           <article>
-            <span>Tempo médio entre falhas</span>
+            <span className="radar-indicador-rotulo">
+              <Icone nome="relogio" tamanho={18} />
+              Tempo médio entre falhas
+            </span>
             <strong>{mostrarHoras(total.mtbf)}</strong>
             <small>MTBF</small>
           </article>
           <article>
-            <span>Tempo médio de reparo</span>
+            <span className="radar-indicador-rotulo">
+              <Icone nome="configuracoes" tamanho={18} />
+              Tempo médio de reparo
+            </span>
             <strong>{mostrarHoras(total.mttr)}</strong>
             <small>MTTR</small>
           </article>
           <article>
-            <span>Disponibilidade estimada</span>
+            <span className="radar-indicador-rotulo">
+              <Icone nome="manutencao" tamanho={18} />
+              Disponibilidade estimada
+            </span>
             <strong>
               {total.disponibilidade === null
                 ? 'Indisponível'
@@ -77,7 +73,22 @@ export function RadarMetricasPagina() {
           </article>
         </div>
       </section>
-      <PainelPareto equipamento={equipamento} />
+      <PainelPareto
+        equipamento={equipamento}
+        filtroEquipamento={
+          <div className="radar-filtro">
+            <span className="radar-filtro-rotulo">Equipamento</span>
+            <AccordionSelect
+              label="Equipamento"
+              searchable
+              value={equipamento}
+              options={equipamentos}
+              emptyLabel="Todos os equipamentos"
+              onChange={definirEquipamento}
+            />
+          </div>
+        }
+      />
       <PainelConfiabilidade
         equipamentoSelecionado={equipamento}
         aoSelecionarEquipamento={definirEquipamento}

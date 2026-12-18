@@ -22,10 +22,12 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 
 - A barra sob o Pareto inicia no primeiro grupo do recorte. Grupo anterior e Próximo grupo percorrem as barras na ordem do gráfico, mantendo nome, falhas, acumulado, seleção da tabela e tooltip sincronizados. A inspeção destaca o ponto acumulado e sua guia vertical. Os botões desabilitam nos limites; com um único grupo ambos ficam desabilitados, e sem dados a barra não aparece. Clicar diretamente numa barra define o ponto de partida da navegação. Filtros e calendário continuam definindo o recorte.
 
-- No desktop, Problema fica acima do agrupamento Causa/Equipamento, ambos à direita do painel, com espaçamento de 12 px. O agrupamento tem largura máxima de 388 px e alinha à direita, espelhando a navegação do período à esquerda. Em telas pequenas, os controles ocupam a largura disponível e empilham quando necessário.
+- No desktop, os controles ficam em uma linha: data, Causa, Equipamento, Problema e Equipamentos. Data ocupa 248 px, agrupamento 184 px e os dois selects dividem igualmente o restante, com espaçamento de 12 px e altura de 48 px. Em tablet são duas colunas e em celular uma coluna, preservando a ordem visual e de teclado.
 
 - Pessoa usuária: manutenção; decisão: identificar causas de falha de um equipamento ou da frota demonstrativa completa.
-- Um único select de equipamento, visível no topo do panorama, oferece Todos os equipamentos e cada equipamento da amostra; mantém resumo, Pareto, série mensal e R(t) sincronizados. Não há popup com outro select nem seletor de equipamento no Pareto. O filtro Problema permanece no painel.
+- Pareto, Evolução mensal e Confiabilidade R(t) oferecem selects de equipamento visíveis com Todos os equipamentos e cada equipamento da amostra. Alterar qualquer um sincroniza os três seletores, resumo, Pareto, série mensal e R(t). O filtro Problema fica antes do equipamento no Pareto. O mês e o problema do Pareto são preservados ao trocar o equipamento.
+- Os três selects de equipamento possuem pesquisa dentro da lista, com foco automático ao abrir. A pesquisa encontra trechos do nome sem diferenciar maiúsculas ou acentos; preserva Todos os equipamentos e informa quando não encontra nomes. Setas percorrem os resultados, Enter seleciona e Escape fecha devolvendo o foco. Reabrir limpa a pesquisa; pesquisar não altera o equipamento até selecionar uma opção.
+- O select Problema do Pareto também oferece pesquisa por trecho do nome sem diferenciar maiúsculas ou acentos, preservando Todos os problemas. Selecionar o resultado aplica o problema ao Pareto; resumo, evolução mensal e R(t) continuam usando todas as causas do equipamento, pois as horas não estão discriminadas por problema.
 - Barras, percentuais, totais e tabela usam o mesmo recorte; agrupamento por causa/equipamento permanece disponível.
 - Fonte local demonstrativa jan–jun/2026; Todos os equipamentos corresponde à amostra completa, sem agrupamentos de frota inventados.
 - Controles seguem tokens dos temas, foco visível e alvo de 44 px; animações respeitam movimento reduzido. Feedback tátil breve em ponteiro coarse quando navigator.vibrate existe.
@@ -35,14 +37,14 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - Seletores do radar usam AccordionSelect compartilhado, com altura de 48 px, raio de 24 px e tokens de superfície/texto/foco. O popup da página Equipamentos mantém seu seletor próprio. Ver valores do gráfico usa Accordion expand de Transitions.dev pelo componente Recolhivel existente, com teclado, Escape, aria-expanded e painel fechado inert.
 - Ajuste visual solicitado: no Pareto, card com raio 20 px, selects com raio 14 px/altura 48 px e agrupamento arredondado; estilo local prevalece sobre o raio global de select. Resumos do radar usam raio 16 px. Cabeçalho curto, total do recorte, filtros em grade responsiva e legenda única reduzem repetições; a concentração de 80% permanece no rodapé. Não altera cálculos ou filtros.
 
-- Pareto possui calendário Mês/Semana/Ano, período anterior/próximo e Hoje; intervalo inclusivo combina equipamento e problema antes da agregação. Inicia no ano de 2026 para apresentar a amostra. Datas fictícias identificadas distribuem as 100 falhas demonstrativas entre janeiro e junho; não representam registros operacionais. Total, barras, acumulado e tabela compartilham o intervalo; período sem dados mostra zero e estado vazio.
+- Pareto possui navegação mensal com seta anterior, mês por extenso/ano e seta seguinte, sem abas de período ou Hoje. Inicia em janeiro de 2026, início da amostra demonstrativa. O mês inteiro combina equipamento e problema antes da agregação. A passagem dezembro/janeiro atualiza também o ano. Datas fictícias distribuem as 100 falhas demonstrativas entre janeiro e junho; não representam registros operacionais. Total, barras, acumulado e tabela compartilham o mês; mês sem dados mostra zero e estado vazio.
 
-- Revisão visual: calendário e filtros do Pareto compartilham uma barra responsiva, sem linha vazia reservada. Problema permanece acima de Causa/Equipamento; em telas estreitas os controles empilham. Período aparece uma vez na navegação. Notas demonstrativas permanecem visíveis; resumo compacto e sombras reduzidas priorizam valores e gráficos.
+- Revisão visual: calendário e filtros do Pareto compartilham uma barra responsiva, sem linha vazia reservada. Problema precede o select de Equipamento; em telas estreitas os controles empilham. Período aparece uma vez na navegação. Origem demonstrativa permanece em Sobre o Pareto; resumo compacto e sombras reduzidas priorizam valores e gráficos.
 
 - Simetria dos filtros: grade com duas colunas iguais e duas linhas de 48 px, com espaços de 12 px. Modo e problema alinham na primeira linha; navegação e agrupamento na segunda. Rótulo Problema permanece acessível, sem deslocar o select. Abaixo de 640 px, as colunas empilham.
 
 - Controles do Pareto usam formato arredondado: raio externo de 24 px e opções/indicador interno de 20 px, preservando altura e grade simétrica.
-- Mês/Semana/Ano tem borda de 2 px e preenchimento uniforme de 4 px. As opções respeitam a altura interna disponível, sem mínimo de 40 px que ultrapasse a área útil, centralizando o destaque azul no controle de 48 px.
+- Navegação mensal usa botões de 44 × 48 px com borda fina e raio de 12 px, mês/ano central com fonte de 14 px e cores dos temas existentes.
 - Sobre o Pareto esclarece que 80% é uma referência do princípio de Pareto, não uma média; o acumulado soma a participação dos grupos no total do recorte.
 
 ## Informações complementares recolhidas
@@ -76,3 +78,16 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 Validação em 17/12/2026: regressão falhou pela ausência dos botões antes da implementação e passou após a alteração. Suíte frontend: 61 arquivos e 368 testes aprovados com `npm run test:run -- --config vitest.validation.config.mts` e `NODE_OPTIONS=--no-experimental-webstorage` (Node 26). `npm run build` e `npm run architecture:check` aprovados. Revisão visual em navegador não executada neste ambiente.
 
 Revisão final em 17/12/2026: 64 arquivos e 375 testes aprovados com a mesma configuração; build/typecheck e arquitetura aprovados. Prettier executado nos componentes, seletores, estilos e testes da página. Estrutura JSX dos cinco componentes principais comparada ao snapshot e preservada. Backup validado por SHA-256 nos 484 arquivos e restauração simulada com `-WhatIf`. O foco por ponteiro/teclado possui regressão; revisão visual em navegador e medição em celular real permanecem pendentes.
+
+## Simplificação visual dos filtros
+
+- Revisão dos textos: retirar a data repetida acima do resumo, chamadas genéricas da confiabilidade, subtítulos que repetem os títulos e o parágrafo de R(t) que repete os cards. Remover a instrução de atualização automática dos filtros e o aviso repetido de modelo baseado na amostra. Preservar período nos dados, fórmulas, origem demonstrativa, exclusão de paradas planejadas, escalas independentes, referência de 80%, limites da estimativa e orientações de interação úteis.
+
+- Títulos do panorama/Pareto e rótulos dos quatro indicadores usam SVGs decorativos do componente Icone, preservando os nomes acessíveis, as cores dos temas e os textos dos valores.
+- Confiabilidade, evolução mensal, cards R(t) e setas de navegação mensal também usam SVGs do componente Icone. Ícones decorativos permanecem fora dos nomes acessíveis e não substituem rótulos.
+
+Validação em 18/12/2026: build/typecheck e arquitetura aprovados. Suíte com 64 arquivos e 382 testes aprovada usando `npm run test:run -- --config vitest.validation.config.mts` e `NODE_OPTIONS=--no-experimental-webstorage`. Regressões cobrem navegação mensal, ordem dos controles por teclado, sincronização dos seletores, pesquisa por nome e remoção dos textos repetidos. Revisão visual no navegador permanece pendente.
+
+- Remover Sobre os indicadores e seus textos, além do aviso demonstrativo repetido acima da legenda. A origem e as datas fictícias continuam documentadas em Sobre o Pareto.
+- Compactar a largura da navegação de datas e do agrupamento, mantendo a área de toque e o funcionamento dos filtros.
+- A barra de filtros ocupa a largura disponível, mantendo alturas uniformes e selects de mesma largura, sem o espaço vazio entre agrupamento e filtros.

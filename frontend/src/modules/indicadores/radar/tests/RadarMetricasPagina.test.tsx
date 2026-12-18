@@ -8,26 +8,92 @@ vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({
 }))
 
 describe('Radar de métricas', () => {
+  it('remove textos repetidos e preserva a ajuda para interpretar os gráficos', async () => {
+    const usuario = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    expect(screen.queryByText('Indicadores de janeiro a junho de 2026.')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('Acompanhe a tendência mensal dos equipamentos da amostra.'),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Modelo baseado no histórico da amostra')).not.toBeInTheDocument()
+    expect(screen.getByText(/Escalas próprias por indicador/)).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Sobre o Pareto' }))
+    expect(
+      screen.getByText('As datas da amostra são fictícias, de janeiro a junho de 2026.'),
+    ).toBeVisible()
+    await usuario.click(screen.getByRole('button', { name: 'Fórmulas e origem' }))
+    expect(screen.getByText(/exclui paradas planejadas/)).toBeVisible()
+    await usuario.click(screen.getByRole('button', { name: 'Como ler R(t)' }))
+    expect(screen.getByText(/não uma previsão individual nem garantia de operação/)).toBeVisible()
+  })
+  it('pesquisa problemas por nome e aplica a opção encontrada ao Pareto', async () => {
+    const usuario = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    const painel = within(screen.getByRole('region', { name: 'Diagrama de Pareto' }))
+    await usuario.click(painel.getByRole('combobox', { name: 'Problema' }))
+    const pesquisa = painel.getByRole('searchbox', { name: 'Pesquisar problema' })
+    await usuario.type(pesquisa, 'HIDRAULICO')
+    expect(painel.queryByRole('option', { name: 'Pneus' })).not.toBeInTheDocument()
+    expect(painel.getByRole('option', { name: 'Todos os problemas' })).toBeInTheDocument()
+    await usuario.keyboard('{Enter}')
+    expect(painel.getByRole('combobox', { name: 'Problema' })).toHaveTextContent(
+      'Sistema hidráulico',
+    )
+    expect(painel.getByText('5', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    expect(screen.getByText('100', { selector: '.radar-resumo strong' })).toBeInTheDocument()
+    await usuario.click(painel.getByRole('combobox', { name: 'Problema' }))
+    await usuario.type(painel.getByRole('searchbox'), 'inexistente')
+    expect(painel.getByText('Nenhuma opção encontrada.')).toBeInTheDocument()
+  })
+  it('permite trocar o equipamento nos outros gráficos e sincroniza os filtros', async () => {
+    const usuario = userEvent.setup()
+    render(<RadarMetricasPagina />)
+    const tendencia = screen.getByRole('combobox', { name: 'Equipamento da evolução mensal' })
+    const curva = screen.getByRole('combobox', { name: 'Equipamento da confiabilidade R(t)' })
+    await usuario.click(tendencia)
+    await usuario.click(screen.getByRole('option', { name: 'Escavadeira 203' }))
+    expect(curva).toHaveTextContent('Escavadeira 203')
+    expect(screen.getByRole('combobox', { name: 'Equipamento' })).toHaveTextContent(
+      'Escavadeira 203',
+    )
+    expect(screen.getByText('36', { selector: '.radar-resumo strong' })).toBeInTheDocument()
+    await usuario.click(curva)
+    await usuario.click(screen.getByRole('option', { name: 'Todos os equipamentos' }))
+    expect(tendencia).toHaveTextContent('Todos os equipamentos')
+    expect(screen.getByText('100', { selector: '.radar-resumo strong' })).toBeInTheDocument()
+  })
+  it('reúne os filtros no Pareto e remove os avisos marcados', () => {
+    render(<RadarMetricasPagina />)
+    const painel = within(screen.getByRole('region', { name: 'Diagrama de Pareto' }))
+    expect(painel.getByRole('combobox', { name: 'Equipamento' })).toBeInTheDocument()
+    expect(painel.getByRole('combobox', { name: 'Problema' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sobre os indicadores' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('Amostra demonstrativa · datas fictícias de jan–jun 2026'),
+    ).not.toBeInTheDocument()
+  })
   it('distingue clique de teclado para remover o realce de toque sem perder o foco acessível', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)
     const pagina = screen.getByRole('main')
-    const periodo = within(screen.getByRole('group', { name: 'Período do Pareto' }))
-    await usuario.click(periodo.getByRole('button', { name: 'Ano' }))
+    const periodo = within(screen.getByRole('group', { name: 'Calendário do Pareto' }))
+    const proximo = periodo.getByRole('button', { name: 'Próximo período do Pareto' })
+    await usuario.click(proximo)
     expect(pagina).toHaveAttribute('data-input-mode', 'pointer')
-    await usuario.keyboard('{ArrowLeft}')
+    await usuario.keyboard('{Tab}')
     expect(pagina).toHaveAttribute('data-input-mode', 'keyboard')
-    expect(periodo.getByRole('button', { name: 'Semana' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Causa' })).toHaveFocus()
+    await usuario.keyboard('{Tab}')
+    expect(screen.getByRole('button', { name: 'Equipamento' })).toHaveFocus()
+    await usuario.keyboard('{Tab}')
+    expect(screen.getByRole('combobox', { name: 'Problema' })).toHaveFocus()
+    await usuario.keyboard('{Tab}')
+    expect(screen.getByRole('combobox', { name: 'Equipamento' })).toHaveFocus()
   })
   it('recolhe detalhes e permite fechar por teclado', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)
-    for (const nome of [
-      'Sobre os indicadores',
-      'Fórmulas e origem',
-      'Como ler R(t)',
-      'Sobre o Pareto',
-    ]) {
+    for (const nome of ['Fórmulas e origem', 'Como ler R(t)', 'Sobre o Pareto']) {
       const botao = screen.getByRole('button', { name: nome })
       expect(botao).toHaveAttribute('aria-expanded', 'false')
       const painel = document.getElementById(botao.getAttribute('aria-controls') ?? '')
@@ -41,22 +107,24 @@ describe('Radar de métricas', () => {
     }
     expect(screen.getByText('100', { selector: '.radar-resumo strong' })).toBeInTheDocument()
   })
-  it('filtra o Pareto pelo ano do calendário', async () => {
+  it('filtra por mês e navega entre anos mantendo o rótulo sincronizado', async () => {
     const user = userEvent.setup()
     render(<RadarMetricasPagina />)
     const panel = within(screen.getByRole('region', { name: 'Diagrama de Pareto' }))
-    await user.click(panel.getByRole('button', { name: 'Próximo período do Pareto' }))
-    expect(panel.getByText('0', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
-    await user.click(panel.getByRole('button', { name: 'Período anterior do Pareto' }))
-    expect(panel.getByText('100', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
-    await user.click(panel.getByRole('button', { name: 'Mês' }))
+    expect(panel.getByText('Janeiro de 2026')).toBeInTheDocument()
     expect(panel.getByText('21', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
-    await user.click(panel.getByRole('button', { name: 'Semana' }))
+    expect(panel.queryByRole('button', { name: 'Hoje' })).not.toBeInTheDocument()
+    expect(panel.queryByRole('button', { name: 'Ano' })).not.toBeInTheDocument()
+    await user.click(panel.getByRole('button', { name: 'Período anterior do Pareto' }))
+    expect(panel.getByText('Dezembro de 2025')).toBeInTheDocument()
     expect(panel.getByText('0', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
     await user.click(panel.getByRole('button', { name: 'Próximo período do Pareto' }))
-    expect(panel.getByText('15', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    expect(panel.getByText('Janeiro de 2026')).toBeInTheDocument()
     await user.click(panel.getByRole('combobox', { name: 'Problema' }))
     await user.click(panel.getByRole('option', { name: 'Sistema hidráulico' }))
+    expect(panel.getByText('5', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
+    await user.click(panel.getByRole('button', { name: 'Próximo período do Pareto' }))
+    expect(panel.getByText('Fevereiro de 2026')).toBeInTheDocument()
     expect(panel.getByText('5', { selector: '.manutencao-resumo strong' })).toBeInTheDocument()
   })
   it('combina problema e equipamento, recalcula a tabela e permite limpar o problema', async () => {
@@ -67,12 +135,12 @@ describe('Radar de métricas', () => {
     await usuario.click(problema)
     await usuario.click(within(pareto).getByRole('option', { name: 'Sistema hidráulico' }))
     expect(
-      within(pareto).getByText('30', { selector: '.manutencao-resumo strong' }),
+      within(pareto).getByText('5', { selector: '.manutencao-resumo strong' }),
     ).toBeInTheDocument()
     await usuario.click(screen.getByRole('combobox', { name: 'Equipamento' }))
     await usuario.click(screen.getByRole('option', { name: 'Escavadeira 203' }))
     expect(
-      within(pareto).getByText('18', { selector: '.manutencao-resumo strong' }),
+      within(pareto).getByText('3', { selector: '.manutencao-resumo strong' }),
     ).toBeInTheDocument()
     expect(screen.getByText('36', { selector: '.radar-resumo strong' })).toBeInTheDocument()
     const valores = within(pareto).getByRole('button', { name: 'Ver valores do gráfico' })
@@ -80,7 +148,7 @@ describe('Radar de métricas', () => {
     await usuario.click(valores)
     expect(valores).toHaveAttribute('aria-expanded', 'true')
     expect(
-      within(pareto).getByRole('row', { name: 'Sistema hidráulico 18 100%' }),
+      within(pareto).getByRole('row', { name: 'Sistema hidráulico 3 100%' }),
     ).toBeInTheDocument()
     await usuario.click(problema)
     await usuario.click(within(pareto).getByRole('option', { name: 'Pneus' }))
@@ -91,7 +159,7 @@ describe('Radar de métricas', () => {
     await usuario.click(problema)
     await usuario.click(within(pareto).getByRole('option', { name: 'Todos os problemas' }))
     expect(
-      within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+      within(pareto).getByText('7', { selector: '.manutencao-resumo strong' }),
     ).toBeInTheDocument()
     await usuario.click(valores)
     expect(valores).toHaveAttribute('aria-expanded', 'false')
@@ -118,7 +186,7 @@ describe('Radar de métricas', () => {
         await usuario.click(within(pareto).getByRole('option', { name: 'Sistema hidráulico' }))
         expect(vibrar).toHaveBeenCalledTimes(reduzido ? 0 : 1)
         expect(
-          within(pareto).getByText('30', { selector: '.manutencao-resumo strong' }),
+          within(pareto).getByText('5', { selector: '.manutencao-resumo strong' }),
         ).toBeInTheDocument()
       } finally {
         window.matchMedia = mediaOriginal
@@ -128,11 +196,11 @@ describe('Radar de métricas', () => {
     },
   )
 
-  it('filtra pelo único select superior e restaura todos os equipamentos', async () => {
+  it('filtra pelo select no Pareto e restaura todos os equipamentos', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)
     const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
-    expect(screen.getAllByRole('combobox', { name: /Equipamento/i })).toHaveLength(1)
+    expect(screen.getAllByRole('combobox', { name: /Equipamento/i })).toHaveLength(3)
     const filtro = screen.getByRole('combobox', { name: 'Equipamento' })
     expect(filtro).toHaveAttribute('aria-expanded', 'false')
     await usuario.click(filtro)
@@ -140,7 +208,7 @@ describe('Radar de métricas', () => {
     expect(screen.getByRole('option', { name: 'Todos os equipamentos' })).toBeInTheDocument()
     await usuario.click(screen.getByRole('option', { name: 'Escavadeira 203' }))
     expect(
-      within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+      within(pareto).getByText('7', { selector: '.manutencao-resumo strong' }),
     ).toBeInTheDocument()
     expect(screen.getByText('36', { selector: '.radar-resumo strong' })).toBeInTheDocument()
     await usuario.click(within(pareto).getByRole('button', { name: 'Equipamento' }))
@@ -152,7 +220,7 @@ describe('Radar de métricas', () => {
     await usuario.click(filtro)
     await usuario.click(screen.getByRole('option', { name: 'Todos os equipamentos' }))
     expect(
-      within(pareto).getByText('100', { selector: '.manutencao-resumo strong' }),
+      within(pareto).getByText('21', { selector: '.manutencao-resumo strong' }),
     ).toBeInTheDocument()
     expect(screen.getByText('100', { selector: '.radar-resumo strong' })).toBeInTheDocument()
   })
@@ -172,7 +240,7 @@ describe('Radar de métricas', () => {
     expect(screen.getByText('36', { selector: '.radar-resumo strong' })).toBeInTheDocument()
     const pareto = screen.getByRole('region', { name: 'Diagrama de Pareto' })
     expect(
-      within(pareto).getByText('36', { selector: '.manutencao-resumo strong' }),
+      within(pareto).getByText('7', { selector: '.manutencao-resumo strong' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Escavadeira 203' })).toBeInTheDocument()
     expect(
@@ -206,7 +274,7 @@ describe('Radar de métricas', () => {
     expect(proximo).toBeDisabled()
     await usuario.click(barras[1])
     expect(painel.getByRole('tooltip')).toHaveTextContent(nome)
-    await usuario.click(painel.getByRole('button', { name: 'Próximo período do Pareto' }))
+    await usuario.click(painel.getByRole('button', { name: 'Período anterior do Pareto' }))
     expect(
       painel.queryByRole('button', { name: 'Próximo grupo do Pareto' }),
     ).not.toBeInTheDocument()

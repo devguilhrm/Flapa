@@ -1,12 +1,7 @@
-import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
-import {
-  diaBrasil,
-  periodoVisivel,
-  moverCalendario,
-  type VisualizacaoCalendario,
-} from '../../../../equipamentos/api/calendar'
+import { periodoVisivel, moverCalendario } from '../../../../equipamentos/api/calendar'
 import { animate, stagger } from 'animejs'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { Icone } from '../../../../../components/Icone'
 import { falhasResolvidasManutencao as falhasResolvidas } from '../../../../../app/composicao/agenda'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import { AccordionSelect } from '../../../../../components/forms/AccordionSelect'
@@ -23,11 +18,19 @@ function feedbackTatil() {
   }
 }
 
-export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
-  const [modo, definirModo] = useState<VisualizacaoCalendario>('ano')
+export function PainelPareto({
+  equipamento = '',
+  filtroEquipamento,
+}: {
+  equipamento?: string
+  filtroEquipamento?: ReactNode
+}) {
   const [referencia, definirReferencia] = useState('2026-01-01')
-  const periodo = periodoVisivel(referencia, modo)
-  const dataCurta = (dia: string) => dia.split('-').reverse().join('/')
+  const periodo = periodoVisivel(referencia, 'mes')
+  const mes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
+    new Date(referencia + 'T12:00:00'),
+  )
+  const rotuloMes = mes.charAt(0).toUpperCase() + mes.slice(1)
   function mudarPeriodo(dia: string) {
     definirReferencia(dia)
     definirSelecionado(null)
@@ -54,24 +57,20 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
     .map((grupo, indice) => `${((indice + 0.5) / grupos.length) * 100},${100 - grupo.acumulado}`)
     .join(' ')
   const areaAcumulada = `0,100 ${pontos} 100,100`
-  useAnimacaoGrafico(
-    raiz,
-    `${dimensao}:${equipamento}:${problema}:${modo}:${referencia}`,
-    (finalizar) => {
-      if (!grupos.length) {
-        finalizar()
-        return
-      }
-      animate('.pareto-barra-preenchimento', {
-        scaleY: [0, 1],
-        duration: 500,
-        delay: stagger(55),
-        ease: 'out(3)',
-        onComplete: finalizar,
-      })
-      animate('.pareto-linha', { opacity: [0, 1], duration: 450, delay: 420, ease: 'out(2)' })
-    },
-  )
+  useAnimacaoGrafico(raiz, `${dimensao}:${equipamento}:${problema}:${referencia}`, (finalizar) => {
+    if (!grupos.length) {
+      finalizar()
+      return
+    }
+    animate('.pareto-barra-preenchimento', {
+      scaleY: [0, 1],
+      duration: 500,
+      delay: stagger(55),
+      ease: 'out(3)',
+      onComplete: finalizar,
+    })
+    animate('.pareto-linha', { opacity: [0, 1], duration: 450, delay: 420, ease: 'out(2)' })
+  })
   const ateOitenta = grupos.findIndex((grupo) => grupo.acumulado >= 80) + 1
   const grupoAtivo = grupos.find((grupo) => grupo.nome === selecionado) ?? grupos[0]
   const indiceAtivo = grupos.findIndex((grupo) => grupo === grupoAtivo)
@@ -87,7 +86,10 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
       <div className="manutencao-secao-cabecalho">
         <div>
           <div className="radar-titulo-detalhes">
-            <h2 id="pareto-titulo">Diagrama de Pareto</h2>
+            <h2 id="pareto-titulo" className="radar-titulo-icone">
+              <Icone nome="manutencao" tamanho={24} />
+              Diagrama de Pareto
+            </h2>
             <Recolhivel classe="radar-info" titulo="Sobre o Pareto" nome="Sobre o Pareto">
               <p>Distribuição das falhas por causa ou equipamento no recorte selecionado.</p>
               <p>
@@ -106,86 +108,62 @@ export function PainelPareto({ equipamento = '' }: { equipamento?: string }) {
       <div className="manutencao-pareto-card">
         <div className="pareto-toolbar">
           <div className="pareto-calendario" role="group" aria-label="Calendário do Pareto">
-            <AbasDeslizantes
-              filtro
-              rotulo="Período do Pareto"
-              valor={modo}
-              opcoes={[
-                { valor: 'mes', rotulo: 'Mês' },
-                { valor: 'semana', rotulo: 'Semana' },
-                { valor: 'ano', rotulo: 'Ano' },
-              ]}
-              aoAlterar={(valor) => {
-                if (valor === 'mes' || valor === 'semana' || valor === 'ano') {
-                  definirModo(valor)
-                  definirSelecionado(null)
-                }
-              }}
-            />
             <div className="pareto-calendario-navegacao">
               <button
                 type="button"
                 aria-label="Período anterior do Pareto"
-                onClick={() => mudarPeriodo(moverCalendario(referencia, modo, -1))}
+                onClick={() => mudarPeriodo(moverCalendario(referencia, 'mes', -1))}
               >
-                ‹
+                <Icone nome="seta" tamanho={18} />
               </button>
-              <span aria-live="polite">
-                {dataCurta(periodo.inicio)} a {dataCurta(periodo.fim)}
-              </span>
+              <span aria-live="polite">{rotuloMes}</span>
               <button
                 type="button"
                 aria-label="Próximo período do Pareto"
-                onClick={() => mudarPeriodo(moverCalendario(referencia, modo, 1))}
+                onClick={() => mudarPeriodo(moverCalendario(referencia, 'mes', 1))}
               >
-                ›
-              </button>
-              <button type="button" onClick={() => mudarPeriodo(diaBrasil(new Date()))}>
-                Hoje
+                <Icone nome="seta" tamanho={18} />
               </button>
             </div>
           </div>
-          <div className="manutencao-pareto-topo">
-            <div className="pareto-controles">
-              <AccordionSelect
-                label="Problema"
-                emptyLabel="Todos os problemas"
-                value={problema}
-                options={problemas}
-                onChange={(valor) => {
-                  definirProblema(valor)
-                  definirSelecionado(null)
-                  feedbackTatil()
-                }}
-              />
-              <div className="manutencao-segmentado" role="group" aria-label="Agrupar falhas por">
-                <button
-                  type="button"
-                  aria-pressed={dimensao === 'causa'}
-                  onClick={() => {
-                    definirDimensao('causa')
-                    definirSelecionado(null)
-                    feedbackTatil()
-                  }}
-                >
-                  Causa
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={dimensao === 'equipamento'}
-                  onClick={() => {
-                    definirDimensao('equipamento')
-                    definirSelecionado(null)
-                    feedbackTatil()
-                  }}
-                >
-                  Equipamento
-                </button>
-              </div>
-            </div>
+          <div className="manutencao-segmentado" role="group" aria-label="Agrupar falhas por">
+            <button
+              type="button"
+              aria-pressed={dimensao === 'causa'}
+              onClick={() => {
+                definirDimensao('causa')
+                definirSelecionado(null)
+                feedbackTatil()
+              }}
+            >
+              Causa
+            </button>
+            <button
+              type="button"
+              aria-pressed={dimensao === 'equipamento'}
+              onClick={() => {
+                definirDimensao('equipamento')
+                definirSelecionado(null)
+                feedbackTatil()
+              }}
+            >
+              Equipamento
+            </button>
           </div>
+          <AccordionSelect
+            label="Problema"
+            searchable
+            emptyLabel="Todos os problemas"
+            value={problema}
+            options={problemas}
+            onChange={(valor) => {
+              definirProblema(valor)
+              definirSelecionado(null)
+              feedbackTatil()
+            }}
+          />
+          {filtroEquipamento}
         </div>
-        <p className="pareto-amostra">Amostra demonstrativa · datas fictícias de jan–jun 2026</p>
         <div className="pareto-legenda pareto-legenda-superior" aria-label="Séries do Pareto">
           <span>
             <i className="pareto-chave-barra" /> Número de falhas

@@ -3,6 +3,39 @@ import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { AccordionSelect } from './AccordionSelect'
 
+it('pesquisa equipamentos sem diferenciar acentos, seleciona e limpa a busca ao reabrir', async () => {
+  const user = userEvent.setup()
+  const onChange = vi.fn()
+  render(
+    <AccordionSelect
+      label="Equipamento"
+      emptyLabel="Todos os equipamentos"
+      value=""
+      options={['Caminhão 117', 'Escavadeira 203']}
+      onChange={onChange}
+      searchable
+    />,
+  )
+  const select = screen.getByRole('combobox', { name: 'Equipamento' })
+  await user.click(select)
+  const input = screen.getByRole('searchbox', { name: 'Pesquisar equipamento' })
+  expect(input).toHaveFocus()
+  await user.type(input, 'MINHAO')
+  expect(screen.getByRole('option', { name: 'Caminhão 117' })).toBeInTheDocument()
+  expect(screen.queryByRole('option', { name: 'Escavadeira 203' })).not.toBeInTheDocument()
+  await user.keyboard('{ArrowUp}{ArrowDown}{Enter}')
+  expect(onChange).toHaveBeenCalledWith('Caminhão 117')
+  expect(select).toHaveFocus()
+  await user.click(select)
+  expect(screen.getByRole('searchbox')).toHaveValue('')
+  await user.type(screen.getByRole('searchbox'), 'inexistente')
+  expect(screen.getByRole('status')).toHaveTextContent('Nenhuma opção encontrada.')
+  expect(screen.getByRole('option', { name: 'Todos os equipamentos' })).toBeInTheDocument()
+  await user.keyboard('{Escape}')
+  expect(select).toHaveFocus()
+  expect(select).toHaveAttribute('aria-expanded', 'false')
+})
+
 it('abre com Accordion, seleciona por teclado e fecha com Escape ou clique externo', async () => {
   const user = userEvent.setup()
   const onChange = vi.fn()

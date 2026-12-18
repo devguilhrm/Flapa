@@ -8,23 +8,36 @@ export function AccordionSelect({
   value,
   options,
   onChange,
+  searchable = false,
 }: {
   label: string
   emptyLabel: string
   value: string
   options: string[]
   onChange: (value: string) => void
+  searchable?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
+  const [query, setQuery] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const search = useRef({ text: '', time: 0 })
   const id = useId()
-  const values = ['', ...options]
+  const normalize = (text: string) =>
+    text
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR')
+  const filtered = searchable
+    ? options.filter((item) => normalize(item).includes(normalize(query.trim())))
+    : options
+  const values = ['', ...filtered]
   const optionLabel = (item: string) => item || emptyLabel
   function show() {
-    setActive(Math.max(0, values.indexOf(value)))
+    setQuery('')
+    setActive(Math.max(0, ['', ...options].indexOf(value)))
     setOpen(true)
   }
   function choose(item: string) {
@@ -34,12 +47,13 @@ export function AccordionSelect({
   }
   useEffect(() => {
     if (!open) return
+    if (searchable) searchInput.current?.focus()
     function outside(event: PointerEvent) {
       if (!root.current?.contains(event.target as Node)) setOpen(false)
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
-  }, [open])
+  }, [open, searchable])
   useEffect(() => {
     if (open) document.getElementById(`${id}-${active}`)?.scrollIntoView?.({ block: 'nearest' })
   }, [active, open, id])
@@ -61,7 +75,7 @@ export function AccordionSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
-        aria-activedescendant={open ? `${id}-${active}` : undefined}
+        aria-activedescendant={open && !searchable ? `${id}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={(event) => {
           if (event.key === 'Tab') {
@@ -113,6 +127,48 @@ export function AccordionSelect({
       </button>
       <div className="t-acc-panel" inert={!open} aria-hidden={!open}>
         <div className="t-acc-panel-inner">
+          {searchable && (
+            <div className="t-accordion-search">
+              <input
+                ref={searchInput}
+                type="search"
+                disabled={!open}
+                aria-label={`Pesquisar ${label.toLocaleLowerCase('pt-BR')}`}
+                placeholder={`Pesquisar ${label.toLocaleLowerCase('pt-BR')}...`}
+                aria-controls={id}
+                aria-activedescendant={open ? `${id}-${active}` : undefined}
+                value={query}
+                onChange={(event) => {
+                  const text = event.target.value
+                  setQuery(text)
+                  setActive(
+                    options.some((item) => normalize(item).includes(normalize(text.trim())))
+                      ? 1
+                      : 0,
+                  )
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    event.preventDefault()
+                    setOpen(false)
+                    trigger.current?.focus()
+                  } else if (event.key === 'Enter') {
+                    event.preventDefault()
+                    choose(values[active])
+                  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    setActive(
+                      Math.max(
+                        0,
+                        Math.min(values.length - 1, active + (event.key === 'ArrowDown' ? 1 : -1)),
+                      ),
+                    )
+                  }
+                }}
+              />
+              {query.trim() && !filtered.length && <p role="status">Nenhuma opção encontrada.</p>}
+            </div>
+          )}
           <div className="t-accordion-options" id={id} role="listbox" aria-label={label}>
             {values.map((item, index) => (
               <div
