@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
+import { offlineShell } from './scripts/offline-shell.mjs'
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), offlineShell()],
   test: {
     // Mantém as verificações DOM e a instrumentação dentro do mesmo limite de recursos do CI.
     maxWorkers: 2,

@@ -39,7 +39,23 @@ export function criarSessaoOperacional(
       repositorio.aplicarAtor(null)
       const salva = repositorio.ler()
       if (!salva) return null
-      const usuarios = await repositorio.listar()
+      let usuarios: UsuarioOperacional[]
+      try {
+        usuarios = await repositorio.listar()
+      } catch (erro) {
+        if (consulta !== geracao) return null
+        const semRede =
+          typeof erro === 'object' &&
+          erro !== null &&
+          'code' in erro &&
+          (erro.code === 'NETWORK_UNAVAILABLE' || erro.code === 'REQUEST_TIMEOUT')
+        const preparada = semRede ? repositorio.restaurarOffline?.() : null
+        if (!preparada || preparada.id !== salva.usuarioId || preparada.frenteId !== salva.frenteId)
+          throw erro
+        atual = { ...preparada, offline: true }
+        repositorio.aplicarAtor(atual.id, atual.frenteId)
+        return atual
+      }
       if (consulta !== geracao) return null
       if (
         !usuarios.some(
@@ -73,6 +89,11 @@ export function criarSessaoOperacional(
       geracao++
       repositorio.aplicarAtor(null)
       repositorio.limpar()
+    },
+    prepararOffline() {
+      if (!atual || atual.offline || !repositorio.prepararOffline)
+        throw new Error('Valide o contexto online antes de preparar a continuidade offline.')
+      repositorio.prepararOffline(atual)
     },
   }
 }

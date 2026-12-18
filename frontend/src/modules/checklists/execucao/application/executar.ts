@@ -10,7 +10,12 @@ export function criarExecucaoChecklist<Arquivo>(
   return {
     async carregar(id: string, demonstrativo = false, revisaoSelecionada?: string) {
       const dados = await fonte(demonstrativo).carregar(id, revisaoSelecionada)
-      return { ...dados, pendencias: calcularPendencias(dados.checklist.grupos, dados.respostas) }
+      return {
+        ...dados,
+        pendencias: demonstrativo
+          ? calcularPendencias(dados.checklist.grupos, dados.respostas)
+          : dados.pendencias,
+      }
     },
     salvar(
       revisao: string,

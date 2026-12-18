@@ -38,6 +38,7 @@ export function PaginaChecklistInspecao({
     modoDemo,
   } = useExecucaoChecklist(inspecaoId, central)
   const [preparacaoSuja, definirPreparacaoSuja] = useState(false)
+  const [continuidadeOcupada, definirContinuidadeOcupada] = useState(false)
   const [parametros] = useSearchParams()
   const conclusao = useConclusaoChecklist(
     dados,
@@ -62,7 +63,12 @@ export function PaginaChecklistInspecao({
 
   const revisaoEditavel =
     dados.revisao.podeEditar && !['SELADA', 'CANCELADA'].includes(dados.revisao.status)
-  const editavel = revisaoEditavel && !conclusao.aberto && !preparacaoBloqueada
+  const editavel =
+    revisaoEditavel &&
+    !conclusao.aberto &&
+    !preparacaoBloqueada &&
+    !continuidadeOcupada &&
+    !dados.continuidade?.conflito
   const total = grupos.reduce((soma, grupo) => soma + grupo.total, 0)
   const respondidos = grupos.reduce((soma, grupo) => soma + grupo.respondidos, 0)
   const progresso = total ? Math.round((respondidos / total) * 100) : 0
@@ -159,8 +165,10 @@ export function PaginaChecklistInspecao({
       {!modoDemo && revisaoEditavel && (
         <ContinuidadeChecklist
           dados={dados}
+          respostas={respostas}
           bloqueado={estado !== 'Salvo' || evidenciaOcupada || preparacaoSuja || conclusao.enviando}
           recarregar={recarregarSemConflito}
+          aoOcupar={definirContinuidadeOcupada}
         />
       )}
       {!modoDemo && (
@@ -169,8 +177,8 @@ export function PaginaChecklistInspecao({
           inicial={dados.preparacao}
           local={dados.continuidade?.local}
           configuracao={dados.configuracaoMedidores}
-          editavel={revisaoEditavel && !conclusao.aberto}
-          ocupado={evidenciaOcupada || conclusao.enviando}
+          editavel={revisaoEditavel && !conclusao.aberto && !dados.continuidade?.conflito}
+          ocupado={evidenciaOcupada || conclusao.enviando || continuidadeOcupada}
           pendente={preparacaoSuja}
           gravar={salvarPreparacao}
           aoEditar={definirPreparacaoSuja}
@@ -226,6 +234,7 @@ export function PaginaChecklistInspecao({
           habilitado={
             estado === 'Salvo' &&
             !dados.continuidade?.local &&
+            !continuidadeOcupada &&
             !evidenciaOcupada &&
             !preparacaoSuja &&
             quantidadePendencias === 0

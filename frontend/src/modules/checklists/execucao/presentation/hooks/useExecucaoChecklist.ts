@@ -1,5 +1,5 @@
 import { editorRespostas } from '../../../../../app/composicao/respostas-checklist'
-import { calcularPendencias } from '../../domain/pendencias'
+import { pendenciasDaExecucao } from '../../domain/pendencias'
 import { statusDoErro } from '../../../../../lib/erros'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
@@ -136,7 +136,11 @@ export function useExecucaoChecklist(id?: string, central = false) {
       respostasRecebidas.current = conteudoEnviado
       definirDados((atual) =>
         atual
-          ? { ...atual, revisao: { ...atual.revisao, versaoLock: resultado.versaoLock } }
+          ? {
+              ...atual,
+              continuidade: resultado.continuidade ?? atual.continuidade,
+              revisao: { ...atual.revisao, versaoLock: resultado.versaoLock },
+            }
           : atual,
       )
       definirErro('')
@@ -193,7 +197,11 @@ export function useExecucaoChecklist(id?: string, central = false) {
       versaoAtual.current = evidencia.versaoLock
       definirDados((atual) =>
         atual
-          ? { ...atual, revisao: { ...atual.revisao, versaoLock: evidencia.versaoLock } }
+          ? {
+              ...atual,
+              continuidade: evidencia.continuidade ?? atual.continuidade,
+              revisao: { ...atual.revisao, versaoLock: evidencia.versaoLock },
+            }
           : atual,
       )
       const atuais = respostaAtual.current[itemId] ?? { observacao: '' }
@@ -339,6 +347,7 @@ export function useExecucaoChecklist(id?: string, central = false) {
           ? {
               ...atual,
               preparacao: conteudo,
+              continuidade: resultado.continuidade ?? atual.continuidade,
               revisao: { ...atual.revisao, versaoLock: resultado.versao },
             }
           : atual,
@@ -375,8 +384,8 @@ export function useExecucaoChecklist(id?: string, central = false) {
   }
 
   const pendenciasPorItem = useMemo(
-    () => calcularPendencias(dados?.checklist.grupos ?? [], respostas, 'edicao'),
-    [dados, respostas],
+    () => pendenciasDaExecucao(dados, respostas, modoDemo),
+    [dados, respostas, modoDemo],
   )
 
   const grupos = useMemo(

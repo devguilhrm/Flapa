@@ -11,7 +11,8 @@ const { carregar, salvar, enviarEvidencia } = vi.hoisted(() => ({
   enviarEvidencia: vi.fn(),
 }))
 
-vi.mock('../../../../app/composicao/execucao-checklist', () => ({
+vi.mock('../../../../app/composicao/execucao-checklist', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../app/composicao/execucao-checklist')>()),
   execucaoChecklistService: {
     carregar,
     salvar,
@@ -234,6 +235,25 @@ describe('useExecucaoChecklist', () => {
     expect(result.current.erro).toBe('Falha na conexão')
   })
 
+  it('preserva pendência central adicional sem sobrescrever a edição do item', async () => {
+    carregar.mockResolvedValueOnce({
+      ...dadosExecucao,
+      pendencias: { 'item-1': ['FINDING_REQUIRED'] },
+    })
+    const { result } = renderHook(() => useExecucaoChecklist(), { wrapper: criarWrapper() })
+    await waitFor(() => expect(result.current.dados).not.toBeNull())
+    expect(result.current.pendenciasPorItem['item-1']).toContain(
+      'Classifique a anomalia antes de concluir.',
+    )
+    act(() =>
+      result.current.atualizar('item-1', {
+        condicao: 'CONFORME',
+        observacao: 'Conteúdo ainda em edição',
+      }),
+    )
+    expect(result.current.respostas['item-1'].observacao).toBe('Conteúdo ainda em edição')
+    expect(result.current.pendenciasPorItem['item-1']).toBeUndefined()
+  })
   it('deve calcular pendências de resposta, observação e evidência', async () => {
     const { result } = renderHook(() => useExecucaoChecklist(), {
       wrapper: criarWrapper(),
