@@ -1,5 +1,16 @@
 # Progresso de implementação — Feature 005
 
+## 18/12/2026 — gate da E5 aprovado; pausa antes da E6
+
+**E5 concluída no escopo de execução e continuidade preparada antecipada. Tarefa paralisada após os commits, conforme orientação do usuário.** E1–E5 conservam seus gates; a próxima entrega é E6, somente após nova orientação. O checkpoint único de tasks.md foi substituído pelo estado final, sem manter checkpoints antigos nesse arquivo. O histórico de progress.md foi preservado.
+
+A revisão final e suas evidências por ID estão em [e5-acceptance.md](e5-acceptance.md). Encerrados INT044–INT049, INT055, INT057–INT058, UI027, UI033, INT092–INT093 e INT096. INT050–INT054/INT056 já encerrados foram preservados. A matriz contém 150 IDs, **66 concluídos e 84 abertos**. Tasks, detalhamento, matriz e cobertura de telas foram conciliados. UI029 permanece parcial para ocorrência/NC de INT059–INT060 na E6; seu recorte de OS foi validado. INT002 conserva liberação/reinspeção na E6. Isso não encerra E6/E7 nem a totalidade de MVP07.
+
+Validações finais observadas: 458 testes web em 90 arquivos (`target/e5-close-web.log`); tipagem/build aprovados (`target/e5-close-build.log`); formatação/arquitetura aprovadas, 360 arquivos (`target/e5-close-lint-confirmed.log`); verify completo com Java 25, 60 Surefire + 85 integrações PostgreSQL/Kafka reais embarcados, zero falhas/erros/skips e BUILD SUCCESS (`target/e5-close-backend.log`); navegador central e offline com Spring/PostgreSQL/Chromium, 60 Surefire + 1 MvpBrowserE2E, sem falhas/erros/skips (`target/e5-close-browser-confirmed.log`). A execução de navegador confirma abertura avulsa após ACK perdido e recarga, mesma OS/revisão, preparação/medições/fotos, confirmação/documento e continuidade preparada com reinício de processo sem rede, quota, duas abas, recibos e conflito/exportação/descarte. A correção final de pendências está no commit 6277fc4.
+
+A E11 conserva preparação ampla de atribuições, criação e finalização sem rede, cobertura integral dos comandos e políticas de atualização/retenção/limpeza. Seus IDs INT091/INT094–INT095/INT097–INT099 foram atualizados como parciais, sem fingir entrega integral. Não há prova de APK ou câmera física em aparelhos. Nenhuma migration, credencial ou dependência nova foi incluída no gate; V1–V30 preservadas. Não há pendências de reexecução da E5 e nenhuma implementação da E6 foi realizada nesta retomada.
+
+
 ## 18/12/2026 — retomada, pendências centrais e deduplicação de NA
 
 O teste pendente foi reproduzido em `target/e5-resume-pending-red.log`. A fixture fornecia pendência central, mas montava o hook com a preferência demonstrativa padrão. Ela agora solicita o contexto central explicitamente; a regra que separa demonstração e operação foi preservada. Uma regressão adicional reproduziu duas mensagens para a mesma justificativa NA (`target/e5-na-dedup-red.log`). A mensagem local foi alinhada ao contrato central, permitindo a deduplicação existente sem apagar pendências adicionais nem sobrescrever respostas em edição.
