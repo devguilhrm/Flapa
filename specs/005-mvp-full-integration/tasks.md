@@ -1,18 +1,16 @@
 # Entregas MVP — integração FLAPA
 
-## Checkpoint atual — 18/12/2026, interrupção solicitada na E5
+## Checkpoint atual — 18/12/2026, E5 concluída; pausa antes da E6
 
-**Retomar na E5, antes do gate; implementação interrompida a pedido do usuário.** E1–E4 aprovadas; E5 parcial; E6/E7 não iniciadas nesta continuação. Matriz preservada: **52 IDs concluídos e 98 abertos**. INT050/INT053/INT054 já estavam encerradas. Nenhum ID adicional foi fechado nesta pausa. Ver a seção de 18/12 em [progress.md](progress.md) para as evidências e falhas exatas.
+**Gate da E5 aprovado. Tarefa paralisada conforme orientação do usuário.** E1–E5 aprovadas; nesta retomada não houve implementação da E6/E7. Próxima entrega: **E6 — correção, reinspeção e liberação**, somente após nova orientação. Matriz: **66 IDs concluídos e 84 abertos**.
 
-A implementação parcial prepara a revisão existente, persiste snapshot, respostas, fotos, preparação e fila em IndexedDB por ator/frente, mantém UUID/versão-base, envia respostas por sync com recibos e fotos/preparação por HTTP idempotente. Interface, exportação, descarte explícito, restauração do contexto e shell público offline foram ligados. A abertura avulsa online agora preserva comando pendente para reenvio após perda do ACK. A conciliação de pendências centrais foi iniciada e ainda tem regressão falhando. Conclusão central permanece bloqueada no modo local.
+Evidências finais: 458 testes web em 90 arquivos; tipagem/build/lint/arquitetura aprovados (360 arquivos); verify com 60 Surefire e 85 integrações PostgreSQL/Kafka; E2E central + offline aprovado com Spring/PostgreSQL/Chromium. Comandos, arquivos, IDs, falhas corrigidas e logs constam de [e5-acceptance.md](e5-acceptance.md) e [progress.md](progress.md). Não existem pendências de reexecução da E5.
 
-Últimas provas: tipagem aprovada (`target/e5-pending-types.log`); 19 testes de abertura aprovados (`target/e5-opening-reload-green.log`); E2E central + offline aprovado **antes das alterações finais** (`target/e5-gate-browser.log`). A última seleção terminou com **94 testes aprovados e 1 falha** de pendências centrais em 18 arquivos (`target/e5-central-pending-green.log`). O E2E ampliado terminou com falha na agenda após o fluxo novo de abertura (`target/e5-gate-browser-final.log`); a espera foi ajustada, sem reexecução. Suíte web completa, build, lint e verify backend não foram reexecutados sobre o estado final. A base anterior do backend segue documentada em `target/e5-backend-review-final.log` (60 Surefire + 85 integrações).
-
-Próximos passos: corrigir a regressão de pendência central em `useExecucaoChecklist.test.tsx` e revisar deduplicação de justificativa NA; reexecutar a seleção, suíte web completa, tipagem/build/lint, E2E ampliado e verify backend. Auditar os aceites residuais da E5 e do recorte offline antecipado antes de alterar a matriz ou marcar o gate. A retomada depende de nova orientação; não iniciar E6.
+O offline necessário à UI027 foi antecipado: revisão existente, bytes/fila duráveis, reinício sem rede, ACK perdido, quota, duas abas e resolução explícita de conflito. A E11 conserva criação/finalização sem rede, preparação ampla e políticas de atualização/retenção. UI029 segue parcial para ocorrência/NC de INT059–INT060 na E6; seu recorte de OS foi validado. Não declarar E6/E7 nem o MVP07 integral concluídos.
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. O estado atual é de **52 aceites concluídos e 98 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. O estado atual é de **66 aceites concluídos e 84 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Ordem obrigatória E1–E12
 
@@ -60,20 +58,12 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
-Decisão 17/12: antecipar antes da E6 o offline necessário à UI027 (INT092–INT096), preservando execução, arquivos, fila e recibos. Implementar por fatias com provas duráveis; a E11 conserva seus demais aceites.
+- [x] Lista acima de 50, respostas em lote, arquivos, medidores, campo e reconciliação 409/falha parcial.
+- [x] Offline antecipado necessário à UI027: mesma OS/revisão, transação IndexedDB, fotos/preparação/fila, recibos, reinício sem rede e resolução explícita.
 
-INT050/INT053/INT054 encerradas em 17/12: multipart PNG/JPEG e medidores com provas HTTP/PostgreSQL/UI/E2E. Estado atual: **52 IDs concluídos e 98 abertos**. Demais aceites da E5 continuam abertos; ver progress.md.
+**Gate aprovado em 18/12/2026.** 458 testes web, build/lint/arquitetura, 60 Surefire + 85 integrações e E2E central/offline aprovados. Ver [aceite](e5-acceptance.md) e [progresso](progress.md).
 
-UI027: cabeçalho só anuncia salvo no estado confirmado. TDD, 431 testes web, build/lint e E2E real aprovados em 17/12; alternador offline ainda não encerrado. Ver progress.md.
-
-Incremento 17/12: INT057 preserva edição e conflito quando a consulta de reconciliação falha. Vermelho, 430 testes web, build/lint e navegador com conflito PostgreSQL/rede offline aprovados; ver progress.md. Demais aceites seguem em revisão.
-
-
-
-
-- [ ] Lista acima de 50, respostas em lote, arquivos, medidores, campo e reconciliação 409/falha parcial.
-
-IDs absorvidos — INT002 (medições), INT044–INT050, INT053–INT055, INT057–INT058, UI027, UI029, UI033.
+IDs encerrados nesta entrega/antecipação: INT044–INT049, INT055, INT057–INT058, UI027, UI033, INT092–INT093 e INT096. INT050–INT054 e INT056 foram preservados. INT002 conserva liberação/reinspeção na E6; UI029 conserva ocorrência/NC na E6. INT091/INT094–INT095/INT097–INT099 seguem parciais na E11 conforme seus aceites integrais. Estado atual: 66 concluídos e 84 abertos.
 
 ### E6 — Correção, reinspeção e liberação
 
