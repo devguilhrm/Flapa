@@ -740,7 +740,9 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await expect(technicianPage.getByRole('heading', { name: '01 Estado geral', exact: true })).toHaveCount(0)
     const pendingNa = technicianPage.getByRole('button', { name: 'Revisar e concluir inspeção', exact: true })
     await technicianPage.getByLabel('Não aplicável', { exact: true }).check()
-    await expect(technicianPage.getByText('Justifique com observação ou foto.', { exact: true })).toBeVisible()
+    await expect(technicianPage.getByRole('paragraph').filter({ hasText: /^Justifique com observação ou foto\.$/ })).toBeVisible()
+    const justificativaNa = technicianPage.locator('.pendencia-checklist').filter({ hasText: /^Justifique com observação ou foto\.$/ })
+    await expect(justificativaNa).toHaveCount(1)
     await expect(pendingNa).toBeDisabled()
     await technicianPage.getByLabel('Anexar evidência (opcional)', { exact: true }).setInputFiles({
       name: 'justificativa-na.png',
@@ -748,6 +750,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       buffer: picture,
     })
     await expect(technicianPage.getByText('Arquivo selecionado: justificativa-na.png', { exact: true })).toBeVisible()
+    await expect(justificativaNa).toHaveCount(0)
     await expect(pendingNa).toBeEnabled()
     await technicianPage.reload()
     await expect(technicianPage.getByLabel('Não aplicável', { exact: true })).toBeChecked()

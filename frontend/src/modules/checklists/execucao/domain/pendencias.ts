@@ -14,7 +14,7 @@ export function calcularPendencias(
   })
   const mensagens = {
     resposta: 'Resposta obrigatória não informada.',
-    justificativaNa: 'Justifique por que o item não se aplica.',
+    justificativaNa: 'Justifique com observação ou foto.',
     observacaoNc: 'Observação obrigatória para não conformidade.',
     evidenciaNc: 'Evidência obrigatória para não conformidade.',
   }

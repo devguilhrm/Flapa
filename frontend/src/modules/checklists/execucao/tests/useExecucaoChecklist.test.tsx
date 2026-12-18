@@ -240,7 +240,9 @@ describe('useExecucaoChecklist', () => {
       ...dadosExecucao,
       pendencias: { 'item-1': ['FINDING_REQUIRED'] },
     })
-    const { result } = renderHook(() => useExecucaoChecklist(), { wrapper: criarWrapper() })
+    const { result } = renderHook(() => useExecucaoChecklist(undefined, true), {
+      wrapper: criarWrapper(),
+    })
     await waitFor(() => expect(result.current.dados).not.toBeNull())
     expect(result.current.pendenciasPorItem['item-1']).toContain(
       'Classifique a anomalia antes de concluir.',

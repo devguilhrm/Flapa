@@ -1,4 +1,6 @@
-﻿import { expect, it } from 'vitest'
+import { pendenciasDaExecucao } from '../../execucao/domain/pendencias'
+import type { DadosExecucaoChecklist } from '../../execucao/domain/dados'
+import { expect, it } from 'vitest'
 import { consultarRequisitos } from '../domain/requisitos'
 import type { GrupoChecklist } from '../domain/dados'
 const grupos: GrupoChecklist[] = [
@@ -58,4 +60,18 @@ it('nome demonstrativo também não representa foto persistida para justificar N
       { justificarNa: true, evidencia: 'nome' },
     ),
   ).toEqual({ item: ['justificativaNa'] })
+})
+
+it('não duplica a justificativa NA calculada localmente e informada pelo servidor', () => {
+  const respostas = { item: { condicao: 'NAO_APLICAVEL' as const, observacao: '' } }
+  const dados: DadosExecucaoChecklist = {
+    inspecao: { id: 'os', codigo: 'OS', equipamento: 'FL', categoria: '', inspetor: '' },
+    revisao: { id: 'rev', numero: 1, status: 'RASCUNHO', versaoLock: 1, podeEditar: true },
+    checklist: { id: 'check', nome: 'Rotina', tipo: '', versao: 1, grupos },
+    respostas,
+    pendencias: { item: ['NOT_APPLICABLE_JUSTIFICATION_REQUIRED'] },
+  }
+  expect(pendenciasDaExecucao(dados, respostas, false).item).toEqual([
+    'Justifique com observação ou foto.',
+  ])
 })
