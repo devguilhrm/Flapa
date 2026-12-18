@@ -15,7 +15,10 @@ export type PedidoPreparacao = {
   conteudo: PreparacaoInspecao
 }
 export type RepositorioPreparacao = {
-  registrar(pedido: PedidoPreparacao): Promise<{ versao: number }>
+  registrar(pedido: PedidoPreparacao): Promise<{
+    versao: number
+    continuidade?: import('./dados').DadosExecucaoChecklist['continuidade']
+  }>
 }
 export function validarPreparacao(dados: PreparacaoInspecao) {
   if ((dados.motivoCorrecao?.length ?? 0) > 4000)

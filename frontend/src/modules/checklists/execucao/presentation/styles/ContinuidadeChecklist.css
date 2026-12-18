@@ -1,0 +1,45 @@
+.continuidade-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  min-width: 0;
+}
+.continuidade-checklist > :is(h2, p, details, [role='group']) {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.continuidade-checklist :is(button, summary, label) {
+  min-height: 44px;
+}
+.continuidade-checklist button {
+  max-width: 100%;
+  white-space: normal;
+  padding-block: 0.5rem;
+}
+.continuidade-checklist summary {
+  align-content: center;
+  cursor: pointer;
+}
+.continuidade-checklist [role='group'] {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--flapa-borda);
+}
+.continuidade-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.continuidade-checklist label input {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.continuidade-checklist li {
+  margin-block: 0.5rem;
+  overflow-wrap: anywhere;
+}

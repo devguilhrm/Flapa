@@ -1,6 +1,7 @@
 export type Perfil = 'administrador' | 'tecnico'
 
 export type Identidade = {
+  offline?: boolean
   id: string
   email: string
   nome: string

@@ -1,10 +1,9 @@
 import { chromium, expect } from '@playwright/test'
-import { createServer } from 'vite'
+import { build, preview } from 'vite'
 import { mkdir } from 'node:fs/promises'
-import { createServer as createHttpServer } from 'node:http'
-import { once } from 'node:events'
 import { verifyScheduling } from './scheduling-flow.mjs'
 import { verifyFleet } from './fleet-flow.mjs'
+import { verifyOffline, createOfflineFixture } from './offline-flow.mjs'
 
 const backend = process.argv[2]
 if (!backend) throw new Error('Informe a URL do backend de teste.')
@@ -12,15 +11,14 @@ const porta = Number(process.env.E2E_FRONTEND_PORT ?? 0)
 if(!Number.isInteger(porta)||porta<0||porta>65535) throw new Error('Porta inválida para o frontend de teste.')
 const saida = new URL('../../target/e2e/', import.meta.url)
 await mkdir(saida, { recursive: true })
-// Vite no mesmo processo: falha do Node também fecha a porta, sem filho órfão.
+// Build real: inclui chunks lazy, fontes e shell exigidos para reiniciar sem rede.
 process.env.API_PROXY_TARGET = backend
 process.env.VITE_DATA_MODE = 'api'
-const vite = await createServer({server:{middlewareMode:true,hmr:false}})
-const servidor = createHttpServer(vite.middlewares)
+await build()
+const vite = await preview({preview:{host:'127.0.0.1',port:porta,strictPort:true}})
+const servidor = vite.httpServer
 let browser
 try {
-  servidor.listen(porta, '127.0.0.1')
-  await once(servidor, 'listening')
   const endereco=servidor.address()
   if(!endereco || typeof endereco==='string') throw new Error('O frontend de teste não abriu uma porta TCP.')
   const origem=`http://127.0.0.1:${endereco.port}`
@@ -194,8 +192,11 @@ try {
     await expect(historico.getByText('Realocação pelo navegador', { exact: true })).toBeVisible()
     await expect(ficha.getByText('Em manutenção', { exact: true })).toBeVisible()
     await expect(ficha.getByText('Parado', { exact: true })).toBeVisible()
-    await verifyScheduling({ pagina, browser, backend, origem })
+    const offline = await verifyScheduling({ pagina, browser, backend, origem })
     await verifyFleet({ browser, backend, origem })
+    await browser.close()
+    browser=undefined
+    await verifyOffline({backend,origem,...offline})
     expect(erros).toEqual([])
     console.log(
       'E2E aprovado: seleção, referências, cadastro, recarga, baixa e reativação com API/PostgreSQL reais.',
@@ -203,7 +204,10 @@ try {
   }
 
   try {
-    if (process.env.FLAPA_E2E_SCOPE === 'contexto') {
+    if (process.env.FLAPA_E2E_SCOPE === 'offline') {
+      await browser.close();browser=undefined
+      await verifyOffline({backend,origem,...await createOfflineFixture(backend)})
+    } else if (process.env.FLAPA_E2E_SCOPE === 'contexto') {
       await pagina.goto(origem)
       const usuario = pagina.getByLabel('Usuário', { exact: true })
       const frente = pagina.getByLabel('Frente', { exact: true })
@@ -234,15 +238,15 @@ try {
       await verificarOperacao()
     }
   } catch (erro) {
+    console.error('Falha original do navegador:',erro)
     await pagina.screenshot({
       path: new URL('failure.png', saida).pathname.replace(/^\/(\w:)/, '$1'),
       fullPage: true,
-    })
+    }).catch(falha=>console.error('Captura indisponível:',falha.message))
     throw erro
   }
 } finally {
   await browser?.close()
   servidor.closeAllConnections()
   await new Promise((resolve, reject) => servidor.close(error => error ? reject(error) : resolve()))
-  await vite.close()
 }

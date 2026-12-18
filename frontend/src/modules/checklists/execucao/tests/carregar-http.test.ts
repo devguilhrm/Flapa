@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { criarExecucaoHttp } from '../infrastructure/execucao-http'
+import { criarExecucaoChecklist } from '../application/executar'
 
 afterEach(() => vi.unstubAllGlobals())
 it('retoma a revisão histórica com perguntas, regras, evidências e pendências centrais', async () => {
@@ -104,6 +105,10 @@ it('retoma a revisão histórica com perguntas, regras, evidências e pendência
     evidenciaNome: 'motor.png',
   })
   expect(resultado.pendencias).toEqual({ item: ['FINDING_REQUIRED'] })
+  const http = criarExecucaoHttp()
+  expect((await criarExecucaoChecklist(http, http).carregar('os')).pendencias).toEqual({
+    item: ['FINDING_REQUIRED'],
+  })
 })
 it('retorna ausência de revisão sem procurar uma revisão fictícia', async () => {
   vi.stubGlobal(

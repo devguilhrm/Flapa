@@ -19,6 +19,45 @@ function repositorio(): RepositorioSessaoOperacional {
   }
 }
 describe('Seleção operacional sem senha', () => {
+  it('restaura somente contexto explicitamente preparado quando a rede falha', async () => {
+    const fonte = repositorio()
+    const preparada = {
+      id: 'tecnico',
+      frenteId: 'norte',
+      nome: 'Ana',
+      email: '',
+      perfil: 'tecnico' as const,
+    }
+    fonte.ler = () => ({ usuarioId: 'tecnico', frenteId: 'norte' })
+    fonte.restaurarOffline = vi.fn(() => preparada)
+    fonte.listar = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('Sem rede'), { code: 'NETWORK_UNAVAILABLE' }))
+    await expect(criarSessaoOperacional(fonte).consultar()).resolves.toMatchObject({
+      ...preparada,
+      offline: true,
+    })
+    expect(fonte.aplicarAtor).toHaveBeenLastCalledWith('tecnico', 'norte')
+  })
+  it('não restaura contexto de outra frente nem esconde recusa de autorização', async () => {
+    const fonte = repositorio()
+    fonte.ler = () => ({ usuarioId: 'tecnico', frenteId: 'norte' })
+    fonte.restaurarOffline = () => ({
+      id: 'tecnico',
+      frenteId: 'sul',
+      nome: 'Ana',
+      email: '',
+      perfil: 'tecnico',
+    })
+    fonte.listar = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('Sem rede'), { code: 'NETWORK_UNAVAILABLE' }))
+    await expect(criarSessaoOperacional(fonte).consultar()).rejects.toThrow('Sem rede')
+    fonte.listar = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('Acesso revogado'), { status: 403 }))
+    await expect(criarSessaoOperacional(fonte).consultar()).rejects.toThrow('revogado')
+  })
   it('sair durante a consulta não reaplica o ator da resposta atrasada', async () => {
     const fonte = repositorio()
     fonte.ler = () => ({ usuarioId: 'tecnico', frenteId: 'norte' })

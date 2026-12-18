@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { execucaoChecklistService } from '../../../../app/composicao/execucao-checklist'
+import { continuidadeChecklist } from '../../../../app/composicao/execucao-checklist'
 import type { DadosExecucaoChecklist } from '../domain/dados'
 import { PaginaChecklistInspecao } from '../presentation/pages/ChecklistInspecaoPagina'
 
@@ -28,6 +29,50 @@ function pagina() {
     </MemoryRouter>,
   )
 }
+it('recupera a origem local quando a preparação falha depois de preservar a cópia', async () => {
+  vi.mocked(execucaoChecklistService.carregar)
+    .mockResolvedValueOnce(structuredClone(dados))
+    .mockResolvedValueOnce({
+      ...dados,
+      continuidade: { local: true, pendentes: 0, versaoCentral: 3, conflito: false },
+    })
+  vi.spyOn(continuidadeChecklist, 'preparar').mockRejectedValue(
+    new Error('Não foi possível preservar o contexto offline.'),
+  )
+  const user = userEvent.setup()
+  pagina()
+  await user.click(await screen.findByRole('button', { name: 'Preparar edição offline' }))
+  await screen.findByText('Dados salvos no dispositivo')
+  expect(screen.queryByText('Respostas salvas na plataforma')).not.toBeInTheDocument()
+  expect(screen.getByText('Não foi possível preservar o contexto offline.')).toBeVisible()
+})
+it('oferece resolução explícita da fila e atualiza pendências depois de salvar localmente', async () => {
+  vi.mocked(execucaoChecklistService.carregar).mockResolvedValue({
+    ...dados,
+    continuidade: { local: true, pendentes: 1, versaoCentral: 3, conflito: false },
+  })
+  vi.spyOn(execucaoChecklistService, 'salvar').mockResolvedValue({
+    versaoLock: 4,
+    continuidade: { local: true, pendentes: 2, versaoCentral: 3, conflito: false },
+  })
+  const descartar = vi
+    .spyOn(continuidadeChecklist, 'descartar')
+    .mockRejectedValue(new Error('Sem conexão; conteúdo preservado.'))
+  const user = userEvent.setup()
+  pagina()
+  await screen.findByRole('region', { name: 'Continuidade da execução' })
+  await user.click(screen.getAllByRole('button', { name: 'Salvar rascunho' })[0])
+  await screen.findByText(/2 operações pendentes/)
+  await user.click(screen.getByRole('button', { name: 'Resolver fila local' }))
+  expect(descartar).not.toHaveBeenCalled()
+  const confirmar = screen.getByRole('button', { name: 'Confirmar descarte e usar servidor' })
+  expect(confirmar).toBeDisabled()
+  await user.click(screen.getByRole('checkbox', { name: /Entendo que a fila/ }))
+  await user.click(confirmar)
+  expect(descartar).toHaveBeenCalledWith('os', true)
+  await screen.findByText('Sem conexão; conteúdo preservado.')
+  expect(screen.getByText(/2 operações pendentes/)).toBeVisible()
+})
 it('salva local, operador e leituras e só libera conclusão após ACK', async () => {
   let confirmar!: (value: Response) => void
   const fetch = vi.fn(
@@ -178,7 +223,10 @@ it('oferece preparação offline explícita da mesma execução central', async 
 })
 
 it('permite registrar o contexto da preparação na revisão offline preparada', async () => {
-  vi.mocked(execucaoChecklistService.carregar).mockResolvedValueOnce({ ...dados, continuidade: { local: true, pendentes: 0, versaoCentral: 3, conflito: false } })
+  vi.mocked(execucaoChecklistService.carregar).mockResolvedValueOnce({
+    ...dados,
+    continuidade: { local: true, pendentes: 0, versaoCentral: 3, conflito: false },
+  })
   pagina()
   const form = await screen.findByRole('form', { name: 'Preparação da inspeção' })
   expect(within(form).getByLabelText('Local')).toBeEnabled()

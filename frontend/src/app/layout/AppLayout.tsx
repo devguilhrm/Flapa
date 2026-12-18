@@ -49,6 +49,9 @@ export function LayoutAplicacao() {
             <span className="profile-name">
               <b>{usuario.nome}</b>
               {usuario.frenteNome && <small>{usuario.frenteNome}</small>}
+              {usuario.offline && (
+                <small>Contexto offline preparado · acesso central será revalidado</small>
+              )}
               <small>{usuario.perfil === 'administrador' ? 'Administrador' : 'Técnico'}</small>
             </span>
             <button className="sair-sessao" type="button" onClick={() => void sair()}>

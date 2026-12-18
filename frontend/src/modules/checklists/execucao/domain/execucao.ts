@@ -6,14 +6,20 @@ export type RepositorioExecucaoChecklist<Arquivo> = {
     revisao: string,
     versao: number,
     respostas: Record<string, RespostaChecklist>,
-  ): Promise<{ versaoLock: number }>
+  ): Promise<{ versaoLock: number; continuidade?: DadosExecucaoChecklist['continuidade'] }>
   enviarEvidencia(
     revisao: string,
     item: string,
     arquivo: Arquivo,
     versao: number,
     respostas: Record<string, RespostaChecklist>,
-  ): Promise<{ id: string; nome: string; versaoLock: number; respostaId?: string }>
+  ): Promise<{
+    id: string
+    nome: string
+    versaoLock: number
+    respostaId?: string
+    continuidade?: DadosExecucaoChecklist['continuidade']
+  }>
   removerEvidencia(
     revisao: string,
     evidencia: string,
