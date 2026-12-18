@@ -25,6 +25,44 @@ function obterNaoConformidade(codigo: string): HTMLElement {
 }
 
 describe('PaginaInspecoes', () => {
+  it('troca seções pelo painel abaixo das abas, sem gesto na barra ou em campos', () => {
+    renderizarPagina()
+    function deslizar(alvo: HTMLElement, dx: number, dy = 0, cancelar = false) {
+      for (const [tipo, x, y] of [
+        ['pointerdown', 240, 100],
+        ['pointermove', 240 + dx, 100 + dy],
+        [cancelar ? 'pointercancel' : 'pointerup', 240 + dx, 100 + dy],
+      ] as const) {
+        const evento = new MouseEvent(tipo, {
+          bubbles: true,
+          cancelable: true,
+          clientX: x,
+          clientY: y,
+        })
+        Object.defineProperties(evento, { pointerId: { value: 1 }, isPrimary: { value: true } })
+        fireEvent(alvo, evento)
+      }
+    }
+    const selecionada = (nome: string) =>
+      expect(screen.getByRole('tab', { name: nome })).toHaveAttribute('aria-selected', 'true')
+    deslizar(screen.getByRole('tablist', { name: 'Seções de inspeções' }), -120)
+    selecionada('Inspeções')
+    const painel = screen.getByRole('group', { name: 'Conteúdo das seções de inspeções' })
+    deslizar(painel, -30)
+    deslizar(painel, -120, 200)
+    deslizar(painel, -120, 0, true)
+    deslizar(within(painel).getByRole('searchbox'), -120)
+    selecionada('Inspeções')
+    deslizar(screen.getByRole('group', { name: 'Panorama de inspeções' }), -120)
+    expect(screen.getByRole('tab', { name: /Não conformidades/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    deslizar(painel, 120)
+    selecionada('Inspeções')
+    deslizar(painel, 120)
+    selecionada('Inspeções')
+  })
   it('troca a situação ao arrastar o conteúdo dos registros e preserva gestos verticais', () => {
     renderizarPagina()
     const painel = screen.getByRole('region', { name: 'Lista de inspeções' })
@@ -45,8 +83,6 @@ describe('PaginaInspecoes', () => {
       'aria-pressed',
       'true',
     )
-    const resumo = screen.getByRole('group', { name: 'Panorama de inspeções' })
-    deslizar(-100, 0, false, resumo)
     expect(within(filtros).getByRole('button', { name: 'Todas' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -78,11 +114,12 @@ describe('PaginaInspecoes', () => {
     )
     expect(screen.getByRole('tab', { name: 'Inspeções' })).toHaveAttribute('aria-selected', 'true')
   })
-  it('desliza abas e filtros de situação de forma independente e ignora movimentos verticais', () => {
+  it('desliza o painel e os filtros de situação de forma independente e ignora movimentos verticais', () => {
     renderizarPagina()
     function deslizar(alvo: HTMLElement, dx: number, dy = 0) {
       for (const [tipo, x, y] of [
         ['pointerdown', 200, 100],
+        ['pointermove', 200 + dx, 100 + dy],
         ['pointerup', 200 + dx, 100 + dy],
       ] as const) {
         const evento = new MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y, button: 0 })
@@ -90,7 +127,7 @@ describe('PaginaInspecoes', () => {
         fireEvent(alvo, evento)
       }
     }
-    const abas = screen.getByRole('tablist', { name: 'Seções de inspeções' })
+    const abas = screen.getByRole('group', { name: 'Conteúdo das seções de inspeções' })
     deslizar(abas, -100)
     expect(screen.getByRole('tab', { name: /Não conformidades/ })).toHaveAttribute(
       'aria-selected',

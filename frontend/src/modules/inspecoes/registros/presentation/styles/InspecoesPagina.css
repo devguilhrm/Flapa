@@ -1139,6 +1139,38 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   flex: 1 1 auto;
   padding-inline: 14px;
 }
+.shell .pagina-inspecoes .abas-operacao {
+  --tabs-pill-bg: #fff;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-inline: 6px;
+}
+.shell .pagina-inspecoes .abas-operacao .t-tab {
+  width: 75%;
+  justify-self: center;
+  min-height: 44px;
+  padding-block: 0;
+  color: #194366;
+  background: #c7cbd0;
+  white-space: normal;
+}
+.shell .pagina-inspecoes .abas-operacao .t-tab[data-ativo='true'] {
+  color: #2d6193;
+  background: transparent;
+}
+.shell .pagina-inspecoes .abas-operacao:has(.t-tab:only-of-type) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 600px) {
+  .shell .pagina-inspecoes .abas-operacao {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shell .pagina-inspecoes .abas-operacao .t-tab:last-child:nth-of-type(3) {
+    grid-column: 1 / -1;
+    width: calc(37.5% - 4.5px);
+  }
+}
 .shell .pagina-inspecoes .filtros-registros {
   display: grid;
   gap: 16px;
@@ -1749,6 +1781,54 @@ html[data-tema='escuro']
   color-scheme: dark;
 }
 
+/* Relevo das duas barras: trilho rebaixado, botões elevados e seleção branca. */
+.shell .pagina-inspecoes :is(.abas-operacao, .filtros-registros > .filtros-operacao) {
+  box-shadow:
+    inset 0 2px 5px #17304c14,
+    inset 0 -1px 0 #ffffffb3,
+    0 1px 0 #ffffff80;
+}
+.shell .pagina-inspecoes :is(.abas-operacao, .filtros-registros > .filtros-operacao) .t-tab {
+  background-image: linear-gradient(180deg, #ffffff38, #ffffff00 55%, #17304c0a);
+  box-shadow:
+    inset 0 1px 0 #ffffffb3,
+    inset 0 -1px 0 #17304c20,
+    0 3px 0 #8e9aa6,
+    0 5px 9px #17304c24;
+}
+.shell
+  .pagina-inspecoes
+  :is(.abas-operacao, .filtros-registros > .filtros-operacao)
+  .t-tab[data-ativo='true'] {
+  background-image: none;
+  box-shadow: none;
+}
+.shell .pagina-inspecoes :is(.abas-operacao, .filtros-registros > .filtros-operacao) .t-tabs-pill {
+  background: linear-gradient(180deg, #fff, #f4f8fc);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 #dce5ee,
+    0 3px 0 #b8c7d5,
+    0 5px 10px #17304c2b;
+}
+.shell
+  .pagina-inspecoes
+  :is(.abas-operacao, .filtros-registros > .filtros-operacao)
+  .t-tab:not([data-ativo='true']):not(:disabled):active {
+  box-shadow:
+    inset 0 2px 4px #17304c24,
+    inset 0 -1px 0 #ffffff80,
+    0 1px 0 #8e9aa6;
+}
+html[data-tema='escuro']
+  .shell
+  .pagina-inspecoes
+  :is(.abas-operacao, .filtros-registros > .filtros-operacao) {
+  box-shadow:
+    inset 0 2px 6px #0005,
+    inset 0 -1px 0 #ffffff14;
+}
+
 /* Feedback local: não interfere no transform usado pelos gestos e pelo indicador de abas. */
 @media (prefers-reduced-motion: no-preference) {
   .shell
@@ -1759,6 +1839,7 @@ html[data-tema='escuro']
       .botao-limpar-filtros,
       .aviso-remocao-registro button,
       .manutencao-erro button,
+      .abas-operacao .t-tab,
       .filtros-operacao .t-tab
     ) {
     transition:
@@ -1773,6 +1854,7 @@ html[data-tema='escuro']
       .botao-limpar-filtros,
       .aviso-remocao-registro button,
       .manutencao-erro button,
+      .abas-operacao .t-tab,
       .filtros-operacao .t-tab
     ):not(:disabled):active {
     translate: 0 1px;
@@ -1803,6 +1885,7 @@ html[data-tema='escuro']
       .botao-limpar-filtros,
       .aviso-remocao-registro button,
       .manutencao-erro button,
+      .abas-operacao .t-tab,
       .filtros-operacao .t-tab
     ):not(:disabled):hover:not(:active) {
     translate: 0 -2px;
@@ -1827,6 +1910,20 @@ html[data-tema='escuro']
 
 .shell .pagina-inspecoes .resumo-inspecoes .cartao-resumo-inspecao > span {
   align-self: start;
+}
+.pagina-inspecoes .conteudo-secoes-inspecoes {
+  touch-action: pan-y pinch-zoom;
+}
+.pagina-inspecoes .dica-secoes-inspecoes {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--flapa-texto-secundario);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pagina-inspecoes .conteudo-secoes-inspecoes > .consulta-inspecoes-redimensionavel {
+    translate: var(--secoes-arraste, 0px) 0;
+  }
 }
 .pagina-inspecoes .t-tabs[data-deslizar] {
   touch-action: pan-y pinch-zoom;
