@@ -233,14 +233,17 @@ export function CurvaConfiabilidade({
   }
 
   return (
-    <section className="confiabilidade-rt" aria-labelledby="confiabilidade-rt-titulo">
+    <section
+      className="manutencao-secao confiabilidade-rt"
+      aria-labelledby="confiabilidade-rt-titulo"
+    >
       <div className="confiabilidade-rt-cabecalho">
         <div>
           <div className="radar-titulo-detalhes">
-            <h4 id="confiabilidade-rt-titulo" className="radar-titulo-icone">
+            <h2 id="confiabilidade-rt-titulo" className="radar-titulo-icone">
               <Icone nome="grafico" tamanho={22} />
               Confiabilidade R(t)
-            </h4>
+            </h2>
             <Recolhivel classe="radar-info" titulo="Como ler R(t)" nome="Como ler R(t)">
               <div id="confiabilidade-rt-ajuda" className="rt-explicacao">
                 <p>
@@ -267,101 +270,101 @@ export function CurvaConfiabilidade({
             </Recolhivel>
           </div>
         </div>
-        <div className="rt-filtro" ref={filtro}>
-          {!mostrarFiltroEquipamento && (
-            <div className="confiabilidade-filtro-equipamento">
-              <AccordionSelect
-                label="Equipamento da confiabilidade R(t)"
-                searchable
-                emptyLabel="Todos os equipamentos"
-                value={equipamento}
-                options={equipamentos}
-                onChange={selecionarEquipamento}
-              />
-            </div>
-          )}
-          <button
-            ref={gatilho}
-            type="button"
-            className="rt-filtro-gatilho"
-            aria-expanded={filtroAberto}
-            aria-controls="rt-filtro-painel"
-            onClick={() => definirFiltroAberto(!filtroAberto)}
+      </div>
+      <div className="rt-filtro" ref={filtro}>
+        <button
+          ref={gatilho}
+          type="button"
+          className="rt-filtro-gatilho"
+          aria-expanded={filtroAberto}
+          aria-controls="rt-filtro-painel"
+          onClick={() => definirFiltroAberto(!filtroAberto)}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 5h14M5 10h10M8 15h4" />
+          </svg>
+          <span>
+            <strong>Filtrar análise</strong>
+            <small>
+              {equipamento || 'Toda a amostra'} ·{' '}
+              {horizonteValido ? `${formatoDecimal.format(horas)} h` : 'horizonte inválido'}
+            </small>
+          </span>
+          <svg className="rt-filtro-seta" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5 7 5 5 5-5" />
+          </svg>
+        </button>
+        {!mostrarFiltroEquipamento && (
+          <div className="confiabilidade-filtro-equipamento">
+            <AccordionSelect
+              label="Equipamento da confiabilidade R(t)"
+              searchable
+              emptyLabel="Todos os equipamentos"
+              value={equipamento}
+              options={equipamentos}
+              onChange={selecionarEquipamento}
+            />
+          </div>
+        )}
+        {filtroAberto && (
+          <div
+            className="rt-filtro-painel"
+            id="rt-filtro-painel"
+            role="group"
+            aria-label="Filtros da confiabilidade"
           >
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M3 5h14M5 10h10M8 15h4" />
-            </svg>
-            <span>
-              <strong>Filtrar análise</strong>
-              <small>
-                {equipamento || 'Toda a amostra'} ·{' '}
-                {horizonteValido ? `${formatoDecimal.format(horas)} h` : 'horizonte inválido'}
-              </small>
-            </span>
-            <svg className="rt-filtro-seta" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="m5 7 5 5 5-5" />
-            </svg>
-          </button>
-          {filtroAberto && (
-            <div
-              className="rt-filtro-painel"
-              id="rt-filtro-painel"
-              role="group"
-              aria-label="Filtros da confiabilidade"
-            >
-              {mostrarFiltroEquipamento && (
-                <label>
-                  Equipamento
-                  <select
-                    value={equipamento}
-                    onChange={(evento) => selecionarEquipamento(evento.target.value)}
-                  >
-                    <option value="">Toda a amostra</option>
-                    {equipamentos.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <span className="rt-filtro-rotulo">Horizonte de operação</span>
-              <div className="rt-filtro-atalhos" role="group" aria-label="Horizontes rápidos">
-                {[8, 24, 72, 168].map((valor) => (
-                  <button
-                    type="button"
-                    key={valor}
-                    aria-pressed={entrada === String(valor)}
-                    onClick={() => {
-                      definirEntrada(String(valor))
-                      atualizarFracao(1, true)
-                    }}
-                  >
-                    {valor} h
-                  </button>
-                ))}
-              </div>
+            {mostrarFiltroEquipamento && (
               <label>
-                Personalizado · horas
-                <input
-                  type="number"
-                  min="1"
-                  max="10000"
-                  step="1"
-                  inputMode="numeric"
-                  value={entrada}
-                  onChange={(evento) => {
-                    definirEntrada(evento.target.value)
+                Equipamento
+                <select
+                  value={equipamento}
+                  onChange={(evento) => selecionarEquipamento(evento.target.value)}
+                >
+                  <option value="">Toda a amostra</option>
+                  {equipamentos.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <span className="rt-filtro-rotulo">Horizonte de operação</span>
+            <div className="rt-filtro-atalhos" role="group" aria-label="Horizontes rápidos">
+              {[8, 24, 72, 168].map((valor) => (
+                <button
+                  type="button"
+                  key={valor}
+                  aria-pressed={entrada === String(valor)}
+                  onClick={() => {
+                    definirEntrada(String(valor))
                     atualizarFracao(1, true)
                   }}
-                  aria-invalid={!horizonteValido}
-                  aria-describedby="confiabilidade-rt-ajuda"
-                  aria-label="Horizonte de operação (horas)"
-                />
-              </label>
+                >
+                  {valor} h
+                </button>
+              ))}
             </div>
-          )}
-        </div>
+            <label>
+              Personalizado · horas
+              <input
+                type="number"
+                min="1"
+                max="10000"
+                step="1"
+                inputMode="numeric"
+                value={entrada}
+                onChange={(evento) => {
+                  definirEntrada(evento.target.value)
+                  atualizarFracao(1, true)
+                }}
+                aria-invalid={!horizonteValido}
+                aria-describedby="confiabilidade-rt-ajuda"
+                aria-label="Horizonte de operação (horas)"
+              />
+            </label>
+          </div>
+        )}
       </div>
 
       <div className="rt-contexto">

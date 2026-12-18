@@ -81,6 +81,10 @@
 }
 .radar-introducao {
   min-width: 0;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--mt-borda);
+  border-radius: 20px;
+  background: var(--flapa-superficie);
 }
 .radar-introducao-topo {
   display: flex;
@@ -415,47 +419,34 @@ html[data-tema='escuro'] .pagina-radar .confiabilidade-indicador[aria-pressed='t
 .pagina-radar .radar-info .t-acc-content p {
   max-width: none;
 }
-/* A ajuda de R(t) atravessa também a coluna do filtro. */
+.pagina-radar .confiabilidade-rt {
+  margin-top: 0;
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 20px;
+}
 .pagina-radar .confiabilidade-rt-cabecalho {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(180px, 320px);
-  gap: 0 16px;
+  display: block;
 }
-.pagina-radar .confiabilidade-rt-cabecalho > div:first-child,
 .pagina-radar .confiabilidade-rt-cabecalho .radar-titulo-detalhes {
-  display: contents;
+  grid-template-columns: auto minmax(0, 1fr);
 }
-.pagina-radar .confiabilidade-rt-cabecalho h4 {
-  grid-column: 1;
-  grid-row: 1;
+.pagina-radar .confiabilidade-rt > .rt-filtro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 640px);
+  margin-top: 16px;
 }
-.pagina-radar .confiabilidade-rt-cabecalho .t-acc-head {
-  grid-column: 2;
-  grid-row: 1;
-}
-.pagina-radar .confiabilidade-rt-cabecalho .rt-filtro {
-  grid-column: 3;
-  grid-row: 1;
-  width: 100%;
-}
-.pagina-radar .confiabilidade-rt-cabecalho .t-acc-panel {
-  grid-column: 1 / -1;
-  grid-row: 2;
+.pagina-radar .confiabilidade-rt .rt-filtro-gatilho {
+  min-width: 0;
+  min-height: 48px;
 }
 @media (max-width: 640px) {
-  .pagina-radar .radar-titulo-detalhes {
+  .pagina-radar .radar-titulo-detalhes,
+  .pagina-radar .confiabilidade-rt-cabecalho .radar-titulo-detalhes,
+  .pagina-radar .confiabilidade-rt > .rt-filtro {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .pagina-radar .confiabilidade-rt-cabecalho {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 8px;
-  }
-  .pagina-radar .confiabilidade-rt-cabecalho h4,
-  .pagina-radar .confiabilidade-rt-cabecalho .t-acc-head,
-  .pagina-radar .confiabilidade-rt-cabecalho .rt-filtro,
-  .pagina-radar .confiabilidade-rt-cabecalho .t-acc-panel {
-    grid-column: 1;
-    grid-row: auto;
   }
 }
 .pagina-radar .radar-info > .t-acc-head:focus-visible {

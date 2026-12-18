@@ -83,29 +83,29 @@ export function PainelPareto({
 
   return (
     <section className="manutencao-secao" aria-labelledby="pareto-titulo">
-      <div className="manutencao-secao-cabecalho">
-        <div>
-          <div className="radar-titulo-detalhes">
-            <h2 id="pareto-titulo" className="radar-titulo-icone">
-              <Icone nome="manutencao" tamanho={24} />
-              Diagrama de Pareto
-            </h2>
-            <Recolhivel classe="radar-info" titulo="Sobre o Pareto" nome="Sobre o Pareto">
-              <p>Distribuição das falhas por causa ou equipamento no recorte selecionado.</p>
-              <p>
-                Os 80% são uma referência do princípio de Pareto, não uma média. O percentual
-                acumulado soma a participação de cada grupo no total de falhas do recorte.
-              </p>
-              <p>As datas da amostra são fictícias, de janeiro a junho de 2026.</p>
-            </Recolhivel>
+      <div className="manutencao-pareto-card">
+        <div className="manutencao-secao-cabecalho">
+          <div>
+            <div className="radar-titulo-detalhes">
+              <h2 id="pareto-titulo" className="radar-titulo-icone">
+                <Icone nome="manutencao" tamanho={24} />
+                Diagrama de Pareto
+              </h2>
+              <Recolhivel classe="radar-info" titulo="Sobre o Pareto" nome="Sobre o Pareto">
+                <p>Distribuição das falhas por causa ou equipamento no recorte selecionado.</p>
+                <p>
+                  Os 80% são uma referência do princípio de Pareto, não uma média. O percentual
+                  acumulado soma a participação de cada grupo no total de falhas do recorte.
+                </p>
+                <p>As datas da amostra são fictícias, de janeiro a junho de 2026.</p>
+              </Recolhivel>
+            </div>
+          </div>
+          <div className="manutencao-resumo">
+            <strong>{total}</strong>
+            <span aria-live="polite">falhas no recorte</span>
           </div>
         </div>
-        <div className="manutencao-resumo">
-          <strong>{total}</strong>
-          <span aria-live="polite">falhas no recorte</span>
-        </div>
-      </div>
-      <div className="manutencao-pareto-card">
         <div className="pareto-toolbar">
           <div className="pareto-calendario" role="group" aria-label="Calendário do Pareto">
             <div className="pareto-calendario-navegacao">

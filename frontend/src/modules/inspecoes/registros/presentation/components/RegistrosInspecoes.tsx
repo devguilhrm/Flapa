@@ -1,4 +1,5 @@
 import '../../../../../components/status/selos-operacionais.css'
+import { useRef } from 'react'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
 import type { useInspecoes } from '../hooks/useInspecoes'
@@ -19,6 +20,8 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
     limparFiltrosInspecao,
   } = estado
   const painel = useRolagemFiltros(JSON.stringify([termo, filtro, criterios]))
+  const gesto = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null)
+  const suprimirClique = useRef(false)
   return (
     <section
       id="painel-registros"
@@ -27,7 +30,83 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
       role="tabpanel"
       aria-labelledby="aba-registros"
     >
-      <section className="painel-lista-inspecoes panel" aria-label="Lista de inspeções">
+      <section
+        className="painel-lista-inspecoes panel"
+        aria-label="Lista de inspeções"
+        onPointerDownCapture={(evento) => {
+          if (evento.button !== 0 || evento.isPrimary === false) {
+            gesto.current = null
+            return
+          }
+          suprimirClique.current = false
+          if (
+            evento.target instanceof Element &&
+            evento.target.closest(
+              'input, textarea, select, button, a, summary, .t-tabs, [contenteditable="true"]',
+            )
+          )
+            return
+          gesto.current = {
+            id: evento.pointerId,
+            x: evento.clientX,
+            y: evento.clientY,
+            horizontal: false,
+          }
+          evento.stopPropagation()
+        }}
+        onPointerMoveCapture={(evento) => {
+          const inicio = gesto.current
+          if (!inicio || inicio.id !== evento.pointerId) return
+          const dx = evento.clientX - inicio.x
+          const dy = evento.clientY - inicio.y
+          if (!inicio.horizontal) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return
+            if (Math.abs(dx) <= Math.abs(dy) * 1.5) {
+              gesto.current = null
+              return
+            }
+            inicio.horizontal = true
+            evento.currentTarget.setPointerCapture?.(evento.pointerId)
+          }
+          evento.preventDefault()
+          evento.stopPropagation()
+          evento.currentTarget.style.setProperty(
+            '--registros-arraste',
+            `${Math.max(-28, Math.min(28, dx * 0.15))}px`,
+          )
+        }}
+        onPointerUpCapture={(evento) => {
+          const inicio = gesto.current
+          gesto.current = null
+          evento.currentTarget.style.removeProperty('--registros-arraste')
+          if (evento.currentTarget.hasPointerCapture?.(evento.pointerId))
+            evento.currentTarget.releasePointerCapture(evento.pointerId)
+          if (!inicio || inicio.id !== evento.pointerId) return
+          const dx = evento.clientX - inicio.x
+          const dy = evento.clientY - inicio.y
+          if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.5) return
+          suprimirClique.current = true
+          evento.stopPropagation()
+          const indice = filtrosInspecao.findIndex((item) => item.valor === filtro)
+          const proximo = filtrosInspecao[indice + (dx < 0 ? 1 : -1)]
+          if (proximo) definirFiltro(proximo.valor)
+        }}
+        onPointerCancel={(evento) => {
+          gesto.current = null
+          evento.currentTarget.style.removeProperty('--registros-arraste')
+        }}
+        onLostPointerCapture={(evento) => {
+          if (evento.target !== evento.currentTarget) return
+          gesto.current = null
+          evento.currentTarget.style.removeProperty('--registros-arraste')
+        }}
+        onClickCapture={(evento) => {
+          if (!suprimirClique.current || evento.detail === 0) return
+          evento.preventDefault()
+          evento.stopPropagation()
+          suprimirClique.current = false
+        }}
+      >
         <div className="cabecalho-lista-inspecoes">
           <div>
             <h2>Registros de inspeção</h2>

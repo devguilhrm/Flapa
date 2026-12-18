@@ -25,6 +25,47 @@ function obterNaoConformidade(codigo: string): HTMLElement {
 }
 
 describe('PaginaInspecoes', () => {
+  it('troca a situação ao arrastar o conteúdo dos registros e preserva gestos verticais', () => {
+    renderizarPagina()
+    const painel = screen.getByRole('region', { name: 'Lista de inspeções' })
+    const filtros = within(painel).getByRole('group', { name: 'Filtrar inspeções por situação' })
+    function deslizar(dx: number, dy = 0, cancelar = false) {
+      for (const [tipo, x, y] of [
+        ['pointerdown', 200, 100],
+        ['pointermove', 200 + dx, 100 + dy],
+        [cancelar ? 'pointercancel' : 'pointerup', 200 + dx, 100 + dy],
+      ] as const) {
+        const evento = new MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y, button: 0 })
+        Object.defineProperties(evento, { pointerId: { value: 1 }, isPrimary: { value: true } })
+        fireEvent(painel.querySelector('.cartao-inspecao') ?? painel, evento)
+      }
+    }
+    deslizar(0, 120)
+    deslizar(-30)
+    deslizar(-100, 0, true)
+    expect(within(filtros).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    deslizar(-100)
+    expect(within(filtros).getByRole('button', { name: 'Em andamento' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    deslizar(-100)
+    expect(within(filtros).getByRole('button', { name: 'Aguardando validação' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    deslizar(100)
+    deslizar(100)
+    deslizar(100)
+    expect(within(filtros).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('tab', { name: 'Inspeções' })).toHaveAttribute('aria-selected', 'true')
+  })
   it('desliza abas e filtros de situação de forma independente e ignora movimentos verticais', () => {
     renderizarPagina()
     function deslizar(alvo: HTMLElement, dx: number, dy = 0) {

@@ -8,6 +8,21 @@ vi.mock('../../../../components/hooks/useAnimacaoGrafico', () => ({
 }))
 
 describe('Radar de métricas', () => {
+  it('organiza Pareto, indicadores e R(t) em cards separados com cabeçalhos internos', () => {
+    render(<RadarMetricasPagina />)
+    const pareto = screen.getByRole('heading', { name: 'Diagrama de Pareto' })
+    const indicadores = screen.getByRole('heading', { name: 'MTBF, MTTR e disponibilidade' })
+    const rt = screen.getByRole('region', { name: 'Confiabilidade R(t)' })
+    expect(pareto.closest('.manutencao-pareto-card')).not.toBeNull()
+    expect(indicadores.closest('.confiabilidade-painel')).not.toBeNull()
+    expect(rt.parentElement).toBe(screen.getByRole('main'))
+    expect(
+      within(screen.getByRole('region', { name: 'MTBF, MTTR e disponibilidade' })).queryByRole(
+        'heading',
+        { name: 'Confiabilidade R(t)' },
+      ),
+    ).not.toBeInTheDocument()
+  })
   it('remove textos repetidos e preserva a ajuda para interpretar os gráficos', async () => {
     const usuario = userEvent.setup()
     render(<RadarMetricasPagina />)

@@ -1137,6 +1137,28 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   flex: 1 1 auto;
   padding-inline: 14px;
 }
+.shell .pagina-inspecoes .filtros-operacao {
+  width: calc(100% + 24px);
+  max-width: none;
+  margin-inline: -12px;
+  padding-inline: 10px;
+}
+.shell .pagina-inspecoes .filtros-operacao .t-tab {
+  flex: 1 1 120px;
+  text-align: center;
+  white-space: normal;
+}
+.pagina-inspecoes .painel-lista-inspecoes {
+  touch-action: pan-y pinch-zoom;
+}
+.pagina-inspecoes .lista-cartoes-inspecoes {
+  translate: var(--registros-arraste, 0px) 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pagina-inspecoes .lista-cartoes-inspecoes {
+    translate: none;
+  }
+}
 .shell .pagina-inspecoes .recorte-inspecoes {
   display: flex;
   align-items: center;

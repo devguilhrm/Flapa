@@ -81,6 +81,11 @@ Revisão final em 17/12/2026: 64 arquivos e 375 testes aprovados com a mesma con
 
 ## Simplificação visual dos filtros
 
+- O panorama dos quatro indicadores fica em um card branco de largura igual aos demais painéis. O painel cinza permanece dentro dele, recuado por 16 a 26 px para criar contraste entre as superfícies; no tema escuro, usa as superfícies equivalentes do tema.
+
+- Pareto, MTBF/MTTR/disponibilidade e Confiabilidade R(t) ocupam três cards independentes. Títulos, ajudas e totais ficam dentro do respectivo card, acima dos filtros e botões. R(t) é irmão do card de MTBF, com título de mesmo nível; mantém equipamento sincronizado e horizonte próprio.
+- Em R(t), título e ajuda ficam na primeira linha. Filtrar análise e equipamento ficam abaixo, em colunas iguais com altura mínima de 48 px; em celular, empilham nessa ordem. O painel de ajuda mantém sua linha própria e os popups dos selects não herdam posições da grade do cabeçalho.
+
 - Revisão dos textos: retirar a data repetida acima do resumo, chamadas genéricas da confiabilidade, subtítulos que repetem os títulos e o parágrafo de R(t) que repete os cards. Remover a instrução de atualização automática dos filtros e o aviso repetido de modelo baseado na amostra. Preservar período nos dados, fórmulas, origem demonstrativa, exclusão de paradas planejadas, escalas independentes, referência de 80%, limites da estimativa e orientações de interação úteis.
 
 - Títulos do panorama/Pareto e rótulos dos quatro indicadores usam SVGs decorativos do componente Icone, preservando os nomes acessíveis, as cores dos temas e os textos dos valores.
