@@ -1,6 +1,10 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { agendaCentral } from '../../../../../app/composicao/agenda'
-import { iniciarInspecaoAvulsa } from '../../../../../app/composicao/abertura-inspecao'
+import {
+  iniciarInspecaoAvulsa,
+  consultarAberturaPendente,
+  corrigirAberturaPendente,
+} from '../../../../../app/composicao/abertura-inspecao'
 import type { EquipamentoAgenda, ModeloAgenda } from '../../../agenda/domain/dados'
 import type { AberturaAvulsa, ReciboAberturaAvulsa } from '../../domain/abertura-avulsa'
 import { ErroApi } from '../../../../../lib/erro-api'
@@ -14,16 +18,36 @@ const filtrosFrota = [
 type FiltroFrota = (typeof filtrosFrota)[number]['id']
 
 export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => void) {
+  const [retomada] = useState(() => {
+    try {
+      return { registro: consultarAberturaPendente(), erro: '' }
+    } catch (falha) {
+      return {
+        registro: null,
+        erro:
+          falha instanceof Error
+            ? falha.message
+            : 'Não foi possível recuperar a abertura anterior.',
+      }
+    }
+  })
   const [equipamentos, definirEquipamentos] = useState<EquipamentoAgenda[]>([])
   const [modelos, definirModelos] = useState<ModeloAgenda[]>([])
-  const [equipamentoId, definirEquipamento] = useState('')
+  const [equipamentoId, definirEquipamento] = useState(
+    retomada.registro?.comando.equipamentoId ?? '',
+  )
   const [filtros, definirFiltros] = useState<Partial<Record<FiltroFrota, string>>>({})
-  const [checklistId, definirChecklist] = useState('')
-  const [erro, definirErro] = useState('')
+  const [checklistId, definirChecklist] = useState(
+    retomada.registro?.comando.checklistVersionId ?? '',
+  )
+  const [erro, definirErro] = useState(retomada.erro)
   const [carregando, definirCarregando] = useState(true)
   const [enviando, definirEnviando] = useState(false)
-  const [comando, definirComando] = useState<AberturaAvulsa | null>(null)
-  const [corrigivel, definirCorrigivel] = useState(false)
+  const [comando, definirComando] = useState<AberturaAvulsa | null>(
+    retomada.registro?.comando ?? null,
+  )
+  const [corrigivel, definirCorrigivel] = useState(retomada.registro?.rejeitada ?? false)
+  const retomadaBloqueada = Boolean(retomada.erro)
   const [tentativa, definirTentativa] = useState(0)
   const montado = useRef(true)
   const emAndamento = useRef(false)
@@ -36,7 +60,7 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
       .then((dados) => {
         if (!controller.signal.aborted) {
           definirEquipamentos(dados.equipamentos)
-          definirErro('')
+          if (!retomadaBloqueada) definirErro('')
         }
       })
       .catch((falha: unknown) => {
@@ -76,7 +100,7 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
   useEffect(() => {
     const controller = new AbortController()
     definirModelos([])
-    definirChecklist('')
+    if (!comando) definirChecklist('')
     if (!equipamento) return
     void agendaCentral
       .checklists(equipamento.id, equipamento.categoria, controller.signal)
@@ -90,9 +114,15 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
           )
       })
     return () => controller.abort()
-  }, [equipamento])
+  }, [equipamento, comando])
   async function iniciar() {
-    if (emAndamento.current || (!comando && (!equipamento || !checklistId))) return
+    if (
+      retomadaBloqueada ||
+      corrigivel ||
+      emAndamento.current ||
+      (!comando && (!equipamento || !checklistId))
+    )
+      return
     emAndamento.current = true
     definirEnviando(true)
     definirErro('')
@@ -135,11 +165,23 @@ export function useInicioAvulso(aoIniciar: (recibo: ReciboAberturaAvulsa) => voi
     enviando,
     comando,
     corrigivel,
+    retomadaBloqueada,
     iniciar,
-    corrigir: () => {
-      definirComando(null)
-      definirErro('')
-      definirCorrigivel(false)
+    corrigir: async () => {
+      try {
+        await corrigirAberturaPendente()
+        if (!montado.current) return
+        definirComando(null)
+        definirErro('')
+        definirCorrigivel(false)
+      } catch (falha) {
+        if (montado.current)
+          definirErro(
+            falha instanceof Error
+              ? falha.message
+              : 'Não foi possível liberar a abertura recusada.',
+          )
+      }
     },
     atualizar: () => definirTentativa((atual) => atual + 1),
     localizar: (codigo: string) => {

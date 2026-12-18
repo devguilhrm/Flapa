@@ -18,7 +18,19 @@ export function InspecaoAvulsaPagina() {
       />
       {estado.carregando && <p role="status">Consultando equipamentos da frente…</p>}
       {estado.erro && <p role="alert">{estado.erro}</p>}
-      <fieldset disabled={estado.carregando || estado.enviando || Boolean(estado.comando)}>
+      {estado.comando && (
+        <p role="status">
+          Abertura preservada neste dispositivo. Retome o mesmo envio para recuperar a inspeção.
+        </p>
+      )}
+      <fieldset
+        disabled={
+          estado.retomadaBloqueada ||
+          estado.carregando ||
+          estado.enviando ||
+          Boolean(estado.comando)
+        }
+      >
         {!estado.enviando && !estado.comando && (
           <LeitorQrEquipamento
             aoLer={(valor) => {
@@ -74,6 +86,12 @@ export function InspecaoAvulsaPagina() {
             onChange={(evento) => estado.definirChecklist(evento.target.value)}
           >
             <option value="">Selecione o checklist</option>
+            {estado.comando &&
+              !estado.modelos.some((item) => item.id === estado.comando?.checklistVersionId) && (
+                <option value={estado.comando.checklistVersionId}>
+                  Checklist da abertura preservada
+                </option>
+              )}
             {estado.modelos.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.nome}
@@ -88,7 +106,9 @@ export function InspecaoAvulsaPagina() {
       <button
         type="button"
         className="button primary"
-        disabled={estado.enviando || !estado.checklistId}
+        disabled={
+          estado.retomadaBloqueada || estado.corrigivel || estado.enviando || !estado.checklistId
+        }
         onClick={() => void estado.iniciar()}
       >
         {estado.enviando
@@ -98,7 +118,7 @@ export function InspecaoAvulsaPagina() {
             : 'Iniciar inspeção'}
       </button>
       {estado.corrigivel && (
-        <button type="button" onClick={estado.corrigir}>
+        <button type="button" onClick={() => void estado.corrigir()}>
           Corrigir abertura rejeitada
         </button>
       )}

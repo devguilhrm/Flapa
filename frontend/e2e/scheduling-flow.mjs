@@ -109,6 +109,26 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await checklistAvulso.selectOption(version)
     await expect(checklistAvulso).toHaveValue(version)
     await expect(technicianPage.getByRole('alert')).toHaveCount(0)
+    const openings=[]
+    await technicianPage.route('**/api/v1/service-orders/inspections',async route=>{
+      openings.push(route.request().postDataJSON())
+      if(openings.length===1) {
+        const committed=await route.fetch()
+        expect(committed.ok()).toBeTruthy()
+        await route.abort('failed')
+      } else await route.continue()
+    })
+    await technicianPage.getByRole('button',{name:'Iniciar inspeção',exact:true}).click()
+    await expect(technicianPage.getByRole('alert')).toContainText('Verifique a conexão')
+    await technicianPage.reload()
+    const retryOpening=technicianPage.getByRole('button',{name:'Reenviar abertura',exact:true})
+    await expect(retryOpening).toBeEnabled()
+    await retryOpening.click()
+    await expect(technicianPage).toHaveURL(new URL(`/inspecoes/${openings[0].id}/checklist`,origem).href)
+    expect(openings).toHaveLength(2)
+    expect(openings[1]).toEqual(openings[0])
+    expect((await api(`service-orders/${openings[0].id}/history`,technician)).revisions).toHaveLength(1)
+    await technicianPage.unroute('**/api/v1/service-orders/inspections')
     await technicianPage.goto(`${origem}/inspecoes`)
     await expect(technicianPage.getByRole('article')).toHaveCount(2)
     const first = technicianPage.getByRole('article').filter({ hasText: '10:00' })
@@ -133,7 +153,10 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       .fill('Cancelamento autorizado E2E')
     await agenda.getByRole('button', { name: 'Aprovar cancelamento', exact: true }).click()
     await expect(agenda.getByText('Pedido aprovado. Cancelamento autorizado E2E')).toBeVisible()
+    const survivingAgenda=technicianPage.waitForResponse(response=>response.url().includes('/api/v1/schedule?')&&response.status()===200)
     await technicianPage.reload()
+    await survivingAgenda
+    await expect(technicianPage.getByRole('link',{name:/Abrir inspeção de campo/})).toHaveAttribute('href',new RegExp(next.id))
     await expect(technicianPage.getByRole('article')).toHaveCount(1)
     expect((await api(`schedule/${reserved.id}`)).status).toBe('CANCELLED')
     expect((await api(`schedule/${next.id}`)).status).toBe('RESERVED')
@@ -872,7 +895,9 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     })
     await technicianPage.getByLabel('Conforme', { exact: true }).check()
     const localObservation = technicianPage.getByRole('textbox', { name: 'Observação (opcional)', exact: true })
+    const answerConflict=technicianPage.waitForResponse(response=>response.url().endsWith(`/revisions/${newRevision}/answers`)&&response.status()===409)
     await localObservation.fill('Conteúdo local preservado após conflito')
+    await answerConflict
     await expect(technicianPage.getByRole('status').filter({ hasText: /^Conflito de versão$/ })).toBeVisible()
     await technicianContext.setOffline(true)
     const discard = technicianPage.getByRole('button', { name: 'Descartar alterações locais e recarregar', exact: true })
@@ -886,6 +911,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await discard.click()
     await expect(technicianPage.getByLabel('Conforme', { exact: true })).not.toBeChecked()
     await expect(configuredPreparation.getByLabel('Local', { exact: true })).toHaveValue('Preparação central concorrente')
+    return {equipment,checklistVersionId:latestPublishedVersion}
 
   } catch (error) {
     console.error('Estado da sessão gestora:', await pagina.locator('body').innerText())
