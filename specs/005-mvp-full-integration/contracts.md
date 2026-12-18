@@ -26,6 +26,8 @@ Prefixo comum `/api/v1`. Rotas nesta seção “Existente” foram localizadas n
 
 ## Requisitos transversais de DTO e UI
 
+**Continuidade da execução (E5/UI027).** Não há endpoint duplicado de inspeção offline. A preparação da revisão existente conserva IDs e versão-base. Respostas enfileiradas usam `POST sync/devices` e `POST sync/operations` (`SAVE_ANSWERS`, resultado JSON textual); preparação e fotos mantêm seus comandos HTTP idempotentes e UUIDs originais. Apenas `APPLIED` com a versão esperada confirma o comando, depois de persistir recibo no IndexedDB. `CONFLICT`/`REJECTED`, incluindo respostas HTTP 200 do protocolo, exigem resolução explícita. Exportação inclui snapshot, bytes e recibos; descarte arquiva a fila somente após confirmação e leitura central bem-sucedida, recusando edição concorrente. [Contrato e limites web](../../docs/offline-guide.md).
+
 **Medidores por modelo (E5, V30).** `GET /api/v1/catalog/models/{modelId}/meter-policy` devolve `{id,version,hourMeter,odometer}`. Sem configuração, o UUID é nulo, a versão é zero e os modos são `UNCONFIGURED`. O POST exige gestor, UUID de comando, `expectedVersion`, os dois modos e `reason`. Os modos graváveis são `NOT_APPLICABLE`, `OPTIONAL` e `REQUIRED`. Reenvio idêntico recupera o recibo. Mudança na mesma versão-base recebe 409.
 
 O conteúdo da revisão inclui `meterConfiguration`. O PostgreSQL fixa a configuração na criação e preserva a versão de origem na retificação. Preparação com medidor não aplicável recebe `METER_NOT_APPLICABLE`; selagem sem leitura obrigatória recebe `METER_REQUIRED`. A configuração registrada integra o manifesto das novas selagens. Revisões sem configuração mantêm o formato de manifesto anterior.

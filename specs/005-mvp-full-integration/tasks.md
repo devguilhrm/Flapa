@@ -1,14 +1,14 @@
 # Entregas MVP — integração FLAPA
 
-## Checkpoint atual — 17/12/2026, pausa solicitada na E5
+## Checkpoint atual — 18/12/2026, interrupção solicitada na E5
 
-**Retomar na E5: offline necessário à UI027, antecipado por decisão do usuário antes da E6.** E1–E4 aprovadas; E5 parcial; E6/E7 não iniciadas nesta continuação. Matriz: **52 IDs concluídos e 98 abertos**. INT050/INT053/INT054 encerradas com evidências no progress.md. Não declarar E5 ou offline concluídos.
+**Retomar na E5, antes do gate; implementação interrompida a pedido do usuário.** E1–E4 aprovadas; E5 parcial; E6/E7 não iniciadas nesta continuação. Matriz preservada: **52 IDs concluídos e 98 abertos**. INT050/INT053/INT054 já estavam encerradas. Nenhum ID adicional foi fechado nesta pausa. Ver a seção de 18/12 em [progress.md](progress.md) para as evidências e falhas exatas.
 
-A implementação parcial prepara a revisão existente, persiste snapshot/fila em IndexedDB por ator/frente, mantém UUID/versão-base, envia respostas por sync com recibos e fotos/preparação por HTTP idempotente. Há consulta de bytes locais e serialização de exportação. A interface já oferece preparar/sincronizar e distingue confirmação local de central. Conclusão central permanece bloqueada no modo local.
+A implementação parcial prepara a revisão existente, persiste snapshot, respostas, fotos, preparação e fila em IndexedDB por ator/frente, mantém UUID/versão-base, envia respostas por sync com recibos e fotos/preparação por HTTP idempotente. Interface, exportação, descarte explícito, restauração do contexto e shell público offline foram ligados. A abertura avulsa online agora preserva comando pendente para reenvio após perda do ACK. A conciliação de pendências centrais foi iniciada e ainda tem regressão falhando. Conclusão central permanece bloqueada no modo local.
 
-Últimas provas observadas: 14 testes de continuidade/preparação aprovados e tipagem aprovada (`target/e5-offline-photo-preparation-green.log`). Os 68 testes de execução aprovados em `target/e5-offline-first-affected.log` antecedem a última extensão de fotos/preparação. A suíte completa de 431 testes, build/lint e E2E em `target/e5-save-indication-*` também antecede o offline. Backend completo: 60 Surefire e 85 integrações, PostgreSQL/Kafka, BUILD SUCCESS (`target/e5-backend-review-final.log`). Não há prova de navegador do offline nem validação integrada do IndexedDB atual.
+Últimas provas: tipagem aprovada (`target/e5-pending-types.log`); 19 testes de abertura aprovados (`target/e5-opening-reload-green.log`); E2E central + offline aprovado **antes das alterações finais** (`target/e5-gate-browser.log`). A última seleção terminou com **94 testes aprovados e 1 falha** de pendências centrais em 18 arquivos (`target/e5-central-pending-green.log`). O E2E ampliado terminou com falha na agenda após o fluxo novo de abertura (`target/e5-gate-browser-final.log`); a espera foi ajustada, sem reexecução. Suíte web completa, build, lint e verify backend não foram reexecutados sobre o estado final. A base anterior do backend segue documentada em `target/e5-backend-review-final.log` (60 Surefire + 85 integrações).
 
-Próximos passos: ligar exportação e descarte explícito à UI; atualizar contagem de pendências após respostas/fotos/preparação; completar restauração do contexto e abertura da aplicação sem rede após recarga/reinício; revisar concorrência e troca de ator durante callbacks; testar bytes/fila atômicos, quota, payload imutável, ACK perdido e conflito com IndexedDB/servidor reais. Formatar e executar tipagem, arquitetura, testes web completos e E2E da fatia atual. Validar os demais aceites da E5 e só então registrar seu gate. Quando E5 estiver concluída, atualizar checkpoint/progress.md, realizar commits e pausar antes da E6, conforme última orientação.
+Próximos passos: corrigir a regressão de pendência central em `useExecucaoChecklist.test.tsx` e revisar deduplicação de justificativa NA; reexecutar a seleção, suíte web completa, tipagem/build/lint, E2E ampliado e verify backend. Auditar os aceites residuais da E5 e do recorte offline antecipado antes de alterar a matriz ou marcar o gate. A retomada depende de nova orientação; não iniciar E6.
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
@@ -60,7 +60,7 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 ### E5 — Execução da inspeção
 
-Decisão 17/12: antecipar antes da E6 o offline necessário à UI027 (INT092–INT096), preservando execução, arquivos, fila e recibos. Implementar por fatias com provas duráveis; a E10 conserva seus demais aceites.
+Decisão 17/12: antecipar antes da E6 o offline necessário à UI027 (INT092–INT096), preservando execução, arquivos, fila e recibos. Implementar por fatias com provas duráveis; a E11 conserva seus demais aceites.
 
 INT050/INT053/INT054 encerradas em 17/12: multipart PNG/JPEG e medidores com provas HTTP/PostgreSQL/UI/E2E. Estado atual: **52 IDs concluídos e 98 abertos**. Demais aceites da E5 continuam abertos; ver progress.md.
 
