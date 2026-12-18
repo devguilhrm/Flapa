@@ -327,6 +327,10 @@ export function PainelPareto({
                 ›
               </button>
             </div>
+            <span className="pareto-concentracao">
+              {ateOitenta} {ateOitenta === 1 ? 'grupo concentra' : 'grupos concentram'} ao menos 80%
+              da amostra.
+            </span>
             <span>
               {grupoAtivo.quantidade}{' '}
               {grupoAtivo.quantidade === 1 ? 'falha resolvida' : 'falhas resolvidas'} ·{' '}
@@ -334,14 +338,6 @@ export function PainelPareto({
             </span>
           </div>
         )}
-        <div className="pareto-rodape">
-          {grupos.length > 0 && (
-            <p>
-              {ateOitenta} {ateOitenta === 1 ? 'grupo concentra' : 'grupos concentram'} ao menos 80%
-              da amostra.
-            </p>
-          )}
-        </div>
         <Recolhivel
           classe="pareto-detalhes"
           titulo="Ver valores do gráfico"

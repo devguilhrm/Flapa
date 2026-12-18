@@ -35,7 +35,7 @@ Contrato aceito no [ADR 003](../../docs/adr/003-radar-frontend-formulas.md), bas
 - As causas da amostra permitem o recorte por sistemas inspecionados, mas não possuem vínculo por ID com perguntas/respostas do checklist. Não apresentar esses dados demonstrativos como respostas reais de checklist.
 - Combinação sem ocorrências mostra estado vazio e total zero, sem afirmar concentração de 80%. As opções permanecem disponíveis para mudar o recorte.
 - Seletores do radar usam AccordionSelect compartilhado, com altura de 48 px, raio de 24 px e tokens de superfície/texto/foco. O popup da página Equipamentos mantém seu seletor próprio. Ver valores do gráfico usa Accordion expand de Transitions.dev pelo componente Recolhivel existente, com teclado, Escape, aria-expanded e painel fechado inert.
-- Ajuste visual solicitado: no Pareto, card com raio 20 px, selects com raio 14 px/altura 48 px e agrupamento arredondado; estilo local prevalece sobre o raio global de select. Resumos do radar usam raio 16 px. Cabeçalho curto, total do recorte, filtros em grade responsiva e legenda única reduzem repetições; a concentração de 80% permanece no rodapé. Não altera cálculos ou filtros.
+- Ajuste visual solicitado: no Pareto, card com raio 20 px, selects com raio 14 px/altura 48 px e agrupamento arredondado; estilo local prevalece sobre o raio global de select. Resumos do radar usam raio 16 px. Cabeçalho curto, total do recorte, filtros em grade responsiva e legenda única reduzem repetições; a concentração de 80% fica dentro da barra de navegação dos grupos. Não altera cálculos ou filtros.
 
 - Pareto possui navegação mensal com seta anterior, mês por extenso/ano e seta seguinte, sem abas de período ou Hoje. Inicia em janeiro de 2026, início da amostra demonstrativa. O mês inteiro combina equipamento e problema antes da agregação. A passagem dezembro/janeiro atualiza também o ano. Datas fictícias distribuem as 100 falhas demonstrativas entre janeiro e junho; não representam registros operacionais. Total, barras, acumulado e tabela compartilham o mês; mês sem dados mostra zero e estado vazio.
 
@@ -80,6 +80,8 @@ Validação em 17/12/2026: regressão falhou pela ausência dos botões antes da
 Revisão final em 17/12/2026: 64 arquivos e 375 testes aprovados com a mesma configuração; build/typecheck e arquitetura aprovados. Prettier executado nos componentes, seletores, estilos e testes da página. Estrutura JSX dos cinco componentes principais comparada ao snapshot e preservada. Backup validado por SHA-256 nos 484 arquivos e restauração simulada com `-WhatIf`. O foco por ponteiro/teclado possui regressão; revisão visual em navegador e medição em celular real permanecem pendentes.
 
 ## Simplificação visual dos filtros
+
+- A concentração de ao menos 80% fica dentro da barra abaixo do Pareto, entre a navegação do grupo e os detalhes do grupo selecionado. Não há linha de resumo repetida fora da barra. Em celular, os três conteúdos empilham.
 
 - O panorama dos quatro indicadores fica em um card branco de largura igual aos demais painéis. O painel cinza permanece dentro dele, recuado por 16 a 26 px para criar contraste entre as superfícies; no tema escuro, usa as superfícies equivalentes do tema.
 

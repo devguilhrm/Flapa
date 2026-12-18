@@ -91,8 +91,10 @@
   line-height: 1.4;
 }
 .painel-lista-inspecoes {
+  display: grid;
+  gap: 16px;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 .cabecalho-lista-inspecoes {
   display: flex;
@@ -916,7 +918,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
     transform: translateY(0);
   }
 }
-.shell .pagina-inspecoes :is(.painel-lista-inspecoes, .painel-aba-inspecoes .secao-dados) {
+.shell .pagina-inspecoes :is(.bloco-registros-inspecoes, .painel-aba-inspecoes .secao-dados) {
   min-width: 0;
   padding: clamp(16px, 2vw, 24px);
   border: 1px solid var(--flapa-borda);
@@ -925,7 +927,7 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   box-shadow: none;
   backdrop-filter: none;
 }
-.shell .pagina-inspecoes .painel-aba-inspecoes :is(.painel-lista-inspecoes, .secao-dados) {
+.shell .pagina-inspecoes .painel-aba-inspecoes :is(.bloco-registros-inspecoes, .secao-dados) {
   padding: clamp(16px, 3vw, 40px);
 }
 .shell
@@ -1137,19 +1139,35 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   flex: 1 1 auto;
   padding-inline: 14px;
 }
-.shell .pagina-inspecoes .filtros-operacao {
-  width: calc(100% + 24px);
-  max-width: none;
-  margin-inline: -12px;
-  padding-inline: 10px;
+.shell .pagina-inspecoes .filtros-registros {
+  display: grid;
+  gap: 16px;
+}
+.shell
+  .pagina-inspecoes
+  .filtros-registros
+  > :is(.controles-consulta-inspecoes, .filtros-operacao, .filtros-ocorrencias-grade) {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.shell .pagina-inspecoes .filtros-registros > .filtros-operacao {
+  padding-inline: 6px;
+}
+.shell .pagina-inspecoes .filtros-registros > .controles-consulta-inspecoes {
+  width: min(100%, max(75%, 520px));
+}
+.shell .pagina-inspecoes .filtros-registros > .filtros-ocorrencias-grade {
+  width: min(100%, max(88.5%, 600px));
 }
 .shell .pagina-inspecoes .filtros-operacao .t-tab {
   flex: 1 1 120px;
   text-align: center;
   white-space: normal;
 }
-.pagina-inspecoes .painel-lista-inspecoes {
+.pagina-inspecoes .resultados-registros {
   touch-action: pan-y pinch-zoom;
+  min-height: 240px;
 }
 .pagina-inspecoes .lista-cartoes-inspecoes {
   translate: var(--registros-arraste, 0px) 0;
@@ -1576,8 +1594,9 @@ html[data-tema='escuro'] .shell .pagina-inspecoes {
   padding: 0;
   border: 0;
 }
-.shell .pagina-inspecoes .painel-lista-inspecoes > .filtros-ocorrencias-grade {
-  margin: 0 0 12px;
+.shell .pagina-inspecoes .filtros-registros > .filtros-ocorrencias-grade,
+.shell .pagina-inspecoes .panorama-registros > .resumo-inspecoes {
+  margin-bottom: 0;
 }
 .shell
   .pagina-inspecoes

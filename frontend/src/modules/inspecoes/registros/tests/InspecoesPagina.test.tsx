@@ -29,7 +29,7 @@ describe('PaginaInspecoes', () => {
     renderizarPagina()
     const painel = screen.getByRole('region', { name: 'Lista de inspeções' })
     const filtros = within(painel).getByRole('group', { name: 'Filtrar inspeções por situação' })
-    function deslizar(dx: number, dy = 0, cancelar = false) {
+    function deslizar(dx: number, dy = 0, cancelar = false, alvo?: HTMLElement) {
       for (const [tipo, x, y] of [
         ['pointerdown', 200, 100],
         ['pointermove', 200 + dx, 100 + dy],
@@ -37,9 +37,21 @@ describe('PaginaInspecoes', () => {
       ] as const) {
         const evento = new MouseEvent(tipo, { bubbles: true, clientX: x, clientY: y, button: 0 })
         Object.defineProperties(evento, { pointerId: { value: 1 }, isPrimary: { value: true } })
-        fireEvent(painel.querySelector('.cartao-inspecao') ?? painel, evento)
+        fireEvent(alvo ?? painel.querySelector('.cartao-inspecao') ?? painel, evento)
       }
     }
+    deslizar(-100, 0, false, filtros)
+    expect(within(filtros).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    const resumo = screen.getByRole('group', { name: 'Panorama de inspeções' })
+    deslizar(-100, 0, false, resumo)
+    expect(within(filtros).getByRole('button', { name: 'Todas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    const resultados = screen.getByRole('group', { name: 'Resultados de inspeções' })
     deslizar(0, 120)
     deslizar(-30)
     deslizar(-100, 0, true)
@@ -47,7 +59,7 @@ describe('PaginaInspecoes', () => {
       'aria-pressed',
       'true',
     )
-    deslizar(-100)
+    deslizar(-100, 0, false, resultados)
     expect(within(filtros).getByRole('button', { name: 'Em andamento' })).toHaveAttribute(
       'aria-pressed',
       'true',
