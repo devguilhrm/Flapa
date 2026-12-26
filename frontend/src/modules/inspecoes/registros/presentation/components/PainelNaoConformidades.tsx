@@ -82,6 +82,8 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
           }))}
         />
 
+        {estado.consultaNCPendente && <p role="status">Consultando não conformidades…</p>}
+        {estado.erroConsultaNC && <p role="alert">{estado.erroConsultaNC}</p>}
         {naoConformidadesVisiveis.length ? (
           <div className="lista-nao-conformidades">
             {naoConformidadesVisiveis.map((item) => {
@@ -106,7 +108,7 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
                       </span>
                     </div>
                     <h3 className="identidade-frota">
-                      <IconeEquipamento categoria={item.categoria} />
+                      <IconeEquipamento />
                       <span>
                         {item.frota} {item.equipamento}
                       </span>

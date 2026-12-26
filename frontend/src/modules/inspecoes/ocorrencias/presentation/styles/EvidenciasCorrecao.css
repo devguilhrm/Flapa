@@ -1,0 +1,17 @@
+.evidencias-correcao {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.evidencias-correcao button,
+.evidencias-correcao a {
+  min-height: 44px;
+}
+.evidencias-correcao figure {
+  margin: 0;
+}
+.evidencias-correcao img {
+  max-width: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+}

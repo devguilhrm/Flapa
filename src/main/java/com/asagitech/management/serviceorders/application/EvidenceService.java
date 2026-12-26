@@ -5,10 +5,7 @@ import static com.asagitech.management.platform.api.BusinessException.Kind.*;
 import com.asagitech.management.access.api.AccessPolicy;
 import com.asagitech.management.platform.api.*;
 import com.asagitech.management.serviceorders.domain.Evidence;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.*;
-import javax.imageio.ImageIO;
 
 public class EvidenceService {
   private final RevisionRepository repository;
@@ -32,7 +29,7 @@ public class EvidenceService {
     var evidence =
         new Evidence(
             file.id(), revisionId, itemId, file.name(), file.contentType(), file.content());
-    String mime = verifyImage(evidence.content());
+    String mime = ImageVerification.mediaType(evidence.content());
     String hash = evidence.hash();
     var verified =
         new EvidenceFile(
@@ -98,29 +95,4 @@ public class EvidenceService {
     });
   }
 
-  // A validação atende todos os pontos de entrada, inclusive chamadas sem multipart HTTP.
-  private String verifyImage(byte[] content) {
-    try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(content))) {
-      var readers = ImageIO.getImageReaders(stream);
-      if (!readers.hasNext()) throw invalidImage();
-      var reader = readers.next();
-      try {
-        reader.setInput(stream);
-        String format = reader.getFormatName().toLowerCase(Locale.ROOT);
-        if (!Set.of("png", "jpeg").contains(format)
-            || (long) reader.getWidth(0) * reader.getHeight(0) > 25_000_000) throw invalidImage();
-        reader.read(0);
-        return format.equals("png") ? "image/png" : "image/jpeg";
-      } finally {
-        reader.dispose();
-      }
-    } catch (IOException error) {
-      throw invalidImage();
-    }
-  }
-
-  private BusinessException invalidImage() {
-    return new BusinessException(
-        INVALID, "INVALID_IMAGE", "Envie uma imagem PNG ou JPEG válida de até 25 megapixels.");
-  }
 }

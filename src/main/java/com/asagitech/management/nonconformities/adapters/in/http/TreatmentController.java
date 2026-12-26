@@ -4,6 +4,7 @@ import com.asagitech.management.platform.api.HttpActor;
 
 import com.asagitech.management.nonconformities.adapters.in.http.TreatmentResponses.*;
 import com.asagitech.management.nonconformities.api.TreatmentCommands;
+import com.asagitech.management.nonconformities.api.TreatmentFilter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,7 +26,8 @@ public class TreatmentController {
   public record Submit(
       @Positive long expectedVersion,
       @NotBlank @Size(max = 4000) String description,
-      @NotNull Instant startedAt) {}
+      @NotNull Instant startedAt,
+      @Size(max = 4000) String absenceReason) {}
 
   public record Review(
       @Positive long expectedVersion,
@@ -48,18 +50,26 @@ public class TreatmentController {
       description =
           "Requer orders:read e acesso à frente histórica. Filtros são aplicados antes da"
               + " paginação.")
-  public List<Details> list(
+  public org.springframework.http.ResponseEntity<List<Details>> list(
       @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
       @RequestParam UUID workFrontId,
       @RequestParam(required = false) UUID responsibleId,
       @RequestParam(required = false) String status,
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) UUID equipmentId,
+      @RequestParam(required = false) String severity,
+      @RequestParam(required = false) Instant from,
+      @RequestParam(required = false) Instant to,
       @RequestParam(defaultValue = "50") int limit,
       @RequestParam(defaultValue = "0") int offset) {
-    return commands
-        .list(identity.subject(), workFrontId, responsibleId, status, limit, offset)
-        .stream()
-        .map(row -> json.convertValue(row, Details.class))
-        .toList();
+    var filter = new TreatmentFilter(responsibleId, status, q, equipmentId, severity, from, to);
+    var items = commands.list(identity.subject(), workFrontId, filter, limit, offset).stream()
+        .map(row -> json.convertValue(row, Details.class)).toList();
+    long total = commands.count(identity.subject(), workFrontId, filter);
+    return org.springframework.http.ResponseEntity.ok()
+        .header("X-Total-Count", Long.toString(total))
+        .header("X-Limit", Integer.toString(limit)).header("X-Offset", Integer.toString(offset))
+        .header("X-Has-Next", Boolean.toString((long)offset + items.size() < total)).body(items);
   }
 
   @GetMapping("/{id}")
@@ -103,8 +113,28 @@ public class TreatmentController {
             id,
             request.expectedVersion(),
             request.description(),
-            request.startedAt()),
+            request.startedAt(), request.absenceReason(), null),
         Details.class);
+  }
+
+  @PostMapping(value="/{id}/submit", consumes="multipart/form-data")
+  public Details submitEvidence(@io.swagger.v3.oas.annotations.Parameter(hidden=true) HttpActor identity, @PathVariable UUID id,
+      @RequestParam @Positive long expectedVersion, @RequestParam String description,
+      @RequestParam Instant startedAt, @RequestParam UUID evidenceId,
+      @RequestParam(required=false) String absenceReason,
+      @RequestPart("file") org.springframework.web.multipart.MultipartFile file) throws java.io.IOException {
+    return json.convertValue(commands.submit(identity.subject(), id, expectedVersion, description, startedAt,
+        absenceReason, new TreatmentCommands.CorrectionFile(evidenceId, file.getOriginalFilename(), file.getContentType(), null, file.getBytes())), Details.class);
+  }
+
+  @GetMapping(value="/{id}/evidence/{evidenceId}", produces={"image/png", "image/jpeg"})
+  public org.springframework.http.ResponseEntity<byte[]> evidence(@io.swagger.v3.oas.annotations.Parameter(hidden=true) HttpActor identity, @PathVariable UUID id,
+      @PathVariable UUID evidenceId) {
+    var file = commands.evidence(identity.subject(), id, evidenceId);
+    return org.springframework.http.ResponseEntity.ok()
+        .contentType(org.springframework.http.MediaType.parseMediaType(file.contentType()))
+        .header("Content-Disposition", org.springframework.http.ContentDisposition.attachment().filename(file.name(), java.nio.charset.StandardCharsets.UTF_8).build().toString())
+        .header("ETag", "\""+file.sha256()+"\"").body(file.content());
   }
 
   @PostMapping("/{id}/review")

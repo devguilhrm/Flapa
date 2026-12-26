@@ -82,6 +82,11 @@ public record Equipment(
         identification, availability, operation);
   }
 
+  public Equipment recordReleaseDecision() {
+    requireActive();
+    return new Equipment(id,modelId,workFrontId,fleetNumber,true,version+1,identification,availability,operation);
+  }
+
   public Equipment declareState(Availability availabilityChange, Operation operationChange, String reason) {
     requireActive();
     if ((availabilityChange == null) == (operationChange == null))

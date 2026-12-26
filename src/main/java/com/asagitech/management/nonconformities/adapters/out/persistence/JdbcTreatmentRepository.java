@@ -6,6 +6,8 @@ import com.asagitech.management.nonconformities.domain.TreatmentCycle;
 import com.asagitech.management.nonconformities.domain.TreatmentState;
 import com.asagitech.management.platform.api.*;
 import java.sql.Timestamp;
+import com.asagitech.management.nonconformities.api.TreatmentCommands.CorrectionFile;
+import com.asagitech.management.nonconformities.api.TreatmentFilter;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.context.annotation.Profile;
@@ -49,7 +51,7 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
         (UUID) row.get("frente_trabalho_id"),
         (UUID) row.get("responsavel_id"),
         TreatmentState.valueOf((String) row.get("situacao")),
-        ((Number) row.get("versao")).longValue());
+        ((Number) row.get("versao")).longValue(), Nonconformity.Severity.valueOf((String) row.get("criticidade")));
   }
 
   @Override
@@ -70,24 +72,76 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
             .param(id)
             .query()
             .listOfRows());
+    var cycles = jdbc.sql("""
+        select id,numero as number,iniciado_em as "startedAt",submetido_em as "submittedAt",
+        encerrado_em as "closedAt",justificativa_sem_evidencia as "absenceReason" from ciclo_tratamento where nao_conformidade_id=? order by numero
+        """).param(id).query().listOfRows();
+    for (var cycle : cycles) {
+      cycle.put("actions", jdbc.sql("""
+          select a.id,a.executada_por_id as "executorId",u.nome as "executorName",
+          a.descricao as description,a.iniciada_em as "startedAt",a.concluida_em as "completedAt"
+          from acao_corretiva a join usuario u on u.id=a.executada_por_id
+          where a.ciclo_tratamento_id=? order by a.iniciada_em,a.id
+          """).param(cycle.get("id")).query().listOfRows());
+      cycle.put("evidence", jdbc.sql("""
+          select id,nome as name,tipo_conteudo as "contentType",sha256,recebida_em as "uploadedAt"
+          from evidencia_correcao where ciclo_tratamento_id=? order by recebida_em,id
+          """).param(cycle.get("id")).query().listOfRows());
+      cycle.put("decision", jdbc.sql("""
+          select v.id,v.validador_id as "verifierId",u.nome as "verifierName",v.resultado as result,
+          v.observacao as observation,v.validada_em as "reviewedAt"
+          from validacao_correcao v join usuario u on u.id=v.validador_id where v.ciclo_tratamento_id=?
+          """).param(cycle.get("id")).query().listOfRows().stream().findFirst().orElse(null));
+    }
+    result.put("cycles", cycles);
     return result;
   }
 
+  private String conditions(TreatmentFilter filter) {
+    var sql = new StringBuilder(" where o.frente_trabalho_id=:front");
+    if (filter.responsible() != null) sql.append(" and n.responsavel_id=:responsible");
+    if (filter.status() != null) sql.append(" and n.situacao=:status");
+    if (filter.query() != null && !filter.query().isBlank())
+      sql.append(" and position(:q in lower(concat_ws(' ',n.id::text,n.descricao,e.frota,m.nome,i.descricao,component.nome,defect.nome,responsible.nome)))>0");
+    if (filter.equipment() != null) sql.append(" and o.equipamento_id=:equipment");
+    if (filter.severity() != null) sql.append(" and n.criticidade=:severity");
+    if (filter.from() != null) sql.append(" and n.aberta_em>=:from");
+    if (filter.to() != null) sql.append(" and n.aberta_em<:to");
+    return sql.toString();
+  }
+
+  private JdbcClient.StatementSpec bind(JdbcClient.StatementSpec query, UUID front, TreatmentFilter filter) {
+    query.param("front", front);
+    if (filter.responsible() != null) query.param("responsible", filter.responsible());
+    if (filter.status() != null) query.param("status", filter.status());
+    if (filter.query() != null && !filter.query().isBlank()) query.param("q", filter.query().strip().toLowerCase(Locale.ROOT));
+    if (filter.equipment() != null) query.param("equipment", filter.equipment());
+    if (filter.severity() != null) query.param("severity", filter.severity());
+    if (filter.from() != null) query.param("from", Timestamp.from(filter.from()));
+    if (filter.to() != null) query.param("to", Timestamp.from(filter.to()));
+    return query;
+  }
+
   @Override
-  public List<Map<String, Object>> list(
-      UUID front, UUID responsible, String status, int limit, int offset) {
-    var sql = new StringBuilder(CONTEXT + " where o.frente_trabalho_id=:front");
-    if (responsible != null) sql.append(" and n.responsavel_id=:responsible");
-    if (status != null) sql.append(" and n.situacao=:status");
-    sql.append(" order by n.aberta_em,n.id limit :limit offset :offset");
-    var query =
-        jdbc.sql(sql.toString())
-            .param("front", front)
-            .param("limit", limit)
-            .param("offset", offset);
-    if (responsible != null) query.param("responsible", responsible);
-    if (status != null) query.param("status", status);
-    return query.query().listOfRows();
+  public List<Map<String, Object>> list(UUID front, TreatmentFilter filter, int limit, int offset) {
+    return bind(jdbc.sql(CONTEXT + conditions(filter) + " order by n.aberta_em,n.id limit :limit offset :offset"), front, filter)
+        .param("limit", limit).param("offset", offset).query().listOfRows();
+  }
+
+  @Override
+  public long count(UUID front, TreatmentFilter filter) {
+    return bind(jdbc.sql("select count(*) from (" + CONTEXT + conditions(filter) + ") matches"), front, filter)
+        .query(Long.class).single();
+  }
+
+  @Override public CorrectionFile evidence(UUID id, UUID file) {
+    return jdbc.sql("""
+        select e.* from evidencia_correcao e join ciclo_tratamento c on c.id=e.ciclo_tratamento_id
+        where c.nao_conformidade_id=? and e.id=?
+        """).params(id,file).query((row,index) -> new CorrectionFile(file,row.getString("nome"),
+          row.getString("tipo_conteudo"),row.getString("sha256"),row.getBytes("conteudo")))
+        .optional().orElseThrow(() -> new BusinessException(BusinessException.Kind.NOT_FOUND,
+          "CORRECTION_EVIDENCE_NOT_FOUND", "Evidência de correção não encontrada nesta NC."));
   }
 
   private BusinessException missing() {
@@ -117,13 +171,13 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
 
   @Override
   public UUID submit(
-      UUID id, UUID actor, String description, Instant start, Instant end, String state) {
+      UUID id, UUID actor, String description, Instant start, Instant end, String state, String absenceReason, CorrectionFile file) {
     UUID cycle = UUID.randomUUID();
     jdbc.sql(
-            "insert into ciclo_tratamento(id,nao_conformidade_id,numero,iniciado_em,submetido_em)"
-                + " select ?,?,coalesce(max(numero),0)+1,?,? from ciclo_tratamento where"
+            "insert into ciclo_tratamento(id,nao_conformidade_id,numero,iniciado_em,submetido_em,justificativa_sem_evidencia)"
+                + " select ?,?,coalesce(max(numero),0)+1,?,null,? from ciclo_tratamento where"
                 + " nao_conformidade_id=?")
-        .params(cycle, id, Timestamp.from(start), Timestamp.from(end), id)
+        .params(cycle, id, Timestamp.from(start), absenceReason, id)
         .update();
     jdbc.sql("insert into acao_corretiva values(?,?,?,?,?,?)")
         .params(
@@ -134,6 +188,11 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
             Timestamp.from(start),
             Timestamp.from(end))
         .update();
+    if (file != null) jdbc.sql("""
+        insert into evidencia_correcao(id,ciclo_tratamento_id,enviada_por_id,nome,tipo_conteudo,sha256,conteudo,recebida_em)
+        values(?,?,?,?,?,?,?,?)
+        """).params(file.id(),cycle,actor,file.name(),file.contentType(),file.sha256(),file.content(),Timestamp.from(end)).update();
+    jdbc.sql("update ciclo_tratamento set submetido_em=? where id=?").params(Timestamp.from(end),cycle).update();
     jdbc.sql("update nao_conformidade set situacao=?,versao=versao+1 where id=?")
         .params(state, id)
         .update();

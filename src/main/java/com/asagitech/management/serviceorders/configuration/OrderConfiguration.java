@@ -10,6 +10,12 @@ import org.springframework.context.annotation.*;
 @Profile("!base")
 public class OrderConfiguration {
   @Bean
+  ReleaseDecisionService releaseDecisionService(RevisionRepository repository,RevisionService revisions,OrderService orders,
+      com.asagitech.management.fleet.api.EquipmentReleaseDecisions decisions,AccessPolicy access,TransactionRunner transactions) {
+    return new ReleaseDecisionService(repository,revisions,orders,decisions,access,transactions);
+  }
+
+  @Bean
   InspectionStartService inspectionStartService(OrderService orders, RevisionService revisions, AccessPolicy access, TransactionRunner transactions) {
     return new InspectionStartService(orders, revisions, access, transactions);
   }

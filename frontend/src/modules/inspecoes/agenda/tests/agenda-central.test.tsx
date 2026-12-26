@@ -187,3 +187,64 @@ it('consulta outra data na agenda pessoal usando os limites de Recife e o UUID d
     expect(ultima.searchParams.get('to')).toBe('2026-12-21T03:00:00.000Z')
   })
 })
+
+it('o técnico descobre a correção atribuída e abre a NC exata pela agenda', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'executor-id',
+    nome: 'Técnico real',
+    perfil: 'tecnico',
+    email: '',
+    frenteId: 'frente-id',
+  })
+  vi.spyOn(agendaCentral, 'pessoal').mockResolvedValue([])
+  const transporte = vi.fn(
+    async (_url: string) =>
+      new Response(
+        JSON.stringify([
+          {
+            id: 'nc-atribuida',
+            descricao: 'Vazamento',
+            criticidade: 'HIGH',
+            situacao: 'ASSIGNED',
+            versao: 2,
+            responsavel_id: 'executor-id',
+            prazo_conclusao_em: null,
+            cycleId: null,
+            orderId: 'os',
+            equipmentId: 'equipamento',
+            fleetNumber: 'FL-CORRECAO',
+            equipmentName: 'Trator',
+            itemDescription: 'Freio',
+            componentName: 'Vedação',
+            defectTypeName: 'Vazamento',
+            responsibleName: 'Técnico real',
+            actionDescription: null,
+            executorId: null,
+          },
+        ]),
+        {
+          headers: {
+            'X-Total-Count': '1',
+            'X-Limit': '100',
+            'X-Offset': '0',
+            'X-Has-Next': 'false',
+          },
+        },
+      ),
+  )
+  vi.stubGlobal('fetch', transporte)
+  render(
+    <MemoryRouter>
+      <InspecoesTecnicoPagina nomeUsuario="Técnico real" />
+    </MemoryRouter>,
+  )
+  expect(await screen.findByRole('link', { name: /Corrigir FL-CORRECAO/ })).toHaveAttribute(
+    'href',
+    '/nao-conformidades/nc-atribuida',
+  )
+  const chamada = transporte.mock.calls.find(([url]) => url.includes('nonconformities?'))
+  expect(new URL(chamada![0], 'http://localhost').searchParams.get('responsibleId')).toBe(
+    'executor-id',
+  )
+})

@@ -60,6 +60,8 @@ public class ApiSecurityConfiguration {
                     .hasAuthority("SCOPE_maintenance:supervise")
                     .requestMatchers("/api/v1/nonconformities/*/submit")
                     .hasAuthority("SCOPE_maintenance:write")
+                    .requestMatchers(HttpMethod.POST,"/api/v1/service-orders/revisions/*/release-decisions")
+                    .hasAuthority("SCOPE_maintenance:supervise")
                     .requestMatchers(
                         HttpMethod.GET, "/api/v1/service-orders", "/api/v1/service-orders/**")
                     .hasAuthority("SCOPE_orders:read")

@@ -2,11 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { tratamentoCentral } from '../../../../../app/composicao/ocorrencias'
 import type { NaoConformidade, ResponsavelTratamento } from '../../domain/dados'
 
-export function useTratamentoCentral(
-  inicial: NaoConformidade,
-  aoAtualizar: (item: NaoConformidade) => void,
-) {
-  const [item, definirItem] = useState(inicial)
+export function useTratamentoCentral(id: string, aoAtualizar: (item: NaoConformidade) => void) {
+  const [item, definirItem] = useState<NaoConformidade | null>(null)
   const [responsaveis, definirResponsaveis] = useState<ResponsavelTratamento[]>([])
   const [carregando, definirCarregando] = useState(true)
   const [salvando, definirSalvando] = useState(false)
@@ -19,7 +16,7 @@ export function useTratamentoCentral(
     const atual = ++geracao.current
     definirCarregando(true)
     void Promise.all([
-      tratamentoCentral.obter(inicial.id, controller.signal),
+      tratamentoCentral.obter(id, controller.signal),
       tratamentoCentral.responsaveis(controller.signal),
     ])
       .then(([registro, pessoas]) => {
@@ -42,7 +39,7 @@ export function useTratamentoCentral(
       geracao.current++
       controller.abort()
     }
-  }, [inicial.id, tentativa])
+  }, [id, tentativa])
 
   async function executar(comando: () => Promise<NaoConformidade>) {
     if (operacao.current || carregando) return

@@ -30,6 +30,11 @@ const PaginaConfiguracoes = lazy(() =>
     (modulo) => ({ default: modulo.PaginaConfiguracoes }),
   ),
 )
+const NaoConformidadePagina = lazy(() =>
+  import('../modules/inspecoes/ocorrencias/presentation/pages/NaoConformidadePagina').then(
+    (modulo) => ({ default: modulo.NaoConformidadePagina }),
+  ),
+)
 const PaginaInspecoes = lazy(() =>
   import('../modules/inspecoes/registros/presentation/pages/InspecoesPagina').then((modulo) => ({
     default: modulo.PaginaInspecoes,
@@ -153,6 +158,14 @@ function Rotas() {
             element={
               <Acesso perfis={['tecnico', 'administrador']}>
                 <PaginaChecklistInspecao central={!modoDemonstracao()} />
+              </Acesso>
+            }
+          />
+          <Route
+            path="nao-conformidades/:id"
+            element={
+              <Acesso perfis={['tecnico', 'administrador']}>
+                <NaoConformidadePagina />
               </Acesso>
             }
           />

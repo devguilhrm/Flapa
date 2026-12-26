@@ -29,7 +29,15 @@ it('consulta inspeções centrais sem incluir registros demonstrativos', async (
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (!url.includes('service-orders?')) return new Response('[]')
+      if (!url.includes('service-orders?'))
+        return new Response('[]', {
+          headers: {
+            'X-Total-Count': '0',
+            'X-Limit': '100',
+            'X-Offset': '0',
+            'X-Has-Next': 'false',
+          },
+        })
       return new Response(
         JSON.stringify([
           {
@@ -275,4 +283,44 @@ it('recupera NC com origem e ciclo centrais, sem exemplos locais', async () => {
     ),
   )
   expect(await screen.findByRole('alert')).toHaveTextContent('O ciclo foi alterado')
+})
+
+it('restaura filtros de NC pela URL e envia busca e situação à consulta central', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'gestor',
+    nome: 'Gestor',
+    email: '',
+    perfil: 'administrador',
+    frenteId: 'frente',
+  })
+  const transporte = vi.fn(
+    async (_url: string) =>
+      new Response('[]', {
+        headers: { 'X-Has-Next': 'false', 'X-Total-Count': '0', 'X-Limit': '100', 'X-Offset': '0' },
+      }),
+  )
+  vi.stubGlobal('fetch', transporte)
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(
+      MemoryRouter,
+      {
+        initialEntries: [
+          '/inspecoes?aba=nao-conformidades&buscaNC=freio&situacaoNC=AGUARDANDO_VERIFICACAO',
+        ],
+      },
+      children,
+    )
+  const { result } = renderHook(() => useInspecoes(), { wrapper })
+  await waitFor(() => expect(result.current.termoNaoConformidade).toBe('freio'))
+  await waitFor(() =>
+    expect(
+      transporte.mock.calls.some(
+        ([url]) =>
+          url.includes('nonconformities?') &&
+          new URL(url, 'http://localhost').searchParams.get('q') === 'freio' &&
+          new URL(url, 'http://localhost').searchParams.get('status') === 'AWAITING_REVIEW',
+      ),
+    ).toBe(true),
+  )
 })

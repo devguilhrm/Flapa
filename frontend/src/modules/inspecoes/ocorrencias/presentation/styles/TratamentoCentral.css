@@ -1,0 +1,40 @@
+.pagina-tratamento-nc {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.pagina-tratamento-nc .detalhe-tratamento-nc {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pagina-tratamento-nc fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--flapa-borda);
+}
+.pagina-tratamento-nc .formulario-tratamento-nc,
+.pagina-tratamento-nc label {
+  display: grid;
+  gap: 0.5rem;
+}
+.pagina-tratamento-nc :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.625rem;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  border: 1px solid var(--flapa-borda);
+  font: inherit;
+}
+.pagina-tratamento-nc :is(input, select, button) {
+  min-height: 44px;
+}
+.pagina-tratamento-nc textarea {
+  min-height: 6rem;
+  resize: vertical;
+}

@@ -5,8 +5,16 @@ import java.util.Map;
 import java.util.UUID;
 
 public interface TreatmentCommands {
+  record CorrectionFile(UUID id, String name, String contentType, String sha256, byte[] content) {
+    public CorrectionFile { content = content == null ? null : content.clone(); }
+    @Override public byte[] content() { return content == null ? null : content.clone(); }
+  }
+  CorrectionFile evidence(String subject, UUID nonconformityId, UUID evidenceId);
+
   java.util.List<Map<String, Object>> list(
-      String subject, UUID front, UUID responsible, String status, int limit, int offset);
+      String subject, UUID front, TreatmentFilter filter, int limit, int offset);
+
+  long count(String subject, UUID front, TreatmentFilter filter);
 
   Map<String, Object> get(String subject, UUID id);
 
@@ -14,7 +22,7 @@ public interface TreatmentCommands {
       String subject, UUID id, long version, UUID responsible, Instant deadline);
 
   Map<String, Object> submit(
-      String subject, UUID id, long version, String description, Instant startedAt);
+      String subject, UUID id, long version, String description, Instant startedAt, String absenceReason, CorrectionFile file);
 
   Map<String, Object> review(
       String subject, UUID id, long version, UUID cycleId, boolean approved, String observation);

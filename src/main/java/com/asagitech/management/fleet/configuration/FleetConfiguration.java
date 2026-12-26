@@ -10,6 +10,13 @@ import org.springframework.context.annotation.*;
 @Profile("!base")
 public class FleetConfiguration {
   @Bean
+  com.asagitech.management.fleet.api.EquipmentReleaseDecisions equipmentReleaseDecisions(EquipmentRepository equipment,
+      ReleaseRepository decisions,com.asagitech.management.nonconformities.api.EquipmentImpediments impediments,
+      AccessPolicy access,TransactionRunner transactions,com.asagitech.management.platform.api.EventOutbox outbox,Clock clock) {
+    return new EquipmentReleaseService(equipment,decisions,impediments,access,transactions,outbox,clock);
+  }
+
+  @Bean
   ModelMeterPolicyService modelMeterPolicyService(ModelMeterPolicyRepository repository,
       AccessPolicy access, TransactionRunner transactions) {
     return new ModelMeterPolicyService(repository, access, transactions);
