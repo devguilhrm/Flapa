@@ -1,12 +1,12 @@
 # Entregas MVP — integração FLAPA
 
-## Checkpoint atual — 18/12/2026, E5 concluída; pausa antes da E6
+## Checkpoint atual — 26/12/2026, pausa solicitada na E6
 
-**Gate da E5 aprovado. Tarefa paralisada conforme orientação do usuário.** E1–E5 aprovadas; nesta retomada não houve implementação da E6/E7. Próxima entrega: **E6 — correção, reinspeção e liberação**, somente após nova orientação. Matriz: **66 IDs concluídos e 84 abertos**.
+**E1–E5 aprovadas; E6 parcial e pausada a pedido do usuário.** Matriz mantida em **66 IDs concluídos e 84 abertos**. E7 passou a notificações/configurações; documentos/revisões passaram à E8. Onda 1 permanece E1–E7.
 
-Evidências finais: 458 testes web em 90 arquivos; tipagem/build/lint/arquitetura aprovados (360 arquivos); verify com 60 Surefire e 85 integrações PostgreSQL/Kafka; E2E central + offline aprovado com Spring/PostgreSQL/Chromium. Comandos, arquivos, IDs, falhas corrigidas e logs constam de [e5-acceptance.md](e5-acceptance.md) e [progress.md](progress.md). Não existem pendências de reexecução da E5.
+Consulta/ciclos/histórico de NC, agenda de correções e comprovação com foto/justificativa foram implementados e possuem provas em progress.md. Backend inicial da liberação passou na integração selecionada (`target/e6-release-green.log`), mas não está homologado integralmente. V31/V32 são migrations novas; V1–V30 foram preservadas.
 
-O offline necessário à UI027 foi antecipado: revisão existente, bytes/fila duráveis, reinício sem rede, ACK perdido, quota, duas abas e resolução explícita de conflito. A E11 conserva criação/finalização sem rede, preparação ampla e políticas de atualização/retenção. UI029 segue parcial para ocorrência/NC de INT059–INT060 na E6; seu recorte de OS foi validado. Não declarar E6/E7 nem o MVP07 integral concluídos.
+**Retomar no frontend de liberação:** `ocorrencias/tests/liberacao-detalhe.test.tsx` tem 2 falhas esperadas por tela/campos ainda ausentes (`target/e6-release-ui-red.log`). Criar capacidade, composição e consumidores, preservando comando/UUID por ator/frente/equipamento sob ACK perdido e recarga. Acrescentar metadados da revisão corrente à NC e UUID do equipamento à execução web. Depois completar reinspeção vinculada (INT064), projeções/filtros distintos de ocorrência/NC (INT060/UI029), liberação/consumidores/homologação (INT066–INT068/UI030/UI038), atualizar modelos/contratos e executar o gate completo. O ponto exato, limitações e logs estão no checkpoint de pausa em [progress.md](progress.md).
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
@@ -71,17 +71,17 @@ IDs encerrados nesta entrega/antecipação: INT044–INT049, INT055, INT057–IN
 
 IDs absorvidos — INT002 (liberação/reinspeção), INT059–INT068, UI030, UI038 (liberação).
 
-### E7 — Documentos e acesso às revisões
-
-- [ ] Descoberta idempotente, laudo empresarial, PDF separado de programação e leitura/retificação por URL.
-
-IDs absorvidos — INT069, INT071, INT073, UI028, UI037.
-
-### E8 — Notificações e configurações
+### E7 — Notificações e configurações
 
 - [ ] Outbox/Kafka/inbox, caixa com paginação/leitura/origem e preferências de efeito real.
 
 IDs absorvidos — INT075–INT081, UI035–UI036, UI038 (avisos).
+
+### E8 — Documentos e acesso às revisões
+
+- [ ] Descoberta idempotente, laudo empresarial, PDF separado de programação e leitura/retificação por URL.
+
+IDs absorvidos — INT069, INT071, INT073, UI028, UI037.
 
 ### E9 — Home, conclusões e históricos
 

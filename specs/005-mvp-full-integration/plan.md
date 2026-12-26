@@ -22,6 +22,8 @@ O diagnóstico inicial encontrou PaginaInspecaoCampo carregando equipamentosCamp
 
 ## Estratégia de entrega
 
+Ordem aceita em 26/12/2026: E6 correção/reinspeção/liberação → E7 notificações/configurações → E8 documentos/acesso às revisões. E7 integra a Onda 1; E8 inicia a Onda 2. Os identificadores INT/UI mantêm seu significado.
+
 Marco A valida preparação, programação, execução, tratamento/liberação e documento online, com avisos necessários à jornada. Marco B valida continuidade em campo e avisos sob falha. Marco C encerra análises e homologação do escopo contratado. Offline e notificações permanecem no escopo aprovado.
 
 Executar fatias com contrato, teste vermelho, caso de uso, adaptador/tela e cenário integrado. Preservar UUIDs sob retry e distinguir duas reservas do mesmo dia. Usar evidência histórica como base e executar checks afetados quando alterar comportamento. Reorganização de itens conserva pendências funcionais. Os níveis de esforço consideram as lacunas observadas, sem estimar prazo ou contar agrupamento como código entregue.

@@ -100,3 +100,15 @@ Histórico central da E2 (15/12/2026): detalhe de equipamento usa GET catalog/eq
 V26 / E2 (15/12/2026): identificação opcional acrescenta manufactureYear (integer 1–9999 ou null) e internalCode (texto até 160 ou null). Código preserva caixa, remove espaços das bordas e não modifica a série física. POST create/edit recebe ambos em identification; GET detalhe devolve no mesmo objeto, lista devolve na raiz. Legado sem dados permanece null; transferência e ciclo cadastral preservam os campos. A V14 permanece intacta e mantém série globalmente única.
 
 Administração mínima E2: POST catalog/work-fronts {id,code,name}, POST catalog/users {id,subject,name,role?,workFrontId?}, POST catalog/users/{userId}/work-fronts/{frontId}. Exigem ator gestor; vínculo e usuário com frente revalidam o acesso contextual. Frente nova associa o criador; replay de frente existente não concede acesso novo. Corpo divergente no UUID de usuário/frente retorna 409 IDEMPOTENCY_CONFLICT; perfil inválido retorna validação. Usuário/perfil/vínculo e frente/vínculo do criador têm transação local. O web usa subject=UUID estável no modo declaratório e conserva o payload até ACK. Campos não são reaproveitados para login remoto.
+
+## E6 — consulta e histórico de NC
+
+GET `/api/v1/nonconformities` preserva a resposta como array e passa a retornar `X-Total-Count`, `X-Limit`, `X-Offset`, `X-Has-Next`. Filtros opcionais: `responsibleId`, `status`, `q` (busca literal sem interpretar `%`/`_` como curingas), `equipmentId`, `severity`, `from` inclusivo e `to` exclusivo pelo instante central de abertura. A autorização pela frente histórica precede a consulta.
+
+GET `/api/v1/nonconformities/{id}` acrescenta `cycles`, ordenado por número: identidade, início/submissão/encerramento, ações com executor e instantes e decisão com verificador/observação/instante. Ciclos reprovados permanecem consultáveis. A lista não carrega as ações completas; o detalhe por UUID fornece esse material. A URL web `/nao-conformidades/{id}` abre o tratamento central para os perfis gestor e técnico, respeitando atribuição e separação entre executor e verificador. Os filtros de NC `buscaNC`/`situacaoNC` são recuperáveis pela URL da lista.
+
+### Comprovação da correção
+
+POST `/api/v1/nonconformities/{id}/submit` aceita JSON com `absenceReason` opcional ou multipart com `expectedVersion`, `description`, `startedAt`, `evidenceId`, `file` e justificativa opcional. PNG/JPEG são decodificados e verificados, até 10 MB/25 MP; o MIME deriva dos bytes. NC HIGH/CRITICAL exige foto ou justificativa, senão 422 `CORRECTION_EVIDENCE_REQUIRED`. Arquivo, ação, submissão, versão da NC, histórico e outbox compartilham a transação.
+
+Cada ciclo devolve `absenceReason` e `evidence` (id, name, contentType, sha256, uploadedAt). GET `/api/v1/nonconformities/{id}/evidence/{evidenceId}` recupera os bytes sob autorização da frente histórica e verifica o alvo NC/ciclo. Outra frente recebe 403 e outro alvo, 404. V31 preserva bytes/hash/uploader e congela o material e o encerramento do ciclo. V9 continua protegendo as ações, decisões e independência do verificador. Ciclos legados não recebem prova inventada.

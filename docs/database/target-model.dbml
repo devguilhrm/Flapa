@@ -717,6 +717,7 @@ Table ocorrencia_por_revisao {
   }
 }
 Table ciclo_tratamento {
+  justificativa_sem_evidencia text
   id uuid [pk]
   nao_conformidade_id uuid [not null, ref: > nao_conformidade.id]
   numero integer [not null]
