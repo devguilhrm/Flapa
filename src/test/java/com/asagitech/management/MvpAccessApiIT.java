@@ -191,4 +191,15 @@ class MvpAccessApiIT {
     http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", other.toString()))
         .andExpect(status().isOk()).andExpect(content().json("[]"));
   }
+  @Test void technicianCannotAssignOrReviewCorrectionsByCallingTheApi() throws Exception {
+    String nc = UUID.randomUUID().toString();
+    for (String action : new String[]{"assign", "review"}) {
+      String body = action.equals("assign")
+          ? "{\"expectedVersion\":1,\"responsibleId\":\"" + actor + "\",\"deadline\":\"2027-01-01T00:00:00Z\"}"
+          : "{\"expectedVersion\":1,\"cycleId\":\"" + UUID.randomUUID() + "\",\"approved\":true,\"observation\":\"Conferido\"}";
+      http.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/nonconformities/" + nc + "/" + action)
+          .header("X-Actor-Id", actor.toString()).contentType("application/json").content(body))
+          .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    }
+  }
 }

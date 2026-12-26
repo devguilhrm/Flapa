@@ -29,6 +29,10 @@ import {
   consultarGestao,
   tratamentoOcorrencias,
 } from '../../../../../app/composicao/gestao-inspecoes'
+import {
+  lerSituacaoTratamento,
+  recorteTratamento,
+} from '../../../ocorrencias/application/consultar'
 import { ErroRegraTratamento } from '../../../ocorrencias/domain/tratamento'
 import {
   adaptarInspecaoDoServico,
@@ -97,10 +101,54 @@ export function useInspecoes() {
   const [filtro, definirFiltro] = useState<FiltroInspecao>(() =>
     lerFiltroInspecao(parametros.get('situacao')),
   )
-  const [termoNaoConformidade, definirTermoNaoConformidade] = useState('')
+  const [termoNaoConformidade, definirTermoNaoConformidade] = useState(
+    parametros.get('buscaNC') ?? '',
+  )
   const [filtroNaoConformidade, definirFiltroNaoConformidade] = useState<
     'TODAS' | SituacaoNaoConformidade
-  >('TODAS')
+  >(() => lerSituacaoTratamento(parametros.get('situacaoNC')))
+  const [recorteNC, definirRecorteNC] = useState<NaoConformidade[] | null>(null)
+  const [erroNC, definirErroNC] = useState('')
+  const [carregandoNC, definirCarregandoNC] = useState(false)
+  useEffect(() => {
+    definirTermoNaoConformidade(parametros.get('buscaNC') ?? '')
+    definirFiltroNaoConformidade(lerSituacaoTratamento(parametros.get('situacaoNC')))
+  }, [parametros])
+  useEffect(() => {
+    if (demonstracao || (!termoNaoConformidade.trim() && filtroNaoConformidade === 'TODAS')) {
+      definirRecorteNC(null)
+      definirErroNC('')
+      definirCarregandoNC(false)
+      return
+    }
+    const controller = new AbortController()
+    definirCarregandoNC(true)
+    definirErroNC('')
+    const timer = setTimeout(() => {
+      void tratamentoCentral
+        .listar(controller.signal, recorteTratamento(termoNaoConformidade, filtroNaoConformidade))
+        .then((itens) => {
+          if (!controller.signal.aborted) definirRecorteNC(itens)
+        })
+        .catch((erro: unknown) => {
+          if (!controller.signal.aborted)
+            definirErroNC(erro instanceof Error ? erro.message : 'Não foi possível consultar NCs.')
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) definirCarregandoNC(false)
+        })
+    }, 180)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [demonstracao, termoNaoConformidade, filtroNaoConformidade, tentativa, gravacoes])
+  function definirFiltroNC(campo: 'buscaNC' | 'situacaoNC', valor: string) {
+    const novos = new URLSearchParams(parametros)
+    if (valor && valor !== 'TODAS') novos.set(campo, valor)
+    else novos.delete(campo)
+    definirParametros(novos, { replace: true })
+  }
 
   const [termoOcorrencia, definirTermoOcorrencia] = useState('')
   const [situacaoOcorrencia, definirSituacaoOcorrencia] = useState<
@@ -325,11 +373,22 @@ export function useInspecoes() {
     temFiltrosOcorrenciasAtivos,
     limparFiltrosOcorrencias,
     contagens,
-    naoConformidadesVisiveis,
+    naoConformidadesVisiveis:
+      !demonstracao && (termoNaoConformidade.trim() || filtroNaoConformidade !== 'TODAS')
+        ? carregandoNC || erroNC
+          ? []
+          : (recorteNC ?? [])
+        : naoConformidadesVisiveis,
+    consultaNCPendente: carregandoNC,
+    erroConsultaNC: erroNC,
     termoNaoConformidade,
-    definirTermoNaoConformidade,
+    definirTermoNaoConformidade: demonstracao
+      ? definirTermoNaoConformidade
+      : (valor: string) => definirFiltroNC('buscaNC', valor),
     filtroNaoConformidade,
-    definirFiltroNaoConformidade,
+    definirFiltroNaoConformidade: demonstracao
+      ? definirFiltroNaoConformidade
+      : (valor: 'TODAS' | SituacaoNaoConformidade) => definirFiltroNC('situacaoNC', valor),
     contagensNC,
     aviso,
     erroTratamento,

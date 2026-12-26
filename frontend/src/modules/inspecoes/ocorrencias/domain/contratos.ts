@@ -1,7 +1,26 @@
 import type { NaoConformidade, ResponsavelTratamento } from './dados'
 
-export type RepositorioTratamentoCentral = {
-  listar(frenteId: string, signal?: AbortSignal): Promise<NaoConformidade[]>
+export type ConsultaTratamento = {
+  responsibleId?: string
+  q?: string
+  status?: 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'AWAITING_REVIEW' | 'COMPLETED' | 'CANCELLED'
+  equipmentId?: string
+  severity?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
+  from?: string
+  to?: string
+}
+
+export type RepositorioTratamentoCentral<Arquivo = unknown> = {
+  evidencia(
+    id: string,
+    evidenciaId: string,
+    signal?: AbortSignal,
+  ): Promise<{ conteudo: ArrayBuffer; tipo: string }>
+  listar(
+    frenteId: string,
+    signal?: AbortSignal,
+    consulta?: ConsultaTratamento,
+  ): Promise<NaoConformidade[]>
   obter(id: string, signal?: AbortSignal): Promise<NaoConformidade>
   responsaveis(frenteId: string, signal?: AbortSignal): Promise<ResponsavelTratamento[]>
   atribuir(
@@ -10,7 +29,14 @@ export type RepositorioTratamentoCentral = {
     responsavelId: string,
     prazo: string,
   ): Promise<NaoConformidade>
-  submeter(id: string, versao: number, descricao: string, inicio: string): Promise<NaoConformidade>
+  submeter(
+    id: string,
+    versao: number,
+    descricao: string,
+    inicio: string,
+    justificativa?: string,
+    arquivo?: Arquivo,
+  ): Promise<NaoConformidade>
   decidir(
     id: string,
     versao: number,

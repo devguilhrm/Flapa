@@ -1,3 +1,34 @@
+export type EvidenciaCorrecao = {
+  id: string
+  nome: string
+  tipo: string
+  hash: string
+  recebidaEm: string
+}
+export type CicloCorrecao = {
+  justificativa: string | null
+  evidencias: EvidenciaCorrecao[]
+  id: string
+  numero: number
+  inicio: string
+  submissao: string | null
+  encerramento: string | null
+  acoes: {
+    id: string
+    executorId: string
+    executor: string
+    descricao: string
+    inicio: string
+    conclusao: string
+  }[]
+  decisao: {
+    verificador: string
+    resultado: 'APPROVED' | 'REJECTED'
+    observacao: string
+    instante: string
+  } | null
+}
+
 export type SituacaoNaoConformidade =
   | 'NOVA'
   | 'ATRIBUIDA'
@@ -20,6 +51,7 @@ export type NaoConformidade = {
     executorId: string | null
     responsavelId: string | null
     ordemId: string
+    ciclos?: CicloCorrecao[]
   }
   id: string
   codigo: string

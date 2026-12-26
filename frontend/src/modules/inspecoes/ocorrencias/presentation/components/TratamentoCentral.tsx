@@ -1,3 +1,5 @@
+import { rotulosCriticidade } from '../../../registros/domain/consulta'
+import { EvidenciasCorrecao } from './EvidenciasCorrecao'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sessaoOperacional } from '../../../../../app/composicao/sessao'
@@ -8,25 +10,58 @@ import { useTratamentoCentral } from '../hooks/useTratamentoCentral'
 
 export function TratamentoCentral({
   inicial,
+  id,
   aoAtualizar,
 }: {
-  inicial: NaoConformidade
+  inicial?: NaoConformidade
+  id?: string
   aoAtualizar: (item: NaoConformidade) => void
 }) {
-  const estado = useTratamentoCentral(inicial, aoAtualizar)
+  const estado = useTratamentoCentral(id ?? inicial?.id ?? '', aoAtualizar)
   const { item } = estado
-  const [responsavel, definirResponsavel] = useState(inicial.central?.responsavelId ?? '')
+  const [responsavel, definirResponsavel] = useState(inicial?.central?.responsavelId ?? '')
   const [prazo, definirPrazo] = useState('')
   const [descricao, definirDescricao] = useState('')
   const [inicio, definirInicio] = useState('')
   const [observacao, definirObservacao] = useState('')
+  const [arquivo, definirArquivo] = useState<File>()
+  const [justificativa, definirJustificativa] = useState('')
   const identidade = sessaoOperacional.atual()
   const gestor = identidade?.perfil === 'administrador'
-  const central = item.central
+  const central = item?.central
+  if (!item)
+    return (
+      <section aria-label="Tratamento central">
+        <p role={estado.erro ? 'alert' : 'status'}>
+          {estado.erro || 'Carregando ciclo e histórico…'}
+        </p>
+        {estado.erro && <button onClick={estado.recarregar}>Consultar estado central</button>}
+      </section>
+    )
   if (!central) return <p role="alert">O registro não contém a versão central.</p>
   const cicloId = central.cycleId
   return (
     <section aria-label="Tratamento central" className="detalhe-tratamento-nc">
+      {id && (
+        <header>
+          <h2>
+            {item.frota} · {item.item}
+          </h2>
+          <p>{item.descricao}</p>
+          <p>
+            Criticidade: {rotulosCriticidade[item.criticidade]} · Responsável:{' '}
+            {item.responsavel || 'Não atribuído'}
+          </p>
+          <p>
+            Prazo:{' '}
+            {item.prazo
+              ? new Date(item.prazo).toLocaleString('pt-BR', { timeZone: 'America/Recife' })
+              : 'Não definido'}
+          </p>
+          <p>NC {item.id}</p>
+          <p>A resolução desta NC não libera automaticamente o equipamento para uso.</p>
+        </header>
+      )}
       <p>
         Versão {central.versao} · {item.situacao}
       </p>
@@ -40,7 +75,7 @@ export function TratamentoCentral({
           </button>
         </div>
       )}
-      <fieldset disabled={estado.carregando || estado.salvando}>
+      <fieldset disabled={estado.carregando || estado.salvando || Boolean(estado.erro)}>
         {gestor && ['NOVA', 'ATRIBUIDA'].includes(item.situacao) && (
           <form
             className="formulario-tratamento-nc"
@@ -50,7 +85,7 @@ export function TratamentoCentral({
                 tratamentoCentral.atribuir(
                   item.id,
                   central.versao,
-                  responsavel,
+                  responsavel || central.responsavelId || '',
                   instanteNoFuso(prazo),
                 ),
               )
@@ -60,7 +95,7 @@ export function TratamentoCentral({
               Responsável
               <select
                 required
-                value={responsavel}
+                value={responsavel || central.responsavelId || ''}
                 onChange={(evento) => definirResponsavel(evento.target.value)}
               >
                 <option value="">Selecione um responsável</option>
@@ -97,6 +132,8 @@ export function TratamentoCentral({
                     central.versao,
                     descricao,
                     instanteNoFuso(inicio),
+                    justificativa,
+                    arquivo,
                   ),
                 )
               }}
@@ -119,6 +156,27 @@ export function TratamentoCentral({
                   onChange={(evento) => definirInicio(evento.target.value)}
                 />
               </label>
+              <label>
+                Foto da correção
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg"
+                  onChange={(evento) => definirArquivo(evento.target.files?.[0])}
+                />
+              </label>
+              <label>
+                Justificativa de impossibilidade da foto
+                <textarea
+                  maxLength={4000}
+                  required={!arquivo && ['ALTA', 'CRITICA'].includes(item.criticidade)}
+                  value={justificativa}
+                  onChange={(evento) => definirJustificativa(evento.target.value)}
+                />
+              </label>
+              <p>
+                NC alta/crítica exige foto ou justificativa para avaliação do gestor. A submissão
+                preserva o material deste ciclo.
+              </p>
               <button className="button primary" type="submit">
                 Submeter correção
               </button>
@@ -173,6 +231,46 @@ export function TratamentoCentral({
           <p>Outro gestor precisa verificar sua correção.</p>
         )}
       </fieldset>
+      {Boolean(central.ciclos?.length) && (
+        <section aria-label="Tentativas de correção" className="historico-nao-conformidade">
+          <h4>Tentativas de correção</h4>
+          <ol>
+            {central.ciclos?.map((ciclo) => (
+              <li key={ciclo.id}>
+                <h5>Ciclo {ciclo.numero}</h5>
+                {ciclo.acoes.map((acao) => (
+                  <div key={acao.id}>
+                    <p>{acao.descricao}</p>
+                    <p>
+                      {acao.executor} ·{' '}
+                      <time dateTime={acao.conclusao}>
+                        {new Date(acao.conclusao).toLocaleString('pt-BR', {
+                          timeZone: 'America/Recife',
+                        })}
+                      </time>
+                    </p>
+                  </div>
+                ))}
+                {ciclo.justificativa && <p>Justificativa sem foto: {ciclo.justificativa}</p>}
+                <EvidenciasCorrecao ncId={item.id} arquivos={ciclo.evidencias} />
+                {ciclo.decisao ? (
+                  <p>
+                    {ciclo.decisao.resultado === 'APPROVED' ? 'Aprovado' : 'Reprovado'} por{' '}
+                    {ciclo.decisao.verificador} · {ciclo.decisao.observacao} ·{' '}
+                    <time dateTime={ciclo.decisao.instante}>
+                      {new Date(ciclo.decisao.instante).toLocaleString('pt-BR', {
+                        timeZone: 'America/Recife',
+                      })}
+                    </time>
+                  </p>
+                ) : (
+                  <p>Aguardando verificação independente.</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <section className="historico-nao-conformidade" aria-label={`Histórico de ${item.codigo}`}>
         <h4>Histórico de alterações</h4>
         <ol>

@@ -1,3 +1,4 @@
+import { verifyTreatment } from './treatment-flow.mjs'
 import { expect } from '@playwright/test'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -914,6 +915,7 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     await discard.click()
     await expect(technicianPage.getByLabel('Conforme', { exact: true })).not.toBeChecked()
     await expect(configuredPreparation.getByLabel('Local', { exact: true })).toHaveValue('Preparação central concorrente')
+    await verifyTreatment({pagina, technicianPage, origem, id: findings[0].id, technician})
     return {equipment,checklistVersionId:latestPublishedVersion}
 
   } catch (error) {

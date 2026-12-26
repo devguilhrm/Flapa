@@ -23,6 +23,37 @@ export type NcDto = {
   responsibleName: string | null
   actionDescription: string | null
   executorId: string | null
+  cycles?: {
+    absenceReason?: string | null
+    evidence?: {
+      id: string
+      name: string
+      contentType: string
+      sha256: string
+      uploadedAt: string
+    }[]
+    id: string
+    number: number
+    startedAt: string
+    submittedAt: string | null
+    closedAt: string | null
+    actions: {
+      id: string
+      executorId: string
+      executorName: string
+      description: string
+      startedAt: string
+      completedAt: string
+    }[]
+    decision: {
+      id: string
+      verifierId: string
+      verifierName: string
+      result: 'APPROVED' | 'REJECTED'
+      observation: string
+      reviewedAt: string
+    } | null
+  }[]
   history?:
     | { id: string; actorName: string; action: string; observation: string; occurredAt: string }[]
     | null
@@ -82,6 +113,37 @@ export function converterNaoConformidade(item: NcDto): NaoConformidade {
       executorId: item.executorId,
       responsavelId: item.responsavel_id,
       ordemId: item.orderId,
+      ciclos: (item.cycles ?? []).map((ciclo) => ({
+        justificativa: ciclo.absenceReason ?? null,
+        evidencias: (ciclo.evidence ?? []).map((arquivo) => ({
+          id: arquivo.id,
+          nome: arquivo.name,
+          tipo: arquivo.contentType,
+          hash: arquivo.sha256,
+          recebidaEm: arquivo.uploadedAt,
+        })),
+        id: ciclo.id,
+        numero: ciclo.number,
+        inicio: ciclo.startedAt,
+        submissao: ciclo.submittedAt,
+        encerramento: ciclo.closedAt,
+        acoes: ciclo.actions.map((acao) => ({
+          id: acao.id,
+          executorId: acao.executorId,
+          executor: acao.executorName,
+          descricao: acao.description,
+          inicio: acao.startedAt,
+          conclusao: acao.completedAt,
+        })),
+        decisao: ciclo.decision
+          ? {
+              verificador: ciclo.decision.verifierName,
+              resultado: ciclo.decision.result,
+              observacao: ciclo.decision.observation,
+              instante: ciclo.decision.reviewedAt,
+            }
+          : null,
+      })),
     },
   }
 }

@@ -62,7 +62,19 @@ public final class TreatmentResponses {
       String responsibleName,
       String actionDescription,
       UUID executorId,
-      List<HistoryEvent> history) {}
+      List<HistoryEvent> history,
+      List<Cycle> cycles) {}
+
+  public record Cycle(UUID id, int number, Instant startedAt, Instant submittedAt, Instant closedAt, String absenceReason,
+      List<Action> actions, List<CorrectionEvidence> evidence, Decision decision) {}
+
+  public record Action(UUID id, UUID executorId, String executorName, String description,
+      Instant startedAt, Instant completedAt) {}
+
+  public record CorrectionEvidence(UUID id, String name, String contentType, String sha256, Instant uploadedAt) {}
+
+  public record Decision(UUID id, UUID verifierId, String verifierName, String result,
+      String observation, Instant reviewedAt) {}
 
   public record HistoryEvent(
       UUID id,

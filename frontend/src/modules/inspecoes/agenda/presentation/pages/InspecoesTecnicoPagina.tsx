@@ -1,3 +1,4 @@
+import { CorrecoesAtribuidas } from '../../../ocorrencias/presentation/components/CorrecoesAtribuidas'
 import { useState } from 'react'
 import type { Agendamento, PeriodoAgenda } from '../../domain/dados'
 import { Link } from 'react-router-dom'
@@ -200,6 +201,7 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
           )}
         </RevelarCards>
       </section>
+      {!demonstracao && <CorrecoesAtribuidas />}
       <p className="atribuicoes-origem">
         {demonstracao
           ? 'Agenda salva neste dispositivo. O fluxo de campo ainda não atualiza a situação do agendamento automaticamente.'
