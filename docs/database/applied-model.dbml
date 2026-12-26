@@ -72,6 +72,7 @@ Table causa_amostra_radar {
 }
 Ref: causa_amostra_radar.amostra_id > amostra_radar.id
 Table ciclo_tratamento {
+  justificativa_sem_evidencia text
   id uuid [pk, not null]
   nao_conformidade_id uuid [not null]
   numero int4 [not null]
@@ -489,3 +490,17 @@ Table publicacao_checklist {
 }
 Ref: publicacao_checklist.versao_id > versao_checklist.id
 Ref: publicacao_checklist.autor_id > usuario.id
+
+// V31: bytes verificados e material congelado por ciclo; legado não recebe comprovação inventada.
+Table evidencia_correcao {
+  id uuid [pk, not null]
+  ciclo_tratamento_id uuid [not null, ref: > ciclo_tratamento.id]
+  enviada_por_id uuid [not null, ref: > usuario.id]
+  nome varchar(255) [not null]
+  tipo_conteudo varchar(20) [not null]
+  sha256 char(64) [not null]
+  conteudo bytea [not null]
+  recebida_em timestamptz [not null]
+  indexes { ciclo_tratamento_id }
+  Note: 'PNG/JPEG até 10 MB; hash conferido pelo PostgreSQL. Ações, prova e justificativa congeladas após submissão; decisão encerra o ciclo sem reescrever material.'
+}

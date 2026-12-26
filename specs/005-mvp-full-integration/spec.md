@@ -222,3 +222,25 @@ A abertura avulsa online grava sua intenção por ator/frente antes do POST. Ap�
 - Descartar requer confirmação explícita e uma consulta central bem-sucedida. Arquiva as operações pendentes sem apagar os arquivos/recibos preservados nem alterar o servidor. Falha da consulta conserva o conteúdo local. Alternar para o servidor requer esgotar a fila e consultar o estado central.
 - O build prepara somente o shell público (HTML, chunks, CSS, fontes e assets). Respostas de API não entram no Cache Storage. Depois de preparação explícita, um novo processo do navegador pode abrir a URL preparada sem rede e restaurar somente o ator/frente previamente selecionado. Sair remove a autorização local de restauração. Recusa central de autorização não permite fallback; cada envio revalida acesso no backend.
 - Esta antecipação não cria OS/revisão sem conexão nem sela/confirma/emite PDF offline. Conclusão exige sincronização e permanece no fluxo central existente. A entrega proprietária desses aceites amplos é a **E11**, conforme a ordem E1–E12; referências antigas à E10 para offline são históricas.
+
+## Tratamento central — E6, 26/12/2026
+
+A consulta de uma NC recupera o ciclo corrente e todas as tentativas anteriores ordenadas por número, com ações, executor, instantes e decisão/verificador. Reprovação conserva o material da tentativa anterior; outra sessão consulta esses fatos diretamente por UUID, sem depender da resposta da submissão. A consulta é autorizada pela frente histórica da NC. Isso não implica liberação de uso.
+
+A descoberta de NC não depende do histórico de uma única OS. A lista central aplica busca literal, equipamento, criticidade, responsável, estado e intervalo de abertura antes da paginação. O total corresponde ao recorte autorizado completo, inclusive com mais de 100 registros. Campos de busca/situação da aba de NC são restaurados pela URL. Gestor e técnico podem consultar o tratamento pelo UUID em `/nao-conformidades/{id}`; a API continua validando frente, versão, responsável e verificação independente.
+
+No perfil MVP sem autenticação, atribuir responsável/prazo e aprovar/reprovar correção exigem o perfil operacional de gestor, inclusive em chamada HTTP direta. O técnico atribuído submete a intervenção e não verifica a própria tentativa. A ausência de login não elimina a validação do papel declarado/provisionado nem a frente histórica.
+
+### Navegação do detalhe de NC
+
+A E6 disponibiliza uma tela própria por UUID, reutilizando o mesmo tratamento em vez de criar um segundo fluxo. A lista de NCs e as correções atribuídas ao técnico apontam para esse detalhe. Os cards e registros prioritários da Visão Geral, na E9, devem abrir a mesma URL/identidade. A tela reúne origem, descrição, criticidade, responsável, prazo, ações/evidências, ciclos e decisões; a resolução permanece separada da liberação operacional.
+
+### Comprovação da correção — INT062
+
+Cada tentativa preserva descrição e executor, fotos PNG/JPEG verificadas e/ou justificativa de impossibilidade. NC alta/crítica exige foto de comprovação ou justificativa não vazia, de até 4000 caracteres, sujeita à decisão independente do gestor. A submissão congela ações, bytes e justificativa. A consulta recupera o material por ciclo; downloads revalidam frente/NC de origem. Uma tentativa reprovada não perde seu material na submissão seguinte. Legado sem esse conteúdo não recebe prova inventada; a exigência vale para novas submissões.
+
+### Decisão operacional de liberação — INT066/INT067
+
+Gestor registra liberação/bloqueio com UUID de comando, versão do equipamento, motivo e revisão corrente selada como fundamento. A decisão conserva ator, frente histórica, instante e vínculo de substituição. Não depende da conclusão do técnico, nem a conclusão depende da liberação. NC alta/crítica ativa impede registrar liberação. Um novo fato impeditivo supera a liberação anterior; resolver a NC ou reativar o cadastro não libera por consequência. A consulta informa estado efetivo e sua causa, distinguindo decisão humana de impedimento derivado. O histórico é autorizado pela frente da decisão e paginado antes da agregação.
+
+O snapshot imutável guarda versões das NCs altas/críticas conhecidas ao decidir. Mudança posterior nessas identidades/versões conserva bloqueio mesmo depois do saneamento, até nova decisão explícita. Histórico de baixa posterior à decisão também impede reaproveitar a liberação após reativação. Isso preserva a decisão anterior sem reescrever fatos nem usar calendário como expiração.
