@@ -37,6 +37,15 @@ public class JdbcNotificationInbox implements NotificationInbox {
       String source=event.scheduleId()!=null?"select frente_trabalho_id from agendamento_ordem_servico where id=?":"select frente_trabalho_id from ordem_servico where id=?";
       UUID origin=event.scheduleId()!=null?event.scheduleId():event.orderId();
       UUID front=jdbc.sql(source).param(origin).query(UUID.class).optional().orElseThrow(()->new IllegalArgumentException("Origem do aviso não encontrada."));
+      if(Set.of("EQUIPMENT_RELEASED","EQUIPMENT_BLOCKED").contains(event.type())&&event.aggregateId()!=null&&event.recipientIds()!=null) {
+        front=jdbc.sql("""
+            select l.frente_trabalho_id from liberacao_equipamento l
+            join revisao_ordem_servico r on r.id=l.revisao_id
+            where l.equipamento_id=? and l.versao_equipamento=? and l.revisao_id=?
+            and r.ordem_servico_id=? and l.liberado=?
+            """).params(event.aggregateId(),event.version(),event.revisionId(),event.orderId(),event.type().equals("EQUIPMENT_RELEASED"))
+            .query(UUID.class).optional().orElseThrow(()->new IllegalArgumentException("Decisão de uso do evento incompatível com a origem."));
+      }
       if(event.workFrontId()!=null&&!front.equals(event.workFrontId()))throw new IllegalArgumentException("Frente do evento incompatível com a origem.");
       if(event.revisionId()!=null&&!jdbc.sql("select exists(select 1 from revisao_ordem_servico where id=? and ordem_servico_id=?)").params(event.revisionId(),event.orderId()).query(Boolean.class).single())throw new IllegalArgumentException("Revisão do evento incompatível com a origem.");
       if(event.nonconformityId()!=null&&!jdbc.sql("select exists(select 1 from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id join revisao_ordem_servico r on r.id=a.revisao_id where n.id=? and r.ordem_servico_id=?)").params(event.nonconformityId(),event.orderId()).query(Boolean.class).single())throw new IllegalArgumentException("NC do evento incompatível com a origem.");

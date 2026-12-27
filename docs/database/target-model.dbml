@@ -683,6 +683,7 @@ Table evento_processado {
   consumidor varchar(100) [not null]
   evento_id uuid [not null]
   processado_em timestamptz [not null]
+  conteudo_sha256 char(64) [note: 'V34: fingerprint do evento consumido; nulo no legado não reconstruído.']
   indexes {
     (consumidor, evento_id) [pk]
   }
@@ -691,12 +692,31 @@ Table notificacao {
   id uuid [pk]
   evento_id uuid [not null]
   destinatario_id uuid [not null, ref: > usuario.id]
-  mensagem text [not null]
+  ordem_servico_id uuid [ref: > ordem_servico.id]
+  agendamento_id uuid [ref: > agendamento_ordem_servico.id]
+  frente_trabalho_id uuid [not null, ref: > frente_trabalho.id]
+  nao_conformidade_id uuid [ref: > nao_conformidade.id]
+  revisao_id uuid [ref: > revisao_ordem_servico.id]
+  tipo varchar(100) [not null]
+  motivo text
+  criticidade varchar(20) [not null, default: 'INFO']
+  agregado_id uuid
+  versao_agregado bigint
+  ocorrido_em timestamptz [note: 'Nulo no legado; criado_em representa recebimento na inbox.']
   criada_em timestamptz [not null]
   lida_em timestamptz
+  Note: 'V19/V34: exatamente uma origem entre OS e programação. Conteúdo imutável; somente a primeira leitura pode ser registrada. Frente é snapshot histórico.'
   indexes {
     (evento_id, destinatario_id) [unique]
   }
+}
+Table preferencia_notificacao {
+  usuario_id uuid [pk, ref: > usuario.id]
+  avisos_sistema boolean [not null]
+  resumo_inspecoes boolean [not null]
+  versao bigint [not null, note: 'Positiva; ausência de linha corresponde à versão zero/padrões.']
+  atualizada_em timestamptz [not null]
+  Note: 'V34: privada por usuário, concorrência por versão. Não remove histórico nem representa entrega externa.'
 }
 Table entrega_notificacao {
   id uuid [pk]

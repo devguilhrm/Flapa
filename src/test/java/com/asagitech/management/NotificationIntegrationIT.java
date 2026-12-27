@@ -102,6 +102,22 @@ class NotificationIntegrationIT {
 
   @Autowired com.asagitech.management.notifications.application.NotificationInbox inbox;
   @Autowired tools.jackson.databind.ObjectMapper json;
+  @Autowired com.asagitech.management.documents.application.ReportService reports;
+  @Test void synchronizationConflictEmitsOnceForTheDeviceOwner() throws Exception {
+    UUID order=order(manager),device=UUID.randomUUID(),operation=UUID.randomUUID();
+    postAs("/api/v1/sync/devices",manager,"{\"id\":\""+device+"\",\"description\":\"Dispositivo E7\"}");
+    String command="{\"deviceId\":\""+device+"\",\"operationId\":\""+operation+"\",\"type\":\"CANCEL_ORDER\",\"payload\":{\"id\":\""+order+"\",\"expectedVersion\":999,\"reason\":\"Cancelamento desatualizado\"}}";
+    for(int replay=0;replay<2;replay++) http.perform(post("/api/v1/sync/operations").header("X-Actor-Id",manager.toString()).contentType("application/json").content(command))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("CONFLICT"));
+    assertEquals(1L,jdbc.sql("select count(*) from evento_saida where tipo_evento='SYNCHRONIZATION_CONFLICT'").query(Long.class).single());
+    var event=jdbc.sql("select conteudo::text from evento_saida where tipo_evento='SYNCHRONIZATION_CONFLICT'").query(String.class).single();
+    assertEquals(manager.toString(),json.readTree(event).get("recipientIds").get(0).asText());
+    assertEquals(order.toString(),json.readTree(event).get("orderId").asText());
+    var listener=new com.asagitech.management.notifications.adapters.in.kafka.NotificationListener(inbox,json);
+    listener.receive(event);listener.receive(event);
+    http.perform(get("/api/v1/notifications").header("X-Actor-Id",manager.toString())).andExpect(status().isOk()).andExpect(header().string("X-Total-Count","1"));
+    http.perform(get("/api/v1/notifications").header("X-Actor-Id",technician.toString())).andExpect(status().isOk()).andExpect(header().string("X-Total-Count","0"));
+  }
   @Test void nativeEventKeepsItsAudienceAndIdentityAcrossReplay() throws Exception {
     UUID order=order(technician),event=UUID.randomUUID();
     var body=new LinkedHashMap<String,Object>();body.put("eventId",event);body.put("orderId",order);body.put("actorId",technician);
@@ -146,10 +162,44 @@ class NotificationIntegrationIT {
     assertEquals(manager.toString(),json.readTree(completed).get("recipientIds").get(0).asText());
     assertEquals("CRITICAL",json.readTree(completed).get("severity").asText());
     assertEquals(revision.toString(),json.readTree(completed).get("revisionId").asText());
+    UUID equipment=jdbc.sql("select equipamento_id from ordem_servico where id=?").param(order).query(UUID.class).single();
+    long equipmentVersion=jdbc.sql("select versao from equipamento where id=?").param(equipment).query(Long.class).single();
+    String block="{\"id\":\""+UUID.randomUUID()+"\",\"expectedEquipmentVersion\":"+equipmentVersion+",\"released\":false,\"reason\":\"Bloqueado para manutenção\"}";
+    postAs("/api/v1/service-orders/revisions/"+revision+"/release-decisions",manager,block);
+    postAs("/api/v1/service-orders/revisions/"+revision+"/release-decisions",manager,block);
+    var blocked=jdbc.sql("select conteudo::text from evento_saida where tipo_evento='EQUIPMENT_BLOCKED'").query(String.class).single();
+    assertNotNull(json.readTree(blocked).get("recipientIds"),"Decisão de uso precisa preservar audiência UUID no fato.");
+    assertEquals(manager.toString(),json.readTree(blocked).get("recipientIds").get(0).asText());
+    assertEquals(revision.toString(),json.readTree(blocked).get("revisionId").asText());
+    assertEquals(front.toString(),json.readTree(blocked).get("workFrontId").asText());
+    assertEquals("Bloqueado para manutenção",json.readTree(blocked).get("reason").asText());
+    jdbc.sql("create function reject_report_event_test() returns trigger language plpgsql as $$ begin if NEW.tipo_evento='REPORT_AVAILABLE' then raise exception 'Falha de outbox simulada'; end if; return NEW; end $$").update();
+    jdbc.sql("create trigger reject_report_event_test before insert on evento_saida for each row execute function reject_report_event_test()").update();
+    try {
+      assertThrows(org.springframework.dao.DataAccessException.class,()->reports.generate(technician.toString(),revision));
+      assertEquals(0L,jdbc.sql("select count(*) from relatorio_ordem_servico where revisao_id=?").param(revision).query(Long.class).single());
+    } finally {
+      jdbc.sql("drop trigger reject_report_event_test on evento_saida").update();
+      jdbc.sql("drop function reject_report_event_test()").update();
+    }
+    postAs("/api/v1/reports/revisions/"+revision,technician,"{}");
+    postAs("/api/v1/reports/revisions/"+revision,technician,"{}");
+    assertEquals(1L,jdbc.sql("select count(*) from evento_saida where tipo_evento='REPORT_AVAILABLE'").query(Long.class).single());
+    var report=jdbc.sql("select conteudo::text from evento_saida where tipo_evento='REPORT_AVAILABLE'").query(String.class).single();
+    var reportRecipients=json.readTree(report).get("recipientIds");
+    assertEquals(2,reportRecipients.size());
+    assertEquals(revision.toString(),json.readTree(report).get("revisionId").asText());
+    UUID destination=UUID.randomUUID();
+    jdbc.sql("insert into frente_trabalho values (?,'DEST-E7','Destino E7')").param(destination).update();
+    jdbc.sql("insert into usuario_frente values (?,?)").params(manager,destination).update();
+    long beforeTransfer=jdbc.sql("select versao from equipamento where id=?").param(equipment).query(Long.class).single();
+    postAs("/api/v1/catalog/equipment/"+equipment+"/transfer",manager,"{\"expectedVersion\":"+beforeTransfer+",\"workFrontId\":\""+destination+"\",\"reason\":\"Transferência após inspeção\"}");
+    postAs("/api/v1/service-orders/revisions/"+revision+"/release-decisions",manager,"{\"id\":\""+UUID.randomUUID()+"\",\"expectedEquipmentVersion\":"+(beforeTransfer+1)+",\"released\":false,\"reason\":\"Bloqueio na frente de destino\"}");
+    var destinationBlock=jdbc.sql("select conteudo::text from evento_saida where tipo_evento='EQUIPMENT_BLOCKED' and conteudo->>'workFrontId'=?").param(destination.toString()).query(String.class).single();
     var listener=new com.asagitech.management.notifications.adapters.in.kafka.NotificationListener(inbox,json);
-    for(var value:List.of(opened,assigned,completed)) {listener.receive(value);listener.receive(value);}
-    http.perform(get("/api/v1/notifications").header("X-Actor-Id",manager.toString())).andExpect(status().isOk()).andExpect(header().string("X-Total-Count","2"));
-    http.perform(get("/api/v1/notifications").header("X-Actor-Id",technician.toString())).andExpect(status().isOk()).andExpect(header().string("X-Total-Count","1"));
+    for(var value:List.of(opened,assigned,completed,blocked,report,destinationBlock)) {listener.receive(value);listener.receive(value);}
+    http.perform(get("/api/v1/notifications").header("X-Actor-Id",manager.toString())).andExpect(status().isOk()).andExpect(header().string("X-Total-Count","5"));
+    http.perform(get("/api/v1/notifications").header("X-Actor-Id",technician.toString())).andExpect(status().isOk()).andExpect(header().string("X-Total-Count","2"));
   }
   void postAs(String path,UUID actor,String body) throws Exception {
     http.perform(post(path).header("X-Actor-Id",actor.toString()).contentType("application/json").content(body)).andExpect(status().isOk());

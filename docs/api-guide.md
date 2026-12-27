@@ -116,6 +116,12 @@ GET `/indicators?workFrontId=<uuid>&from=<instant>&to=<instant>` exige `orders:r
 
 GET `/notifications?limit=50&offset=0` e POST `/notifications/{id}/read` usam `orders:read`. Destinatário e frente são verificados. Marcar lida novamente preserva o instante original. Notificação não é confirmação de push entregue.
 
+A caixa também aceita `workFrontId`, `unread=true|false`, `type`, `severity` e `from`/`to` (instantes UTC em `[from,to)`). Filtros e autorização precedem paginação; headers `X-Total-Count`, `X-Unread-Count`, `X-Limit`, `X-Offset`, `X-Has-Next` preservam o recorte central. O corpo continua array. Cada aviso inclui origem `orderId` ou `scheduleId`, frente histórica, NC/revisão quando existentes, criticidade, metadados do agregado e instantes de ocorrência, recebimento e leitura. Ausência de instante histórico não é preenchida pela hora atual.
+
+GET/POST `/notifications/preferences` são privados por ator. POST recebe `expectedVersion`, `systemNotices`, `inspectionSummary`; retorna versão produzida e opções. Replay idêntico na versão imediatamente produzida recupera o resultado; divergência conflita. Ausência de registro retorna versão zero e padrões. Desligar avisos suspende o contador automático do cabeçalho, preservando caixa e histórico. Tema/autosalvamento são locais por contexto. Falha local após sucesso central é informada separadamente.
+
+GET `/notifications/summary?workFrontId=<uuid>` aplica a preferência de resumo e retorna `enabled`, `asOf`, `openOrders`, `inProgressOrders`, `completedOrders`, `ordersWithNonconformities`. Desligado retorna contagens nulas; ligado consulta fatos centrais autorizados por frente e propriedade. A caixa aberta atualiza lista/resumo a cada 20 segundos sem sobrepor consultas do mesmo recorte. Matriz de eventos e lacunas em [e7-events.md](../specs/005-mvp-full-integration/e7-events.md).
+
 ## Radar de métricas
 
 O radar usa o contrato aceito no [ADR 003](adr/003-radar-frontend-formulas.md), separado da projeção legada `/indicators`.

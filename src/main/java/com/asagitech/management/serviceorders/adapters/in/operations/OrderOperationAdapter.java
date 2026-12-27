@@ -101,6 +101,26 @@ public class OrderOperationAdapter implements OrderOperationExecutor {
   }
 
   @Override
+  public Optional<Origin> origin(String subject, String type, String payload) {
+    try {
+      var content=json.readTree(payload);
+      UUID revisionId=null;
+      UUID orderId;
+      if(type.equals("OPEN_ORDER")||type.equals("CANCEL_ORDER")) orderId=UUID.fromString(content.get("id").asText());
+      else if(type.equals("CREATE_REVISION")) orderId=UUID.fromString(content.get("orderId").asText());
+      else {
+        revisionId=UUID.fromString(content.get(type.equals("RECTIFY_REVISION")?"sourceId":"id").asText());
+        orderId=revisions.get(subject,revisionId).orderId();
+      }
+      var order=orders.get(subject,orderId);
+      return Optional.of(new Origin(orderId,revisionId,order.workFrontId()));
+    } catch(BusinessException error) {
+      if(error.kind()==BusinessException.Kind.NOT_FOUND)return Optional.empty();
+      throw error;
+    }
+  }
+
+  @Override
   public void authorizeReplay(String subject, String type, String payload) {
     if (type.equals("OPEN_ORDER")) orders.get(subject, json.readValue(payload, Open.class).id());
     else if (type.equals("CANCEL_ORDER"))

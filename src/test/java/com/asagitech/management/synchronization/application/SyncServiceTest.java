@@ -26,7 +26,7 @@ class SyncServiceTest {
 
   private SyncService service() {
     when(codec.hash("OPEN_ORDER", "{}", null)).thenReturn("hash");
-    return new SyncService(store, access, orders, transactions, codec);
+    return new SyncService(store, access, orders, transactions, codec, mock(EventOutbox.class));
   }
 
   @Test

@@ -58,7 +58,9 @@ public class NotificationPublisher {
           Thread.currentThread().interrupt();
           throw new IllegalStateException("Publicação interrompida.", interrupted);
         } catch (java.util.concurrent.ExecutionException
-            | java.util.concurrent.TimeoutException error) {
+            | java.util.concurrent.TimeoutException
+            | org.springframework.kafka.KafkaException
+            | org.apache.kafka.common.KafkaException error) {
           // Preserve the event for the next scheduled attempt; a lost broker ACK may cause replay.
           jdbc.sql("update evento_saida set tentativas=tentativas+1 where id=?")
               .param(event.id())

@@ -9,6 +9,7 @@ import java.util.UUID;
 public interface DocumentSource {
   record Snapshot(
       UUID revisionId,
+      UUID orderId,
       UUID workFrontId,
       UUID ownerId,
       CanonicalManifest manifest,

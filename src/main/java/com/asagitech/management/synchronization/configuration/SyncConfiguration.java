@@ -16,7 +16,7 @@ public class SyncConfiguration {
       AccessPolicy access,
       OrderOperationExecutor orders,
       TransactionRunner transactions,
-      OperationCodec codec) {
-    return new SyncService(store, access, orders, transactions, codec);
+      OperationCodec codec, com.asagitech.management.platform.api.EventOutbox outbox) {
+    return new SyncService(store, access, orders, transactions, codec, outbox);
   }
 }
