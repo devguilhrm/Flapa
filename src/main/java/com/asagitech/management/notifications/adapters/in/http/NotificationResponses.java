@@ -24,5 +24,7 @@ public final class NotificationResponses {
       @Schema(
               types = {"string", "null"},
               format = "date-time")
-          Instant readAt) {}
+          Instant readAt,
+      UUID workFrontId, UUID nonconformityId, UUID revisionId, String severity,
+      UUID aggregateId, Long aggregateVersion, Instant occurredAt) {}
 }

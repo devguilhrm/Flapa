@@ -40,8 +40,8 @@ public class OrderConfiguration {
       OrderRepository repository,
       AccessPolicy access,
       TransactionRunner transactions,
-      Clock clock) {
-    return new OrderService(repository, access, transactions, clock);
+      Clock clock,com.asagitech.management.platform.api.EventOutbox outbox,com.asagitech.management.nonconformities.api.InspectionOutcome outcomes) {
+    return new OrderService(repository, access, transactions, clock,outbox,outcomes);
   }
 
   @Bean

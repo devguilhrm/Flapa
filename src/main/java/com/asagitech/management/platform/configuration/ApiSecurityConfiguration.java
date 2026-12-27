@@ -45,7 +45,7 @@ public class ApiSecurityConfiguration {
                     .hasAuthority("SCOPE_maintenance:supervise")
                     .requestMatchers(HttpMethod.POST, "/api/v1/reports/**")
                     .hasAuthority("SCOPE_orders:write")
-                    .requestMatchers(HttpMethod.POST, "/api/v1/notifications/*/read")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/notifications/*/read", "/api/v1/notifications/preferences")
                     .hasAuthority("SCOPE_orders:read")
                     .requestMatchers(HttpMethod.GET, "/api/v1/catalog/**")
                     .hasAuthority("SCOPE_orders:read")

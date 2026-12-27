@@ -16,7 +16,7 @@ public class MvpSecurityConfiguration {
         .map(String::strip).filter(origin -> !origin.isEmpty()).toList());
     cors.setAllowedMethods(java.util.List.of("GET", "POST", "OPTIONS"));
     cors.setAllowedHeaders(java.util.List.of("X-Actor-Id", "Content-Type", "Accept"));
-    cors.setExposedHeaders(java.util.List.of("X-Total-Count", "X-Limit", "X-Offset", "X-Has-Next", "Content-Disposition"));
+    cors.setExposedHeaders(java.util.List.of("X-Total-Count", "X-Unread-Count", "X-Limit", "X-Offset", "X-Has-Next", "Content-Disposition"));
     cors.setAllowCredentials(false);
     var source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/api/**", cors);

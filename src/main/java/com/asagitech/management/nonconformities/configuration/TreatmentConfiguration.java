@@ -11,6 +11,9 @@ import org.springframework.context.annotation.*;
 @Profile("!base")
 public class TreatmentConfiguration {
   @Bean
+  NonconformityEvents nonconformityEvents(AccessPolicy access,com.asagitech.management.platform.api.EventOutbox outbox) {return new NonconformityEvents(access,outbox);}
+
+  @Bean
   TreatmentCommands treatments(
       TreatmentRepository repository,
       AccessPolicy access,
