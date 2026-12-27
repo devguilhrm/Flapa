@@ -1,0 +1,29 @@
+.decisao-liberacao {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid var(--flapa-borda);
+}
+.decisao-liberacao form,
+.decisao-liberacao fieldset,
+.decisao-liberacao label {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.decisao-liberacao :is(button, select) {
+  min-height: 44px;
+}
+.decisao-liberacao textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.decisao-liberacao :is(select, textarea) {
+  width: 100%;
+  font: inherit;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  border: 1px solid var(--flapa-borda);
+}

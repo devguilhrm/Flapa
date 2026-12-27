@@ -109,3 +109,47 @@ it('outra sessão recupera ações e decisões das tentativas preservadas', asyn
   expect(screen.getByText(/Estanqueidade conferida/)).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Aprovar ciclo' })).not.toBeInTheDocument()
 })
+
+vi.mock('../../../equipamentos/api/presentation/DecisaoLiberacao', () => ({
+  DecisaoLiberacao: () => null,
+}))
+
+it('oferece a consulta de reinspeções compatíveis para verificação independente', async () => {
+  const item = converterNaoConformidade({
+    id: 'nc',
+    descricao: 'Freio',
+    criticidade: 'HIGH',
+    situacao: 'AWAITING_REVIEW',
+    versao: 3,
+    responsavel_id: 'executor',
+    prazo_conclusao_em: null,
+    cycleId: 'ciclo',
+    orderId: 'os',
+    equipmentId: 'eq',
+    fleetNumber: 'FL',
+    equipmentName: 'Trator',
+    itemDescription: 'Freio',
+    componentName: 'Freio',
+    defectTypeName: 'Vazamento',
+    responsibleName: 'Ana',
+    actionDescription: 'Reparo',
+    executorId: 'executor',
+  })
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'gestor',
+    nome: 'Gestor',
+    email: '',
+    perfil: 'administrador',
+    frenteId: 'frente',
+  })
+  vi.spyOn(tratamentoCentral, 'obter').mockResolvedValue(item)
+  vi.spyOn(tratamentoCentral, 'responsaveis').mockResolvedValue([])
+  render(
+    <MemoryRouter>
+      <TratamentoCentral id="nc" aoAtualizar={vi.fn()} />
+    </MemoryRouter>,
+  )
+  expect(
+    await screen.findByRole('button', { name: 'Consultar reinspeções compatíveis' }),
+  ).toBeVisible()
+})

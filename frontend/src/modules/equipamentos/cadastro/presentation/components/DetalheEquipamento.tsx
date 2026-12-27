@@ -1,3 +1,4 @@
+import { DecisaoLiberacao } from '../../../api/presentation/DecisaoLiberacao'
 import { useEffect, useRef } from 'react'
 import { Icone, IconeEquipamento } from '../../../../../components/Icone'
 import { disponibilidades, situacoesOperacionais, type Equipamento } from '../../domain/dados'
@@ -55,6 +56,7 @@ export function DetalheEquipamento({
           {equipamento.ativo ? 'Ativo' : 'Inativo'}
         </span>
       </div>
+      {central && <DecisaoLiberacao equipamentoId={equipamento.id} />}
       <h3>Identificação e localização</h3>
       <dl className="equip-campos-detalhe">
         <CampoDetalhe rotulo="Ano de fabricação" valor={equipamento.anoFabricacao} />

@@ -1,4 +1,5 @@
 import type {
+  ReinspecaoVinculada,
   NaoConformidade,
   SituacaoNaoConformidade,
   CriticidadeNaoConformidade,
@@ -13,6 +14,9 @@ export type NcDto = {
   responsavel_id: string | null
   prazo_conclusao_em: string | null
   cycleId: string | null
+  sourceRevisionId?: string
+  currentRevisionId?: string
+  currentRevisionStatus?: string
   orderId: string
   equipmentId: string
   fleetNumber: string
@@ -23,6 +27,7 @@ export type NcDto = {
   responsibleName: string | null
   actionDescription: string | null
   executorId: string | null
+  reinspections?: ReinspecaoVinculada[]
   cycles?: {
     absenceReason?: string | null
     evidence?: {
@@ -112,7 +117,11 @@ export function converterNaoConformidade(item: NcDto): NaoConformidade {
       cycleId: item.cycleId,
       executorId: item.executorId,
       responsavelId: item.responsavel_id,
+      revisaoOrigemId: item.sourceRevisionId,
+      revisaoAtualId: item.currentRevisionId,
+      revisaoAtualSelada: item.currentRevisionStatus === 'SEALED',
       ordemId: item.orderId,
+      reinspecoes: item.reinspections ?? [],
       ciclos: (item.cycles ?? []).map((ciclo) => ({
         justificativa: ciclo.absenceReason ?? null,
         evidencias: (ciclo.evidence ?? []).map((arquivo) => ({

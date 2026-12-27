@@ -28,7 +28,7 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
       role="tabpanel"
       aria-labelledby="aba-nao-conformidades"
     >
-      <div className="resumo-nao-conformidades" aria-label="Resumo de não conformidades">
+      <div className="resumo-nao-conformidades" aria-label="Resumo de não conformidades da frente">
         <article>
           <span>Registros</span>
           <strong>{contagensNC.total}</strong>
@@ -82,6 +82,26 @@ export function PainelNaoConformidades({ estado }: { estado: ReturnType<typeof u
           }))}
         />
 
+        {!estado.demonstracao && (
+          <div className="filtros-ocorrencias-grade">
+            <label>
+              NCs abertas desde
+              <input
+                type="date"
+                value={estado.inicioNC}
+                onChange={(e) => estado.definirPeriodoNC('inicioNC', e.target.value)}
+              />
+            </label>
+            <label>
+              NCs abertas até
+              <input
+                type="date"
+                value={estado.fimNC}
+                onChange={(e) => estado.definirPeriodoNC('fimNC', e.target.value)}
+              />
+            </label>
+          </div>
+        )}
         {estado.consultaNCPendente && <p role="status">Consultando não conformidades…</p>}
         {estado.erroConsultaNC && <p role="alert">{estado.erroConsultaNC}</p>}
         {naoConformidadesVisiveis.length ? (

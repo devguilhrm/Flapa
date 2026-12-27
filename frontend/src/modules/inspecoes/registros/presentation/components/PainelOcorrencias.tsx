@@ -14,7 +14,6 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
     definirAbaAtiva,
     definirTermoNaoConformidade,
     definirFiltroNaoConformidade,
-    definirIdExpandido,
     ultimasOcorrencias,
     termoOcorrencia,
     definirTermoOcorrencia,
@@ -25,9 +24,7 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
     criticidadeOcorrencia,
     definirCriticidadeOcorrencia,
     dataInicioOcorrencia,
-    definirDataInicioOcorrencia,
     dataFimOcorrencia,
-    definirDataFimOcorrencia,
     opcoesEquipamentosOcorrencias,
     temFiltrosOcorrenciasAtivos,
     limparFiltrosOcorrencias,
@@ -39,6 +36,8 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
       role="tabpanel"
       aria-labelledby="aba-ultimas-ocorrencias"
     >
+      {estado.consultaOcorrenciasPendente && <p role="status">Consultando ocorrências…</p>}
+      {estado.erroConsultaOcorrencias && <p role="alert">{estado.erroConsultaOcorrencias}</p>}
       <UltimasOcorrencias
         itens={ultimasOcorrencias}
         limite={0}
@@ -116,10 +115,7 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
                 <FiltroPeriodoOcorrencias
                   inicio={dataInicioOcorrencia}
                   fim={dataFimOcorrencia}
-                  aoAlterarPeriodo={(novoInicio, novoFim) => {
-                    definirDataInicioOcorrencia(novoInicio)
-                    definirDataFimOcorrencia(novoFim)
-                  }}
+                  aoAlterarPeriodo={estado.definirPeriodoOcorrencias}
                 />
               </div>
             </div>
@@ -148,12 +144,7 @@ export function PainelOcorrencias({ estado }: { estado: ReturnType<typeof useIns
           definirTermoNaoConformidade('')
           definirAbaAtiva('nao-conformidades')
         }}
-        aoAbrir={(id) => {
-          definirFiltroNaoConformidade('TODAS')
-          definirTermoNaoConformidade('')
-          definirIdExpandido(id)
-          definirAbaAtiva('nao-conformidades')
-        }}
+        aoAbrir={estado.abrirOcorrencia}
       />
     </section>
   )
