@@ -23,3 +23,15 @@ Decisões aceitas em 12/12/2026. Esta tabela define o contrato alvo; a marcaçã
 | Equipamento | parado/operando | registro operacional próprio | não inferir de duração de NC |
 
 Não existe validação genérica do gestor para concluir inspeção. Dados offline possuem horário declarado do dispositivo separado do horário de recebimento. Frente histórica é a da inspeção/amostra/reserva e não muda ao transferir o equipamento. Instantes HTTP são ISO-8601 UTC; dias de negócio usam America/Recife.
+
+## Avisos internos — E7
+
+| Fato/estado | Garantia observável | Próxima operação |
+| --- | --- | --- |
+| Outbox pendente | Commit do negócio preservou evento e audiência; publicado_em ausente | Relay tenta publicar sem perder backlog |
+| Publicação confirmada | Broker confirmou envio; queda antes da marcação pode repetir o mesmo evento | Inbox deduplica e confirma transação antes do offset |
+| Disponível na caixa | Notificação persistida por evento/destinatário; origem/frente preservadas | Consulta autorizada, navegação ou leitura explícita |
+| Lida | lida_em central nasce da ação do destinatário e não é sobrescrito | Consulta histórica; reenvio preserva a primeira leitura |
+| DLT | Falha de consumo esgotou retry; identidade/carga preservadas | Corrigir causa e reenviar a carga original |
+
+Desligar contador/resumo não remove fatos. Documento, decisão de uso e conflito de sync têm eventos próprios, sem concluir/aprovar/liberar por consequência. Disponível na caixa e lida não representam push/e-mail entregues.

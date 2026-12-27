@@ -1,5 +1,20 @@
 # Continuidade do FLAPA — pausa na E7 em 27/12/2026
 
+## Checkpoint mais recente — segunda pausa em 27/12/2026
+
+Este bloco supera o checkpoint inicial preservado abaixo. E7 permanece parcial; matriz 80/150 concluídos e 70 abertos. Branch correta `feature/005-full-mvp-integration`; nenhuma nova branch criada. Pedido atual: pausar, preservar checkpoint e commits locais sem push. Lock da raiz fora dos commits.
+
+Ler primeiro a nova seção no topo de progress.md e tasks.md. Produção preservada: avisos de liberação/bloqueio, documento e conflito sync; validação da frente da decisão após transferência; retry Kafka síncrono; polling e isolamento de respostas/armazenamento; tratamento de falha parcial nas preferências. Matriz em e7-events.md; NotificationPipelineIT novo com seis cenários reais.
+
+Passaram verify completo (60 unitários/arquiteturais + 99 integrações) e suíte web (486/99 arquivos). Tipagem/build intermediários passaram; faltam reexecuções finais e lint/arquitetura. Lint anterior falhou por formato, depois corrigido sem reexecução. E2E de notificações isolado passou antes dos últimos ajustes; roteiro atual registrou aprovação com polling real/programação/troca de ator/capturas/destaque de 4 px. **Execução conjunta final foi interrompida na pausa (exit 130), sem gate.**
+
+Retomar pelos dois métodos de MvpBrowserE2E: o cenário novo contaminou uma contagem do roteiro anterior; resetBusinessFixtures foi adicionado ao banco temporário exclusivo do teste. A reexecução para comprovar o isolamento foi interrompida durante o roteiro operacional. Não alterar a assertiva anterior para aceitar uma população incorreta. Comando e logs em progress.md. Depois concluir checks frontend e conciliar IDs/relatório antes de fechar E7. Não iniciar E8. Preview persistente não foi atualizado; nenhuma migration foi alterada/criada nesta retomada.
+
+---
+
+## Checkpoint inicial (histórico)
+
+
 Repositório /home/jmicael7/programacao/Flapa, branch feature/005-full-mvp-integration. Commits desta pausa: 47b2e80 (backend parcial) e 0b96d98 (frontend parcial); consultar git log para o commit documental final. E1–E6 aprovadas; E7 parcial e pausada a pedido do usuário. Matriz: 80/150 concluídos, 70 abertos. Não iniciar E8 enquanto E7 não tiver gate. Consultar primeiro tasks.md/progress.md e git status/log. Não fazer push; package-lock.json preexistente da raiz fica fora dos commits.
 
 ## Fontes para reconstruir o contexto
