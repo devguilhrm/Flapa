@@ -1678,6 +1678,13 @@ class ServiceOrderApiIT {
                 .param("expectedVersion", "3")
                 .with(writer))
         .andExpect(status().isConflict());
+    http.perform(get("/api/v1/service-orders/occurrences")
+            .with(jwt().jwt(t->t.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_orders:read")))
+            .param("workFrontId",front.toString()))
+        .andExpect(status().isOk()).andExpect(header().string("X-Total-Count","1"))
+        .andExpect(jsonPath("$[0].status").value("UNCLASSIFIED"))
+        .andExpect(jsonPath("$[0].nonconformityId").value(org.hamcrest.Matchers.nullValue()))
+        .andExpect(jsonPath("$[0].severity").value(org.hamcrest.Matchers.nullValue()));
     String findings =
         "[{\"id\":\""
             + finding
@@ -1752,64 +1759,231 @@ class ServiceOrderApiIT {
                         + actor
                         + "\",\"deadline\":\"2027-01-01T00:00:00Z\"}"))
         .andExpect(status().isOk());
-    assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.sql(
-        "insert into ciclo_tratamento(id,nao_conformidade_id,numero,iniciado_em,submetido_em) values(?,?,1,now(),now())")
-        .params(UUID.randomUUID(),finding).update());
+    assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () ->
+            jdbc.sql(
+                    "insert into"
+                        + " ciclo_tratamento(id,nao_conformidade_id,numero,iniciado_em,submetido_em)"
+                        + " values(?,?,1,now(),now())")
+                .params(UUID.randomUUID(), finding)
+                .update());
     UUID correctionEvidence = UUID.randomUUID();
     UUID previousCycle = null;
     for (int attempt = 0; attempt < 2; attempt++) {
       int base = 2 + attempt * 2;
       if (attempt == 0) {
-        http.perform(post("/api/v1/nonconformities/" + finding + "/submit").with(executor)
-            .contentType("application/json")
-            .content("{\"expectedVersion\":2,\"description\":\"Correção sem comprovação\",\"startedAt\":\"2026-01-01T00:00:00Z\"}"))
+        http.perform(
+                post("/api/v1/nonconformities/" + finding + "/submit")
+                    .with(executor)
+                    .contentType("application/json")
+                    .content(
+                        "{\"expectedVersion\":2,\"description\":\"Correção sem"
+                            + " comprovação\",\"startedAt\":\"2026-01-01T00:00:00Z\"}"))
             .andExpect(status().isUnprocessableEntity())
             .andExpect(jsonPath("$.code").value("CORRECTION_EVIDENCE_REQUIRED"));
       }
 
       if (attempt == 0) {
-      http.perform(
-              post("/api/v1/nonconformities/" + finding + "/submit")
-                  .with(executor)
-                  .contentType("application/json")
-                  .content(
-                      "{\"expectedVersion\":"
-                          + base
-                          + ",\"description\":\"Troca da"
-                          + " vedação\",\"startedAt\":\"2026-01-01T00:00:00Z\",\"absenceReason\":\"Câmera indisponível, comprovação sujeita ao gestor\"}"))
-          .andExpect(status().isOk());
+        http.perform(
+                post("/api/v1/nonconformities/" + finding + "/submit")
+                    .with(executor)
+                    .contentType("application/json")
+                    .content(
+                        "{\"expectedVersion\":"
+                            + base
+                            + ",\"description\":\"Troca da"
+                            + " vedação\",\"startedAt\":\"2026-01-01T00:00:00Z\",\"absenceReason\":\"Câmera"
+                            + " indisponível, comprovação sujeita ao gestor\"}"))
+            .andExpect(status().isOk());
       } else {
-        http.perform(multipart("/api/v1/nonconformities/" + finding + "/submit")
-            .file(new org.springframework.mock.web.MockMultipartFile("file", "invalid.png", "image/png", "not an image".getBytes()))
-            .param("evidenceId", correctionEvidence.toString()).param("expectedVersion", Integer.toString(base))
-            .param("description", "Troca da vedação").param("startedAt", "2026-01-01T00:00:00Z").with(executor))
+        http.perform(
+                multipart("/api/v1/nonconformities/" + finding + "/submit")
+                    .file(
+                        new org.springframework.mock.web.MockMultipartFile(
+                            "file", "invalid.png", "image/png", "not an image".getBytes()))
+                    .param("evidenceId", correctionEvidence.toString())
+                    .param("expectedVersion", Integer.toString(base))
+                    .param("description", "Troca da vedação")
+                    .param("startedAt", "2026-01-01T00:00:00Z")
+                    .with(executor))
             .andExpect(status().isUnprocessableEntity());
-        http.perform(multipart("/api/v1/nonconformities/" + finding + "/submit")
-            .file(new org.springframework.mock.web.MockMultipartFile("file", "correction.png", "image/png", image.toByteArray()))
-            .param("evidenceId", correctionEvidence.toString()).param("expectedVersion", Integer.toString(base))
-            .param("description", "Troca da vedação").param("startedAt", "2026-01-01T00:00:00Z").with(executor))
+        http.perform(
+                multipart("/api/v1/nonconformities/" + finding + "/submit")
+                    .file(
+                        new org.springframework.mock.web.MockMultipartFile(
+                            "file", "correction.png", "image/png", image.toByteArray()))
+                    .param("evidenceId", correctionEvidence.toString())
+                    .param("expectedVersion", Integer.toString(base))
+                    .param("description", "Troca da vedação")
+                    .param("startedAt", "2026-01-01T00:00:00Z")
+                    .with(executor))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.cycles[1].evidence[0].id").value(correctionEvidence.toString()));
-        http.perform(get("/api/v1/nonconformities/" + finding + "/evidence/" + correctionEvidence).with(photoReader))
-            .andExpect(status().isOk()).andExpect(content().bytes(image.toByteArray()));
-        assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.sql(
-            "update acao_corretiva set descricao='Mutação indevida' where ciclo_tratamento_id in (select id from ciclo_tratamento where nao_conformidade_id=?)")
-            .param(finding).update());
-        assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.sql(
-            "update evidencia_correcao set nome='Mudança indevida' where id=?").param(correctionEvidence).update());
-        assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.sql(
-            "update ciclo_tratamento set justificativa_sem_evidencia='Mudança indevida' where nao_conformidade_id=?")
-            .param(finding).update());
+        http.perform(
+                get("/api/v1/nonconformities/" + finding + "/evidence/" + correctionEvidence)
+                    .with(photoReader))
+            .andExpect(status().isOk())
+            .andExpect(content().bytes(image.toByteArray()));
+        assertThrows(
+            org.springframework.dao.DataAccessException.class,
+            () ->
+                jdbc.sql(
+                        "update acao_corretiva set descricao='Mutação indevida' where"
+                            + " ciclo_tratamento_id in (select id from ciclo_tratamento where"
+                            + " nao_conformidade_id=?)")
+                    .param(finding)
+                    .update());
+        assertThrows(
+            org.springframework.dao.DataAccessException.class,
+            () ->
+                jdbc.sql("update evidencia_correcao set nome='Mudança indevida' where id=?")
+                    .param(correctionEvidence)
+                    .update());
+        assertThrows(
+            org.springframework.dao.DataAccessException.class,
+            () ->
+                jdbc.sql(
+                        "update ciclo_tratamento set justificativa_sem_evidencia='Mudança indevida'"
+                            + " where nao_conformidade_id=?")
+                    .param(finding)
+                    .update());
         UUID outsider = UUID.randomUUID();
-        jdbc.sql("insert into usuario values (?,'correction-outsider','Outra frente',true)").param(outsider).update();
-        jdbc.sql("insert into usuario_frente values (?,?)").params(outsider,otherFront).update();
-        http.perform(get("/api/v1/nonconformities/" + finding + "/evidence/" + correctionEvidence)
-            .with(jwt().jwt(token -> token.subject("correction-outsider")).authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+        jdbc.sql("insert into usuario values (?,'correction-outsider','Outra frente',true)")
+            .param(outsider)
+            .update();
+        jdbc.sql("insert into usuario_frente values (?,?)").params(outsider, otherFront).update();
+        http.perform(
+                get("/api/v1/nonconformities/" + finding + "/evidence/" + correctionEvidence)
+                    .with(
+                        jwt()
+                            .jwt(token -> token.subject("correction-outsider"))
+                            .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
             .andExpect(status().isForbidden());
-        http.perform(get("/api/v1/nonconformities/" + UUID.randomUUID() + "/evidence/" + correctionEvidence).with(photoReader))
+        http.perform(
+                get("/api/v1/nonconformities/"
+                        + UUID.randomUUID()
+                        + "/evidence/"
+                        + correctionEvidence)
+                    .with(photoReader))
             .andExpect(status().isNotFound());
       }
 
+      if (attempt == 1) {
+        UUID followOrder = UUID.randomUUID(), followRevision = UUID.randomUUID();
+        create(followOrder);
+        http.perform(
+                post("/api/v1/service-orders/" + followOrder + "/revisions")
+                    .with(writer)
+                    .contentType("application/json")
+                    .content(
+                        "{\"id\":\""
+                            + followRevision
+                            + "\",\"checklistVersionId\":\""
+                            + version
+                            + "\"}"))
+            .andExpect(status().isOk());
+        http.perform(
+                post("/api/v1/service-orders/revisions/" + followRevision + "/answers")
+                    .with(writer)
+                    .contentType("application/json")
+                    .content(
+                        "{\"expectedVersion\":1,\"responses\":[{\"itemId\":\""
+                            + item
+                            + "\",\"condition\":\"CONFORMING\",\"observation\":\"Reinspeção"
+                            + " conforme\"}]}"))
+            .andExpect(status().isOk());
+        http.perform(
+                post("/api/v1/service-orders/revisions/" + followRevision + "/seal")
+                    .with(writer)
+                    .contentType("application/json")
+                    .content("{\"expectedVersion\":2,\"findings\":[]}"))
+            .andExpect(status().isOk());
+        String followHash =
+            jdbc.sql("select sha256 from revisao_ordem_servico where id=?")
+                .param(followRevision)
+                .query(String.class)
+                .single();
+        http.perform(
+                post("/api/v1/service-orders/revisions/" + followRevision + "/confirmations")
+                    .with(writer)
+                    .contentType("application/json")
+                    .content("{\"hash\":\"" + followHash + "\",\"intention\":\"Confirmo\"}"))
+            .andExpect(status().isOk());
+        http.perform(
+                post("/api/v1/service-orders/" + followOrder + "/start")
+                    .with(writer)
+                    .contentType("application/json")
+                    .content("{\"expectedVersion\":1}"))
+            .andExpect(status().isOk());
+        http.perform(
+                post("/api/v1/service-orders/" + followOrder + "/complete")
+                    .with(writer)
+                    .contentType("application/json")
+                    .content("{\"expectedVersion\":2}"))
+            .andExpect(status().isOk());
+        http.perform(get("/api/v1/nonconformities/" + finding).with(photoReader))
+            .andExpect(jsonPath("$.situacao").value("AWAITING_REVIEW"));
+        http.perform(
+                post("/api/v1/nonconformities/" + finding + "/reinspections")
+                    .with(supervisor)
+                    .contentType("application/json")
+                    .content(
+                        "{\"expectedVersion\":"
+                            + (base + 1)
+                            + ",\"revisionId\":\""
+                            + corrected
+                            + "\"}"))
+            .andExpect(status().isUnprocessableEntity());
+        http.perform(
+                get("/api/v1/nonconformities/" + finding + "/reinspection-candidates")
+                    .with(
+                        jwt()
+                            .jwt(t -> t.subject("other"))
+                            .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].revisionId").value(followRevision.toString()));
+        http.perform(
+                post("/api/v1/nonconformities/" + finding + "/reinspections")
+                    .with(writer)
+                    .contentType("application/json")
+                    .content(
+                        "{\"expectedVersion\":"
+                            + (base + 1)
+                            + ",\"revisionId\":\""
+                            + followRevision
+                            + "\"}"))
+            .andExpect(status().isForbidden());
+        assertThrows(
+            org.springframework.dao.DataAccessException.class,
+            () ->
+                jdbc.sql(
+                        """
+                        insert into reinspecao_nc select gen_random_uuid(),?,a.id,?,now() from resposta_ordem_servico a where a.revisao_id=?
+                        """)
+                    .params(finding, otherActor, corrected)
+                    .update());
+        for (int replay = 0; replay < 2; replay++)
+          http.perform(
+                  post("/api/v1/nonconformities/" + finding + "/reinspections")
+                      .with(supervisor)
+                      .contentType("application/json")
+                      .content(
+                          "{\"expectedVersion\":"
+                              + (base + 1)
+                              + ",\"revisionId\":\""
+                              + followRevision
+                              + "\"}"))
+              .andExpect(status().isOk())
+              .andExpect(jsonPath("$.situacao").value("AWAITING_REVIEW"))
+              .andExpect(jsonPath("$.reinspections.length()").value(1));
+        assertThrows(
+            org.springframework.dao.DataAccessException.class,
+            () ->
+                jdbc.sql("update reinspecao_nc set vinculada_em=now() where nao_conformidade_id=?")
+                    .param(finding)
+                    .update());
+      }
       UUID cycle =
           jdbc.sql("select id from ciclo_tratamento where encerrado_em is null")
               .query(UUID.class)
@@ -1817,12 +1991,17 @@ class ServiceOrderApiIT {
       http.perform(get("/api/v1/nonconformities/" + finding).with(photoReader))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.equipmentId").value(equipment.toString()))
+          .andExpect(jsonPath("$.sourceRevisionId").value(revision.toString()))
+          .andExpect(jsonPath("$.currentRevisionId").value(corrected.toString()))
           .andExpect(jsonPath("$.orderId").value(order.toString()))
           .andExpect(jsonPath("$.actionDescription").value("Troca da vedação"))
           .andExpect(jsonPath("$.cycles.length()").value(attempt + 1))
           .andExpect(jsonPath("$.cycles[" + attempt + "].id").value(cycle.toString()))
-          .andExpect(jsonPath("$.cycles[" + attempt + "].actions[0].description").value("Troca da vedação"))
-          .andExpect(jsonPath("$.cycles[" + attempt + "].actions[0].executorId").value(actor.toString()))
+          .andExpect(
+              jsonPath("$.cycles[" + attempt + "].actions[0].description")
+                  .value("Troca da vedação"))
+          .andExpect(
+              jsonPath("$.cycles[" + attempt + "].actions[0].executorId").value(actor.toString()))
           .andExpect(jsonPath("$.history").isArray())
           .andExpect(jsonPath("$.cycleId").value(cycle.toString()));
       http.perform(
@@ -1862,48 +2041,120 @@ class ServiceOrderApiIT {
                   .param("status", "COMPLETED"))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$").isEmpty());
-      http.perform(get("/api/v1/nonconformities").with(photoReader)
-              .param("workFrontId", front.toString()).param("q", "Vazamento")
-              .param("equipmentId", equipment.toString()).param("severity", "HIGH"))
-          .andExpect(status().isOk()).andExpect(header().string("X-Total-Count", "1"))
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("q", "Vazamento")
+                  .param("equipmentId", equipment.toString())
+                  .param("severity", "HIGH"))
+          .andExpect(status().isOk())
+          .andExpect(header().string("X-Total-Count", "1"))
           .andExpect(jsonPath("$[0].id").value(finding.toString()));
-      http.perform(get("/api/v1/nonconformities").with(photoReader)
-              .param("workFrontId", front.toString()).param("q", "%"))
-          .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
-      http.perform(get("/api/v1/nonconformities").with(photoReader)
-              .param("workFrontId", front.toString()).param("severity", "LOW"))
-          .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
-      http.perform(get("/api/v1/nonconformities").with(photoReader)
-              .param("workFrontId", front.toString()).param("to", "2000-01-01T00:00:00Z"))
-          .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("q", "%"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isEmpty());
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("severity", "LOW"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isEmpty());
+      http.perform(
+              get("/api/v1/nonconformities")
+                  .with(photoReader)
+                  .param("workFrontId", front.toString())
+                  .param("to", "2000-01-01T00:00:00Z"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isEmpty());
       if (attempt == 0) {
-        jdbc.sql("""
-            insert into nao_conformidade
-            select gen_random_uuid(),resposta_origem_id,componente_id,tipo_defeito_id,
-              'Outra NC para paginação',criticidade,'OPEN',null,null,aberta_em,null,1
-            from nao_conformidade cross join generate_series(1,104) where id=?
-            """).param(finding).update();
-        http.perform(get("/api/v1/nonconformities").with(photoReader)
-                .param("workFrontId", front.toString()).param("limit", "100"))
-            .andExpect(status().isOk()).andExpect(header().string("X-Total-Count", "105"))
+        jdbc.sql(
+                """
+                insert into nao_conformidade
+                select gen_random_uuid(),resposta_origem_id,componente_id,tipo_defeito_id,
+                  'Outra NC para paginação',criticidade,'OPEN',null,null,aberta_em,null,1
+                from nao_conformidade cross join generate_series(1,104) where id=?
+                """)
+            .param(finding)
+            .update();
+        http.perform(
+                get("/api/v1/nonconformities")
+                    .with(photoReader)
+                    .param("workFrontId", front.toString())
+                    .param("limit", "100"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("X-Total-Count", "105"))
             .andExpect(header().string("X-Has-Next", "true"))
             .andExpect(jsonPath("$.length()").value(100));
-        http.perform(get("/api/v1/nonconformities").with(photoReader)
-                .param("workFrontId", front.toString()).param("limit", "100").param("offset", "100"))
-            .andExpect(status().isOk()).andExpect(header().string("X-Total-Count", "105"))
+        http.perform(
+                get("/api/v1/nonconformities")
+                    .with(photoReader)
+                    .param("workFrontId", front.toString())
+                    .param("limit", "100")
+                    .param("offset", "100"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("X-Total-Count", "105"))
             .andExpect(header().string("X-Has-Next", "false"))
             .andExpect(jsonPath("$.length()").value(5));
-        http.perform(get("/api/v1/nonconformities").with(photoReader)
-                .param("workFrontId", front.toString()).param("q", "Outra NC"))
-            .andExpect(status().isOk()).andExpect(header().string("X-Total-Count", "104"));
+        http.perform(
+                get("/api/v1/nonconformities")
+                    .with(photoReader)
+                    .param("workFrontId", front.toString())
+                    .param("q", "Outra NC"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("X-Total-Count", "104"));
+        http.perform(
+                get("/api/v1/service-orders/occurrences")
+                    .with(photoReader)
+                    .param("workFrontId", front.toString())
+                    .param("limit", "1")
+                    .param("q", "Vazamento"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("X-Total-Count", "2"))
+            .andExpect(header().string("X-Has-Next", "true"))
+            .andExpect(jsonPath("$[0].nonconformityId").value(finding.toString()));
+        http.perform(
+                get("/api/v1/service-orders/occurrences")
+                    .with(photoReader)
+                    .param("workFrontId", front.toString())
+                    .param("limit", "1")
+                    .param("offset", "1"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("X-Has-Next", "false"))
+            .andExpect(jsonPath("$.length()").value(1));
+        http.perform(
+                get("/api/v1/service-orders/occurrences")
+                    .with(photoReader)
+                    .param("workFrontId", otherFront.toString()))
+            .andExpect(status().isForbidden());
+        http.perform(
+                get("/api/v1/service-orders/occurrences")
+                    .with(photoReader)
+                    .param("workFrontId", front.toString())
+                    .param("q", "%"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("X-Total-Count", "0"));
         jdbc.sql("delete from nao_conformidade where id<>?").param(finding).update();
       }
-      assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.sql(
-          "insert into validacao_correcao values(?,?,?,'APPROVED','Autoverificação indevida',now())")
-          .params(UUID.randomUUID(), cycle, actor).update());
+      assertThrows(
+          org.springframework.dao.DataAccessException.class,
+          () ->
+              jdbc.sql(
+                      "insert into validacao_correcao values(?,?,?,'APPROVED','Autoverificação"
+                          + " indevida',now())")
+                  .params(UUID.randomUUID(), cycle, actor)
+                  .update());
       String review =
           "{\"expectedVersion\":"
-              + (base + 1)
+              + jdbc.sql("select versao from nao_conformidade where id=?")
+                  .param(finding)
+                  .query(Long.class)
+                  .single()
               + ",\"cycleId\":\""
               + cycle
               + "\",\"approved\":"
@@ -1943,8 +2194,12 @@ class ServiceOrderApiIT {
       http.perform(get("/api/v1/nonconformities/" + finding).with(photoReader))
           .andExpect(status().isOk())
           .andExpect(jsonPath("$.cycleId").value(org.hamcrest.Matchers.nullValue()));
-      assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.sql(
-          "update ciclo_tratamento set encerrado_em=null where id=?").param(cycle).update());
+      assertThrows(
+          org.springframework.dao.DataAccessException.class,
+          () ->
+              jdbc.sql("update ciclo_tratamento set encerrado_em=null where id=?")
+                  .param(cycle)
+                  .update());
       previousCycle = cycle;
     }
     assertEquals(
@@ -1980,39 +2235,225 @@ class ServiceOrderApiIT {
                 .content("{\"expectedVersion\":2}"))
         .andExpect(status().isOk());
     http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
-        .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("UNRECORDED"));
-    long equipmentVersion = jdbc.sql("select versao from equipamento where id=?").param(equipment).query(Long.class).single();
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.state").value("UNRECORDED"));
+    long equipmentVersion =
+        jdbc.sql("select versao from equipamento where id=?")
+            .param(equipment)
+            .query(Long.class)
+            .single();
     UUID releaseCommand = UUID.randomUUID();
-    String releaseBody = "{\"id\":\"" + releaseCommand + "\",\"expectedEquipmentVersion\":" + equipmentVersion
-        + ",\"released\":true,\"reason\":\"Liberação avaliada após correção\"}";
-    for (int retry=0;retry<2;retry++) {
-      http.perform(post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
-          .with(supervisor).contentType("application/json").content(releaseBody))
-          .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(releaseCommand.toString()))
-          .andExpect(jsonPath("$.equipmentVersion").value(equipmentVersion+1));
+    String releaseBody =
+        "{\"id\":\""
+            + releaseCommand
+            + "\",\"expectedEquipmentVersion\":"
+            + equipmentVersion
+            + ",\"released\":true,\"reason\":\"Liberação avaliada após correção\"}";
+    for (int retry = 0; retry < 2; retry++) {
+      http.perform(
+              post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
+                  .with(supervisor)
+                  .contentType("application/json")
+                  .content(releaseBody))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.id").value(releaseCommand.toString()))
+          .andExpect(jsonPath("$.equipmentVersion").value(equipmentVersion + 1));
     }
     http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
-        .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("RELEASED"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.state").value("RELEASED"))
         .andExpect(jsonPath("$.history.total").value(1));
     // Novo fato impeditivo: a mesma identidade de NC evolui, sem duplicar sua população.
-    jdbc.sql("update nao_conformidade set situacao='OPEN',concluida_em=null,versao=versao+1 where id=?").param(finding).update();
+    jdbc.sql(
+            "update nao_conformidade set situacao='OPEN',concluida_em=null,versao=versao+1 where"
+                + " id=?")
+        .param(finding)
+        .update();
     http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
-        .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("BLOCKED"));
-    http.perform(post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
-        .with(supervisor).contentType("application/json")
-        .content(releaseBody.replace(releaseCommand.toString(),UUID.randomUUID().toString()).replace("\"expectedEquipmentVersion\":"+equipmentVersion,"\"expectedEquipmentVersion\":"+(equipmentVersion+1))))
-        .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("ACTIVE_HIGH_NONCONFORMITY"));
-    jdbc.sql("update nao_conformidade set situacao='COMPLETED',concluida_em=now(),versao=versao+1 where id=?").param(finding).update();
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.state").value("BLOCKED"));
+    http.perform(
+            post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(
+                    releaseBody
+                        .replace(releaseCommand.toString(), UUID.randomUUID().toString())
+                        .replace(
+                            "\"expectedEquipmentVersion\":" + equipmentVersion,
+                            "\"expectedEquipmentVersion\":" + (equipmentVersion + 1))))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("ACTIVE_HIGH_NONCONFORMITY"));
+    jdbc.sql(
+            "update nao_conformidade set situacao='COMPLETED',concluida_em=now(),versao=versao+1"
+                + " where id=?")
+        .param(finding)
+        .update();
     http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
-        .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("BLOCKED"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.state").value("BLOCKED"))
         .andExpect(jsonPath("$.reason").value("NEW_IMPEDIMENT"));
-    http.perform(post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
-        .with(supervisor).contentType("application/json")
-        .content(releaseBody.replace(releaseCommand.toString(),UUID.randomUUID().toString()).replace("\"expectedEquipmentVersion\":"+equipmentVersion,"\"expectedEquipmentVersion\":"+(equipmentVersion+1))))
+    http.perform(
+            post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
+                .with(supervisor)
+                .contentType("application/json")
+                .content(
+                    releaseBody
+                        .replace(releaseCommand.toString(), UUID.randomUUID().toString())
+                        .replace(
+                            "\"expectedEquipmentVersion\":" + equipmentVersion,
+                            "\"expectedEquipmentVersion\":" + (equipmentVersion + 1))))
         .andExpect(status().isOk());
     http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
-        .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("RELEASED"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.state").value("RELEASED"))
         .andExpect(jsonPath("$.history.total").value(2));
+    assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () ->
+            jdbc.sql(
+                    "update liberacao_equipamento set motivo='Reescrita indevida' where"
+                        + " equipamento_id=?")
+                .param(equipment)
+                .update());
+    jdbc.sql(
+            "update nao_conformidade set situacao='OPEN',concluida_em=null,versao=versao+1 where"
+                + " id=?")
+        .param(finding)
+        .update();
+    var forbiddenRelease =
+        assertThrows(
+            org.springframework.dao.DataAccessException.class,
+            () ->
+                jdbc.sql(
+                        """
+                        insert into liberacao_equipamento select gen_random_uuid(),equipamento_id,revisao_id,ator_id,frente_trabalho_id,
+                          versao_equipamento,true,motivo,decidido_em,substitui_id,base_impedimentos
+                        from liberacao_equipamento where equipamento_id=? order by versao_equipamento desc limit 1
+                        """)
+                    .param(equipment)
+                    .update());
+    assertTrue(
+        forbiddenRelease.getMostSpecificCause().getMessage().contains("NC alta/crítica ativa"));
+    jdbc.sql(
+            "update nao_conformidade set situacao='COMPLETED',concluida_em=now(),versao=versao+1"
+                + " where id=?")
+        .param(finding)
+        .update();
+    var forgedSnapshot =
+        assertThrows(
+            org.springframework.dao.DataAccessException.class,
+            () ->
+                jdbc.sql(
+                        """
+                        insert into liberacao_equipamento select gen_random_uuid(),equipamento_id,revisao_id,ator_id,frente_trabalho_id,
+                          versao_equipamento,true,motivo,decidido_em,substitui_id,'{"version":1,"facts":{}}'::jsonb
+                        from liberacao_equipamento where equipamento_id=? order by versao_equipamento desc limit 1
+                        """)
+                    .param(equipment)
+                    .update());
+    assertTrue(
+        forgedSnapshot
+            .getMostSpecificCause()
+            .getMessage()
+            .contains("Snapshot de impedimentos divergente"));
+    http.perform(
+            post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
+                .with(writer)
+                .contentType("application/json")
+                .content(releaseBody))
+        .andExpect(status().isForbidden());
+    var readyRelease = new java.util.concurrent.CountDownLatch(2);
+    var startRelease = new java.util.concurrent.CountDownLatch(1);
+    try (var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      java.util.concurrent.Callable<Integer> decide =
+          () -> {
+            readyRelease.countDown();
+            assertTrue(startRelease.await(10, java.util.concurrent.TimeUnit.SECONDS));
+            return http.perform(
+                    post("/api/v1/service-orders/revisions/" + corrected + "/release-decisions")
+                        .with(supervisor)
+                        .contentType("application/json")
+                        .content(
+                            releaseBody
+                                .replace(releaseCommand.toString(), UUID.randomUUID().toString())
+                                .replace(
+                                    "\"expectedEquipmentVersion\":" + equipmentVersion,
+                                    "\"expectedEquipmentVersion\":" + (equipmentVersion + 2))))
+                .andReturn()
+                .getResponse()
+                .getStatus();
+          };
+      var first = workers.submit(decide);
+      var second = workers.submit(decide);
+      assertTrue(readyRelease.await(10, java.util.concurrent.TimeUnit.SECONDS));
+      startRelease.countDown();
+      assertEquals(
+          java.util.Set.of(200, 409),
+          java.util.Set.of(
+              first.get(20, java.util.concurrent.TimeUnit.SECONDS),
+              second.get(20, java.util.concurrent.TimeUnit.SECONDS)));
+    } finally {
+      startRelease.countDown();
+    }
+    http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.history.total").value(3));
+    var fleetManager =
+        jwt()
+            .jwt(t -> t.subject("other"))
+            .authorities(new SimpleGrantedAuthority("SCOPE_catalog:write"));
+    http.perform(
+            post("/api/v1/catalog/equipment/" + equipment + "/deactivate")
+                .with(fleetManager)
+                .contentType("application/json")
+                .content(
+                    "{\"expectedVersion\":"
+                        + (equipmentVersion + 3)
+                        + ",\"reason\":\"Baixa temporária\"}"))
+        .andExpect(status().isOk());
+    http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.reason").value("EQUIPMENT_INACTIVE"));
+    http.perform(
+            post("/api/v1/catalog/equipment/" + equipment + "/reactivate")
+                .with(fleetManager)
+                .contentType("application/json")
+                .content(
+                    "{\"expectedVersion\":"
+                        + (equipmentVersion + 4)
+                        + ",\"reason\":\"Retorno cadastral\"}"))
+        .andExpect(status().isOk());
+    http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.state").value("BLOCKED"))
+        .andExpect(jsonPath("$.reason").value("REACTIVATION_REQUIRES_DECISION"));
+    http.perform(
+            post("/api/v1/catalog/equipment/" + equipment + "/transfer")
+                .with(fleetManager)
+                .contentType("application/json")
+                .content(
+                    "{\"expectedVersion\":"
+                        + (equipmentVersion + 5)
+                        + ",\"workFrontId\":\""
+                        + otherFront
+                        + "\",\"reason\":\"Transferência após tratamento\"}"))
+        .andExpect(status().isOk());
+    http.perform(get("/api/v1/catalog/equipment/" + equipment + "/release").with(photoReader))
+        .andExpect(status().isForbidden());
+    http.perform(
+            get("/api/v1/catalog/equipment/" + equipment + "/release")
+                .with(
+                    jwt()
+                        .jwt(t -> t.subject("correction-outsider"))
+                        .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.restrictedHistory").value(true))
+        .andExpect(jsonPath("$.latestDecision").value(org.hamcrest.Matchers.nullValue()))
+        .andExpect(jsonPath("$.history.total").value(0))
+        .andExpect(jsonPath("$.history.items").isEmpty());
+    http.perform(get("/api/v1/nonconformities/" + finding).with(photoReader))
+        .andExpect(status().isOk());
     http.perform(
             get("/api/v1/indicators")
                 .param("workFrontId", front.toString())
@@ -2023,11 +2464,11 @@ class ServiceOrderApiIT {
                         .jwt(token -> token.subject("technician"))
                         .authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.completedOrders").value(1))
+        .andExpect(jsonPath("$.completedOrders").value(2))
         .andExpect(jsonPath("$.ordersWithNonconformities").value(1))
         .andExpect(jsonPath("$.cohortSize").value(1))
         .andExpect(jsonPath("$.cohortCompleted").value(1))
-        .andExpect(jsonPath("$.conformityRatio").value(0));
+        .andExpect(jsonPath("$.conformityRatio").value(0.5));
   }
 
   @Test
@@ -2155,6 +2596,7 @@ class ServiceOrderApiIT {
                     "$.paths['/api/v1/service-orders/revisions/{revisionId}/items/{itemId}/evidence'].post.requestBody.content['multipart/form-data']")
                 .exists())
         .andExpect(jsonPath("$.paths['/api/v1/reports/{id}/file'].get").exists())
+        .andExpect(jsonPath("$.paths['/api/v1/nonconformities/{id}/evidence/{evidenceId}'].get.responses['200'].content['image/png'].schema.format").value("binary"))
         .andExpect(jsonPath("$.paths['/api/v1/sync/operations'].post").exists())
         .andExpect(jsonPath("$.paths['/api/v1/indicators'].get").exists())
         .andExpect(jsonPath("$.paths['/api/v1/service-orders'].post.parameters").doesNotExist());

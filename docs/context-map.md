@@ -101,3 +101,11 @@ Na reorganização original (ADR 002), não foram adicionados schema, migrations
 ## Radar de metricas
 
 Analytics e proprietario de amostra_radar e causa_amostra_radar (V12). JdbcRadarStore escreve apenas essas tabelas e le frota ao criar o snapshot, sob lock de equipamento adquirido pelo contrato EquipmentAccess. Frente/frota sao redundancia temporal deliberada, preservada por imutabilidade; nao reconciliar com cadastros atuais. Amostras mensais centrais declaradas por supervisor nao sao exemplos locais nem eventos de falha inferidos de NC. Contrato/formulas: ADR 003.
+
+## E6 — leitura de ocorrências, reinspeção e decisão de uso
+
+Frota é proprietária de liberacao_equipamento (V32) e de seu snapshot temporal, referenciado à auditoria do equipamento. `EquipmentReleaseDecisions` é consumido por Execução após autorizar a revisão de fundamento. Frota consulta `nonconformities.api.EquipmentImpediments`; não escreve NC. A decisão, versão/auditoria do equipamento e outbox compartilham a transação externa. Arquitetura Java permanece acíclica Execução → Frota → Tratamento. Locks da decisão: equipamento → ordem → revisão; a selagem também serializa no equipamento antes de criar um impedimento.
+
+`JdbcReleaseRepository` lê somente identidade/estado/ocorrência da revisão/ordem para avaliar vigência do fundamento, sem alterar Execução. `JdbcTreatmentRepository` acrescenta leitura de respostas/revisões/ordens concluídas e confirmações para qualificar reinspeção e expor prova histórica; escreve exclusivamente o vínculo reinspecao_nc (V33) e versão/histórico/outbox de Tratamento, sob lock da NC. Frentes de origem/destino são revalidadas e vínculos históricos inacessíveis são omitidos do detalhe. Respostas seladas permanecem imutáveis.
+
+`JdbcOccurrenceRepository` é projeção de Execução sobre respostas/revisões, referências cadastrais e pares de nao_conformidade_revisao/NC. Não escreve Tratamento. Frente histórica e proprietário precedem filtro/contagem/paginação, em snapshot REPEATABLE_READ. Uma resposta NC ainda sem vínculo é exposta sem fabricar estado/criticidade de NC. A associação por revisão e a entidade NC têm identidades e populações diferentes.
