@@ -1,12 +1,16 @@
 # Entregas MVP — integração FLAPA
 
-## Checkpoint atual — 26/12/2026, E6 concluída
+## Checkpoint atual — 27/12/2026, pausa solicitada durante a E7
 
-**E1–E6 aprovadas.** Matriz reconciliada em **80 IDs concluídos e 70 abertos**, dos 150 originais. Onda 1 ainda conserva E7 (notificações/configurações); E8 é documentos/revisões. Esta execução encerra somente a E6.
+**E1–E6 aprovadas; E7 parcial e pausada a pedido do usuário.** Matriz preservada em **80 de 150 IDs concluídos e 70 abertos**. Nenhum ID adicional foi encerrado. Onda 1 ainda exige concluir E7; Onda 2 começa em E8.
 
-Correção central com foto/justificativa, ciclos congelados, verificação independente, reinspeção vinculada, projeções distintas de ocorrência/NC e decisão de uso separada estão integradas. Gate: 472 testes web/96 arquivos; 91 testes afetados após o ajuste de origem; tipagem/build/lint/arquitetura; 60 Surefire + 87 integrações; 19 integrações finais de contratos; E2E Chromium com backend/PostgreSQL reais, incluindo recarga, ACK perdido e regressão offline. Evidências em [e6-acceptance.md](e6-acceptance.md) e [progress.md](progress.md).
+Implementados nesta retomada: V34, preferências centrais privadas/versionadas, caixa HTTP com filtros/paginação/contagens, leitura preservada, resumo central; eventos de abertura/tratamento de NC e conclusão com destinatários UUID; envelope de outbox e proteção de identidade no replay. Frontend inclui caixa, badge, filtros por URL, origem de programação e configurações por papel/contexto. São incrementos parciais; não equivalem ao gate E7.
 
-**Próxima retomada: E7, INT075–INT081/UI035–UI036 e o recorte de avisos de UI038.** Começar pela auditoria dos eventos/destinatários/outbox/Kafka/inbox e da caixa/preferências, preservando os fatos e comandos já validados. E7 não foi iniciada nesta entrega. V1–V32 preservadas; V33 nova vincula reinspeção. Commits locais autorizados, sem push; package-lock.json não rastreado da raiz preservado fora dos commits.
+Verificado: 6 integrações selecionadas (NotificationIntegrationIT e cenário de avisos da agenda), 23 testes web/3 arquivos, tipagem, build e lint/arquitetura (385 arquivos). Logs e limitações em [progress.md](progress.md). Verify completo, suíte web completa e E2E Kafka/navegador da E7 não foram executados.
+
+**Retomar pela auditoria dos eventos residuais e integração da caixa:** completar matriz fato/origem/destinatário/link/dedupe, incluindo liberação/bloqueio, documento e conflitos conforme escopo; revisar compatibilidade dos eventos legados sem recipientIds; validar consulta periódica, troca de ator, falhas das configurações, origem da programação e efeito dos toggles. Depois provar broker indisponível, replay/DLT e ordem/commit da inbox, executar o gate completo e encerrar somente os aceites comprovados. Ver [prompt de continuidade](e7-handoff.md).
+
+V1–V33 preservadas. V34 nova foi aplicada nos bancos de teste e no preview persistente; ajustes de schema devem evoluir por nova migration. `package-lock.json` não rastreado da raiz é preexistente e fica fora dos commits. Somente commits locais, sem push. O preview local continua em 127.0.0.1:5173 (frontend), 127.0.0.1:8090 (backend), com banco próprio em target/mvp-preview-postgres. Seleção operacional por usuário/frente; senha individual continua fora do MVP (ADR005).
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
@@ -76,6 +80,8 @@ IDs encerrados — INT002, INT026, INT059–INT068, UI029–UI030. UI038 tem lib
 ### E7 — Notificações e configurações
 
 - [ ] Outbox/Kafka/inbox, caixa com paginação/leitura/origem e preferências de efeito real.
+
+**Parcial e pausada em 27/12/2026.** Backend/caixa/preferências e primeiros testes implementados; falta homologação integral. Checkpoint detalhado no início deste arquivo e em progress.md.
 
 IDs absorvidos — INT075–INT081, UI035–UI036, UI038 (avisos).
 
