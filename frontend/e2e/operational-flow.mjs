@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { verifyScheduling } from './scheduling-flow.mjs'
 import { verifyFleet } from './fleet-flow.mjs'
 import { verifyOffline, createOfflineFixture } from './offline-flow.mjs'
+import { verifyNotifications } from './notifications-flow.mjs'
 
 const backend = process.argv[2]
 if (!backend) throw new Error('Informe a URL do backend de teste.')
@@ -204,7 +205,10 @@ try {
   }
 
   try {
-    if (process.env.FLAPA_E2E_SCOPE === 'offline') {
+    if (process.env.FLAPA_E2E_SCOPE === 'notificacoes') {
+      await verifyNotifications({ pagina, browser, backend, origem })
+      expect(erros).toEqual([])
+    } else if (process.env.FLAPA_E2E_SCOPE === 'offline') {
       await browser.close();browser=undefined
       await verifyOffline({backend,origem,...await createOfflineFixture(backend)})
     } else if (process.env.FLAPA_E2E_SCOPE === 'contexto') {

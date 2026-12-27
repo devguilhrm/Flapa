@@ -1,4 +1,4 @@
-import { render, screen, within, waitFor } from '@testing-library/react'
+import { act, render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, it, expect, vi } from 'vitest'
@@ -19,8 +19,75 @@ const aviso: Aviso = {
   lidaEm: null,
 }
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
+})
+it('atualiza a lista periodicamente sem sobrepor consultas e recupera falha transitória', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.useFakeTimers()
+  let concluir!: (pagina: {
+    itens: Aviso[]
+    total: number
+    limite: number
+    offset: number
+    temProxima: boolean
+  }) => void
+  const pagina = { itens: [aviso], total: 1, limite: 25, offset: 0, temProxima: false }
+  const listar = vi
+    .spyOn(caixaAvisos, 'listar')
+    .mockResolvedValueOnce(pagina)
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          concluir = resolve
+        }),
+    )
+    .mockRejectedValueOnce(new Error('Falha transitória'))
+    .mockResolvedValue({ ...pagina, total: 3 })
+  vi.spyOn(caixaAvisos, 'resumo').mockResolvedValue({
+    enabled: false,
+    asOf: '',
+    openOrders: null,
+    inProgressOrders: null,
+    completedOrders: null,
+    ordersWithNonconformities: null,
+  })
+  const { unmount } = render(
+    <MemoryRouter>
+      <CaixaNotificacoes />
+    </MemoryRouter>,
+  )
+  await act(async () => {})
+  expect(screen.getByText('1 avisos encontrados')).toBeVisible()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(20000)
+  })
+  expect(listar).toHaveBeenCalledTimes(2)
+  expect(screen.getByText('1 avisos encontrados')).toBeVisible()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(40000)
+  })
+  expect(listar).toHaveBeenCalledTimes(2)
+  await act(async () => {
+    concluir({ ...pagina, total: 2 })
+  })
+  expect(screen.getByText('2 avisos encontrados')).toBeVisible()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(20000)
+  })
+  expect(screen.getByRole('alert')).toHaveTextContent('Falha transitória')
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(20000)
+  })
+  expect(screen.getByText('3 avisos encontrados')).toBeVisible()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  unmount()
+  expect(listar.mock.calls.at(-1)?.[1]?.aborted).toBe(true)
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(40000)
+  })
+  expect(listar).toHaveBeenCalledTimes(4)
 })
 it('filtra pela URL, conserva a origem exata e marca leitura somente por ação explícita', async () => {
   vi.stubEnv('VITE_DATA_MODE', 'api')
@@ -91,4 +158,78 @@ it('falha de leitura não anuncia recebimento e mantém a consulta disponível',
 it('usa as identidades de NC e programação sem buscar por nomes', () => {
   expect(destinoAviso({ ...aviso, tipo: 'NONCONFORMITY_ASSIGNED' })).toBe('/nao-conformidades/nc')
   expect(destinoAviso({ ...aviso, programacaoId: 'programacao' })).toBe('/programacoes/programacao')
+})
+
+it('descarta uma resposta antiga após mudar o filtro mesmo se o transporte ignorar cancelamento', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  let concluir!: (pagina: {
+    itens: Aviso[]
+    total: number
+    limite: number
+    offset: number
+    temProxima: boolean
+  }) => void
+  const listar = vi
+    .spyOn(caixaAvisos, 'listar')
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          concluir = resolve
+        }),
+    )
+    .mockResolvedValue({ itens: [], total: 0, limite: 25, offset: 0, temProxima: false })
+  vi.spyOn(caixaAvisos, 'resumo').mockResolvedValue({
+    enabled: false,
+    asOf: '',
+    openOrders: null,
+    inProgressOrders: null,
+    completedOrders: null,
+    ordersWithNonconformities: null,
+  })
+  render(
+    <MemoryRouter>
+      <CaixaNotificacoes />
+    </MemoryRouter>,
+  )
+  await userEvent.selectOptions(screen.getByLabelText('Leitura'), 'lidas')
+  expect(await screen.findByText('0 avisos encontrados')).toBeVisible()
+  expect(listar.mock.calls[0][1]?.aborted).toBe(true)
+  await act(async () => {
+    concluir({ itens: [aviso], total: 1, limite: 25, offset: 0, temProxima: false })
+  })
+  expect(screen.queryByText('1 avisos encontrados')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Abrir origem' })).not.toBeInTheDocument()
+})
+
+it('aguarda a lista pendente quando o resumo falha para não iniciar consultas sobrepostas', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.useFakeTimers()
+  let concluir!: (pagina: {
+    itens: Aviso[]
+    total: number
+    limite: number
+    offset: number
+    temProxima: boolean
+  }) => void
+  const listar = vi.spyOn(caixaAvisos, 'listar').mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        concluir = resolve
+      }),
+  )
+  vi.spyOn(caixaAvisos, 'resumo').mockRejectedValue(new Error('Resumo indisponível'))
+  const { unmount } = render(
+    <MemoryRouter>
+      <CaixaNotificacoes />
+    </MemoryRouter>,
+  )
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(40000)
+  })
+  expect(listar).toHaveBeenCalledOnce()
+  await act(async () => {
+    concluir({ itens: [], total: 0, limite: 25, offset: 0, temProxima: false })
+  })
+  expect(screen.getByRole('alert')).toHaveTextContent('Resumo indisponível')
+  unmount()
 })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTema } from '../../../../../app/ThemeProvider'
 import {
   preferenciasConfiguracao,
@@ -22,10 +22,13 @@ export function useConfiguracoes() {
   const [carregando, definirCarregando] = useState(!demo)
   const [salvando, definirSalvando] = useState(false)
   const [tentativa, definirTentativa] = useState(0)
+  const consultaAtual = useRef<AbortController | null>(null)
   useEffect(() => {
-    if (demo) return
     const controller = new AbortController()
+    consultaAtual.current = controller
+    if (demo) return () => controller.abort()
     definirCarregando(true)
+    definirCentral(null)
     definirErro('')
     void preferenciasCentrais
       .obter(controller.signal)
@@ -60,6 +63,8 @@ export function useConfiguracoes() {
     definirErro('')
     definirAviso('')
     const valores = restaurar ? preferenciasPadrao : preferencias
+    const contexto = consultaAtual.current
+    let centralSalva = false
     try {
       if (!demo && central) {
         const salvo = await preferenciasCentrais.salvar(
@@ -71,6 +76,8 @@ export function useConfiguracoes() {
                 inspectionSummary: valores.resumoDeInspecoes,
               },
         )
+        if (contexto?.signal.aborted) return
+        centralSalva = true
         definirCentral(salvo)
       }
       if (restaurar) preferenciasConfiguracao.restaurar()
@@ -82,11 +89,16 @@ export function useConfiguracoes() {
           : 'Avisos e resumo salvos no servidor. Rascunho salvo neste contexto do navegador.',
       )
     } catch (falha) {
+      if (contexto?.signal.aborted) return
+      const mensagem =
+        falha instanceof Error ? falha.message : 'Não foi possível salvar as preferências.'
       definirErro(
-        falha instanceof Error ? falha.message : 'Não foi possível salvar as preferências.',
+        centralSalva
+          ? `Avisos e resumo salvos no servidor. A preferência de rascunho não foi salva neste navegador: ${mensagem}`
+          : mensagem,
       )
     } finally {
-      definirSalvando(false)
+      if (!contexto?.signal.aborted) definirSalvando(false)
     }
   }
   return {
@@ -95,6 +107,7 @@ export function useConfiguracoes() {
     erro,
     carregando,
     salvando,
+    podeSalvar: !carregando && !salvando && (demo || central !== null),
     consultar: () => definirTentativa((n) => n + 1),
     alterarPreferencia,
     salvarPreferencias: () => void gravar(false),

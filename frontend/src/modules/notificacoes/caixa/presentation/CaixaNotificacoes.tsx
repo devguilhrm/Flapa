@@ -28,11 +28,14 @@ export function CaixaNotificacoes() {
       return
     }
     const controller = new AbortController()
+    let ocupado = false
     definirCarregando(true)
     definirErro('')
-    void (async () => {
+    async function atualizar() {
+      if (ocupado) return
+      ocupado = true
       try {
-        const [p, s] = await Promise.all([
+        const [p, s] = await Promise.allSettled([
           caixaAvisos.listar(
             {
               ...(leitura !== 'todas' ? { unread: String(leitura === 'nao-lidas') } : {}),
@@ -46,9 +49,12 @@ export function CaixaNotificacoes() {
           ),
           caixaAvisos.resumo(controller.signal),
         ])
+        if (p.status === 'rejected') throw p.reason
+        if (s.status === 'rejected') throw s.reason
         if (!controller.signal.aborted) {
-          definirPagina(p)
-          definirResumo(s)
+          definirPagina(p.value)
+          definirResumo(s.value)
+          definirErro('')
         }
       } catch (falha) {
         if (!controller.signal.aborted)
@@ -56,10 +62,16 @@ export function CaixaNotificacoes() {
             falha instanceof Error ? falha.message : 'Não foi possível consultar os avisos.',
           )
       } finally {
+        ocupado = false
         if (!controller.signal.aborted) definirCarregando(false)
       }
-    })()
-    return () => controller.abort()
+    }
+    void atualizar()
+    const timer = setInterval(() => void atualizar(), 20000)
+    return () => {
+      clearInterval(timer)
+      controller.abort()
+    }
   }, [leitura, tipo, criticidade, de, ate, offset, gravacoes, tentativa])
   function filtrar(campo: string, valor: string) {
     const proximo = new URLSearchParams(parametros)
