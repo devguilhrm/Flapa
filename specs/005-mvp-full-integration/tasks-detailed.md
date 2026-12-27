@@ -138,6 +138,8 @@ Gate E6 aprovado em 26/12/2026. Provas e limitações em [e6-acceptance.md](e6-a
 
 ## P8 — Notificações
 
+E7 parcial e pausada em 27/12/2026. Incrementos de preferências/caixa/eventos preservados; seleção de testes em progress.md. Nenhum ID encerrado e nenhum gate completo E7; próximo trabalho em e7-handoff.md.
+
 - [ ] INT075 — Definir eventos/destinatários e destaque de conclusão com NC, atribuição, pedido/decisão e correção. Aceite: matriz fato→origem→destinatário→link→dedupe sem identificar pessoa pelo nome.
 - [ ] INT076 — Completar emissão de eventos faltantes na transação do proprietário. Aceite: rollback não deixa evento órfão; falha após commit mantém outbox recuperável.
 - [ ] INT077 — Habilitar pipeline no ambiente integrado e verificar relay/Kafka/inbox/offset/retry. Aceite: broker parado mantém backlog; replay preserva uma notificação por destinatário/fato.
