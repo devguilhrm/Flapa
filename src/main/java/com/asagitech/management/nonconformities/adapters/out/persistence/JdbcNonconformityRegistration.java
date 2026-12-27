@@ -12,9 +12,11 @@ import org.springframework.stereotype.Repository;
 @Profile("!base")
 public class JdbcNonconformityRegistration implements NonconformityRegistration {
   private final JdbcClient jdbc;
+  private final com.asagitech.management.nonconformities.application.NonconformityEvents events;
 
-  public JdbcNonconformityRegistration(JdbcClient jdbc) {
+  public JdbcNonconformityRegistration(JdbcClient jdbc,com.asagitech.management.nonconformities.application.NonconformityEvents events) {
     this.jdbc = jdbc;
+    this.events = events;
   }
 
   @Override
@@ -68,6 +70,9 @@ select ?,id,?,?,?,?,'OPEN',now(),1 from resposta_ordem_servico where revisao_id=
       jdbc.sql("insert into historico_nao_conformidade values(?,?,?,'OPENED',?,now())")
           .params(UUID.randomUUID(), finding.id(), actorId, finding.description())
           .update();
+      var origin=jdbc.sql("select o.id,o.frente_trabalho_id from ordem_servico o join revisao_ordem_servico r on r.ordem_servico_id=o.id where r.id=?").param(revisionId).query().singleRow();
+      events.append(new com.asagitech.management.nonconformities.application.NonconformityEvents.Context(
+        finding.id(),1,(UUID)origin.get("frente_trabalho_id"),(UUID)origin.get("id"),revisionId,null,finding.severity()),actorId,"OPENED",finding.description());
     }
     jdbc.sql(
             "insert into nao_conformidade_revisao select ?,id from resposta_ordem_servico where"

@@ -39,7 +39,7 @@ public class ScheduleChanges {
         version,
         actor,
         "SCHEDULE_" + action,
-        Map.of("scheduleId", id, "reason", reason, "recipientIds", recipients));
+        Map.of("scheduleId", id, "workFrontId", row.workFrontId(), "reason", reason, "recipientIds", recipients));
     return row;
   }
 }

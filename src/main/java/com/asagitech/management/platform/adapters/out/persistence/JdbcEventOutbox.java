@@ -14,10 +14,12 @@ import tools.jackson.databind.ObjectMapper;
 public class JdbcEventOutbox implements EventOutbox {
   private final JdbcClient jdbc;
   private final ObjectMapper json;
+  private final java.time.Clock clock;
 
-  public JdbcEventOutbox(JdbcClient jdbc, ObjectMapper json) {
+  public JdbcEventOutbox(JdbcClient jdbc, ObjectMapper json,java.time.Clock clock) {
     this.jdbc = jdbc;
     this.json = json;
+    this.clock = clock;
   }
 
   @Override
@@ -30,6 +32,10 @@ public class JdbcEventOutbox implements EventOutbox {
       UUID aggregate, long version, UUID actor, String type, Map<String, Object> facts) {
     UUID event = UUID.randomUUID();
     var content = new LinkedHashMap<>(facts);
+    var now=clock.instant();
+    content.put("schemaVersion",1);
+    content.put("aggregateId",aggregate);
+    content.put("occurredAt",now);
     content.put("eventId", event);
     content.put("actorId", actor);
     content.put("type", type);
@@ -37,9 +43,9 @@ public class JdbcEventOutbox implements EventOutbox {
     jdbc.sql(
             """
             insert into evento_saida(id,tipo_evento,agregado_id,versao_agregado,conteudo,criado_em)
-            values(?,?,?,?,cast(? as jsonb),now())
+            values(?,?,?,?,cast(? as jsonb),?)
             """)
-        .params(event, type, aggregate, version, json.writeValueAsString(content))
+        .params(event, type, aggregate, version, json.writeValueAsString(content),java.sql.Timestamp.from(now))
         .update();
   }
 }

@@ -16,13 +16,17 @@ public class OrderService {
   private final AccessPolicy access;
   private final TransactionRunner transactions;
   private final Clock clock;
+  private final com.asagitech.management.platform.api.EventOutbox outbox;
+  private final com.asagitech.management.nonconformities.api.InspectionOutcome outcomes;
 
   public OrderService(
-      OrderRepository orders, AccessPolicy access, TransactionRunner transactions, Clock clock) {
+      OrderRepository orders, AccessPolicy access, TransactionRunner transactions, Clock clock,
+      com.asagitech.management.platform.api.EventOutbox outbox,com.asagitech.management.nonconformities.api.InspectionOutcome outcomes) {
     this.orders = orders;
     this.access = access;
     this.transactions = transactions;
     this.clock = clock;
+    this.outbox = outbox;this.outcomes = outcomes;
   }
 
   public OrderDetails create(String subject, UUID id, UUID equipmentId) {
@@ -53,7 +57,7 @@ public class OrderService {
               null,
               null);
       orders.insert(order);
-      orders.recordEvent(id, actor, 1, "ServiceOrderOpened", order.openedAt());
+      recordEvent(id, actor, 1, "ServiceOrderOpened", order.openedAt());
       return order;
     });
   }
@@ -113,7 +117,7 @@ public class OrderService {
         throw new BusinessException(
             CONFLICT, "VERSION_CONFLICT", "A ordem foi alterada por outro usuário.");
       }
-      orders.recordEvent(
+      recordEvent(
           id,
           access.actor(subject),
           expectedVersion + 1,
@@ -147,7 +151,7 @@ public class OrderService {
         order.complete(version, actor, clock.instant(), orders.confirmedLatestRevision(id, actor));
       else order.start(version, actor, clock.instant());
       orders.saveExecution(order, version);
-      orders.recordEvent(
+      recordEvent(
           id,
           actor,
           order.version(),
@@ -156,4 +160,23 @@ public class OrderService {
       return get(subject, id);
     });
   }
+  private void recordEvent(UUID id,UUID actor,long version,String type,java.time.Instant occurredAt) {
+    orders.recordEvent(id,actor,version,type,occurredAt);
+    var order=orders.find(id).orElseThrow();
+    var facts=new java.util.LinkedHashMap<String,Object>();
+    facts.put("orderId",id);facts.put("workFrontId",order.workFrontId());
+    var recipients=new java.util.LinkedHashSet<UUID>();
+    if(type.equals("ServiceOrderCompleted")) {
+      recipients.addAll(access.managersOf(order.workFrontId()));
+      var outcome=outcomes.forOrder(id);facts.put("severity",outcome.severity());
+      if(outcome.nonconformityId()!=null)facts.put("nonconformityId",outcome.nonconformityId());
+      facts.put("revisionId",order.context().revisionId());
+      facts.put("reason",outcome.nonconformityId()==null?"Inspeção concluída sem NC.":"Inspeção concluída com NC; consulte o tratamento.");
+    } else if(type.equals("ServiceOrderStarted"))recipients.addAll(access.managersOf(order.workFrontId()));
+    else if(type.equals("ServiceOrderOpened"))recipients.add(actor);
+    else if(type.equals("ServiceOrderCancelled")&&order.responsibleId()!=null)recipients.add(order.responsibleId());
+    facts.put("recipientIds",recipients);
+    outbox.append(id,version,actor,type,facts);
+  }
+
 }

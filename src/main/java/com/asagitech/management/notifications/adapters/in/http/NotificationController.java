@@ -30,13 +30,22 @@ public class NotificationController {
   @Operation(
       summary = "Listar notificações privadas",
       description = "Requer escopo orders:read e autorização contextual quando aplicável.")
-  public List<Notification> list(
-      @io.swagger.v3.oas.annotations.Parameter(hidden = true) HttpActor identity,
-      @RequestParam(defaultValue = "50") int limit,
-      @RequestParam(defaultValue = "0") int offset) {
-    return queries.list(identity.subject(), limit, offset).stream()
-        .map(row -> json.convertValue(row, Notification.class))
-        .toList();
+  public org.springframework.http.ResponseEntity<List<Notification>> list(
+      @io.swagger.v3.oas.annotations.Parameter(hidden=true) HttpActor identity,
+      @RequestParam(required=false) UUID workFrontId,@RequestParam(required=false) Boolean unread,
+      @RequestParam(required=false) String type,@RequestParam(required=false) String severity,
+      @RequestParam(required=false) java.time.Instant from,@RequestParam(required=false) java.time.Instant to,
+      @RequestParam(defaultValue="50") int limit,@RequestParam(defaultValue="0") int offset) {
+    var page=queries.search(identity.subject(),new com.asagitech.management.notifications.application.NotificationFilter(workFrontId,unread,type,severity,from,to,limit,offset));
+    return org.springframework.http.ResponseEntity.ok().header("X-Total-Count",Long.toString(page.total()))
+      .header("X-Unread-Count",Long.toString(page.unreadTotal())).header("X-Limit",Integer.toString(limit))
+      .header("X-Offset",Integer.toString(offset)).header("X-Has-Next",Boolean.toString(page.hasNext()))
+      .body(page.items().stream().map(row->json.convertValue(row,Notification.class)).toList());
+  }
+  @GetMapping("/summary") @Operation(summary="Consultar resumo interno das inspeções centrais autorizadas")
+  public com.asagitech.management.notifications.application.InspectionSummary summary(
+      @io.swagger.v3.oas.annotations.Parameter(hidden=true) HttpActor actor,@RequestParam UUID workFrontId) {
+    return queries.summary(actor.subject(),workFrontId);
   }
 
   @PostMapping("/{id}/read")

@@ -38,11 +38,11 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
         order by cycle.numero desc,action.concluida_em desc,action.id limit 1) latest_action on true
       """;
   private final JdbcClient jdbc;
-  private final EventOutbox outbox;
+  private final com.asagitech.management.nonconformities.application.NonconformityEvents events;
 
-  public JdbcTreatmentRepository(JdbcClient jdbc, EventOutbox outbox) {
+  public JdbcTreatmentRepository(JdbcClient jdbc, com.asagitech.management.nonconformities.application.NonconformityEvents events) {
     this.jdbc = jdbc;
-    this.outbox = outbox;
+    this.events = events;
   }
 
   @Override
@@ -401,17 +401,14 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
         .update();
     var row =
         jdbc.sql(
-                "select n.versao,v.ordem_servico_id from nao_conformidade n join"
+                "select n.versao,n.criticidade,n.responsavel_id,v.id as revision_id,v.ordem_servico_id,o.frente_trabalho_id from nao_conformidade n join"
                     + " resposta_ordem_servico a on a.id=n.resposta_origem_id join"
-                    + " revisao_ordem_servico v on v.id=a.revisao_id where n.id=?")
+                    + " revisao_ordem_servico v on v.id=a.revisao_id join ordem_servico o on o.id=v.ordem_servico_id where n.id=?")
             .param(id)
             .query()
             .singleRow();
-    outbox.append(
-        id,
-        ((Number) row.get("versao")).longValue(),
-        (UUID) row.get("ordem_servico_id"),
-        actor,
-        "NONCONFORMITY_" + action);
+    events.append(new com.asagitech.management.nonconformities.application.NonconformityEvents.Context(
+      id,((Number)row.get("versao")).longValue(),(UUID)row.get("frente_trabalho_id"),(UUID)row.get("ordem_servico_id"),
+      (UUID)row.get("revision_id"),(UUID)row.get("responsavel_id"),(String)row.get("criticidade")),actor,action,observation);
   }
 }

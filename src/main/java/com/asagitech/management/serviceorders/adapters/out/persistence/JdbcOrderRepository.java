@@ -43,15 +43,12 @@ public class JdbcOrderRepository implements OrderRepository {
       left join modelo_checklist checklist on checklist.id=v.modelo_checklist_id
       """;
   private final JdbcClient jdbc;
-  private final com.asagitech.management.platform.api.EventOutbox outbox;
   private final com.asagitech.management.fleet.api.EquipmentAccess fleet;
 
   public JdbcOrderRepository(
       JdbcClient jdbc,
-      com.asagitech.management.fleet.api.EquipmentAccess fleet,
-      com.asagitech.management.platform.api.EventOutbox outbox) {
+      com.asagitech.management.fleet.api.EquipmentAccess fleet) {
     this.jdbc = jdbc;
-    this.outbox = outbox;
     this.fleet = fleet;
   }
 
@@ -216,7 +213,7 @@ public class JdbcOrderRepository implements OrderRepository {
     jdbc.sql("insert into auditoria values (?, ?, ?, ?, ?, ?)")
         .params(UUID.randomUUID(), actorId, orderId, type, version, Timestamp.from(occurredAt))
         .update();
-    outbox.append(orderId, version, orderId, actorId, type);
+
   }
 
   @Override
