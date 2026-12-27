@@ -8,7 +8,9 @@ import org.springframework.context.annotation.*;
 @Profile("!base")
 public class ReportConfiguration {
   @Bean
-  ReportService reports(ReportRepository repository, ReportRenderer renderer, AccessPolicy access) {
-    return new ReportService(repository, renderer, access);
+  ReportService reports(ReportRepository repository, ReportRenderer renderer, AccessPolicy access,
+      com.asagitech.management.platform.api.TransactionRunner transactions,
+      com.asagitech.management.platform.api.EventOutbox outbox) {
+    return new ReportService(repository, renderer, access, transactions, outbox);
   }
 }

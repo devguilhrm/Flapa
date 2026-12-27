@@ -27,6 +27,7 @@ public class JdbcDocumentSource implements DocumentSource {
         .query((row, index) ->
             new Snapshot(
                 id,
+                row.getObject("ordem_servico_id", UUID.class),
                 row.getObject("frente_trabalho_id", UUID.class),
                 row.getObject("owner_id", UUID.class),
                 new CanonicalManifest(row.getString("manifesto"), row.getString("sha256")),

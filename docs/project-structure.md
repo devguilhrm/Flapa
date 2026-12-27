@@ -170,6 +170,12 @@ Intervenção e verificação independente.
 
 Outbox, Kafka, inbox e leitura privada.
 
+Na E7, NotificationPreferenceController/NotificationPreferences/JdbcNotificationPreferences
+oferecem preferências privadas/versionadas. NotificationController/JdbcNotificationQueries
+consultam caixa com filtros/totais, leitura explícita e resumo central autorizado.
+As entradas HTTP não alteram a audiência preservada do evento. Contrato, consumidores e
+política de legado estão em [matriz E7](../specs/005-mvp-full-integration/e7-events.md).
+
 | Arquivo | Responsabilidade | Operações públicas |
 |---|---|---|
 | [NotificationController](../src/main/java/com/asagitech/management/notifications/adapters/in/http/NotificationController.java) | Adaptador de entrada: `NotificationController` | `list`, `read` |

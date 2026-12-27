@@ -54,7 +54,9 @@ public class EquipmentReleaseService implements EquipmentReleaseDecisions {
       var after=before.recordReleaseDecision();
       equipment.save(before,after,actor,"RELEASE_DECIDED",decision.reason(),decision.decidedAt());
       decisions.insert(decision);
-      outbox.append(equipmentId,after.version(),orderId,actor,released?"EQUIPMENT_RELEASED":"EQUIPMENT_BLOCKED");
+      outbox.append(equipmentId,after.version(),actor,released?"EQUIPMENT_RELEASED":"EQUIPMENT_BLOCKED",Map.of(
+          "orderId",orderId,"revisionId",revisionId,"workFrontId",decision.workFrontId(),
+          "recipientIds",access.managersOf(decision.workFrontId()),"reason",decision.reason()));
       return view(decisions.find(id).orElseThrow());
     });
   }
