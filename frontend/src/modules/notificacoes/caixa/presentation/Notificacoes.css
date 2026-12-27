@@ -1,0 +1,70 @@
+.caixa-notificacoes {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.filtros-notificacoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 1rem;
+}
+.filtros-notificacoes label {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.filtros-notificacoes :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  border: 1px solid var(--flapa-borda);
+  padding: 0.5rem;
+}
+.lista-notificacoes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.aviso {
+  border: 1px solid var(--flapa-borda);
+  border-left: 4px solid var(--flapa-azul);
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.aviso-critical,
+.aviso-high {
+  border-left-color: var(--flapa-vermelho, #b42318);
+}
+.aviso-lido {
+  border-left-color: var(--flapa-borda);
+}
+.acoes-aviso,
+.caixa-notificacoes nav {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.resumo-notificacoes dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+}
+.resumo-notificacoes dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+.sino-notificacoes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  min-width: 44px;
+  color: inherit;
+}

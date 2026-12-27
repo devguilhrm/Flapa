@@ -1,3 +1,5 @@
+import { ProgramacaoPagina } from '../modules/inspecoes/agenda/presentation/pages/ProgramacaoPagina'
+import { CaixaNotificacoes } from '../modules/notificacoes/caixa/presentation/CaixaNotificacoes'
 import type { ReactNode } from 'react'
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
@@ -179,10 +181,12 @@ function Rotas() {
               )
             }
           />
+          <Route path="notificacoes" element={<CaixaNotificacoes />} />
+          <Route path="programacoes/:id" element={<ProgramacaoPagina />} />
           <Route
             path="configuracoes"
             element={
-              <Acesso perfis={['administrador']}>
+              <Acesso perfis={['administrador', 'tecnico']}>
                 <PaginaConfiguracoes nomeUsuario={usuario?.nome ?? ''} />
               </Acesso>
             }

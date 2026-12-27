@@ -66,6 +66,25 @@ describe('Rotas por perfil', () => {
     expect(screen.queryByRole('link', { name: 'Inspeção de campo' })).not.toBeInTheDocument()
   }, 15000)
 
+  it('configurações exibem o papel real do técnico sem promover seu perfil', async () => {
+    sessionStorage.setItem('flapa:usuario-demonstracao', 'tecnico@flapa.local')
+    montar('/configuracoes')
+    const painel = await screen.findByRole('region', { name: 'Usuário' })
+    expect(within(painel).getByText('Técnico FLAPA')).toBeVisible()
+    expect(within(painel).getByText('Técnico', { exact: true })).toBeVisible()
+    expect(within(painel).queryByText('Administrador')).not.toBeInTheDocument()
+  })
+
+  it('oferece a caixa de notificações na navegação operacional', async () => {
+    sessionStorage.setItem('flapa:usuario-demonstracao', 'admin@flapa.local')
+    montar('/')
+    expect(await screen.findByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Notificações' })).toHaveAttribute(
+      'href',
+      '/notificacoes',
+    )
+  })
+
   it('separa agenda de ordens e indicadores na navegação administrativa', async () => {
     sessionStorage.setItem('flapa:usuario-demonstracao', 'admin@flapa.local')
     const usuario = userEvent.setup()
@@ -134,7 +153,7 @@ describe('Rotas por perfil', () => {
     montar('/configuracoes')
     expect(await screen.findByRole('link', { name: 'Inspeção de campo' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Inspeções' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Configurações' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Configurações' })).toBeInTheDocument()
   })
 
   it('permite ao técnico abrir a própria revisão por URL sem liberar telas administrativas', async () => {
@@ -156,7 +175,7 @@ describe('Rotas por perfil', () => {
     expect(
       await screen.findByRole('heading', { name: 'Inspeção própria', level: 1 }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Configurações' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Configurações' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Radar de métricas' })).not.toBeInTheDocument()
   })
 
