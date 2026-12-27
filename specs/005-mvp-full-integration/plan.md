@@ -11,7 +11,7 @@ Branch: `feature/005-full-mvp-integration`, derivada de `feature-003`. Implement
 | MVP01 Preparar a operação | Acesso declaratório, catálogo, frota e publicação existentes. Completar as telas e regras residuais. Esforço alto. | MVP09 transversal |
 | MVP02 Programar o trabalho | Agenda e decisões centrais com testes API/E2E. Início e retomada pela programação integrados nesta continuação. Finalização web com PDF/atendimento integrada; planejamento residual. Esforço médio. | Preparação mínima de MVP01 |
 | MVP03 Executar a inspeção | OS, revisões, respostas, evidências e formulário compartilhado aproveitáveis. Campo programado integrado ao início e à retomada centrais. Classificação e finalização web integradas; preparação completa e medições residuais. Esforço alto. | MVP01 e MVP02 quando programada |
-| MVP04 Corrigir e liberar | Atribuição/submissão/verificação e consulta NC existentes. Faltam evidências, reinspeção e liberação. Esforço alto. | MVP03 |
+| MVP04 Corrigir e liberar | Concluída na E6: comprovação/ciclos, decisão independente, reinspeção vinculada e liberação separada, com gate e evidências em e6-acceptance.md. UI038 conserva avisos na E7. | MVP03 |
 | MVP05 Confirmar e documentar | PDF, retificação e atendimento preservado têm cobertura API/E2E. Confirmação, emissão e download pela tela integrados; retificação visual e PDF de programação residuais. Esforço médio. | MVP03 e dados pertinentes de MVP04 |
 | MVP06 Acompanhar por avisos | Outbox/Kafka/inbox e avisos da agenda existentes. Caixa web e eventos restantes pendentes. Esforço médio/alto. | Fatos MVP02–MVP05 |
 | MVP07 Trabalhar sem conexão | Servidor de sync e recibos existentes. Cliente web durável pendente. Esforço alto. | Contratos MVP01–MVP03 e MVP05 |

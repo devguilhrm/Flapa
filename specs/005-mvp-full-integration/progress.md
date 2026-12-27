@@ -1,5 +1,23 @@
 # Progresso de implementação — Feature 005
 
+## 26/12/2026 — E6 concluída; checkpoint para E7
+
+**E1–E6 aprovadas; esta execução encerra somente E6.** Matriz e detalhamento reconciliados: **80 de 150 IDs concluídos e 70 abertos**. Foram encerrados INT002, INT026, INT059–INT068, UI029 e UI030 (14 IDs). UI038 passa a parcial: liberação concluída; caixa/avisos seguem na E7. E7 permanece notificações/configurações e E8, documentos/revisões. Onda 1 ainda exige E7. A pausa anterior da E6 foi superada por este checkpoint.
+
+Entregue: painel de liberação na ficha do equipamento, execução e detalhe NC; comando durável por ator/frente/equipamento e exclusão entre abas; replay de UUID/carga após ACK perdido e recarga; descarte local exige confirmação e consulta central. NC alta/crítica ativa bloqueia liberação. Resolver NC, reativar cadastro ou concluir inspeção não autoriza uso por consequência. Versão/auditoria/decisão/outbox são atômicas; concorrência admite uma decisão e rejeita a outra. Snapshot e histórico permanecem imutáveis/autorizados por frente, inclusive após transferência.
+
+Reinspeção explícita usa outra inspeção concluída, revisão corrente selada/confirmada e resposta conforme do mesmo equipamento/item. V33 valida compatibilidade e preserva o vínculo único; replay não duplica e resultado conforme não encerra NC automaticamente. Aprovação independente sobre o ciclo corrente permanece obrigatória. Consulta de ocorrências passou a identificar resposta/revisão/vínculo, inclusive resposta ainda sem NC; a lista de NC mantém sua população própria. Busca, equipamento, criticidade, situação e período precedem paginação; critérios retornam pela URL. O detalhe abre sourceRevisionId para preservar a origem após retificação.
+
+Evidências observadas: 472 testes web/96 arquivos (target/e6-gate-web.log); 91 testes afetados/26 arquivos após o último ajuste (e6-final-affected-web.log); tipagem/build/lint e 375 arquivos na arquitetura aprovados (e6-final-types.log, e6-final-build.log, e6-final-lint.log). Verify completo: 60 Surefire + 87 integrações, zero falhas/erros/skips (e6-gate-backend-final.log). Conferência posterior de imagem binária/OpenAPI, resposta sem NC e origem preservada: 19 integrações aprovadas (e6-final-contracts.log). O gate anterior identificou resumos OpenAPI ausentes; as operações foram documentadas e a regressão passou. A regressão de origem foi observada vermelha e verde (e6-source-revision-red.log/e6-source-revision-green.log).
+
+E2E final com Chromium/backend/PostgreSQL reais aprovado (target/e6-browser-final.log): perfil gestor/técnico, duas tentativas, foto/bytes preservados após reprovação, consulta do estado após perda de ACK, justificativa, reinspeção vinculada, bloqueio explícito, aprovação sem liberação automática e liberação com ACK perdido/recarga/replay idêntico. Histórico final com somente duas decisões. Mantidas as regressões de agenda, frota acima de 100 registros e continuidade offline após reinício. Capturas responsivas em target/e2e/treatment-{390,768,1440}.png, sem overflow horizontal. As primeiras tentativas do roteiro falharam em seletores exatos de controles com valores; foram corrigidas antes da aprovação.
+
+Contratos, arquitetura/context-map, modelo alvo, guia do projeto/API e rastreabilidade atualizados; relatório por ID em [e6-acceptance.md](e6-acceptance.md). V1–V32 preservadas; V33 nova sem backfill inventado. Sem dependência nova de produção/protocolo offline. O package-lock.json não rastreado da raiz foi preservado e fica fora dos commits. Commits locais: 2096906 (backend/contratos) e dfebccc (frontend/E2E); checkpoint documental registrado em commit próprio, sem push.
+
+**Próxima retomada: E7 — INT075–INT081, UI035–UI036 e avisos de UI038.** Auditar eventos/destinatários/outbox/Kafka/inbox, caixa paginada/leitura/origem e preferências com efeito real; começar pelos aceites dessa entrega e seus testes. Não reabrir E6 sem regressão identificada. E7 não foi iniciada nesta execução e não há bloqueio de ambiente/regra registrado.
+
+---
+
 ## 26/12/2026 — pausa solicitada na E6; checkpoint exato
 
 Execução interrompida a pedido do usuário. E1–E5 aprovadas; **E6 parcial**, sem gate final; E7 agora é notificações/configurações e E8 é documentos/revisões. Matriz preservada em **66 concluídos / 84 abertos**. Alterações preservadas em commits locais, sem push. O package-lock.json não rastreado da raiz já existia antes desta execução e não integra os commits.

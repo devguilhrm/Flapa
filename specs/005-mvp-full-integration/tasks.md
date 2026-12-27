@@ -1,16 +1,16 @@
 # Entregas MVP — integração FLAPA
 
-## Checkpoint atual — 26/12/2026, pausa solicitada na E6
+## Checkpoint atual — 26/12/2026, E6 concluída
 
-**E1–E5 aprovadas; E6 parcial e pausada a pedido do usuário.** Matriz mantida em **66 IDs concluídos e 84 abertos**. E7 passou a notificações/configurações; documentos/revisões passaram à E8. Onda 1 permanece E1–E7.
+**E1–E6 aprovadas.** Matriz reconciliada em **80 IDs concluídos e 70 abertos**, dos 150 originais. Onda 1 ainda conserva E7 (notificações/configurações); E8 é documentos/revisões. Esta execução encerra somente a E6.
 
-Consulta/ciclos/histórico de NC, agenda de correções e comprovação com foto/justificativa foram implementados e possuem provas em progress.md. Backend inicial da liberação passou na integração selecionada (`target/e6-release-green.log`), mas não está homologado integralmente. V31/V32 são migrations novas; V1–V30 foram preservadas.
+Correção central com foto/justificativa, ciclos congelados, verificação independente, reinspeção vinculada, projeções distintas de ocorrência/NC e decisão de uso separada estão integradas. Gate: 472 testes web/96 arquivos; 91 testes afetados após o ajuste de origem; tipagem/build/lint/arquitetura; 60 Surefire + 87 integrações; 19 integrações finais de contratos; E2E Chromium com backend/PostgreSQL reais, incluindo recarga, ACK perdido e regressão offline. Evidências em [e6-acceptance.md](e6-acceptance.md) e [progress.md](progress.md).
 
-**Retomar no frontend de liberação:** `ocorrencias/tests/liberacao-detalhe.test.tsx` tem 2 falhas esperadas por tela/campos ainda ausentes (`target/e6-release-ui-red.log`). Criar capacidade, composição e consumidores, preservando comando/UUID por ator/frente/equipamento sob ACK perdido e recarga. Acrescentar metadados da revisão corrente à NC e UUID do equipamento à execução web. Depois completar reinspeção vinculada (INT064), projeções/filtros distintos de ocorrência/NC (INT060/UI029), liberação/consumidores/homologação (INT066–INT068/UI030/UI038), atualizar modelos/contratos e executar o gate completo. O ponto exato, limitações e logs estão no checkpoint de pausa em [progress.md](progress.md).
+**Próxima retomada: E7, INT075–INT081/UI035–UI036 e o recorte de avisos de UI038.** Começar pela auditoria dos eventos/destinatários/outbox/Kafka/inbox e da caixa/preferências, preservando os fatos e comandos já validados. E7 não foi iniciada nesta entrega. V1–V32 preservadas; V33 nova vincula reinspeção. Commits locais autorizados, sem push; package-lock.json não rastreado da raiz preservado fora dos commits.
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. O estado atual é de **66 aceites concluídos e 84 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. O estado atual é de **80 aceites concluídos e 70 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Ordem obrigatória E1–E12
 
@@ -32,7 +32,7 @@ IDs absorvidos — INT013, INT016, UI002, UI003.
 - [x] Cadastro assíncrono, UUIDs de referências, filtros/totais acima de 50, lotação concorrente, baixa/reativação e QR com entrada manual.
 - [x] Disponibilidade e operação independentes com motivo, versão, histórico e legado sem estado declarado.
 
-**Gate aprovado em 16/12/2026.** A inspeção por QR oferece entrada manual em todos os navegadores e câmera onde suportada. INT026 permanece parcial até validar a decisão de liberação na E6. Ver [progress.md](progress.md).
+**Gate aprovado em 16/12/2026.** A inspeção por QR oferece entrada manual em todos os navegadores e câmera onde suportada. INT026 foi encerrada com a decisão de liberação validada na E6. Ver [progress.md](progress.md).
 
 IDs absorvidos — INT019–INT028, UI023–UI025.
 
@@ -63,13 +63,15 @@ IDs absorvidos — INT036, INT040, INT042–INT043, UI006, UI031–UI032.
 
 **Gate aprovado em 18/12/2026.** 458 testes web, build/lint/arquitetura, 60 Surefire + 85 integrações e E2E central/offline aprovados. Ver [aceite](e5-acceptance.md) e [progresso](progress.md).
 
-IDs encerrados nesta entrega/antecipação: INT044–INT049, INT055, INT057–INT058, UI027, UI033, INT092–INT093 e INT096. INT050–INT054 e INT056 foram preservados. INT002 conserva liberação/reinspeção na E6; UI029 conserva ocorrência/NC na E6. INT091/INT094–INT095/INT097–INT099 seguem parciais na E11 conforme seus aceites integrais. Estado atual: 66 concluídos e 84 abertos.
+IDs encerrados nesta entrega/antecipação: INT044–INT049, INT055, INT057–INT058, UI027, UI033, INT092–INT093 e INT096. INT050–INT054 e INT056 foram preservados. INT002 e UI029 foram posteriormente encerradas na E6 com liberação/reinspeção e ocorrência/NC. INT091/INT094–INT095/INT097–INT099 seguem parciais na E11 conforme seus aceites integrais. Estado ao encerrar E5: 66 concluídos/84 abertos; após E6: 80 concluídos/70 abertos.
 
 ### E6 — Correção, reinspeção e liberação
 
-- [ ] NC central, atribuição, ciclos congelados, decisão independente, reinspeção vinculada e política alta/crítica.
+- [x] NC central, atribuição, ciclos congelados, decisão independente, reinspeção vinculada e política alta/crítica.
 
-IDs absorvidos — INT002 (liberação/reinspeção), INT059–INT068, UI030, UI038 (liberação).
+**Gate aprovado em 26/12/2026.** Correção e liberação separadas, concorrência, SQL direto, histórico autorizado e recuperação de ACK validados. Ver [aceite E6](e6-acceptance.md).
+
+IDs encerrados — INT002, INT026, INT059–INT068, UI029–UI030. UI038 tem liberação concluída e continua parcial pelos avisos da E7.
 
 ### E7 — Notificações e configurações
 
@@ -107,7 +109,7 @@ IDs absorvidos — INT005, INT091–INT099, UI007, UI034.
 
 IDs absorvidos — INT001, INT004, INT006–INT008, INT100–INT110, UI001, UI039–UI040.
 
-INT013, INT016 e UI002 encerradas com testes e evidências. Base comum E1 validada. UI003 conserva os aceites transversais por consumidor. Base já validada em [progress.md](progress.md). Os 28 aceites concluídos permanecem preservados na [matriz](task-mapping.md).
+INT013, INT016 e UI002 encerradas com testes e evidências. Base comum E1 validada. UI003 conserva os aceites transversais por consumidor. Base já validada em [progress.md](progress.md). Os aceites anteriores permanecem preservados na [matriz](task-mapping.md).
 
 ## Marco A — operação online integrada
 
@@ -149,13 +151,13 @@ IDs principais na matriz — INT044, INT045, INT046, INT047, INT048, INT049, INT
 
 ### MVP04 — Corrigir e liberar
 
-Atribuição/submissão/verificação e consulta NC existentes. Faltam evidências, reinspeção e liberação. Esforço alto.
+Fluxo central concluído na E6: atribuição, comprovação, decisão independente, reinspeção vinculada e liberação separada. UI038 conserva somente avisos na E7. Ver e6-acceptance.md.
 
 Dependências — MVP03.
 
-- [ ] Lista, detalhe, filtros e histórico de NC com responsável, prazo, ações e ciclo corrente.
-- [ ] Correção com evidência congelada na submissão e decisão por outra pessoa, incluindo nova tentativa.
-- [ ] Reinspeção e liberação/bloqueio com vínculo, motivo, versão e impedimento por NC alta/crítica.
+- [x] Lista, detalhe, filtros e histórico de NC com responsável, prazo, ações e ciclo corrente.
+- [x] Correção com evidência congelada na submissão e decisão por outra pessoa, incluindo nova tentativa.
+- [x] Reinspeção e liberação/bloqueio com vínculo, motivo, versão e impedimento por NC alta/crítica.
 
 IDs principais na matriz — INT059, INT060, INT061, INT062, INT063, INT064, INT065, INT066, INT067, INT068, UI030, UI038.
 
