@@ -56,7 +56,8 @@ public class ApiSecurityConfiguration {
                     .requestMatchers(HttpMethod.GET, "/api/v1/nonconformities/**")
                     .hasAuthority("SCOPE_orders:read")
                     .requestMatchers(
-                        "/api/v1/nonconformities/*/assign", "/api/v1/nonconformities/*/review")
+                        "/api/v1/nonconformities/*/assign", "/api/v1/nonconformities/*/review",
+                        "/api/v1/nonconformities/*/reinspections")
                     .hasAuthority("SCOPE_maintenance:supervise")
                     .requestMatchers("/api/v1/nonconformities/*/submit")
                     .hasAuthority("SCOPE_maintenance:write")

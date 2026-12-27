@@ -54,6 +54,9 @@ public final class TreatmentResponses {
           UUID cycleId,
       UUID orderId,
       UUID equipmentId,
+      UUID sourceRevisionId,
+      UUID currentRevisionId,
+      String currentRevisionStatus,
       String fleetNumber,
       String equipmentName,
       String itemDescription,
@@ -63,18 +66,50 @@ public final class TreatmentResponses {
       String actionDescription,
       UUID executorId,
       List<HistoryEvent> history,
-      List<Cycle> cycles) {}
+      List<Cycle> cycles,
+      List<Reinspection> reinspections) {}
 
-  public record Cycle(UUID id, int number, Instant startedAt, Instant submittedAt, Instant closedAt, String absenceReason,
-      List<Action> actions, List<CorrectionEvidence> evidence, Decision decision) {}
+  public record Reinspection(
+      UUID id,
+      UUID revisionId,
+      UUID orderId,
+      String inspectorName,
+      Instant completedAt,
+      String result,
+      Instant linkedAt) {}
 
-  public record Action(UUID id, UUID executorId, String executorName, String description,
-      Instant startedAt, Instant completedAt) {}
+  public record ReinspectionCandidate(
+      UUID revisionId, UUID orderId, String inspectorName, Instant completedAt) {}
 
-  public record CorrectionEvidence(UUID id, String name, String contentType, String sha256, Instant uploadedAt) {}
+  public record Cycle(
+      UUID id,
+      int number,
+      Instant startedAt,
+      Instant submittedAt,
+      Instant closedAt,
+      String absenceReason,
+      List<Action> actions,
+      List<CorrectionEvidence> evidence,
+      Decision decision) {}
 
-  public record Decision(UUID id, UUID verifierId, String verifierName, String result,
-      String observation, Instant reviewedAt) {}
+  public record Action(
+      UUID id,
+      UUID executorId,
+      String executorName,
+      String description,
+      Instant startedAt,
+      Instant completedAt) {}
+
+  public record CorrectionEvidence(
+      UUID id, String name, String contentType, String sha256, Instant uploadedAt) {}
+
+  public record Decision(
+      UUID id,
+      UUID verifierId,
+      String verifierName,
+      String result,
+      String observation,
+      Instant reviewedAt) {}
 
   public record HistoryEvent(
       UUID id,

@@ -90,10 +90,16 @@ POST `/reports/revisions/{revisionId}` exige `orders:write`, revisão selada e c
 
 | Método/caminho | Escopo e entrada |
 |---|---|
-| GET `/nonconformities` | `orders:read`; `workFrontId` obrigatório, `responsibleId` e `status` opcionais, `limit=50` (1–100), `offset=0` (>=0) |
+| GET `/nonconformities` | `orders:read`; `workFrontId` obrigatório, `responsibleId`, `status`, busca literal `q`, `equipmentId`, `severity`, `from`/`to` opcionais, `limit=50` (1–100), `offset=0` (>=0) |
 | GET `/nonconformities/{id}` | `orders:read` |
 | POST `/nonconformities/{id}/assign` | `maintenance:supervise`; `expectedVersion, responsibleId, deadline` |
-| POST `/nonconformities/{id}/submit` | `maintenance:write`; `expectedVersion, description, startedAt` |
+| POST `/nonconformities/{id}/submit` | `maintenance:write`; `expectedVersion, description, startedAt, absenceReason?` ou multipart com evidenceId/file |
+| GET `/nonconformities/{id}/evidence/{evidenceId}` | `orders:read`; download PNG/JPEG do ciclo, autorizado pela frente histórica da NC |
+| GET `/nonconformities/{id}/reinspection-candidates` | `orders:read` e gestor; `limit=100`, `offset=0`; somente revisões qualificadas e autorizadas |
+| POST `/nonconformities/{id}/reinspections` | `maintenance:supervise` e gestor; `expectedVersion, revisionId`; vínculo idempotente, sem resolução automática |
+| GET `/catalog/equipment/{id}/release` | `orders:read`; estado efetivo e histórico paginado, com autorização por frente |
+| POST `/service-orders/revisions/{id}/release-decisions` | `maintenance:supervise` e gestor; `id, expectedEquipmentVersion, released, reason`; fundamento selado corrente |
+| GET `/service-orders/occurrences` | `orders:read`; frente, busca, situação, equipamento, criticidade, período e paginação; identidade resposta/revisão distinta da NC |
 | POST `/nonconformities/{id}/review` | `maintenance:supervise`; `expectedVersion, cycleId, approved, observation` |
 
 O responsável atribuído deve executar a submissão. O verificador deve ser outro usuário autorizado na frente. Reprovação encerra o ciclo corrente, preserva a decisão e permite nova submissão. A submissão retorna `cycleId`, que deve ser apresentado na decisão.
@@ -170,3 +176,9 @@ POST `/service-orders/revisions/{id}/preparation` recebe `id`, `expectedVersion`
 O recibo `{revisionId,preparationId,version}` conserva a versão original após replay idêntico, inclusive depois de selar. Mesmo ID com outro ator/revisão/conteúdo conflita. GET `/content` traz `preparation` com identidade, ator, baseVersion, receivedAt e details (location/operator/notes/hourMeter/odometer/observedAt); os decimais de leitura são strings ou null. Revisão sem preparação retorna null, sem leituras fabricadas.
 
 A gravação exige rascunho e versão corrente, incrementa revisão e auditoria na transação e preserva versões anteriores. Regressão frente a eventos anteriores/posteriores retorna `422 MEASUREMENT_REGRESSION`; formato/precisão inválidos retornam `422 INVALID_REQUEST`, com erros de campo quando detectados na borda. Não se usa chegada da rede como horário de leitura. Aplicabilidade obrigatória por modelo e reset formal continuam pendentes; não inferir regras pelo nome da máquina. Consulte ADR 006.
+
+### Tratamento e liberação na E6
+
+O detalhe da NC expõe ciclos/ações/evidências/decisões, sourceRevisionId para origem exata, revisão corrente para fundamento e reinspeções vinculadas. Foto ou justificativa são obrigatórias em novas submissões altas/críticas; o material é congelado por ciclo. Verificador difere de todos os executores e decide somente o ciclo corrente. Outra inspeção conforme não resolve uma NC sem o tratamento explícito.
+
+Concluir uma inspeção ou aprovar uma correção não libera equipamento. NC alta/crítica ativa impede liberação; novo impedimento, fundamento superado ou baixa posterior invalidam o reaproveitamento da decisão anterior. Decisão humana guarda motivo/ator/frente/versão/snapshot e suporta replay por UUID/carga. O cliente conserva o comando antes de enviar e recupera confirmação após recarga. Detalhes e exemplos estão em specs/005-mvp-full-integration/contracts.md e e6-acceptance.md.

@@ -755,3 +755,44 @@ Table anomalia_rascunho {
   criticidade criticidade [not null]
   nao_conformidade_existente_id uuid [ref: > nao_conformidade.id]
 }
+
+// Extensões de tratamento aplicadas na E6 (V31–V33).
+Table evidencia_correcao {
+  id uuid [pk]
+  ciclo_tratamento_id uuid [not null, ref: > ciclo_tratamento.id]
+  enviada_por_id uuid [not null, ref: > usuario.id]
+  nome varchar(255) [not null]
+  tipo_conteudo varchar(100) [not null]
+  sha256 char(64) [not null]
+  conteudo bytea [not null]
+  recebida_em timestamptz [not null]
+  Note: 'Material imutável; inclusão somente antes de submeter o ciclo. Bytes PNG/JPEG verificados na API.'
+}
+Table reinspecao_nc {
+  id uuid [pk]
+  nao_conformidade_id uuid [not null, ref: > nao_conformidade.id]
+  resposta_reinspecao_id uuid [not null, ref: > resposta_ordem_servico.id]
+  ator_id uuid [not null, ref: > usuario.id]
+  vinculada_em timestamptz [not null]
+  indexes {
+    (nao_conformidade_id, resposta_reinspecao_id) [unique]
+  }
+  Note: 'Vínculo imutável com resposta conforme de outra inspeção concluída/confirmada do mesmo equipamento e item; não resolve NC automaticamente.'
+}
+Table liberacao_equipamento {
+  id uuid [pk]
+  equipamento_id uuid [not null, ref: > equipamento.id]
+  revisao_id uuid [not null, ref: > revisao_ordem_servico.id]
+  ator_id uuid [not null, ref: > usuario.id]
+  frente_trabalho_id uuid [not null, ref: > frente_trabalho.id]
+  versao_equipamento bigint [not null]
+  liberado boolean [not null]
+  motivo text [not null]
+  decidido_em timestamptz [not null]
+  substitui_id uuid [ref: > liberacao_equipamento.id]
+  base_impedimentos jsonb [not null]
+  indexes {
+    (equipamento_id, versao_equipamento) [unique]
+  }
+  Note: 'Decisão temporal imutável, ligada à auditoria da versão do equipamento. Snapshot versionado de NCs conhecidas conferido no INSERT; não é cache do estado corrente.'
+}

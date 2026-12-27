@@ -191,6 +191,31 @@ class MvpAccessApiIT {
     http.perform(get("/api/v1/catalog/work-fronts").header("X-Actor-Id", other.toString()))
         .andExpect(status().isOk()).andExpect(content().json("[]"));
   }
+  @Test
+  void technicianCannotLinkReinspectionOrDecideReleaseByCallingTheApi() throws Exception {
+    String id = UUID.randomUUID().toString();
+    http.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/nonconformities/" + id + "/reinspections")
+                .header("X-Actor-Id", actor.toString())
+                .contentType("application/json")
+                .content("{\"expectedVersion\":1,\"revisionId\":\"" + UUID.randomUUID() + "\"}"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+    http.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                    "/api/v1/service-orders/revisions/" + id + "/release-decisions")
+                .header("X-Actor-Id", actor.toString())
+                .contentType("application/json")
+                .content(
+                    "{\"id\":\""
+                        + UUID.randomUUID()
+                        + "\",\"expectedEquipmentVersion\":1,\"released\":true,\"reason\":\"Tentativa"
+                        + " indevida\"}"))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("MANAGER_REQUIRED"));
+  }
+
   @Test void technicianCannotAssignOrReviewCorrectionsByCallingTheApi() throws Exception {
     String nc = UUID.randomUUID().toString();
     for (String action : new String[]{"assign", "review"}) {
