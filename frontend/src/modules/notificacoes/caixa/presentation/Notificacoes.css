@@ -31,13 +31,13 @@
 }
 .aviso {
   border: 1px solid var(--flapa-borda);
-  border-left: 4px solid var(--flapa-azul);
+  border-left: 4px solid var(--flapa-primaria);
   padding: 1rem;
   overflow-wrap: anywhere;
 }
 .aviso-critical,
 .aviso-high {
-  border-left-color: var(--flapa-vermelho, #b42318);
+  border-left-color: var(--flapa-erro-texto);
 }
 .aviso-lido {
   border-left-color: var(--flapa-borda);

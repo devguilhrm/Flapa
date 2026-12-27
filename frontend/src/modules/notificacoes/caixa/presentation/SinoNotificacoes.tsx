@@ -20,6 +20,7 @@ export function SinoNotificacoes() {
       ocupado = true
       try {
         const preferencias = await preferenciasCentrais.obter(controller.signal)
+        if (controller.signal.aborted) return
         const quantidade = preferencias.systemNotices
           ? await caixaAvisos.naoLidas(controller.signal)
           : null

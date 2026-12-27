@@ -40,6 +40,7 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
     erro,
     carregando,
     salvando,
+    podeSalvar,
     consultar,
     demo,
     alterarPreferencia,
@@ -138,7 +139,7 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
               <div className="lista-preferencias">
                 <Alternancia
                   titulo="Avisos no sistema"
-                  descricao="Ativar contador e consulta automática de avisos. A caixa manual e o histórico permanecem disponíveis quando desligado."
+                  descricao="Ativar contador automático de avisos no cabeçalho. A caixa e o histórico permanecem disponíveis quando desligado."
                   ativada={preferencias.avisosNoSistema}
                   aoAlterar={atualizar('avisosNoSistema')}
                 />
@@ -224,7 +225,7 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
         <button
           className="button secondary"
           type="button"
-          disabled={carregando || salvando}
+          disabled={!podeSalvar}
           onClick={restaurarPadrao}
         >
           Restaurar padrão
@@ -232,7 +233,7 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
         <button
           className="button primary"
           type="button"
-          disabled={carregando || salvando}
+          disabled={!podeSalvar}
           onClick={salvarPreferencias}
         >
           Salvar preferências
