@@ -9,3 +9,11 @@ export const preferenciasPadrao: PreferenciasAplicacao = {
   resumoDeInspecoes: false,
   salvarRascunhoAutomaticamente: true,
 }
+
+export type PreferenciasCentrais = {
+  version: number
+  systemNotices: boolean
+  inspectionSummary: boolean
+  updatedAt: string | null
+}
+export const avisosPadrao = { systemNotices: true, inspectionSummary: false }

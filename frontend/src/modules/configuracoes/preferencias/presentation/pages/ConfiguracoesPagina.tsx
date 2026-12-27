@@ -1,3 +1,4 @@
+import { useSessao } from '../../../../acessos/api/presentation/useSessao'
 import { useState } from 'react'
 import { Icone } from '../../../../../components/Icone'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
@@ -31,10 +32,16 @@ function Alternancia({ titulo, descricao, ativada, aoAlterar }: PropriedadesAlte
 }
 
 export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsuario?: string }) {
+  const { usuario } = useSessao()
   const [abaAtiva, definirAbaAtiva] = useState<'usuario' | 'inspecoes' | 'sistema'>('usuario')
   const {
     preferencias,
     aviso,
+    erro,
+    carregando,
+    salvando,
+    consultar,
+    demo,
     alterarPreferencia,
     salvarPreferencias,
     restaurarPadrao,
@@ -50,9 +57,22 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
         contexto="ADMINISTRAÇÃO / PREFERÊNCIAS"
         titulo="Configurações"
         descricao="Ajuste sua experiência de uso e os avisos da operação."
-        detalhe="Preferências deste dispositivo"
+        detalhe={
+          demo
+            ? 'Preferências deste dispositivo'
+            : 'Avisos por usuário no servidor · tema e rascunho neste navegador'
+        }
       />
 
+      {carregando && <p role="status">Consultando preferências…</p>}
+      {erro && (
+        <div role="alert">
+          {erro}
+          <button type="button" onClick={consultar}>
+            Consultar preferências
+          </button>
+        </div>
+      )}
       {aviso && (
         <p className="notice aviso-configuracoes" role="status">
           {aviso}
@@ -71,7 +91,7 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
       />
 
       <CardResize>
-        <div className="conteudo-configuracoes" role="tabpanel">
+        <div className="conteudo-configuracoes" role="tabpanel" inert={carregando || salvando}>
           {abaAtiva === 'usuario' && (
             <section
               className="painel-configuracoes painel-usuario panel"
@@ -87,8 +107,8 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
                 </div>
               </header>
               <div className="resumo-usuario">
-                <strong>{nomeUsuario}</strong>
-                <span>Administrador</span>
+                <strong>{usuario?.nome ?? nomeUsuario}</strong>
+                <span>{usuario?.perfil === 'tecnico' ? 'Técnico' : 'Administrador'}</span>
               </div>
               <div className="lista-preferencias">
                 <Alternancia
@@ -118,13 +138,13 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
               <div className="lista-preferencias">
                 <Alternancia
                   titulo="Avisos no sistema"
-                  descricao="Mostrar alertas importantes da operação."
+                  descricao="Ativar contador e consulta automática de avisos. A caixa manual e o histórico permanecem disponíveis quando desligado."
                   ativada={preferencias.avisosNoSistema}
                   aoAlterar={atualizar('avisosNoSistema')}
                 />
                 <Alternancia
                   titulo="Resumo de inspeções"
-                  descricao="Receber um resumo quando houver inspeções aguardando atenção."
+                  descricao="Mostrar na caixa interna um resumo das inspeções centrais da frente autorizada. Sem envio por e-mail ou push."
                   ativada={preferencias.resumoDeInspecoes}
                   aoAlterar={atualizar('resumoDeInspecoes')}
                 />
@@ -149,12 +169,15 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
               <div className="lista-preferencias">
                 <Alternancia
                   titulo="Salvar rascunho automaticamente"
-                  descricao="Manter respostas de checklist neste navegador enquanto você preenche."
+                  descricao="Salvar automaticamente a edição comum deste usuário/frente. A cópia offline preparada sempre preserva alterações, mesmo com esta opção desligada."
                   ativada={preferencias.salvarRascunhoAutomaticamente}
                   aoAlterar={atualizar('salvarRascunhoAutomaticamente')}
                 />
               </div>
-              <p className="nota-configuracao">Preferências salvas neste navegador.</p>
+              <p className="nota-configuracao">
+                O rascunho automático é uma preferência local deste contexto. Desligar não apaga
+                conteúdo existente.
+              </p>
             </section>
           )}
 
@@ -184,7 +207,11 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
                 <div>
                   <dt>Ambiente</dt>
                   <dd>
-                    <span className="selo-demonstrativo">Armazenamento local</span>
+                    <span className="selo-demonstrativo">
+                      {demo
+                        ? 'Demonstração local'
+                        : 'API integrada · identificação operacional MVP'}
+                    </span>
                   </dd>
                 </div>
               </dl>
@@ -194,10 +221,20 @@ export function PaginaConfiguracoes({ nomeUsuario = 'Administrador' }: { nomeUsu
       </CardResize>
 
       <footer className="acoes-configuracoes">
-        <button className="button secondary" type="button" onClick={restaurarPadrao}>
+        <button
+          className="button secondary"
+          type="button"
+          disabled={carregando || salvando}
+          onClick={restaurarPadrao}
+        >
           Restaurar padrão
         </button>
-        <button className="button primary" type="button" onClick={salvarPreferencias}>
+        <button
+          className="button primary"
+          type="button"
+          disabled={carregando || salvando}
+          onClick={salvarPreferencias}
+        >
           Salvar preferências
         </button>
       </footer>

@@ -1,3 +1,4 @@
+import { SinoNotificacoes } from '../../modules/notificacoes/caixa/presentation/SinoNotificacoes'
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { AlternadorArmazenamentoChecklist } from '../../components/checklists/AlternadorArmazenamentoChecklist'
@@ -42,6 +43,7 @@ export function LayoutAplicacao() {
             Empresa <span>/ {pagina}</span>
           </span>
           <div className="top-actions">
+            <SinoNotificacoes />
             <AlternadorTema />
             <span className="avatar" aria-hidden="true">
               {iniciais}

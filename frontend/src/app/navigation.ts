@@ -2,6 +2,12 @@ import type { Perfil } from '../modules/acessos/sessao/domain/sessao'
 
 // A mesma política alimenta o menu e a proteção das rotas.
 export const navegacao = [
+  {
+    rotulo: 'Notificações',
+    caminho: '/notificacoes',
+    icone: 'sino',
+    perfis: ['administrador', 'tecnico'],
+  },
   { rotulo: 'Visão geral', caminho: '/', icone: 'home', perfis: ['administrador'] },
   {
     rotulo: 'Ordens de serviço',
@@ -34,7 +40,7 @@ export const navegacao = [
     rotulo: 'Configurações',
     caminho: '/configuracoes',
     icone: 'configuracoes',
-    perfis: ['administrador'],
+    perfis: ['administrador', 'tecnico'],
   },
 ] as const
 
