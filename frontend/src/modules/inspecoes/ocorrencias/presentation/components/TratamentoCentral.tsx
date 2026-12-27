@@ -1,3 +1,5 @@
+import { Reinspecoes } from './Reinspecoes'
+import { DecisaoLiberacao } from '../../../../equipamentos/api/presentation/DecisaoLiberacao'
 import { rotulosCriticidade } from '../../../registros/domain/consulta'
 import { EvidenciasCorrecao } from './EvidenciasCorrecao'
 import { useState } from 'react'
@@ -62,10 +64,21 @@ export function TratamentoCentral({
           <p>A resolução desta NC não libera automaticamente o equipamento para uso.</p>
         </header>
       )}
+      {!id && <Link to={`/nao-conformidades/${item.id}`}>Abrir detalhe completo da NC</Link>}
+      {id && (
+        <DecisaoLiberacao
+          equipamentoId={item.equipamentoId}
+          revisaoId={central.revisaoAtualSelada ? central.revisaoAtualId : undefined}
+        />
+      )}
       <p>
         Versão {central.versao} · {item.situacao}
       </p>
-      <Link to={`/inspecoes/${central.ordemId}/checklist`}>Consultar inspeção de origem</Link>
+      <Link
+        to={`/inspecoes/${central.ordemId}/checklist${central.revisaoOrigemId ? `?revisaoId=${central.revisaoOrigemId}` : ''}`}
+      >
+        Consultar inspeção de origem
+      </Link>
       {estado.carregando && <p role="status">Carregando ciclo e histórico…</p>}
       {estado.erro && (
         <div role="alert">
@@ -75,6 +88,20 @@ export function TratamentoCentral({
           </button>
         </div>
       )}
+      <Reinspecoes
+        key={item.id}
+        id={item.id}
+        versao={central.versao}
+        vinculadas={central.reinspecoes ?? []}
+        podeVincular={Boolean(
+          gestor &&
+            !['RESOLVIDA', 'CANCELADA'].includes(item.situacao) &&
+            !estado.carregando &&
+            !estado.salvando &&
+            !estado.erro,
+        )}
+        executar={estado.executar}
+      />
       <fieldset disabled={estado.carregando || estado.salvando || Boolean(estado.erro)}>
         {gestor && ['NOVA', 'ATRIBUIDA'].includes(item.situacao) && (
           <form

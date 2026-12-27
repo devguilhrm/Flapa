@@ -185,7 +185,8 @@ export function consultarGestaoInspecoes(
       (item) => !['RESOLVIDA', 'CANCELADA'].includes(item.situacao),
     ).length,
     criticas: ocorrenciasDaFrente.filter(
-      (item) => item.criticidade === 'CRITICA' && item.situacao !== 'RESOLVIDA',
+      (item) =>
+        item.criticidade === 'CRITICA' && !['RESOLVIDA', 'CANCELADA'].includes(item.situacao),
     ).length,
   }
 

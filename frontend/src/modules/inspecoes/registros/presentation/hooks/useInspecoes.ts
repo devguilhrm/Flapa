@@ -1,6 +1,7 @@
+import { useOcorrenciasCentrais } from './useOcorrenciasCentrais'
 import { useGravacoesApi } from '../../../../../lib/useGravacoesApi'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { servicoEquipamentos } from '../../../../../app/composicao/equipamentos'
 import {
   inspecoesService,
@@ -32,6 +33,7 @@ import {
 import {
   lerSituacaoTratamento,
   recorteTratamento,
+  periodoTratamento,
 } from '../../../ocorrencias/application/consultar'
 import { ErroRegraTratamento } from '../../../ocorrencias/domain/tratamento'
 import {
@@ -43,6 +45,7 @@ import {
 } from '../../domain/consulta'
 
 export function useInspecoes() {
+  const navegar = useNavigate()
   const gravacoes = useGravacoesApi()
   const demonstracao = modoDemonstracao()
   const [central, definirCentral] = useState<ConsultaInspecoesCentral>({
@@ -79,6 +82,14 @@ export function useInspecoes() {
     return () => controller.abort()
   }, [demonstracao, tentativa, gravacoes])
   const [parametros, definirParametros] = useSearchParams()
+  const ocorrenciasCentrais = useOcorrenciasCentrais(
+    parametros,
+    !demonstracao,
+    gravacoes,
+    tentativa,
+  )
+  const inicioNC = parametros.get('inicioNC') ?? ''
+  const fimNC = parametros.get('fimNC') ?? ''
   const equipamentosDemo = useMemo(
     () => (demonstracao ? servicoEquipamentos.listar() : []),
     [demonstracao],
@@ -115,7 +126,10 @@ export function useInspecoes() {
     definirFiltroNaoConformidade(lerSituacaoTratamento(parametros.get('situacaoNC')))
   }, [parametros])
   useEffect(() => {
-    if (demonstracao || (!termoNaoConformidade.trim() && filtroNaoConformidade === 'TODAS')) {
+    if (
+      demonstracao ||
+      (!termoNaoConformidade.trim() && filtroNaoConformidade === 'TODAS' && !inicioNC && !fimNC)
+    ) {
       definirRecorteNC(null)
       definirErroNC('')
       definirCarregandoNC(false)
@@ -125,8 +139,13 @@ export function useInspecoes() {
     definirCarregandoNC(true)
     definirErroNC('')
     const timer = setTimeout(() => {
-      void tratamentoCentral
-        .listar(controller.signal, recorteTratamento(termoNaoConformidade, filtroNaoConformidade))
+      void Promise.resolve()
+        .then(() =>
+          tratamentoCentral.listar(controller.signal, {
+            ...recorteTratamento(termoNaoConformidade, filtroNaoConformidade),
+            ...periodoTratamento(inicioNC, fimNC),
+          }),
+        )
         .then((itens) => {
           if (!controller.signal.aborted) definirRecorteNC(itens)
         })
@@ -142,8 +161,16 @@ export function useInspecoes() {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [demonstracao, termoNaoConformidade, filtroNaoConformidade, tentativa, gravacoes])
-  function definirFiltroNC(campo: 'buscaNC' | 'situacaoNC', valor: string) {
+  }, [
+    demonstracao,
+    termoNaoConformidade,
+    filtroNaoConformidade,
+    inicioNC,
+    fimNC,
+    tentativa,
+    gravacoes,
+  ])
+  function definirFiltroNC(campo: 'buscaNC' | 'situacaoNC' | 'inicioNC' | 'fimNC', valor: string) {
     const novos = new URLSearchParams(parametros)
     if (valor && valor !== 'TODAS') novos.set(campo, valor)
     else novos.delete(campo)
@@ -279,7 +306,27 @@ export function useInspecoes() {
       dataFimOcorrencia,
   )
 
+  function definirParametroOcorrencia(campo: string, valor: string) {
+    const novos = new URLSearchParams(parametros)
+    if (valor && !['TODAS', 'TODOS'].includes(valor)) novos.set(campo, valor)
+    else novos.delete(campo)
+    definirParametros(novos, { replace: true })
+  }
   function limparFiltrosOcorrencias() {
+    if (!demonstracao) {
+      const novos = new URLSearchParams(parametros)
+      for (const campo of [
+        'buscaOcorrencia',
+        'situacaoOcorrencia',
+        'equipamentoOcorrencia',
+        'criticidadeOcorrencia',
+        'inicioOcorrencia',
+        'fimOcorrencia',
+      ])
+        novos.delete(campo)
+      definirParametros(novos, { replace: true })
+      return
+    }
     definirTermoOcorrencia('')
     definirSituacaoOcorrencia('TODAS')
     definirEquipamentoOcorrencia('TODOS')
@@ -356,29 +403,84 @@ export function useInspecoes() {
     definirFiltro: demonstracao
       ? definirFiltro
       : (valor: FiltroInspecao) => definirFiltroOrdem('situacao', valor === 'TODAS' ? '' : valor),
-    ultimasOcorrencias,
-    termoOcorrencia,
-    definirTermoOcorrencia,
-    situacaoOcorrencia,
-    definirSituacaoOcorrencia,
-    equipamentoOcorrencia,
-    definirEquipamentoOcorrencia,
-    criticidadeOcorrencia,
-    definirCriticidadeOcorrencia,
-    dataInicioOcorrencia,
-    definirDataInicioOcorrencia,
-    dataFimOcorrencia,
-    definirDataFimOcorrencia,
-    opcoesEquipamentosOcorrencias,
-    temFiltrosOcorrenciasAtivos,
+    ultimasOcorrencias: demonstracao ? ultimasOcorrencias : ocorrenciasCentrais.itens,
+    consultaOcorrenciasPendente: ocorrenciasCentrais.carregando,
+    erroConsultaOcorrencias: ocorrenciasCentrais.erro,
+    abrirOcorrencia: (id: string) => {
+      if (demonstracao) {
+        definirIdExpandido(id)
+        definirAbaAtiva('nao-conformidades')
+        return
+      }
+      const item = ocorrenciasCentrais.itens.find((item) => item.id === id)
+      if (item?.naoConformidadeId) navegar(`/nao-conformidades/${item.naoConformidadeId}`)
+      else if (item?.ordemId)
+        navegar(`/inspecoes/${item.ordemId}/checklist?revisaoId=${item.revisaoId}`)
+    },
+    termoOcorrencia: demonstracao ? termoOcorrencia : ocorrenciasCentrais.termo,
+    definirTermoOcorrencia: demonstracao
+      ? definirTermoOcorrencia
+      : (valor: string) => definirParametroOcorrencia('buscaOcorrencia', valor),
+    situacaoOcorrencia: demonstracao ? situacaoOcorrencia : ocorrenciasCentrais.situacao,
+    definirSituacaoOcorrencia: demonstracao
+      ? definirSituacaoOcorrencia
+      : (valor: 'TODAS' | SituacaoNaoConformidade) =>
+          definirParametroOcorrencia('situacaoOcorrencia', valor),
+    equipamentoOcorrencia: demonstracao ? equipamentoOcorrencia : ocorrenciasCentrais.equipamento,
+    definirEquipamentoOcorrencia: demonstracao
+      ? definirEquipamentoOcorrencia
+      : (valor: string) => definirParametroOcorrencia('equipamentoOcorrencia', valor),
+    criticidadeOcorrencia: demonstracao ? criticidadeOcorrencia : ocorrenciasCentrais.criticidade,
+    definirCriticidadeOcorrencia: demonstracao
+      ? definirCriticidadeOcorrencia
+      : (valor: 'TODAS' | CriticidadeNaoConformidade) =>
+          definirParametroOcorrencia('criticidadeOcorrencia', valor),
+    definirPeriodoOcorrencias: (inicio: string, fim: string) => {
+      if (demonstracao) {
+        definirDataInicioOcorrencia(inicio)
+        definirDataFimOcorrencia(fim)
+        return
+      }
+      const novos = new URLSearchParams(parametros)
+      if (inicio) novos.set('inicioOcorrencia', inicio)
+      else novos.delete('inicioOcorrencia')
+      if (fim) novos.set('fimOcorrencia', fim)
+      else novos.delete('fimOcorrencia')
+      definirParametros(novos, { replace: true })
+    },
+    dataInicioOcorrencia: demonstracao ? dataInicioOcorrencia : ocorrenciasCentrais.inicio,
+    definirDataInicioOcorrencia: demonstracao
+      ? definirDataInicioOcorrencia
+      : (valor: string) => definirParametroOcorrencia('inicioOcorrencia', valor),
+    dataFimOcorrencia: demonstracao ? dataFimOcorrencia : ocorrenciasCentrais.fim,
+    definirDataFimOcorrencia: demonstracao
+      ? definirDataFimOcorrencia
+      : (valor: string) => definirParametroOcorrencia('fimOcorrencia', valor),
+    opcoesEquipamentosOcorrencias: demonstracao
+      ? opcoesEquipamentosOcorrencias
+      : equipamentos.map((item) => ({ id: item.id, frota: item.frota, equipamento: item.modelo })),
+    temFiltrosOcorrenciasAtivos: demonstracao
+      ? temFiltrosOcorrenciasAtivos
+      : [
+          'buscaOcorrencia',
+          'situacaoOcorrencia',
+          'equipamentoOcorrencia',
+          'criticidadeOcorrencia',
+          'inicioOcorrencia',
+          'fimOcorrencia',
+        ].some((campo) => parametros.has(campo)),
     limparFiltrosOcorrencias,
     contagens,
     naoConformidadesVisiveis:
-      !demonstracao && (termoNaoConformidade.trim() || filtroNaoConformidade !== 'TODAS')
+      !demonstracao &&
+      (termoNaoConformidade.trim() || filtroNaoConformidade !== 'TODAS' || inicioNC || fimNC)
         ? carregandoNC || erroNC
           ? []
           : (recorteNC ?? [])
         : naoConformidadesVisiveis,
+    inicioNC,
+    fimNC,
+    definirPeriodoNC: (campo: 'inicioNC' | 'fimNC', valor: string) => definirFiltroNC(campo, valor),
     consultaNCPendente: carregandoNC,
     erroConsultaNC: erroNC,
     termoNaoConformidade,

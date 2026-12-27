@@ -1,3 +1,4 @@
+import { DecisaoLiberacao } from '../../../../equipamentos/api/presentation/DecisaoLiberacao'
 import { ContinuidadeChecklist } from '../components/ContinuidadeChecklist'
 import { consultarEvidencia } from '../../../../../app/composicao/evidencias-checklist'
 import { HistoricoRevisoesChecklist } from '../components/HistoricoRevisoesChecklist'
@@ -238,6 +239,16 @@ export function PaginaChecklistInspecao({
             !evidenciaOcupada &&
             !preparacaoSuja &&
             quantidadePendencias === 0
+          }
+        />
+      )}
+      {!modoDemo && dados.inspecao.equipamentoId && (
+        <DecisaoLiberacao
+          equipamentoId={dados.inspecao.equipamentoId}
+          revisaoId={
+            dados.revisao.status === 'SELADA' && !dados.revisao.historica
+              ? dados.revisao.id
+              : undefined
           }
         />
       )}

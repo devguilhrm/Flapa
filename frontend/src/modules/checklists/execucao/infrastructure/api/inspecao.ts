@@ -2,6 +2,7 @@ import type { DadosExecucaoChecklist } from '../../domain/dados'
 
 export type OrdemExecucaoDto = {
   id: string
+  equipmentId?: string
   status: 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
   context?: {
     fleetNumber: string | null
@@ -16,6 +17,7 @@ export function converterIdentificacaoInspecao(
 ): DadosExecucaoChecklist['inspecao'] {
   return {
     id: ordem.id,
+    equipamentoId: ordem.equipmentId,
     codigo: ordem.id,
     equipamento:
       [ordem.context?.fleetNumber, ordem.context?.equipmentName].filter(Boolean).join(' ') ||

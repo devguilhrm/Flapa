@@ -1,4 +1,4 @@
-import type { NaoConformidade, ResponsavelTratamento } from './dados'
+import type { CandidataReinspecao, NaoConformidade, ResponsavelTratamento } from './dados'
 
 export type ConsultaTratamento = {
   responsibleId?: string
@@ -11,6 +11,8 @@ export type ConsultaTratamento = {
 }
 
 export type RepositorioTratamentoCentral<Arquivo = unknown> = {
+  candidatas(id: string, signal?: AbortSignal): Promise<CandidataReinspecao[]>
+  vincular(id: string, versao: number, revisaoId: string): Promise<NaoConformidade>
   evidencia(
     id: string,
     evidenciaId: string,

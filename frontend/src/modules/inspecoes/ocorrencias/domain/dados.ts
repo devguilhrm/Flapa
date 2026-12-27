@@ -1,3 +1,14 @@
+export type CandidataReinspecao = {
+  revisionId: string
+  orderId: string
+  inspectorName: string
+  completedAt: string
+}
+export type ReinspecaoVinculada = CandidataReinspecao & {
+  id: string
+  result: string
+  linkedAt: string
+}
 export type EvidenciaCorrecao = {
   id: string
   nome: string
@@ -50,7 +61,11 @@ export type NaoConformidade = {
     cycleId: string | null
     executorId: string | null
     responsavelId: string | null
+    revisaoOrigemId?: string
+    revisaoAtualId?: string
+    revisaoAtualSelada?: boolean
     ordemId: string
+    reinspecoes?: ReinspecaoVinculada[]
     ciclos?: CicloCorrecao[]
   }
   id: string

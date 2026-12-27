@@ -21,3 +21,18 @@ export function recorteTratamento(
     ...(situacao !== 'TODAS' ? { status: estados[situacao] } : {}),
   }
 }
+
+/** Dias locais inclusivos na tela; API recebe intervalo de instantes [from,to). */
+export function periodoTratamento(
+  inicio: string,
+  fim: string,
+): Pick<ConsultaTratamento, 'from' | 'to'> {
+  const instante = (data: string) => `${data}T03:00:00.000Z`
+  const seguinte = fim
+    ? new Date(Date.parse(`${fim}T00:00:00Z`) + 86400000).toISOString().slice(0, 10)
+    : ''
+  return {
+    ...(inicio ? { from: instante(inicio) } : {}),
+    ...(seguinte ? { to: instante(seguinte) } : {}),
+  }
+}

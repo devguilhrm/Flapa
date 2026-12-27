@@ -21,6 +21,8 @@ export function criarTratamentoCentral<Arquivo>(
     async responsaveis(signal?: AbortSignal) {
       return repositorio.responsaveis(frente(), signal)
     },
+    candidatas: repositorio.candidatas,
+    vincular: repositorio.vincular,
     obter: repositorio.obter,
     evidencia: repositorio.evidencia,
     atribuir: repositorio.atribuir,

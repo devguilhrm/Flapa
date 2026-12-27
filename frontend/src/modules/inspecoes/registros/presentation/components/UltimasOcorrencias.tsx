@@ -12,14 +12,10 @@ import {
 } from '../../../agenda/domain/dados'
 import { FormularioAgendamento } from '../../../agenda/presentation/components/FormularioAgendamento'
 import '../../../agenda/presentation/styles/CardAgenda.css'
-import {
-  rotulosCriticidade,
-  rotulosNaoConformidade,
-  type useInspecoes,
-} from '../hooks/useInspecoes'
+import { rotulosCriticidade, rotulosNaoConformidade } from '../hooks/useInspecoes'
 import '../styles/UltimasOcorrencias.css'
 
-type Ocorrencia = ReturnType<typeof useInspecoes>['ultimasOcorrencias'][number]
+import type { OcorrenciaInspecao as Ocorrencia } from '../../domain/ocorrencia'
 
 export function UltimasOcorrencias({
   itens,
@@ -130,17 +126,23 @@ export function UltimasOcorrencias({
                   <span
                     className={`selo-criticidade criticidade-${item.criticidade.toLowerCase()}`}
                   >
-                    {rotulosCriticidade[item.criticidade]}
+                    {item.criticidade === 'NAO_CLASSIFICADA'
+                      ? 'Não classificada'
+                      : rotulosCriticidade[item.criticidade]}
                   </span>
                 </td>
                 <td data-label="Situação">
                   <span className={`selo-inspecao estado-${item.situacao.toLowerCase()}`}>
-                    {rotulosNaoConformidade[item.situacao]}
+                    {item.situacao === 'SEM_NC'
+                      ? 'Sem NC materializada'
+                      : rotulosNaoConformidade[item.situacao]}
                   </span>
                 </td>
                 <td>
                   <span className="ocorrencias-acoes">
-                    {(demonstracao ? equipamentos && modelos : item.central) && (
+                    {(demonstracao
+                      ? equipamentos && modelos
+                      : item.naoConformidadeId || item.central) && (
                       <button
                         className="square-button ocorrencias-agendar"
                         type="button"
@@ -195,10 +197,12 @@ export function UltimasOcorrencias({
                 key={agendar.id}
                 equipamentos={equipamentos ?? []}
                 modelos={modelos ?? []}
-                naoConformidadeId={agendar.central ? agendar.id : undefined}
+                naoConformidadeId={
+                  agendar.naoConformidadeId ?? (agendar.central ? agendar.id : undefined)
+                }
                 dia={diaAgenda(new Date())}
                 equipamentoInicial={
-                  agendar.central
+                  agendar.naoConformidadeId || agendar.central
                     ? agendar.equipamentoId
                     : equipamentos?.find((equipamento) => equipamento.frota === agendar.frota)?.id
                 }

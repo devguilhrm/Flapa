@@ -1,6 +1,6 @@
 import { requisitarApi, requisitarPaginaApi, requisitarArquivoApi } from '../../../../lib/api'
 import type { RepositorioTratamentoCentral } from '../domain/contratos'
-import type { NaoConformidade } from '../domain/dados'
+import type { CandidataReinspecao, NaoConformidade } from '../domain/dados'
 import { converterNaoConformidade, type NcDto } from './api/nao-conformidade'
 
 async function comando(id: string, acao: string, corpo: unknown) {
@@ -12,6 +12,19 @@ async function comando(id: string, acao: string, corpo: unknown) {
   )
 }
 export const tratamentoHttp: RepositorioTratamentoCentral<File> = {
+  async candidatas(id, signal) {
+    const itens: CandidataReinspecao[] = []
+    for (let offset = 0; ; offset += 100) {
+      const pagina = await requisitarApi<CandidataReinspecao[]>(
+        `nonconformities/${id}/reinspection-candidates?limit=100&offset=${offset}`,
+        { signal },
+      )
+      itens.push(...pagina)
+      if (pagina.length < 100) return itens
+    }
+  },
+  vincular: (id, versao, revisaoId) =>
+    comando(id, 'reinspections', { expectedVersion: versao, revisionId: revisaoId }),
   async listar(frenteId, signal, consulta = {}) {
     const itens: NaoConformidade[] = []
     for (let offset = 0; ; offset += 100) {

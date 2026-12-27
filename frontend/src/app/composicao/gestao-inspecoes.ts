@@ -8,3 +8,10 @@ export const tratamentoOcorrencias = criarTratamentoOcorrencias(
   () => new Date(),
   () => 'Rafael Martins',
 )
+
+import { criarConsultaOcorrencias } from '../../modules/inspecoes/registros/application/consultar-ocorrencias'
+import { consultarOcorrenciasHttp } from '../../modules/inspecoes/registros/infrastructure/ocorrencias-http'
+import { sessaoOperacional } from './sessao'
+export const consultarOcorrenciasCentrais = criarConsultaOcorrencias(consultarOcorrenciasHttp, () =>
+  sessaoOperacional.atual(),
+)

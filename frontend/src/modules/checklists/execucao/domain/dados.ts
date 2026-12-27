@@ -12,7 +12,14 @@ export type DadosExecucaoChecklist = {
   anomaliasExistentes?: import('./conclusao').AnomaliaConclusao[]
   configuracaoMedidores?: import('../../../equipamentos/api/domain').ConfiguracaoMedidores
   preparacao?: import('./preparacao').PreparacaoInspecao
-  inspecao: { id: string; codigo: string; equipamento: string; categoria: string; inspetor: string }
+  inspecao: {
+    equipamentoId?: string
+    id: string
+    codigo: string
+    equipamento: string
+    categoria: string
+    inspetor: string
+  }
   revisao: {
     id: string
     numero: number

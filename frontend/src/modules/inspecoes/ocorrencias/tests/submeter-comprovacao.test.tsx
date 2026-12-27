@@ -67,3 +67,7 @@ it('submete a foto junto da ação sem anunciar sucesso antes da resposta centra
   expect(await screen.findByRole('alert')).toHaveTextContent('Falha de envio')
   expect(screen.getByLabelText('Ação corretiva')).toHaveValue('Troca da vedação')
 })
+
+vi.mock('../../../equipamentos/api/presentation/DecisaoLiberacao', () => ({
+  DecisaoLiberacao: () => null,
+}))
