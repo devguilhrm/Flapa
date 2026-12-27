@@ -1,16 +1,16 @@
 # Entregas MVP — integração FLAPA
 
-## Checkpoint atual — 27/12/2026, pausa solicitada durante a E7
+## Checkpoint atual — 27/12/2026, nova pausa durante a E7
 
-**E1–E6 aprovadas; E7 parcial e pausada a pedido do usuário.** Matriz preservada em **80 de 150 IDs concluídos e 70 abertos**. Nenhum ID adicional foi encerrado. Onda 1 ainda exige concluir E7; Onda 2 começa em E8.
+**E1–E6 aprovadas; E7 parcial e pausada a pedido do usuário.** Matriz preservada em **80 de 150 IDs concluídos e 70 abertos**; nenhum novo ID foi encerrado. Branch real: `feature/005-full-mvp-integration`, sem criação de outra branch. Não iniciar E8.
 
-Implementados nesta retomada: V34, preferências centrais privadas/versionadas, caixa HTTP com filtros/paginação/contagens, leitura preservada, resumo central; eventos de abertura/tratamento de NC e conclusão com destinatários UUID; envelope de outbox e proteção de identidade no replay. Frontend inclui caixa, badge, filtros por URL, origem de programação e configurações por papel/contexto. São incrementos parciais; não equivalem ao gate E7.
+A retomada completou emissão de avisos de decisão de uso/documento/conflito de sync, validação da frente preservada após transferência, retry síncrono do relay, polling da lista, proteção contra retornos de outro ator e falhas parciais de configuração. NotificationPipelineIT comprova seis cenários reais de Kafka/PostgreSQL. Nova matriz de eventos em [e7-events.md](e7-events.md).
 
-Verificado: 6 integrações selecionadas (NotificationIntegrationIT e cenário de avisos da agenda), 23 testes web/3 arquivos, tipagem, build e lint/arquitetura (385 arquivos). Logs e limitações em [progress.md](progress.md). Verify completo, suíte web completa e E2E Kafka/navegador da E7 não foram executados.
+Verificado: **verify completo com 60 Surefire + 99 integrações**, sem falhas/erros/skips; **486 testes web/99 arquivos** aprovados. E2E de notificações isolado aprovado em execução intermediária; o roteiro atual registrou aprovação durante a execução conjunta interrompida. Tipagem/build intermediários passaram. **Falta o resultado conjunto final do navegador e o gate final de typecheck/build/lint/arquitetura.** Lint anterior falhou em formatação posteriormente corrigida, sem reexecução final. Evidências e limites exatos no checkpoint mais recente de [progress.md](progress.md).
 
-**Retomar pela auditoria dos eventos residuais e integração da caixa:** completar matriz fato/origem/destinatário/link/dedupe, incluindo liberação/bloqueio, documento e conflitos conforme escopo; revisar compatibilidade dos eventos legados sem recipientIds; validar consulta periódica, troca de ator, falhas das configurações, origem da programação e efeito dos toggles. Depois provar broker indisponível, replay/DLT e ordem/commit da inbox, executar o gate completo e encerrar somente os aceites comprovados. Ver [prompt de continuidade](e7-handoff.md).
+**Retomar pela reexecução dos dois métodos de MvpBrowserE2E.** Foi acrescentado isolamento dos dados no banco temporário porque o cenário anterior contava também a inspeção nova. A reexecução após esse ajuste foi interrompida para esta pausa (exit 130); não constitui aprovação. Depois validar checks finais e conciliar aceites/matriz/inventário antes de encerrar E7.
 
-V1–V33 preservadas. V34 nova foi aplicada nos bancos de teste e no preview persistente; ajustes de schema devem evoluir por nova migration. `package-lock.json` não rastreado da raiz é preexistente e fica fora dos commits. Somente commits locais, sem push. O preview local continua em 127.0.0.1:5173 (frontend), 127.0.0.1:8090 (backend), com banco próprio em target/mvp-preview-postgres. Seleção operacional por usuário/frente; senha individual continua fora do MVP (ADR005).
+V1–V34 preservadas; nenhuma migration nova. `package-lock.json` não rastreado da raiz permanece fora dos commits. Commits locais por responsabilidade, sem push. Preview persistente não foi reiniciado nesta retomada. Seleção operacional por usuário/frente segue ADR005. Transferência de contexto em [e7-handoff.md](e7-handoff.md).
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
@@ -81,7 +81,7 @@ IDs encerrados — INT002, INT026, INT059–INT068, UI029–UI030. UI038 tem lib
 
 - [ ] Outbox/Kafka/inbox, caixa com paginação/leitura/origem e preferências de efeito real.
 
-**Parcial e pausada em 27/12/2026.** Backend/caixa/preferências e primeiros testes implementados; falta homologação integral. Checkpoint detalhado no início deste arquivo e em progress.md.
+**Parcial e pausada novamente em 27/12/2026.** Verify completo e suíte web aprovados na retomada; emissão residual e pipeline real implementados. Falta navegador conjunto e checks finais frontend. Checkpoint detalhado no início deste arquivo e em progress.md.
 
 IDs absorvidos — INT075–INT081, UI035–UI036, UI038 (avisos).
 

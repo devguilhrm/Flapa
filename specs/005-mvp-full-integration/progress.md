@@ -1,5 +1,48 @@
 # Progresso de implementação — Feature 005
 
+## 27/12/2026 — nova pausa solicitada na E7 após retomada; checkpoint atual
+
+**E1–E6 preservadas; E7 continua parcial, sem gate final.** Branch real conferida: `feature/005-full-mvp-integration`. Nenhuma branch nova foi criada. Matriz permanece em **80 concluídos e 70 abertos**; nenhum ID adicional foi encerrado. Não iniciar E8. Pausa solicitada pelo usuário; registrar commits locais por responsabilidade, sem push. `package-lock.json` não rastreado da raiz é preexistente e permanece fora dos commits.
+
+### Implementação preservada
+
+- Frota emite EQUIPMENT_RELEASED/BLOCKED com audiência UUID de gestores, motivo e revisão de fundamento. Reenvio não duplica evento. Inbox valida frente contra a decisão imutável exata, inclusive depois da transferência, preservando a frente histórica da inspeção separadamente.
+- Documentos emite REPORT_AVAILABLE junto ao primeiro PDF, com responsável/gestores da frente histórica. DocumentSource.Snapshot acrescenta orderId ao contrato Java. ReportService usa TransactionRunner; inserção concorrente recupera o documento vencedor e somente o documento novo produz evento. Falha de outbox desfaz o PDF; reemissão não altera os bytes anteriores.
+- Sincronização emite SYNCHRONIZATION_CONFLICT junto ao recibo CONFLICT para o proprietário do dispositivo. OrderOperationExecutor.origin fornece OS/revisão/frente autorizadas por contrato público. Agregado do evento deriva do par dispositivo/operação, preservando a identidade composta do recibo. Origem inexistente conserva recibo sem fabricar aviso/link. Replay não emite outro evento.
+- Relay trata também exceções Kafka síncronas ao enviar para broker inacessível, registra tentativa e preserva backlog. NotificationPipelineIT usa PostgreSQL/Kafka reais embarcados e comprova indisponibilidade/recuperação, queda após ACK antes da marcação, rollback de negócio, dois relays concorrentes, commit antes do offset e replay da DLT com identidade/carga originais.
+- Caixa atualiza lista/resumo a cada 20 s, sem sobreposição inclusive se uma das consultas falhar enquanto a outra estiver pendente. Cancela timer/consulta e descarta retornos antigos. Sino não inicia consulta de contagem a partir de preferência recebida depois de trocar ator. Leitura permanece explícita.
+- Configurações impedem gravação local tardia após sair/trocar contexto, distinguem sucesso central de falha de quota local, preservam versão central no retry, mantêm edição no conflito e desabilitam salvar/restaurar até consulta central válida. Descrição do toggle identifica o contador do cabeçalho. Tokens de criticidade foram corrigidos para os existentes; o navegador reproduziu faixa de 0 px antes da correção para 4 px.
+- Novo roteiro frontend/e2e/notifications-flow.mjs cobre Kafka real, conclusão com NC crítica, leitura/recarga, preferências privadas, resumo, polling real da lista, programação exata com origem NC, troca de ator e capturas 390/768/1440. MvpBrowserE2E habilita Kafka e tem dois métodos/roteiros. Foram atualizados contratos, state-model, context-map, API guide, estrutura e DBML de V34; matriz de eventos em e7-events.md.
+
+### Resultados realmente observados
+
+| Evidência | Resultado |
+| --- | --- |
+| target/e7-resume-backend-gate.log | Verify completo: **60 Surefire + 99 integrações**, zero falhas/erros/skips, BUILD SUCCESS; inclui arquitetura e PostgreSQL/Kafka embarcados. Produção Java atual coberta. |
+| target/e7-resume-web-final.log | **486 testes em 99 arquivos**, todos aprovados; inclui as alterações finais TypeScript. A correção posterior apenas de tokens CSS é coberta pelo navegador, não por esta suíte. |
+| target/e7-resume-owners-pipeline.log | 12 integrações selecionadas aprovadas antes do verify completo. |
+| target/e7-resume-browser.log | E2E de notificações isolado aprovado numa versão intermediária do roteiro; não substitui a execução conjunta final. |
+| target/e7-resume-build.log | Tipagem/build aprovados numa versão intermediária, antes dos últimos ajustes de configurações. Os roteiros posteriores também geraram build Vite; falta repetir o gate final explícito. |
+| target/e7-resume-lint.log | **Falhou** em formatação do novo teste de configurações; arquivos foram formatados depois, mas lint/arquitetura final não foram reexecutados. Não declarar aprovação. |
+| target/e7-resume-visual-red.log | Reproduziu destaque com border-left-width 0 px, esperado 4 px; token CSS corrigido depois. |
+| target/e7-resume-browser-final.log e target/e2e/{notificacoes,node}.log | Última execução conjunta **interrompida a pedido do usuário (exit 130), sem resultado final**. Roteiro de notificações registrou aprovação após correção visual/polling/troca de ator; roteiro operacional ainda estava em execução. Não contar como gate conjunto aprovado. |
+
+Uma execução conjunta anterior falhou no roteiro operacional: `scheduling-flow.mjs:527` esperava uma inspeção concluída e encontrou duas por compartilhar dados com o cenário novo. Foi acrescentado `resetBusinessFixtures` em @BeforeEach, restrito ao banco embarcado exclusivo dessa classe, sem alterar a assertiva de negócio. A reexecução após esse isolamento é justamente a que foi interrompida. **Retomar por ela.** Não há alegação de regressão operacional corrigida sem prova final.
+
+Regressões vermelhas/verdes e logs adicionais em target/e7-resume-{polling,settings,actor,overlap,release,document,sync,historical-release,pipeline}*.log. A primeira tentativa de integração no sandbox falhou ao abrir porta local (`SocketException: Operation not permitted`); as execuções posteriores autorizadas fora do sandbox produziram os resultados de negócio acima. Erro de ambiente não foi contado como teste vermelho.
+
+### Ponto exato para retomar
+
+1. Conferir git status/log e ler este checkpoint, tasks.md e e7-events.md. Preservar o lock não rastreado da raiz e V1–V34; nenhuma migration foi criada/alterada nesta retomada.
+2. Reexecutar os **dois** métodos de MvpBrowserE2E com Node 22 e Kafka habilitado. Confirmar isolamento das populações e corrigir apenas falhas observadas. Último comando: `E2E_BROWSER_CHANNEL=chromium PLAYWRIGHT_BROWSERS_PATH=/tmp/flapa-e7-browsers ./mvnw -o -Daether.syncContext.named.factory=rwlock-local '-DargLine=-Xmx768m -Dspring.test.context.cache.maxSize=2' '-Dit.test=MvpBrowserE2E' -De2e.node=/tmp/flapa-e7-runtime/node_modules/node/bin/node test-compile failsafe:integration-test failsafe:verify`.
+3. Reexecutar typecheck/build/lint/arquitetura frontend finais, sequencialmente. A suíte web completa e verify acima passaram; repetir cobertura adicional somente se houver alterações/falhas que a afetem.
+4. Revisar a matriz por aceite, incluindo os controles e a política explícita de legado sem recipientIds (somente ServiceOrderOpened → ator; não reconstruir audiência antiga). Conciliar screen-coverage/control-inventory/tasks-detailed/task-mapping e relatório de aceite antes de fechar E7. Contagem permanece 80/70 até esse gate.
+5. Revisar legibilidade/formatação dos incrementos Java densos preservados do WIP antes do encerramento. Não iniciar E8 durante esta pausa.
+
+Nenhum preview persistente foi reiniciado/atualizado nesta retomada; os E2Es usam ambientes isolados. O teste conjunto ativo foi interrompido, sem iniciar outra validação após o pedido de pausa. Logs/bancos/capturas em target continuam ignorados e podem desaparecer; os roteiros/testes estão versionados. Commits desta pausa: a376832 (backend/pipeline/contratos) e 47ae8b8 (frontend/roteiros de navegador); checkpoint documental em commit separado, consultar git log.
+
+---
+
 ## 27/12/2026 — pausa solicitada na E7; checkpoint para transferência de contexto
 
 **E7 interrompida a pedido do usuário, sem gate final. E1–E6 preservadas.** Branch feature/005-full-mvp-integration. Matriz permanece em 80 concluídos/70 abertos; nenhum ID desta retomada é encerrado. Escopo E7: INT075–INT081, UI035–UI036 e avisos de UI038. O objetivo desta pausa é preservar alterações em commits locais e fornecer prompt de continuidade; sem push. Código preservado em 47b2e80 (backend) e 0b96d98 (frontend); checkpoint em commit documental separado.
