@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useExecucaoChecklist } from '../presentation/hooks/useExecucaoChecklist'
+import { preferenciasConfiguracao } from '../../../../app/composicao/preferencias'
 
 const { carregar, salvar, enviarEvidencia } = vi.hoisted(() => ({
   carregar: vi.fn(),
@@ -138,6 +139,55 @@ describe('useExecucaoChecklist', () => {
     expect(carregar).toHaveBeenCalledWith('inspecao-1', true)
     expect(result.current.estado).toBe('Salvo')
   })
+
+  it.each([true, false])(
+    'com autosalvamento desligado, preserva automaticamente somente a cópia preparada local=%s',
+    async (local) => {
+      vi.spyOn(preferenciasConfiguracao, 'carregar').mockReturnValue({
+        avisosNoSistema: true,
+        resumoDeInspecoes: false,
+        salvarRascunhoAutomaticamente: false,
+      })
+      const continuidade = { local, pendentes: 0, versaoCentral: 1, conflito: false }
+      carregar.mockResolvedValue({ ...structuredClone(dadosExecucao), continuidade })
+      salvar.mockResolvedValue({
+        versaoLock: 2,
+        continuidade: { ...continuidade, pendentes: 1 },
+      })
+      const { result } = renderHook(() => useExecucaoChecklist(undefined, true), {
+        wrapper: criarWrapper(),
+      })
+      await waitFor(() => expect(result.current.dados).not.toBeNull())
+      vi.useFakeTimers()
+      act(() =>
+        result.current.atualizar('item-1', {
+          condicao: 'CONFORME',
+          observacao: 'Edição preservada na cópia preparada',
+        }),
+      )
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000)
+      })
+      if (local) {
+        expect(salvar).toHaveBeenCalledWith(
+          'inspecao-1',
+          1,
+          {
+            'item-1': expect.objectContaining({
+              condicao: 'CONFORME',
+              observacao: 'Edição preservada na cópia preparada',
+            }),
+          },
+          false,
+        )
+        expect(result.current.dados?.continuidade?.pendentes).toBe(1)
+        expect(result.current.estado).toBe('Salvo')
+      } else {
+        expect(salvar).not.toHaveBeenCalled()
+        expect(result.current.estado).toBe('Alterações pendentes')
+      }
+    },
+  )
 
   it('deve apresentar erro quando o carregamento falhar', async () => {
     carregar.mockRejectedValueOnce(new Error('Erro de carregamento'))

@@ -118,6 +118,13 @@ export async function verifyOffline({ backend, origem, equipment, checklistVersi
         .getByRole('banner', { name: 'Barra da aplicação' })
         .getByText('Técnico MVP', { exact: true }),
     ).toBeVisible()
+    await page.goto(`${origem}/configuracoes`)
+    await page.getByRole('tab', { name: 'Inspeções', exact: true }).click()
+    await page.getByRole('checkbox', { name: /Salvar rascunho automaticamente/ }).uncheck()
+    await page.getByRole('button', { name: 'Salvar preferências', exact: true }).click()
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Avisos e resumo salvos no servidor' }),
+    ).toBeVisible()
     await page.goto(url)
     await queue().getByRole('button', { name: 'Preparar edição offline', exact: true }).click()
     await expect(saved()).toBeVisible()
