@@ -196,4 +196,4 @@ Arquivos, classes, métodos e pacotes usam inglês. Documentação e mensagens d
 
 ## Convenção de commits
 
-Sempre siga o padrão de https://github.com/iuricode/padroes-de-commits ao criar commits: `:emoji: tipo(escopo opcional): descrição`. Escolha o tipo e o emoji conforme a alteração e escreva uma descrição curta em português.
+Use Conventional Commits no formato `tipo(escopo opcional): descrição`, sem emojis ou códigos de emoji. Escolha o tipo conforme a alteração e escreva uma descrição curta em português.
