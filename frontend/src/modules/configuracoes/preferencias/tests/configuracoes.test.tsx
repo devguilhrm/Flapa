@@ -79,14 +79,12 @@ it('conflito central preserva edição e não altera a preferência local', asyn
 })
 
 it('restaura avisos centrais pela versão carregada e a preferência local somente após o ACK', async () => {
-  const salvar = vi
-    .spyOn(preferenciasCentrais, 'salvar')
-    .mockResolvedValue({
-      version: 2,
-      systemNotices: true,
-      inspectionSummary: false,
-      updatedAt: null,
-    })
+  const salvar = vi.spyOn(preferenciasCentrais, 'salvar').mockResolvedValue({
+    version: 2,
+    systemNotices: true,
+    inspectionSummary: false,
+    updatedAt: null,
+  })
   const restaurar = vi
     .spyOn(preferenciasConfiguracao, 'restaurar')
     .mockReturnValue({ ...preferenciasPadrao })

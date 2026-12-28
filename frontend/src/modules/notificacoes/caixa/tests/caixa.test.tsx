@@ -1,4 +1,4 @@
-import { act, render, screen, within, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, it, expect, vi } from 'vitest'
@@ -158,6 +158,61 @@ it('falha de leitura não anuncia recebimento e mantém a consulta disponível',
 it('usa as identidades de NC e programação sem buscar por nomes', () => {
   expect(destinoAviso({ ...aviso, tipo: 'NONCONFORMITY_ASSIGNED' })).toBe('/nao-conformidades/nc')
   expect(destinoAviso({ ...aviso, programacaoId: 'programacao' })).toBe('/programacoes/programacao')
+})
+
+it('aplica os controles de filtro em UTC de Recife e reinicia a paginação sem conservar filtros limpos', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  const listar = vi.spyOn(caixaAvisos, 'listar').mockResolvedValue({
+    itens: [],
+    total: 0,
+    limite: 25,
+    offset: 25,
+    temProxima: false,
+  })
+  vi.spyOn(caixaAvisos, 'resumo').mockResolvedValue({
+    enabled: false,
+    asOf: '',
+    openOrders: null,
+    inProgressOrders: null,
+    completedOrders: null,
+    ordersWithNonconformities: null,
+  })
+  render(
+    <MemoryRouter initialEntries={['/notificacoes?pagina=25']}>
+      <CaixaNotificacoes />
+    </MemoryRouter>,
+  )
+  await screen.findByText('0 avisos encontrados')
+  await userEvent.selectOptions(screen.getByLabelText('Leitura'), 'lidas')
+  await userEvent.selectOptions(screen.getByLabelText('Tipo de aviso'), 'NONCONFORMITY_ASSIGNED')
+  await userEvent.selectOptions(screen.getByLabelText('Criticidade'), 'HIGH')
+  fireEvent.change(screen.getByLabelText('A partir de (Recife)'), {
+    target: { value: '2026-12-27T08:00' },
+  })
+  fireEvent.change(screen.getByLabelText('Antes de (Recife)'), {
+    target: { value: '2026-12-27T12:00' },
+  })
+  await waitFor(() =>
+    expect(listar).toHaveBeenLastCalledWith(
+      {
+        unread: 'false',
+        type: 'NONCONFORMITY_ASSIGNED',
+        severity: 'HIGH',
+        from: '2026-12-27T11:00:00.000Z',
+        to: '2026-12-27T15:00:00.000Z',
+        offset: '0',
+      },
+      expect.any(AbortSignal),
+    ),
+  )
+  await userEvent.selectOptions(screen.getByLabelText('Leitura'), 'todas')
+  await userEvent.selectOptions(screen.getByLabelText('Tipo de aviso'), '')
+  await userEvent.selectOptions(screen.getByLabelText('Criticidade'), '')
+  fireEvent.change(screen.getByLabelText('A partir de (Recife)'), { target: { value: '' } })
+  fireEvent.change(screen.getByLabelText('Antes de (Recife)'), { target: { value: '' } })
+  await waitFor(() =>
+    expect(listar).toHaveBeenLastCalledWith({ offset: '0' }, expect.any(AbortSignal)),
+  )
 })
 
 it('descarta uma resposta antiga após mudar o filtro mesmo se o transporte ignorar cancelamento', async () => {

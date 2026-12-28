@@ -116,11 +116,9 @@ export async function verifyNotifications({ pagina, browser, backend, origem }) 
   await pagina
     .getByRole('combobox', { name: /^Tipo de aviso/ })
     .selectOption('ServiceOrderCompleted')
-  const notice = pagina
-    .locator('li.aviso')
-    .filter({
-      has: pagina.locator(`a[href="/inspecoes/${order}/checklist?revisaoId=${revision}"]`),
-    })
+  const notice = pagina.locator('li.aviso').filter({
+    has: pagina.locator(`a[href="/inspecoes/${order}/checklist?revisaoId=${revision}"]`),
+  })
   await expect(notice).toContainText('Inspeção concluída com NC')
   await expect(notice).toContainText('Criticidade crítica')
   await expect(notice).toHaveCSS('border-left-width', '4px')
@@ -136,6 +134,26 @@ export async function verifyNotifications({ pagina, browser, backend, origem }) 
   await expect(pagina).toHaveURL(`${origem}/nao-conformidades/${nc}`)
   await expect(pagina.getByRole('region', { name: 'Tratamento central' })).toBeVisible()
   await pagina.goto(`${origem}/configuracoes`)
+  await expect(pagina.locator('.resumo-usuario')).toContainText('Gestor MVP')
+  await pagina.getByRole('checkbox', { name: /Tema escuro/ }).check()
+  await expect(pagina.locator('html')).toHaveAttribute('data-tema', 'escuro')
+  await pagina.reload()
+  await expect(pagina.getByRole('checkbox', { name: /Tema escuro/ })).toBeChecked()
+  await pagina.goto(`${origem}/notificacoes`)
+  await pagina.screenshot({ path: '../target/e2e/notifications-dark.png', fullPage: true })
+  await pagina.goto(`${origem}/configuracoes`)
+  await pagina.getByRole('checkbox', { name: /Tema escuro/ }).uncheck()
+  await pagina.getByRole('tab', { name: 'Inspeções', exact: true }).click()
+  await pagina.getByRole('checkbox', { name: /Salvar rascunho automaticamente/ }).uncheck()
+  await pagina.getByRole('button', { name: 'Salvar preferências', exact: true }).click()
+  await expect(
+    pagina.getByRole('status').filter({ hasText: 'Avisos e resumo salvos no servidor' }),
+  ).toBeVisible()
+  await pagina.reload()
+  await pagina.getByRole('tab', { name: 'Inspeções', exact: true }).click()
+  await expect(
+    pagina.getByRole('checkbox', { name: /Salvar rascunho automaticamente/ }),
+  ).not.toBeChecked()
   await pagina.getByRole('tab', { name: 'Sistema', exact: true }).click()
   await pagina.getByRole('checkbox', { name: /Avisos no sistema/ }).uncheck()
   await pagina.getByRole('checkbox', { name: /Resumo de inspeções/ }).check()
@@ -168,18 +186,26 @@ export async function verifyNotifications({ pagina, browser, backend, origem }) 
       page.locator(`a[href="/inspecoes/${order}/checklist?revisaoId=${revision}"]`),
     ).toBeVisible()
     await Promise.all([
-      page.waitForResponse(response => new URL(response.url()).searchParams.get('type')==='SCHEDULE_RESERVED' && response.ok()),
+      page.waitForResponse(
+        (response) =>
+          new URL(response.url()).searchParams.get('type') === 'SCHEDULE_RESERVED' && response.ok(),
+      ),
       page.getByRole('combobox', { name: /^Tipo de aviso/ }).selectOption('SCHEDULE_RESERVED'),
     ])
     await expect(page.locator(`a[href="/programacoes/${schedule}"]`)).toHaveCount(0)
     await api('schedule', manager, {
-      id: schedule, equipmentId: equipment, responsibleId: technician,
-      checklistVersionId: version, nonconformityId: nc,
+      id: schedule,
+      equipmentId: equipment,
+      responsibleId: technician,
+      checklistVersionId: version,
+      nonconformityId: nc,
       startsAt: new Date(Date.now() + 86400000).toISOString(),
       endsAt: new Date(Date.now() + 90000000).toISOString(),
     })
     // A caixa já estava aberta: a chegada depende da consulta periódica real, sem recarga manual.
-    await expect(page.locator(`a[href="/programacoes/${schedule}"]`)).toBeVisible({timeout:25000})
+    await expect(page.locator(`a[href="/programacoes/${schedule}"]`)).toBeVisible({
+      timeout: 25000,
+    })
     await page.locator(`a[href="/programacoes/${schedule}"]`).click()
     await expect(page.getByRole('region', { name: 'Detalhes da programação' })).toContainText(
       'Checklist E7',
@@ -193,6 +219,30 @@ export async function verifyNotifications({ pagina, browser, backend, origem }) 
   }
   await pagina.getByRole('button', { name: 'Sair', exact: true }).click()
   await enter(pagina, technician)
+  await pagina.goto(`${origem}/configuracoes`)
+  await expect(pagina.locator('.resumo-usuario')).toContainText('Técnico MVP')
+  await pagina.getByRole('tab', { name: 'Inspeções', exact: true }).click()
+  await expect(
+    pagina.getByRole('checkbox', { name: /Salvar rascunho automaticamente/ }),
+  ).toBeChecked()
+  await pagina.getByRole('checkbox', { name: /Salvar rascunho automaticamente/ }).uncheck()
+  await pagina.getByRole('tab', { name: 'Sistema', exact: true }).click()
+  await pagina.getByRole('checkbox', { name: /Avisos no sistema/ }).uncheck()
+  await pagina.getByRole('checkbox', { name: /Resumo de inspeções/ }).check()
+  await pagina.getByRole('button', { name: 'Salvar preferências', exact: true }).click()
+  await expect(
+    pagina.getByRole('status').filter({ hasText: 'Avisos e resumo salvos no servidor' }),
+  ).toBeVisible()
+  await pagina.getByRole('button', { name: 'Restaurar padrão', exact: true }).click()
+  await expect(pagina.getByRole('checkbox', { name: /Avisos no sistema/ })).toBeChecked()
+  await expect(pagina.getByRole('checkbox', { name: /Resumo de inspeções/ })).not.toBeChecked()
+  expect((await api('notifications/preferences', technician)).systemNotices).toBe(true)
+  expect((await api('notifications/preferences')).systemNotices).toBe(false)
+  await pagina.getByRole('tab', { name: 'Inspeções', exact: true }).click()
+  await expect(
+    pagina.getByRole('checkbox', { name: /Salvar rascunho automaticamente/ }),
+  ).toBeChecked()
+  await pagina.goto(`${origem}/notificacoes`)
   await expect(pagina.getByRole('region', { name: 'Resumo interno de inspeções' })).toHaveCount(0)
   await pagina
     .getByRole('combobox', { name: /^Tipo de aviso/ })

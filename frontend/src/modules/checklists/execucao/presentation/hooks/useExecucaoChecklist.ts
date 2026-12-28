@@ -166,7 +166,9 @@ export function useExecucaoChecklist(id?: string, central = false) {
     const novas = editorRespostas.atualizar(respostaAtual.current, itemId, alteracao)
     respostaAtual.current = novas
     definirRespostas(novas)
-    const autosalvar = autosalvamentoAtivo() && dados?.revisao.podeEditar
+    // A cópia preparada preserva edição mesmo quando o rascunho comum não é automático.
+    const autosalvar =
+      (dados?.continuidade?.local || autosalvamentoAtivo()) && dados?.revisao.podeEditar
     definirEstado(autosalvar ? 'Salvando' : 'Alterações pendentes')
     if (autosalvar) {
       if (temporizador.current) clearTimeout(temporizador.current)
