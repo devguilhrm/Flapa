@@ -173,7 +173,9 @@ export function AbasDeslizantes({
       {deslizar && opcoes.length > 1 && !interagiu && (
         <span className="t-tabs-dica" aria-hidden="true">
           <span className="t-tabs-dica-setas">↔</span>
-          {filtro ? 'Clique ou deslize para trocar de filtro' : 'Clique ou deslize para trocar de aba'}
+          {filtro
+            ? 'Clique ou deslize para trocar de filtro'
+            : 'Clique ou deslize para trocar de aba'}
         </span>
       )}
       {opcoes.map((opcao, indice) => (
