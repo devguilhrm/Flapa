@@ -103,6 +103,28 @@ class NotificationIntegrationIT {
   @Autowired com.asagitech.management.notifications.application.NotificationInbox inbox;
   @Autowired tools.jackson.databind.ObjectMapper json;
   @Autowired com.asagitech.management.documents.application.ReportService reports;
+  @Test void legacyEventsDoNotReconstructAudienceOrOccurrenceTime() throws Exception {
+    UUID order=order(technician);
+    var listener=new com.asagitech.management.notifications.adapters.in.kafka.NotificationListener(inbox,json);
+    var opened=Map.of("eventId",UUID.randomUUID(),"orderId",order,"actorId",technician,
+        "version",1,"type","ServiceOrderOpened");
+    var completed=Map.of("eventId",UUID.randomUUID(),"orderId",order,"actorId",technician,
+        "version",2,"type","ServiceOrderCompleted");
+    for(var event:List.of(opened,completed)) {
+      String content=json.writeValueAsString(event);
+      listener.receive(content);
+      listener.receive(content);
+    }
+    http.perform(get("/api/v1/notifications").header("X-Actor-Id",technician.toString()))
+        .andExpect(status().isOk()).andExpect(header().string("X-Total-Count","1"))
+        .andExpect(jsonPath("$[0].type").value("ServiceOrderOpened"))
+        .andExpect(jsonPath("$[0].workFrontId").value(front.toString()))
+        .andExpect(jsonPath("$[0].occurredAt").value(org.hamcrest.Matchers.nullValue()))
+        .andExpect(jsonPath("$[0].aggregateId").value(org.hamcrest.Matchers.nullValue()));
+    http.perform(get("/api/v1/notifications").header("X-Actor-Id",manager.toString()))
+        .andExpect(status().isOk()).andExpect(header().string("X-Total-Count","0"));
+    assertEquals(2L,jdbc.sql("select count(*) from evento_processado").query(Long.class).single());
+  }
   @Test void synchronizationConflictEmitsOnceForTheDeviceOwner() throws Exception {
     UUID order=order(manager),device=UUID.randomUUID(),operation=UUID.randomUUID();
     postAs("/api/v1/sync/devices",manager,"{\"id\":\""+device+"\",\"description\":\"Dispositivo E7\"}");

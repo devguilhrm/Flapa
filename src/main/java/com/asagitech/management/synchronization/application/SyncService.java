@@ -7,9 +7,9 @@ import com.asagitech.management.platform.api.*;
 import com.asagitech.management.serviceorders.api.OrderOperationExecutor;
 import com.asagitech.management.synchronization.api.SyncOperations;
 import com.asagitech.management.synchronization.domain.OfflineOperation;
-import java.util.UUID;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.UUID;
 
 /** Coordena replay autorizado, dependências e recibo durável; falhas técnicas permitem retry. */
 public class SyncService implements SyncOperations {
@@ -25,7 +25,8 @@ public class SyncService implements SyncOperations {
       AccessPolicy access,
       OrderOperationExecutor orders,
       TransactionRunner transactions,
-      OperationCodec codec, EventOutbox outbox) {
+      OperationCodec codec,
+      EventOutbox outbox) {
     this.store = store;
     this.access = access;
     this.orders = orders;
@@ -77,16 +78,23 @@ public class SyncService implements SyncOperations {
           }
           var receipt = new Receipt(operation, state, result);
           store.save(command, receipt);
-          if(state.equals("CONFLICT")) orders.origin(subject,type,payload).ifPresent(origin -> {
-            var facts=new LinkedHashMap<String,Object>();
-            facts.put("orderId",origin.orderId());facts.put("workFrontId",origin.workFrontId());
-            if(origin.revisionId()!=null)facts.put("revisionId",origin.revisionId());
-            facts.put("recipientIds",List.of(access.actor(subject)));
-            facts.put("reason","Conflito de sincronização. Consulte a origem e preserve sua edição para resolver explicitamente.");
-            // A identidade do recibo é o par dispositivo/operação, não apenas operationId.
-            UUID aggregate=UUID.nameUUIDFromBytes((device+":"+operation).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            outbox.append(aggregate,1,access.actor(subject),"SYNCHRONIZATION_CONFLICT",facts);
-          });
+          if (state.equals("CONFLICT"))
+            orders.origin(subject, type, payload).ifPresent(
+                origin -> {
+                  var facts = new LinkedHashMap<String, Object>();
+                  facts.put("orderId", origin.orderId());
+                  facts.put("workFrontId", origin.workFrontId());
+                  if (origin.revisionId() != null) facts.put("revisionId", origin.revisionId());
+                  facts.put("recipientIds", List.of(access.actor(subject)));
+                  facts.put(
+                      "reason",
+                      "Conflito de sincronização. Consulte a origem e preserve sua edição para resolver explicitamente.");
+                  // A identidade do recibo é o par dispositivo/operação, não apenas operationId.
+                  UUID aggregate = UUID.nameUUIDFromBytes(
+                      (device + ":" + operation).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                  outbox.append(
+                      aggregate, 1, access.actor(subject), "SYNCHRONIZATION_CONFLICT", facts);
+                });
           return receipt;
         });
   }
