@@ -1,6 +1,6 @@
 # E7 — fatos, audiência e navegação
 
-Inventário da retomada em 27/12/2026. Esta tabela descreve o contrato e explicita lacunas; não constitui gate. Audiências usam UUIDs no evento e são congeladas na transação do proprietário. Consumo revalida usuário ativo e vínculo à frente; consultas e leitura revalidam o escopo atual. Mudanças posteriores de nome ou de lotação não reconstroem o fato.
+Inventário da retomada em 27/12/2026. Esta tabela descreve o contrato implementado; gate e evidências por ID em [e7-acceptance.md](e7-acceptance.md). Audiências usam UUIDs no evento e são congeladas na transação do proprietário. Consumo revalida usuário ativo e vínculo à frente; consultas e leitura revalidam o escopo atual. Mudanças posteriores de nome ou de lotação não reconstroem o fato.
 
 | Fato | Proprietário / agregado | Destinatários | Origem e navegação | Estado |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Inventário da retomada em 27/12/2026. Esta tabela descreve o contrato e explici
 
 A outbox gera eventId uma vez por fato e transporta schemaVersion, aggregateId, version e occurredAt. O relay usa aggregateId como chave Kafka. A inbox grava consumidor/eventId e fingerprint junto aos avisos; UNIQUE(evento_id,destinatario_id) impede duplicação. Repetir eventId com carga divergente é rejeitado. Retry do comando de negócio deve recuperar o resultado e não gerar outro evento.
 
-Eventos antigos sem recipientIds não fornecem evidência de audiência histórica. A compatibilidade atual conserva somente ServiceOrderOpened → actorId; os demais são processados sem criar novos avisos. Não calcular gestores atuais para preencher uma audiência antiga. Avisos já persistidos continuam consultáveis, incluindo leitura; Essa política evita atribuir audiência histórica sem prova; não recria avisos retroativamente.
+Eventos antigos sem recipientIds não fornecem evidência de audiência histórica. A compatibilidade atual conserva somente ServiceOrderOpened → actorId; os demais são processados sem criar novos avisos. Não calcular gestores atuais para preencher uma audiência antiga. Avisos já persistidos continuam consultáveis, incluindo leitura. Essa política evita atribuir audiência histórica sem prova; não recria avisos retroativamente.
 
 ## Estados observáveis
 

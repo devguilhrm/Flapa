@@ -1,5 +1,9 @@
 # Relatório da integração — Feature 005
 
+## Estado atual — fechamento E7 em 27/12/2026
+
+**E1–E7 aprovadas; 90 de 150 IDs concluídos e 60 abertos.** Notificações/configurações concluídas com caixa/leitura/polling/origem, preferências privadas e Kafka real sob falhas/replay. Gate: 60 unitários/arquiteturais + 100 integrações, 489 testes web, dois E2Es conjuntos, tipagem/build e lint/arquitetura aprovados. Relatório por ID e limites em [e7-acceptance.md](e7-acceptance.md); acompanhamento em tasks.md/progress.md. Próxima entrega E8, ainda não iniciada. Os checkpoints e diagnósticos abaixo são históricos e não substituem esse estado.
+
 ## Checkpoint de publicação de commits — 14/12/2026
 
 Estado atual: **23 aceites concluídos e 127 abertos**. INT030–INT032 entregam catálogo corporativo, publicação web por técnico/gestor e rascunho central privado versionado. O incremento preserva grupos/regras, autoria e versões históricas, com resolução explícita de conflito e retry do mesmo comando. V24/V25 e ADR 007 documentam a persistência; modelo aplicado validado com 45 tabelas/82 FKs.
