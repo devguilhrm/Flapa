@@ -1,5 +1,36 @@
 # Progresso de implementação — Feature 005
 
+## 27/12/2026 — E7 concluída; Onda 1 encerrada
+
+**E1–E7 aprovadas.** Matriz e detalhamento reconciliados em **90 de 150 IDs concluídos e 60 abertos**. Encerrados INT075–INT081, UI035–UI036 e o restante de UI038. Relatório por ID em [e7-acceptance.md](e7-acceptance.md). Branch correta preservada: `feature/005-full-mvp-integration`. Próxima entrega é E8, ainda não iniciada.
+
+A retomada começou com Git limpo, exceto `package-lock.json` não rastreado da raiz; HEAD 04788cf e commits da pausa conferidos. A execução conjunta dos dois métodos de MvpBrowserE2E passou com o isolamento de dados já preparado, conservando a assertiva de uma única conclusão do roteiro anterior. Typecheck/build e lint finais foram retomados; o teste de configurações exigiu apenas formatação, corrigida e comprovada pelo lint.
+
+Na revisão dos controles, o roteiro foi ampliado para tema após recarga, nome/perfil reais, autosalvamento por contexto, restauração e cópia offline preparada com preferência desligada. Esse último cenário reproduziu uma falha real: respostas ficavam em memória e a fila permanecia vazia. Antes da alteração de produção, E2E e teste de hook observaram a falha esperada (zero chamadas de persistência). O ajuste mínimo em useExecucaoChecklist determina salvamento obrigatório quando continuidade.local=true, preservando o comportamento manual do rascunho central comum quando a preferência está desligada. O teste de ambos os modos passou, seguido de toda a suíte e dos dois E2Es. A preferência não foi removida nem a garantia offline enfraquecida.
+
+Também foram caracterizados os controles de período/UTC/limpeza/paginação da caixa e a compatibilidade de eventos legados: ServiceOrderOpened sem audiência preserva somente o ator; demais fatos legados não consultam gestores atuais nem inventam occurredAt/aggregateId. Pequena revisão de formatação tornou legíveis os caminhos de documento, origem e conflito sem alterar comportamento. Não houve nova migration, dependência ou protocolo; V1–V34 foram preservadas.
+
+### Gate observado sobre o estado final
+
+| Execução | Resultado |
+| --- | --- |
+| target/e7-close-backend.log | **60 Surefire + 100 integrações**, zero falhas/erros/skips, BUILD SUCCESS. Inclui PostgreSQL/Kafka reais embarcados, arquitetura, legado, rollback, concorrência, offset e DLT/replay. |
+| target/e7-close-web.log | **489 testes em 99 arquivos**, todos aprovados; inclui regressão da cópia preparada com preferência desligada e controles de filtro/UTC. |
+| target/e7-close-browser.log | **2 MvpBrowserE2E**, zero falhas/erros/skips, BUILD SUCCESS. Notificações e roteiro operacional completo juntos com Spring/PostgreSQL/Kafka/Chromium reais. |
+| target/e2e/notificacoes.log | Caixa por destinatário, NC crítica/faixa de 4 px, leitura/recarga, polling real da lista, origem NC/programação, tema persistido, restauração privada, autosalvamento por ator e troca real de contexto. |
+| target/e2e/node.log | Jornada anterior preservada: publicação/agenda/inspeção/PDF/retificação, 105 equipamentos, tratamento/reinspeção/liberação e continuidade com processo reiniciado sem rede, arquivos, quota, duas abas, perda de ACK, recibos e conflito. A continuidade foi executada com autosalvamento comum desligado. |
+| target/e7-close-build.log | `npm --prefix frontend run build` aprovado; inclui `tsc --noEmit` após a correção final e build Vite. |
+| target/e7-close-lint.log | Formatação e arquitetura aprovadas, **385 arquivos** fiscalizados. |
+| target/e7-close-affected-green.log | 26 testes afetados aprovados após a correção. Vermelho registrado em e7-close-offline-preference-unit-red.log, e7-close-offline-preference-red.log e e7-close-offline-preference-node-red.log. |
+
+Capturas em target/e2e/notifications-{390,768,1440}.png e notifications-dark.png revisadas; sem overflow horizontal nos três tamanhos. Logs/capturas/bancos temporários continuam ignorados. A execução interrompida da pausa e a execução vermelha da nova regressão não foram contadas como aprovação; foram substituídas pelas reexecuções verdes acima.
+
+Contrato, matriz de eventos, cobertura de telas, inventário, detalhamento e rastreabilidade foram conciliados. O inventário preserva os IDs históricos e acrescenta 18 entradas de controles e cinco fronteiras E7, sem declarar homologação global de UI001/UI040. Somente os dez IDs próprios da entrega foram encerrados. Tema/autosalvamento locais e preferências centrais têm seus efeitos definidos; disponibilidade na caixa e leitura não representam entrega externa.
+
+Limites preservados: ADR005 mantém identificação operacional declaratória; não há login produtivo com senha/OIDC nem push/e-mail externo. A E7 não encerra documentos/revisões da E8, indicadores, offline integral da E11, CI remoto/deploy/backup da E12. Preview persistente não foi reiniciado; testes usaram ambientes isolados. `package-lock.json` preexistente da raiz ficou fora dos commits; commits finais locais por responsabilidade, sem push. Commits desta conclusão: f199f58 (legado/revisão backend), c331f62 (correção offline/controles/E2E) e checkpoint documental em commit próprio, consultar git log.
+
+---
+
 ## 27/12/2026 — nova pausa solicitada na E7 após retomada; checkpoint atual
 
 **E1–E6 preservadas; E7 continua parcial, sem gate final.** Branch real conferida: `feature/005-full-mvp-integration`. Nenhuma branch nova foi criada. Matriz permanece em **80 concluídos e 70 abertos**; nenhum ID adicional foi encerrado. Não iniciar E8. Pausa solicitada pelo usuário; registrar commits locais por responsabilidade, sem push. `package-lock.json` não rastreado da raiz é preexistente e permanece fora dos commits.

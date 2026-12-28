@@ -1,4 +1,19 @@
-# Continuidade do FLAPA — pausa na E7 em 27/12/2026
+# Continuidade do FLAPA — E7 concluída em 27/12/2026
+
+## Estado atual — E7 concluída
+
+Este bloco e o topo de progress.md superam os checkpoints de pausa abaixo. **E1–E7 aprovadas; 90 IDs concluídos e 60 abertos.** Encerrados INT075–INT081, UI035–UI036 e UI038. Branch `feature/005-full-mvp-integration`, sem criação de outra branch. Relatório por ID: [e7-acceptance.md](e7-acceptance.md).
+
+Gate final: 60 Surefire + 100 integrações, 489 testes web/99 arquivos, dois MvpBrowserE2E conjuntos com Spring/PostgreSQL/Kafka/Chromium reais, tipagem/build e lint/arquitetura (385 arquivos) aprovados. Logs target/e7-close-{backend,web,browser,build,lint}.log. A população dos E2Es ficou isolada por método; o roteiro anterior passou com suas assertivas preservadas.
+
+A revisão final reproduziu e corrigiu uma falha: a preferência de autosalvamento desligada suspendia a persistência de respostas na cópia preparada. A cópia local agora sempre preserva edição; o rascunho comum mantém o controle da preferência. O E2E confirmou reinício sem rede, arquivos, fila, ACK perdido e sincronização com a opção desligada. Tema após recarga, restauração, atores distintos, polling e origem da programação também foram comprovados.
+
+Próxima entrega autorizável é **E8 — documentos e acesso às revisões**, ainda não iniciada nesta conclusão. Ler tasks/spec/plan/contratos e o estado real do Git antes de retomá-la. Os blocos de pausa abaixo são históricos; não representam pendências atuais da E7. Preservar V1–V34, lock da raiz fora dos commits e ausência de push. Preview persistente não foi atualizado; gates usaram bancos/broker isolados. Commits finais por responsabilidade constam no git log e no topo de progress.md.
+
+---
+
+## Histórico de pausas da E7
+
 
 ## Checkpoint mais recente — segunda pausa em 27/12/2026
 

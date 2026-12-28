@@ -59,3 +59,12 @@ Para usar o Chromium gerenciado pelo Playwright, configure `E2E_BROWSER_CHANNEL=
 ## Navegador de notificações — E7
 
 O teste `MvpBrowserE2E#notificationsUseRealKafkaAndContextualInbox` executa `FLAPA_E2E_SCOPE=notificacoes` com Spring/PostgreSQL/Kafka/Chromium reais. O fluxo completo anterior permanece em `operationalFrontendUsesRealBackendAndDatabase`. Execute os dois métodos com `-Dit.test=MvpBrowserE2E`; use Node 22 e `E2E_BROWSER_CHANNEL=chromium`/`PLAYWRIGHT_BROWSERS_PATH` conforme a instalação local. Logs separados em target/e2e/node.log e notificacoes.log; capturas notifications-390/768/1440.png. O build Vite é gerado pelo próprio roteiro, sem fixtures no modo operacional. A matriz dos eventos está em e7-events.md.
+
+
+## Operação do canal interno
+
+Configure `NOTIFICATIONS_ENABLED=true` e `KAFKA_SERVIDORES` no processo do backend, conforme .env.example; o arquivo .env de exemplo não é carregado automaticamente. Com o relay desabilitado, negócio/outbox continuam duráveis, mas não se deve esperar entrega automática à caixa. Tópico configurado: `flapa.notifications.v1`; DLT do consumidor: `flapa.notifications.v1-dlt`. Provisionamento/permissões do broker real pertencem ao ambiente de execução.
+
+Para diagnosticar backlog no banco autorizado: `select count(*),min(criado_em),max(tentativas) from evento_saida where publicado_em is null`. Publicação não equivale a leitura; verificar evento_processado/notificacao e o estado de leitura separadamente. Replay da DLT conserva a chave e a carga originais, incluindo eventId; corrigir a causa antes de reenviar. A prova automatizada desse percurso está em NotificationPipelineIT.
+
+O navegador E7 também comprova tema após recarga e restauração de preferências. O roteiro operacional verifica a cópia preparada com autosalvamento comum desligado; essa opção não dispensa gravar snapshot/arquivos/fila nem confirma envio central. Resultado final e comandos realmente executados estão em e7-acceptance.md/progress.md.

@@ -1,20 +1,18 @@
 # Entregas MVP — integração FLAPA
 
-## Checkpoint atual — 27/12/2026, nova pausa durante a E7
+## Checkpoint atual — 27/12/2026, E7 concluída
 
-**E1–E6 aprovadas; E7 parcial e pausada a pedido do usuário.** Matriz preservada em **80 de 150 IDs concluídos e 70 abertos**; nenhum novo ID foi encerrado. Branch real: `feature/005-full-mvp-integration`, sem criação de outra branch. Não iniciar E8.
+**E1–E7 aprovadas; Onda 1 concluída.** Matriz reconciliada em **90 de 150 IDs concluídos e 60 abertos**. Esta entrega encerra INT075–INT081, UI035–UI036 e o restante de UI038. Branch preservada: `feature/005-full-mvp-integration`. Próxima entrega: E8, ainda não iniciada.
 
-A retomada completou emissão de avisos de decisão de uso/documento/conflito de sync, validação da frente preservada após transferência, retry síncrono do relay, polling da lista, proteção contra retornos de outro ator e falhas parciais de configuração. NotificationPipelineIT comprova seis cenários reais de Kafka/PostgreSQL. Nova matriz de eventos em [e7-events.md](e7-events.md).
+Entregues caixa interna, contador, filtros/paginação/leitura/origem, preferências privadas e resumo central, emissão dos fatos residuais e provas reais outbox/Kafka/inbox/DLT. A revisão corrigiu o autosalvamento comum impedindo a preservação obrigatória da cópia offline preparada; a regressão passou após reinício sem rede e sincronização com os mesmos UUIDs. A decisão de uso continua separada de conclusão e correção.
 
-Verificado: **verify completo com 60 Surefire + 99 integrações**, sem falhas/erros/skips; **486 testes web/99 arquivos** aprovados. E2E de notificações isolado aprovado em execução intermediária; o roteiro atual registrou aprovação durante a execução conjunta interrompida. Tipagem/build intermediários passaram. **Falta o resultado conjunto final do navegador e o gate final de typecheck/build/lint/arquitetura.** Lint anterior falhou em formatação posteriormente corrigida, sem reexecução final. Evidências e limites exatos no checkpoint mais recente de [progress.md](progress.md).
+Gate observado: **60 Surefire + 100 integrações**, **489 testes web/99 arquivos**, **2 E2Es conjuntos**, tipagem/build e lint/arquitetura (385 arquivos), sem falhas/erros/skips nas suítes aprovadas. PostgreSQL/Kafka/Chromium reais embarcados; controles de configuração, modo escuro, polling, troca de ator e capturas em 390/768/1440 px revisados. Evidências e limites em [e7-acceptance.md](e7-acceptance.md) e no checkpoint mais recente de [progress.md](progress.md).
 
-**Retomar pela reexecução dos dois métodos de MvpBrowserE2E.** Foi acrescentado isolamento dos dados no banco temporário porque o cenário anterior contava também a inspeção nova. A reexecução após esse ajuste foi interrompida para esta pausa (exit 130); não constitui aprovação. Depois validar checks finais e conciliar aceites/matriz/inventário antes de encerrar E7.
-
-V1–V34 preservadas; nenhuma migration nova. `package-lock.json` não rastreado da raiz permanece fora dos commits. Commits locais por responsabilidade, sem push. Preview persistente não foi reiniciado nesta retomada. Seleção operacional por usuário/frente segue ADR005. Transferência de contexto em [e7-handoff.md](e7-handoff.md).
+V1–V34 e arquivos/hashes históricos preservados, sem migration/dependência nova neste fechamento. `package-lock.json` não rastreado da raiz fica fora dos commits. Commits locais por responsabilidade, sem push. Preview persistente não foi reiniciado; gates em ambientes isolados. Autenticação produtiva continua fora do MVP segundo ADR005. Offline integral e demais aceites de E8–E12 permanecem próprios.
 
 Branch feature/005-full-mvp-integration. Reorganização autorizada em 13/12/2026 pela execução do [superprompt](../../docs/mvp-integration-superprompt.md). O acompanhamento principal usa nove features e três entregas por feature. Cada checkbox corresponde a um resultado pelo fluxo completo.
 
-O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. O estado atual é de **80 aceites concluídos e 70 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
+O [detalhamento original](tasks-detailed.md) preserva os aceites INT/UI. A [matriz](task-mapping.md) cobre os 150 IDs, com dependências, base existente e trabalho residual. O estado atual é de **90 aceites concluídos e 60 abertos**. Consulte [plano](plan.md), [contratos](contracts.md), [cobertura](screen-coverage.md) e [progresso](progress.md).
 
 ## Ordem obrigatória E1–E12
 
@@ -75,13 +73,13 @@ IDs encerrados nesta entrega/antecipação: INT044–INT049, INT055, INT057–IN
 
 **Gate aprovado em 26/12/2026.** Correção e liberação separadas, concorrência, SQL direto, histórico autorizado e recuperação de ACK validados. Ver [aceite E6](e6-acceptance.md).
 
-IDs encerrados — INT002, INT026, INT059–INT068, UI029–UI030. UI038 tem liberação concluída e continua parcial pelos avisos da E7.
+IDs encerrados — INT002, INT026, INT059–INT068, UI029–UI030. UI038 tem liberação concluída na E6 e avisos concluídos na E7.
 
 ### E7 — Notificações e configurações
 
-- [ ] Outbox/Kafka/inbox, caixa com paginação/leitura/origem e preferências de efeito real.
+- [x] Outbox/Kafka/inbox, caixa com paginação/leitura/origem e preferências de efeito real.
 
-**Parcial e pausada novamente em 27/12/2026.** Verify completo e suíte web aprovados na retomada; emissão residual e pipeline real implementados. Falta navegador conjunto e checks finais frontend. Checkpoint detalhado no início deste arquivo e em progress.md.
+**Gate aprovado em 27/12/2026.** Backend, frontend e dois E2Es conjuntos aprovados. INT075–INT081, UI035–UI036 e UI038 encerrados com evidências por ID em [e7-acceptance.md](e7-acceptance.md).
 
 IDs absorvidos — INT075–INT081, UI035–UI036, UI038 (avisos).
 
@@ -157,7 +155,7 @@ IDs principais na matriz — INT044, INT045, INT046, INT047, INT048, INT049, INT
 
 ### MVP04 — Corrigir e liberar
 
-Fluxo central concluído na E6: atribuição, comprovação, decisão independente, reinspeção vinculada e liberação separada. UI038 conserva somente avisos na E7. Ver e6-acceptance.md.
+Fluxo central concluído na E6: atribuição, comprovação, decisão independente, reinspeção vinculada e liberação separada. UI038 teve os avisos concluídos na E7. Ver e6-acceptance.md e e7-acceptance.md.
 
 Dependências — MVP03.
 
@@ -183,19 +181,19 @@ IDs principais na matriz — INT069, INT070, INT071, INT072, INT073, INT074, UI0
 
 ### MVP06 — Acompanhar por avisos
 
-Outbox/Kafka/inbox e avisos da agenda existentes. Caixa web e eventos restantes pendentes. Esforço médio/alto.
+Concluído na E7: outbox/Kafka/inbox, eventos/audiências, caixa, leitura e preferências com efeito real. Evidências em e7-acceptance.md.
 
 Dependências — Fatos MVP02–MVP05.
 
-- [ ] Eventos de agenda/execução/NC com destinatários, origem, persistência atômica e deduplicação.
-- [ ] Caixa web com filtros/paginação, contagem, leitura persistida e navegação autorizada.
-- [ ] Preferências e resumo interno com efeito observável, retry e replay operacional.
+- [x] Eventos de agenda/execução/NC com destinatários, origem, persistência atômica e deduplicação.
+- [x] Caixa web com filtros/paginação, contagem, leitura persistida e navegação autorizada.
+- [x] Preferências e resumo interno com efeito observável, retry e replay operacional.
 
 IDs principais na matriz — INT075, INT076, INT077, INT078, INT079, INT080, INT081, UI035, UI036.
 
 ### MVP07 — Trabalhar sem conexão
 
-Servidor de sync e recibos existentes. Cliente web durável pendente. Esforço alto.
+Continuidade de revisão existente e fila/arquivos duráveis comprovadas na E5, com garantia de preferência corrigida na E7. Abertura/finalização sem rede e o escopo integral da E11 permanecem pendentes. Esforço alto.
 
 Dependências — Contratos MVP01–MVP03 e MVP05.
 
