@@ -1,0 +1,20 @@
+/* Regras do proprietário extraídas da cascata global, na ordem original. */
+
+.shell .pagina-equipamentos {
+  --equip-font-sans: var(--fonte-interface);
+  --equip-ink: var(--flapa-texto-forte);
+  --equip-ink-secondary: var(--flapa-texto);
+  --equip-muted: var(--flapa-texto-secundario);
+  --equip-subtle: var(--flapa-texto-suave);
+  --equip-surface: var(--flapa-superficie);
+  --equip-surface-subtle: var(--flapa-superficie-suave);
+  --equip-border: var(--flapa-borda);
+  --equip-divider: var(--flapa-borda-suave);
+  --equip-primary: var(--flapa-primaria);
+}
+.shell .pagina-equipamentos .button.primary {
+  font: 600 14px/1.4 var(--fonte-interface);
+  border-radius: var(--raio-controle);
+  box-shadow: none;
+  background: var(--flapa-primaria);
+}

@@ -1,0 +1,436 @@
+.frota-calendario {
+  container: frota-calendario / inline-size;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 0 0 20px 20px;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+}
+.frota-cal-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.frota-cal-cabecalho h2 {
+  margin: 0;
+  color: var(--flapa-texto-forte);
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+.frota-cal-cabecalho p {
+  margin: 7px 0 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.frota-cal-periodo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--flapa-borda-suave);
+}
+.frota-cal-periodo > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.frota-cal-periodo > span svg {
+  flex: none;
+}
+.frota-cal-resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 10px;
+}
+.frota-cal-resumo > div {
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 98px;
+  padding: 15px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 14px;
+  background: var(--flapa-superficie-suave);
+}
+.frota-cal-resumo span {
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+}
+.frota-cal-resumo strong {
+  color: var(--flapa-texto-forte);
+  font-size: 27px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.frota-cal-resumo strong[data-indisponivel='true'] {
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.frota-cal-nota,
+.frota-cal-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.frota-cal-nota svg {
+  flex: none;
+  margin-top: 2px;
+}
+.frota-cal-aviso {
+  padding: 12px;
+  border: 1px solid var(--flapa-alerta-borda);
+  border-radius: 12px;
+  color: var(--flapa-alerta-texto);
+  background: var(--flapa-alerta-fundo);
+}
+.frota-cal-navegacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.frota-cal-navegacao > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.frota-cal-navegacao h3 {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(14px, 2vw, 20px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+}
+.frota-cal-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.frota-cal-legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--flapa-texto-secundario);
+  font-size: 10px;
+}
+.frota-calendario [data-tipo='adicionado'] {
+  --evento-cor: #126c76;
+}
+.frota-calendario [data-tipo='alterado'] {
+  --evento-cor: #a65716;
+}
+.frota-calendario [data-tipo='excluido'] {
+  --evento-cor: #c82d42;
+}
+.frota-calendario [data-tipo='inspecao'] {
+  --evento-cor: #2d6193;
+}
+.frota-calendario [data-tipo='agendamento'] {
+  --evento-cor: #2d6193;
+}
+.frota-calendario [data-tipo='registro-inicial'] {
+  --evento-cor: #64748b;
+}
+.frota-calendario [data-tipo='oficina'] {
+  --evento-cor: #a65716;
+}
+.frota-cal-legenda i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--evento-cor);
+}
+.frota-cal-quadro {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 16px;
+}
+.frota-cal-quadro > :is(.frota-cal-grade, .frota-cal-semana) {
+  min-width: 315px;
+}
+.frota-cal-quadro:focus-visible {
+  outline: 3px solid var(--flapa-foco);
+  outline-offset: 2px;
+}
+.frota-cal-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--flapa-superficie-suave);
+}
+.frota-cal-semana span {
+  padding: 12px 4px;
+  text-align: center;
+  color: var(--flapa-texto-secundario);
+  font-size: 10px;
+  font-weight: 600;
+}
+.frota-cal-grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-width: 0;
+}
+.frota-cal-dia {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-width: 0;
+  min-height: 118px;
+  padding: 10px 7px;
+  border: 0;
+  border-top: 1px solid var(--flapa-borda-suave);
+  border-right: 1px solid var(--flapa-borda-suave);
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  text-align: left;
+  font-family: var(--fonte-interface);
+  cursor: pointer;
+  transition: background-color var(--hover-dur) var(--hover-ease);
+}
+.frota-cal-dia:nth-child(7n) {
+  border-right: 0;
+}
+.frota-cal-numero {
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-end;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.frota-cal-dia[data-hoje='true'] .frota-cal-numero {
+  color: #fff;
+  background: var(--equip-azul);
+}
+.frota-cal-dia[data-outro-mes='true'],
+.frota-cal-dia[data-fora-periodo='true'] {
+  color: var(--flapa-texto-secundario);
+  background: var(--flapa-superficie-suave);
+}
+.frota-cal-dia[aria-pressed='true'] {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--flapa-primaria);
+  background: var(--flapa-primaria-suave);
+}
+.frota-cal-dia:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--flapa-foco);
+  outline-offset: -3px;
+}
+.frota-cal-eventos {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.frota-cal-eventos > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 6px;
+  border-left: 3px solid var(--evento-cor);
+  border-radius: 4px;
+  color: var(--flapa-texto);
+  background: color-mix(in srgb, var(--evento-cor) 10%, var(--flapa-superficie));
+  font-size: 10px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.frota-cal-eventos small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--flapa-texto-secundario);
+  font-size: 9px;
+  font-weight: 400;
+}
+.frota-cal-mais {
+  color: var(--flapa-texto-secundario);
+  font-size: 9px;
+}
+.frota-cal-contagem-mobile {
+  display: none;
+}
+.frota-cal-ano {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 16px;
+}
+.frota-cal-mini {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 14px;
+}
+.frota-cal-mini > button {
+  width: 100%;
+  text-transform: capitalize;
+  text-decoration: none;
+}
+.frota-cal-mini .frota-cal-semana {
+  background: transparent;
+}
+.frota-cal-mini .frota-cal-dia {
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 3px;
+  border: 0;
+  border-radius: 6px;
+  gap: 0;
+}
+.frota-cal-mini span.frota-cal-dia {
+  cursor: default;
+}
+.frota-cal-mini .frota-cal-numero {
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+.frota-cal-mini .frota-cal-ponto {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--flapa-primaria);
+}
+.frota-cal-detalhe {
+  padding: 20px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 16px;
+  background: var(--flapa-superficie-suave);
+}
+.frota-cal-detalhe > h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+.frota-cal-detalhe > p {
+  margin: 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.frota-cal-detalhe ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 14px 0 0;
+  list-style: none;
+}
+.frota-cal-detalhe li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--flapa-borda);
+  border-left: 3px solid var(--evento-cor);
+  border-radius: 10px;
+  background: var(--flapa-superficie);
+}
+.frota-cal-hora {
+  flex: none;
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.frota-cal-detalhe li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.frota-cal-detalhe li strong {
+  font-size: 12px;
+}
+.frota-cal-detalhe li p {
+  margin: 5px 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.frota-cal-detalhe li small {
+  color: var(--flapa-texto-secundario);
+  font-size: 10px;
+}
+@container frota-calendario (max-width: 600px) {
+  .frota-cal-dia {
+    min-height: 62px;
+    padding: 5px 2px;
+    align-items: center;
+  }
+  .frota-cal-numero {
+    align-self: center;
+    font-size: 11px;
+  }
+  .frota-cal-eventos,
+  .frota-cal-mais {
+    display: none;
+  }
+  .frota-cal-contagem-mobile {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    color: #fff;
+    background: var(--equip-azul);
+    font-size: 9px;
+  }
+}
+@media (max-width: 540px) {
+  .frota-calendario {
+    padding: 16px 10px;
+  }
+  .frota-cal-cabecalho .t-tabs {
+    width: 100%;
+  }
+  .frota-cal-cabecalho .t-tab {
+    flex: 1;
+  }
+  .frota-cal-navegacao > div {
+    gap: 6px;
+  }
+  .frota-cal-detalhe {
+    padding: 14px;
+  }
+  .frota-cal-resumo {
+    gap: 8px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .frota-cal-dia:hover {
+    background: var(--flapa-primaria-suave);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frota-cal-dia {
+    transition: none;
+  }
+}

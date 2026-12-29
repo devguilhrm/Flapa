@@ -1,0 +1,40 @@
+import type { Equipamento } from '../domain/dados'
+
+export const equipamentos: Equipamento[] = [
+  {
+    id: '1',
+    frota: 'FL-001',
+    patrimonio: 'PAT-001',
+    placa: 'ABC1D23',
+    numeroSerie: 'CAT320GC001',
+    fabricante: 'Caterpillar',
+    modelo: '320 GC',
+    categoria: 'Escavadeira',
+    frenteAtual: 'Frente Norte',
+    ativo: true,
+  },
+  {
+    id: '2',
+    frota: 'FL-002',
+    patrimonio: 'PAT-002',
+    placa: 'DEF4G56',
+    numeroSerie: 'VOLVOEC220002',
+    fabricante: 'Volvo',
+    modelo: 'EC220D',
+    categoria: 'Escavadeira',
+    frenteAtual: 'Frente Sul',
+    ativo: true,
+  },
+  {
+    id: '3',
+    frota: 'FL-003',
+    patrimonio: 'PAT-003',
+    placa: null,
+    numeroSerie: 'KOMWA200003',
+    fabricante: 'Komatsu',
+    modelo: 'WA200',
+    categoria: 'Carregadeira',
+    frenteAtual: null,
+    ativo: false,
+  },
+]

@@ -1,6 +1,5 @@
 package com.asagitech.management.scheduling.adapters.out.persistence;
 
-import com.asagitech.management.platform.api.BusinessException;
 import com.asagitech.management.scheduling.application.ScheduleRepository;
 import java.sql.*;
 import java.time.Instant;
@@ -13,31 +12,17 @@ import org.springframework.stereotype.Repository;
 @Profile("!base")
 public class JdbcScheduleRepository implements ScheduleRepository {
   private final JdbcClient jdbc;
+  private final com.asagitech.management.fleet.api.EquipmentAccess fleet;
 
-  public JdbcScheduleRepository(JdbcClient jdbc) {
+  public JdbcScheduleRepository(
+      JdbcClient jdbc, com.asagitech.management.fleet.api.EquipmentAccess fleet) {
     this.jdbc = jdbc;
+    this.fleet = fleet;
   }
 
   @Override
-  public UUID lockEquipmentFront(UUID equipment) {
-    jdbc.sql("select id from equipamento where id=? and ativo for update")
-        .param(equipment)
-        .query(UUID.class)
-        .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                BusinessException.Kind.NOT_FOUND,
-                "EQUIPMENT_NOT_FOUND",
-                "Equipamento ativo não encontrado."));
-    return jdbc.sql(
-            "select frente_trabalho_id from lotacao_equipamento where equipamento_id=? and fim is"
-                + " null")
-        .param(equipment)
-        .query(UUID.class)
-        .optional()
-        .orElseThrow(() ->
-            new BusinessException(
-                BusinessException.Kind.INVALID, "ALLOCATION_REQUIRED", "Equipamento sem lotação."));
+  public UUID lockEquipmentFront(UUID id) {
+    return fleet.lockActive(id).workFrontId();
   }
 
   @Override
@@ -48,11 +33,7 @@ public class JdbcScheduleRepository implements ScheduleRepository {
               .param(id)
               .query(UUID.class)
               .optional();
-      if (equipment.isPresent())
-        jdbc.sql("select id from equipamento where id=? for update")
-            .param(equipment.get())
-            .query(UUID.class)
-            .single();
+      if (equipment.isPresent()) fleet.lock(equipment.get());
     }
     return jdbc.sql(
             "select * from agendamento_ordem_servico where id=?" + (lock ? " for update" : ""))
@@ -78,20 +59,22 @@ public class JdbcScheduleRepository implements ScheduleRepository {
   }
 
   @Override
-  public void fulfill(UUID id, UUID orderId) {
+  public void fulfill(
+      com.asagitech.management.scheduling.domain.Reservation reservation, UUID orderId) {
     jdbc.sql(
             "update agendamento_ordem_servico set"
-                + " situacao='FULFILLED',ordem_servico_id=?,versao=versao+1 where id=?")
-        .params(orderId, id)
+                + " situacao=?,ordem_servico_id=?,versao=? where id=?")
+        .params(reservation.status(), orderId, reservation.version(), reservation.id())
         .update();
   }
 
   @Override
-  public void cancel(UUID id, String reason) {
+  public void cancel(
+      com.asagitech.management.scheduling.domain.Reservation reservation, String reason) {
     jdbc.sql(
             "update agendamento_ordem_servico set"
-                + " situacao='CANCELLED',motivo_cancelamento=?,versao=versao+1 where id=?")
-        .params(reason, id)
+                + " situacao=?,motivo_cancelamento=?,versao=? where id=?")
+        .params(reservation.status(), reason, reservation.version(), reservation.id())
         .update();
   }
 

@@ -64,7 +64,9 @@ public class ScheduleController {
   @PostMapping("/{id}/cancel")
   @Operation(
       summary = "Cancelar reserva",
-      description = "Requer escopo orders:write e autorização contextual quando aplicável.")
+      description =
+          "Requer escopo orders:write e autorização contextual. Reenvio da mesma"
+              + " versão-base e motivo recupera o cancelamento preservado.")
   public Reservation cancel(
       @AuthenticationPrincipal Jwt identity,
       @PathVariable UUID id,

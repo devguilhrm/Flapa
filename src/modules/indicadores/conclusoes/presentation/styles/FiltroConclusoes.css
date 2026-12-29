@@ -1,0 +1,185 @@
+.conclusoes-filtro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 18px;
+}
+.conclusoes-atalhos {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 999px;
+  background: var(--flapa-superficie-suave);
+}
+.conclusoes-atalhos button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--flapa-texto-secundario);
+  font: 600 12px var(--fonte-interface);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+.conclusoes-atalhos button:is(:hover, :active) {
+  background: var(--flapa-borda-suave);
+}
+.conclusoes-atalhos button:active {
+  transform: scale(0.97);
+}
+.conclusoes-atalhos button[aria-pressed='true'] {
+  background: var(--flapa-superficie);
+  color: var(--flapa-primaria);
+  box-shadow: 0 2px 8px #17304c1c;
+}
+.conclusoes-periodo-ativo {
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.conclusoes-popover {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(360px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 12px;
+  background: var(--flapa-superficie);
+  box-shadow: 0 18px 42px #17304c2b;
+}
+.conclusoes-calendario-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  text-transform: capitalize;
+  font-size: 13px;
+}
+.conclusoes-calendario-topo > div {
+  display: flex;
+}
+.conclusoes-calendario-topo button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--flapa-texto);
+  font-size: 24px;
+  cursor: pointer;
+}
+.conclusoes-calendario-grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.conclusoes-calendario-grade > span,
+.conclusoes-calendario-grade > button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 40px;
+  font-size: 11px;
+}
+.conclusoes-calendario-grade > span {
+  color: var(--flapa-texto-secundario);
+}
+.conclusoes-calendario-grade > button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--flapa-texto);
+  cursor: pointer;
+}
+.conclusoes-calendario-grade > button[data-intervalo='true'] {
+  background: color-mix(in srgb, var(--flapa-primaria) 14%, var(--flapa-superficie));
+}
+.conclusoes-calendario-grade > button[aria-pressed='true'] {
+  background: var(--flapa-primaria);
+  color: #fff;
+}
+.conclusoes-datas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.conclusoes-datas label {
+  display: grid;
+  gap: 5px;
+  color: var(--flapa-texto-secundario);
+  font-size: 11px;
+}
+.conclusoes-datas input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 6px;
+  background: var(--flapa-superficie);
+  color: var(--flapa-texto);
+}
+.conclusoes-popover p {
+  color: #a13a4a;
+  font-size: 11px;
+}
+.conclusoes-popover-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.conclusoes-popover-acoes button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 7px;
+  background: var(--flapa-superficie);
+  color: var(--flapa-texto);
+  cursor: pointer;
+}
+.conclusoes-popover-acoes button:last-child {
+  border-color: var(--flapa-primaria);
+  background: var(--flapa-primaria);
+  color: #fff;
+}
+.conclusoes-popover-acoes button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.conclusoes-filtro button:focus-visible,
+.conclusoes-filtro input:focus-visible {
+  outline: 2px solid var(--flapa-primaria);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .conclusoes-atalhos {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .conclusoes-atalhos::-webkit-scrollbar {
+    display: none;
+  }
+  .conclusoes-filtro {
+    display: grid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conclusoes-atalhos button {
+    transition: none;
+  }
+}

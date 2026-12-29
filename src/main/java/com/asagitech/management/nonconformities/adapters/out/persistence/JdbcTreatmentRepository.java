@@ -1,6 +1,9 @@
 package com.asagitech.management.nonconformities.adapters.out.persistence;
 
 import com.asagitech.management.nonconformities.application.TreatmentRepository;
+import com.asagitech.management.nonconformities.domain.Nonconformity;
+import com.asagitech.management.nonconformities.domain.TreatmentCycle;
+import com.asagitech.management.nonconformities.domain.TreatmentState;
 import com.asagitech.management.platform.api.*;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -21,19 +24,56 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
   }
 
   @Override
+  public Nonconformity load(UUID id) {
+    var row = get(id);
+    return new Nonconformity(
+        id,
+        (UUID) row.get("frente_trabalho_id"),
+        (UUID) row.get("responsavel_id"),
+        TreatmentState.valueOf((String) row.get("situacao")),
+        ((Number) row.get("versao")).longValue());
+  }
+
+  @Override
   public Map<String, Object> get(UUID id) {
     return jdbc
         .sql(
             """
-            select n.*,o.frente_trabalho_id from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
-            join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id where n.id=?
-            """)
+select n.*,o.frente_trabalho_id,
+(select c.id from ciclo_tratamento c where c.nao_conformidade_id=n.id and c.encerrado_em is null) as "cycleId" from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
+join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id where n.id=?
+""")
         .param(id)
         .query()
         .listOfRows()
         .stream()
         .findFirst()
         .orElseThrow(() -> missing());
+  }
+
+  @Override
+  public List<Map<String, Object>> list(
+      UUID front, UUID responsible, String status, int limit, int offset) {
+    var sql =
+        new StringBuilder(
+            """
+select n.*,o.frente_trabalho_id,
+(select c.id from ciclo_tratamento c where c.nao_conformidade_id=n.id and c.encerrado_em is null) as "cycleId"
+from nao_conformidade n join resposta_ordem_servico a on a.id=n.resposta_origem_id
+join revisao_ordem_servico r on r.id=a.revisao_id join ordem_servico o on o.id=r.ordem_servico_id
+where o.frente_trabalho_id=:front
+""");
+    if (responsible != null) sql.append(" and n.responsavel_id=:responsible");
+    if (status != null) sql.append(" and n.situacao=:status");
+    sql.append(" order by n.aberta_em,n.id limit :limit offset :offset");
+    var query =
+        jdbc.sql(sql.toString())
+            .param("front", front)
+            .param("limit", limit)
+            .param("offset", offset);
+    if (responsible != null) query.param("responsible", responsible);
+    if (status != null) query.param("status", status);
+    return query.query().listOfRows();
   }
 
   private BusinessException missing() {
@@ -87,23 +127,29 @@ public class JdbcTreatmentRepository implements TreatmentRepository {
   }
 
   @Override
-  public boolean isCurrentCycle(UUID id, UUID cycle) {
-    return jdbc.sql(
-            "select exists(select 1 from ciclo_tratamento where id=? and nao_conformidade_id=? and"
-                + " encerrado_em is null and submetido_em is not null)")
-        .params(cycle, id)
-        .query(Boolean.class)
-        .single();
-  }
-
-  @Override
-  public boolean executedBy(UUID cycle, UUID actor) {
-    return jdbc.sql(
-            "select exists(select 1 from acao_corretiva where ciclo_tratamento_id=? and"
-                + " executada_por_id=?)")
-        .params(cycle, actor)
-        .query(Boolean.class)
-        .single();
+  public TreatmentCycle cycle(UUID cycle) {
+    var executors =
+        new HashSet<>(
+            jdbc.sql("select executada_por_id from acao_corretiva where ciclo_tratamento_id=?")
+                .param(cycle)
+                .query(UUID.class)
+                .list());
+    return jdbc.sql("select * from ciclo_tratamento where id=?")
+        .param(cycle)
+        .query(
+            (row, index) ->
+                new TreatmentCycle(
+                    cycle,
+                    row.getObject("nao_conformidade_id", UUID.class),
+                    row.getTimestamp("submetido_em") == null
+                        ? null
+                        : row.getTimestamp("submetido_em").toInstant(),
+                    row.getTimestamp("encerrado_em") == null
+                        ? null
+                        : row.getTimestamp("encerrado_em").toInstant(),
+                    executors))
+        .optional()
+        .orElse(null);
   }
 
   @Override

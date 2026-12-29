@@ -193,3 +193,7 @@ As fontes orientam a estrutura das instruções e as práticas. Comandos especí
 ## Convenção adotada neste repositório
 
 Arquivos, classes, métodos e pacotes usam inglês. Documentação e mensagens de negócio usam português. ServiceOrder significa ordem de serviço. Consulte docs/architecture.md e docs/project-structure.md para o estado implementado. O modelo alvo está em docs/database/target-model.dbml.
+
+## Convenção de commits
+
+Use Conventional Commits no formato `tipo(escopo opcional): descrição`, sem emojis ou códigos de emoji. Escolha o tipo conforme a alteração e escreva uma descrição curta em português.

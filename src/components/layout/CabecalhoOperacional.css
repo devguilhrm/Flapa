@@ -1,0 +1,146 @@
+.pagina-operacional {
+  --operacional-sombra: 0 14px 32px -24px #17304c66, 0 3px 10px #17304c0d;
+  display: grid;
+  align-content: start;
+  gap: clamp(16px, 2vw, 24px);
+  width: min(100%, 1280px);
+  min-width: 0;
+  margin-inline: auto;
+  font-family: var(--fonte-interface);
+}
+
+.shell .pagina-operacional .cabecalho-operacional {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(22px, 3vw, 36px);
+  overflow: hidden;
+  border: 1px solid #204665;
+  border-radius: 4px;
+  color: #fff;
+  background: #183b58;
+  box-shadow: var(--operacional-sombra);
+}
+
+.pagina-operacional .cabecalho-operacional::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #75b7d2 0%, #2d6193 52%, #187b78 100%);
+  content: '';
+}
+
+.pagina-operacional .cabecalho-operacional-conteudo,
+.pagina-operacional .cabecalho-operacional-lateral {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.pagina-operacional .cabecalho-operacional-conteudo {
+  display: grid;
+  gap: 8px;
+}
+.shell .pagina-operacional .cabecalho-operacional .eyebrow {
+  margin: 0;
+  color: #a9d3e9;
+  font: 700 11px/1.4 var(--fonte-interface);
+  letter-spacing: 0.12em;
+}
+.shell .pagina-operacional .cabecalho-operacional h1 {
+  margin: 0;
+  color: #fff;
+  font: 700 clamp(28px, 3vw, 38px) / 1.1 var(--fonte-interface);
+  letter-spacing: -0.035em;
+}
+.shell .pagina-operacional .cabecalho-operacional .subtitle {
+  max-width: 62ch;
+  margin: 0;
+  color: #d8e7f0;
+  font: 400 14px/1.55 var(--fonte-interface);
+}
+.shell .pagina-operacional .cabecalho-operacional .identidade-frota svg {
+  color: #b8d9eb;
+}
+.pagina-operacional .cabecalho-operacional-lateral {
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  flex: none;
+}
+.pagina-operacional .cabecalho-operacional-detalhe {
+  margin: 0;
+  color: #d8e7f0;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: right;
+}
+.shell .pagina-operacional .cabecalho-operacional .button {
+  min-height: 44px;
+  border-radius: 4px;
+  font: 650 13px/1.4 var(--fonte-interface);
+}
+.shell .pagina-operacional .cabecalho-operacional .button.primary {
+  color: #173b5a;
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 4px 14px #061e3452;
+}
+.shell .pagina-operacional .cabecalho-operacional .button.secondary {
+  color: #fff;
+  background: #ffffff14;
+  border-color: #ffffff8c;
+  box-shadow: none;
+}
+.shell .pagina-operacional .cabecalho-operacional .button:hover {
+  transform: translateY(-2px);
+}
+
+.shell
+  .pagina-operacional
+  :is(.panel, .painel-lista-equipamentos, .detalhe-equipamento, .grupo-checklist) {
+  border: 1px solid var(--flapa-borda);
+  border-radius: 4px;
+  background: var(--flapa-superficie);
+  box-shadow: var(--operacional-sombra);
+}
+
+.pagina-operacional :is(button, input, select, textarea, a):focus-visible {
+  outline: 3px solid var(--flapa-foco);
+  outline-offset: 3px;
+}
+
+.pagina-operacional :is(button, input, select, textarea) {
+  font-family: var(--fonte-interface);
+}
+.pagina-operacional :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .shell .pagina-operacional .cabecalho-operacional {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .pagina-operacional .cabecalho-operacional-lateral {
+    justify-items: stretch;
+    width: 100%;
+  }
+  .pagina-operacional .cabecalho-operacional-detalhe {
+    text-align: left;
+  }
+  .shell .pagina-operacional .cabecalho-operacional .button {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell .pagina-operacional .cabecalho-operacional .button:hover {
+    transform: none;
+  }
+}

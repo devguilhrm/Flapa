@@ -1,0 +1,82 @@
+.t-accordion-select {
+  position: relative;
+  min-width: 0;
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-accordion-select > .t-acc-head {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 24px;
+  font: 500 13px/1.5 var(--fonte-interface);
+  color: var(--flapa-texto-forte);
+  background: var(--flapa-superficie-suave);
+  -webkit-tap-highlight-color: transparent;
+}
+.t-accordion-select > .t-acc-head:focus:not(:focus-visible) {
+  outline: none;
+}
+.t-accordion-select > .t-acc-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+.t-accordion-select > .t-acc-panel > .t-acc-panel-inner {
+  border-radius: 16px;
+  background: var(--flapa-superficie);
+  box-shadow: 0 12px 28px #17304c20;
+}
+.t-accordion-options {
+  max-height: min(320px, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 16px;
+  color: var(--flapa-texto-forte);
+  font: 500 13px/1.5 var(--fonte-interface);
+}
+.t-accordion-search {
+  padding: 10px;
+}
+.t-accordion-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 10px;
+  background: var(--flapa-superficie-suave);
+  color: var(--flapa-texto-forte);
+  font: 500 13px/1.5 var(--fonte-interface);
+}
+.t-accordion-search input:focus-visible {
+  outline: 2px solid var(--flapa-primaria);
+  outline-offset: 2px;
+}
+.t-accordion-search p {
+  margin: 8px 0 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+}
+.t-accordion-options [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.t-accordion-options [data-active='true'] {
+  background: var(--flapa-superficie-suave);
+}
+.t-accordion-options [aria-selected='true'] {
+  color: var(--flapa-primaria);
+  font-weight: 700;
+}

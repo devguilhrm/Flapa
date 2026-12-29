@@ -1,0 +1,93 @@
+.checklist-execucao {
+  display: grid;
+  gap: 1rem;
+}
+.checklist-execucao .checklist-heading {
+  margin-bottom: 0;
+}
+.checklist-acoes-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.checklist-modo-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  border: 1px solid var(--flapa-borda);
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.checklist-modo-demo input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--flapa-primaria-media);
+}
+.checklist-modo-demo input:focus-visible {
+  outline: 2px solid var(--flapa-primaria-media);
+  outline-offset: 2px;
+}
+.estado-salvamento {
+  width: fit-content;
+  padding: 0.45rem 0.75rem;
+  border-radius: 99rem;
+  background: var(--flapa-neutro-fundo);
+  color: var(--flapa-neutro-texto);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.estado-salvando {
+  background: var(--flapa-aviso-fundo);
+  color: var(--flapa-alerta-texto);
+}
+.estado-salvo {
+  background: var(--flapa-sucesso-fundo);
+  color: var(--flapa-sucesso-texto);
+}
+.estado-alterações-pendentes {
+  background: var(--flapa-aviso-fundo);
+  color: var(--flapa-alerta-texto);
+}
+.estado-falha-ao-salvar,
+.estado-conflito-de-versão {
+  background: var(--flapa-erro-fundo);
+  color: var(--flapa-erro-texto);
+}
+.checklist-bloqueio {
+  margin: 0;
+}
+.pendencias-grupo {
+  padding: 0.75rem 1rem;
+  color: var(--flapa-alerta-texto);
+  background: var(--flapa-aviso-fundo);
+  font-size: 0.9375rem;
+}
+.pendencias-grupo ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.25rem;
+}
+.pendencia-checklist {
+  grid-column: 1 / -1;
+  color: var(--flapa-erro-texto);
+  font-size: 0.9375rem;
+}
+.checklist-execucao .checklist-notice .button {
+  margin-left: 0.75rem;
+}
+.checklist-execucao :disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+@media (min-width: 40rem) {
+  .checklist-execucao {
+    gap: 1.25rem;
+  }
+}

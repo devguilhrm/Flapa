@@ -1,0 +1,205 @@
+/* Layout orientado à largura disponível, inclusive com a barra lateral aberta. */
+.shell .content .check-work {
+  width: 100%;
+  max-width: 960px;
+  min-width: 0;
+  margin-inline: auto;
+}
+.check-work {
+  container: checklist / inline-size;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  color: var(--flapa-texto);
+  font-family: var(--fonte-interface);
+  --check-soft: var(--flapa-superficie-suave);
+  --check-border: var(--flapa-borda);
+  --check-blue: var(--flapa-primaria);
+}
+.check-work * {
+  box-sizing: border-box;
+}
+.check-work :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.check-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.check-heading h1 {
+  margin-top: 5px;
+  color: var(--flapa-texto-forte);
+  font-size: clamp(27px, 3vw, 34px);
+  letter-spacing: -0.04em;
+}
+.check-heading p:not(.check-eyebrow) {
+  margin-top: 6px;
+  color: var(--flapa-texto-secundario);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.check-eyebrow {
+  color: var(--flapa-texto-secundario);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+}
+.check-source {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--flapa-superficie);
+  border: 1px solid var(--check-border);
+  font-size: 11px;
+  color: var(--flapa-texto-secundario);
+}
+.check-workspace {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.check-work :is(select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--check-border);
+  border-radius: 8px;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  font: inherit;
+}
+.check-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.check-sheet {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--check-border);
+  border-top: 3px solid var(--check-blue);
+  border-radius: 12px;
+  background: var(--flapa-superficie);
+  box-shadow: 0 12px 34px -15px #17304c25;
+}
+.check-sheet-heading {
+  display: grid;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--check-border);
+  grid-template-columns: minmax(0, 1fr);
+}
+.check-response-label {
+  color: var(--flapa-info-texto);
+}
+.check-sheet-heading h2 {
+  margin-top: 7px;
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+.check-empty {
+  padding: 24px 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 14px;
+}
+.check-sequence {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--check-border);
+  flex-wrap: wrap;
+}
+.check-sequence button {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--check-border);
+  border-radius: 8px;
+  color: var(--flapa-texto);
+  background: var(--flapa-superficie);
+  font: 600 12px var(--fonte-interface);
+  cursor: pointer;
+}
+.check-sequence button:last-child {
+  background: var(--flapa-primaria-suave);
+  color: var(--flapa-info-texto);
+}
+.check-work button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.check-work :is(button, select, textarea, input):focus-visible {
+  outline: 2px solid var(--flapa-foco);
+  outline-offset: 3px;
+}
+/* Container queries respondem também à barra lateral e à janela dividida do tablet. */
+@container checklist (max-width:950px) {
+  .check-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@container checklist (max-width:600px) {
+  .check-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-source {
+    padding: 4px 8px;
+  }
+  .check-sheet {
+    padding: 18px;
+  }
+  .check-sheet-heading {
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+  }
+  .check-sheet-heading h2 {
+    font-size: 22px;
+  }
+}
+@container checklist (max-width:360px) {
+  .check-sheet {
+    padding: 14px;
+  }
+}
+.check-heading h1,
+.check-source,
+.check-sequence button,
+.check-text-button,
+.check-field-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.check-arrow-back {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+.check-sheet-heading > div {
+  text-align: center;
+}
+.check-sheet-heading h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.check-sequence button:last-child {
+  margin-left: auto;
+}
+.check-sequence button svg {
+  color: var(--flapa-info-texto);
+}

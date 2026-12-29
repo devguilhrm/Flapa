@@ -1,11 +1,9 @@
 package com.asagitech.management.serviceorders.application;
 
-import static com.asagitech.management.platform.api.BusinessException.Kind.*;
-
 import com.asagitech.management.access.api.AccessPolicy;
-import com.asagitech.management.platform.api.BusinessException;
 import com.asagitech.management.platform.api.TransactionRunner;
 import com.asagitech.management.serviceorders.domain.ChecklistCompletion;
+import com.asagitech.management.serviceorders.domain.Revision;
 import java.util.*;
 
 public class RevisionService {
@@ -26,19 +24,21 @@ public class RevisionService {
   }
 
   public RevisionDetails create(String subject, UUID orderId, UUID id, UUID checklistVersionId) {
-    return transactions.execute(() -> {
-      orders.get(subject, orderId);
-      return revisions.create(orderId, id, checklistVersionId, access.actor(subject));
-    });
+    return transactions.execute(
+        () -> {
+          orders.get(subject, orderId);
+          return revisions.create(orderId, id, checklistVersionId, access.actor(subject));
+        });
   }
 
   public RevisionDetails rectify(String subject, UUID sourceId, UUID id, String reason) {
     if (reason == null || reason.isBlank() || reason.length() > 4000)
       throw new IllegalArgumentException("Informe o motivo da retificação.");
-    return transactions.execute(() -> {
-      get(subject, sourceId);
-      return revisions.rectify(sourceId, id, access.actor(subject), reason.strip());
-    });
+    return transactions.execute(
+        () -> {
+          get(subject, sourceId);
+          return revisions.rectify(sourceId, id, access.actor(subject), reason.strip());
+        });
   }
 
   public RevisionDetails get(String subject, UUID id) {
@@ -49,33 +49,22 @@ public class RevisionService {
 
   public RevisionDetails save(
       String subject, UUID id, long expectedVersion, List<RevisionDetails.Response> responses) {
-    return transactions.execute(() -> {
-      revisions.lock(id);
-      RevisionDetails revision = get(subject, id);
-      if (!revision.status().equals("DRAFT") || revision.version() != expectedVersion) {
-        throw new BusinessException(CONFLICT, "VERSION_CONFLICT", "Revisão alterada ou selada.");
-      }
-      var rules = new HashMap<UUID, ChecklistCompletion.Item>();
-      revisions.items(id).forEach(item -> rules.put(item.id(), item));
-      var seen = new HashSet<UUID>();
-      for (var response : responses) {
-        if (response.observation() != null && response.observation().length() > 4000)
-          throw new IllegalArgumentException("Observação excede 4000 caracteres.");
-        var rule = rules.get(response.itemId());
-        if (rule == null || !seen.add(response.itemId()) || response.condition() == null) {
-          throw new BusinessException(
-              INVALID, "INVALID_ITEM", "Item inválido ou repetido no lote.");
-        }
-        if (response.condition() == ChecklistCompletion.Condition.NOT_APPLICABLE
-            && !rule.allowsNotApplicable()) {
-          throw new BusinessException(
-              INVALID, "NOT_APPLICABLE_FORBIDDEN", "O item exige avaliação.");
-        }
-      }
-      revisions.saveAnswers(id, responses);
-      revisions.incrementVersion(id);
-      return get(subject, id);
-    });
+    return transactions.execute(
+        () -> {
+          revisions.lock(id);
+          RevisionDetails revision = get(subject, id);
+          revision
+              .toDomain()
+              .validateAnswers(
+                  expectedVersion,
+                  revisions.items(id),
+                  responses.stream()
+                      .map(r -> new Revision.Response(r.itemId(), r.condition(), r.observation()))
+                      .toList());
+          revisions.saveAnswers(id, responses);
+          revisions.incrementVersion(id);
+          return get(subject, id);
+        });
   }
 
   public Map<String, Object> content(String subject, UUID id) {

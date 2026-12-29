@@ -5,8 +5,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "src/main/java/com/asagitech/management"
 PURPOSE = {
-    "access": "Identidade local e autorização por frente",
-    "catalog": "Cadastros e checklist publicado",
+    "access": "Identidade local, provisionamento e autorização por frente",
+    "fleet": "Equipamentos, referências de frota, lotação e histórico",
+    "checklists": "Definições, publicação versionada e elegibilidade de checklist",
     "serviceorders": "Ordem, execução, evidências e revisão preservada",
     "nonconformities": "Intervenção e verificação independente",
     "documents": "PDF de conteúdo confirmado",
@@ -37,7 +38,8 @@ SPECIAL = {
     "JdbcDashboardQuery": "Calcula indicadores autorizados em snapshot REPEATABLE_READ",
     "JdbcEventOutbox": "Grava evento de revisão/NC dentro da transação de negócio",
     "OrderOperationAdapter": "Traduz sete tipos de comando offline para os mesmos casos de uso online",
-    "JdbcSyncOperations": "Bloqueia dispositivo, verifica hash/dependência e persiste recibo após comando/savepoint",
+    "SyncService": "Coordena dependências, replay autorizado e recibos com savepoints",
+    "JdbcSyncStore": "Persiste dispositivos e recibos sob lock, sem executar comandos de negócio",
 }
 
 lines = [

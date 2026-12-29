@@ -25,6 +25,22 @@ Ref: agendamento_ordem_servico.equipamento_id > equipamento.id
 Ref: agendamento_ordem_servico.frente_trabalho_id > frente_trabalho.id
 Ref: agendamento_ordem_servico.ordem_servico_id > ordem_servico.id
 Ref: agendamento_ordem_servico.responsavel_id > usuario.id
+Table amostra_radar {
+  id uuid [pk, not null]
+  equipamento_id uuid [not null]
+  frente_trabalho_id uuid [not null]
+  frota varchar [not null]
+  periodo date [not null]
+  horas_operacao float8 [not null]
+  horas_reparo float8 [not null]
+  falhas_resolvidas int8 [not null]
+  fonte text [not null]
+  registrada_por_id uuid [not null]
+  registrada_em timestamptz [not null]
+}
+Ref: amostra_radar.equipamento_id > equipamento.id
+Ref: amostra_radar.frente_trabalho_id > frente_trabalho.id
+Ref: amostra_radar.registrada_por_id > usuario.id
 Table auditoria {
   id uuid [pk, not null]
   ator_id uuid [not null]
@@ -39,6 +55,15 @@ Table categoria_equipamento {
   id uuid [pk, not null]
   nome varchar [not null]
 }
+Table causa_amostra_radar {
+  amostra_id uuid [not null]
+  nome varchar [not null]
+  quantidade int8 [not null]
+  indexes {
+    (amostra_id, nome) [pk]
+  }
+}
+Ref: causa_amostra_radar.amostra_id > amostra_radar.id
 Table ciclo_tratamento {
   id uuid [pk, not null]
   nao_conformidade_id uuid [not null]
@@ -74,6 +99,7 @@ Table equipamento {
   modelo_id uuid [not null]
   frota varchar [not null]
   ativo bool [not null]
+  versao int8 [not null]
 }
 Ref: equipamento.modelo_id > modelo_equipamento.id
 Table evento_processado {
@@ -121,6 +147,17 @@ Table grupo_checklist {
   ordem int4 [not null]
 }
 Ref: grupo_checklist.versao_id > versao_checklist.id
+Table historico_equipamento {
+  id uuid [pk, not null]
+  equipamento_id uuid [not null]
+  ator_id uuid [not null]
+  acao varchar [not null]
+  motivo text
+  versao int8 [not null]
+  ocorrido_em timestamptz [not null]
+}
+Ref: historico_equipamento.equipamento_id > equipamento.id
+Ref: historico_equipamento.ator_id > usuario.id
 Table historico_nao_conformidade {
   id uuid [pk, not null]
   nao_conformidade_id uuid [not null]
@@ -212,6 +249,8 @@ Table operacao_sincronizacao {
   situacao varchar [not null]
   resultado text [not null]
   recebida_em timestamptz [not null]
+  conteudo text
+  dependencia_id uuid
   indexes {
     (dispositivo_id, id) [pk]
   }
@@ -305,5 +344,6 @@ Table versao_checklist {
   modelo_checklist_id uuid [not null]
   numero int4 [not null]
   situacao varchar [not null]
+  comando_publicacao text
 }
 Ref: versao_checklist.modelo_checklist_id > modelo_checklist.id

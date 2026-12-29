@@ -33,3 +33,6 @@ build/
 
 *.log
 .env
+
+# Backup local do radar: bundles e snapshots ficam fora dos commits.
+/backups/radar-before-details-20261217/

@@ -10,10 +10,11 @@ Foram retiradas dependências sem consumidores: JPA/Hibernate, MySQL, Eureka, Co
 
 | Pacote | Responsabilidade |
 |---|---|
-| `access` | Traduzir `sub` do JWT em usuário ativo e autorizar frente |
-| `catalog` | Usuários, frentes, equipamentos, modelos, classificações e publicação de checklists |
+| `access` | Traduzir `sub` do JWT, provisionar identidade/frente e autorizar contexto |
+| `fleet` | Equipamento, fabricante, categoria, modelo, lotação, transferência e baixa |
+| `checklists` | Modelo de formulário, versão, grupos, itens e publicação |
 | `serviceorders` | Ordens, revisões, respostas, evidências, pendências, selagem e retificação |
-| `nonconformities` | Atribuição, intervenção, ciclos e verificação independente |
+| `nonconformities` | Classificações, NC, atribuição, intervenção, ciclos e verificação independente |
 | `documents` | Gerar e recuperar o PDF imutável de revisão confirmada |
 | `scheduling` | Reservar, cancelar e vincular atendimento por ID |
 | `synchronization` | Registrar dispositivos, deduplicar comandos, dependências e recibos |
@@ -23,9 +24,15 @@ Foram retiradas dependências sem consumidores: JPA/Hibernate, MySQL, Eureka, Co
 
 ## Camadas
 
+As fronteiras, dados, contratos operacionais e exceções de leitura estão em [context-map](context-map.md). O módulo de negócio `catalog` foi removido; as URLs de catálogo são preservadas por controllers dos respectivos proprietários. Execução e Agenda usam EquipmentAccess; Execução usa ChecklistDefinition; Documentos usa DocumentSource; Agenda valida atendimento por OrderScheduling. APIs não expõem agregados internos e todos os módulos descobertos são fiscalizados pelo ArchitectureTest.
+
+Equipamentos têm `Equipment`/`EquipmentService`/`EquipmentRepository`; catálogo simples de referências continua direto. `ChecklistService` coordena publicação e autorização de usuário ativo, enquanto `ChecklistVersion` valida estrutura e produz fingerprint. A escrita JDBC mantém o lock do modelo para numerar publicações concorrentes. Inspeção permanece o fluxo `serviceorders`, com identidade de ordem e revisões preservadas; não há agregado duplicado chamado Inspection.
+
 `domain` protege invariantes e transições com Java puro. `application` coordena regras, autorização e portas. `adapters/in` recebe HTTP, comandos de sincronização ou Kafka. `adapters/out` executa SQL e gera PDF. `configuration` conecta implementações. `api` é o contrato consumível por outro módulo. Pastas existem quando têm uma responsabilidade concreta.
 
-Cadastros simples usam comandos e consultas diretos: não se inventa um agregado para cada tabela de referência. As projeções analíticas podem cruzar tabelas, em leitura, respeitando a frente histórica. Alterações complexas de ordens e tratamento passam por casos de uso. A materialização inicial da NC durante a selagem é uma operação transacional no adaptador de conclusão; o tratamento subsequente é proprietário das alterações de estado da NC. Essa fronteira deve permanecer explícita.
+Cadastros simples usam comandos e consultas diretos: não se inventa um agregado para cada tabela de referência. As projeções analíticas podem cruzar tabelas, em leitura, respeitando a frente histórica. Alterações complexas de ordens e tratamento passam por casos de uso. A selagem chama `NonconformityRegistration`, contrato público do proprietário da NC, dentro da mesma transação local. O módulo de NC escreve abertura, vínculo e histórico; o adaptador de conclusão escreve a revisão e outbox.
+
+Os modelos explícitos, consumidores, invariantes e tabelas estão no [mapa de domínio](domain-modeling.md). `RevisionDetails` e outras projeções continuam representando a saída dos casos de uso. Não são entidades de persistência. `SyncService` coordena operações offline; `JdbcSyncStore` persiste dispositivos e recibos; `JsonOperationCodec` preserva o hash do protocolo v1.
 
 ```mermaid
 flowchart LR
@@ -72,3 +79,5 @@ Uma categoria por modelo de checklist atende ao contrato atual. Classificação 
 ## Documentação HTTP
 
 springdoc-openapi gera a especificação e o Swagger UI a partir dos adaptadores HTTP. Anotações de documentação permanecem nos controllers; domínio e aplicação não dependem da biblioteca. Configuração, Bearer e health público são definidos em `OpenApiConfiguration`. Ver [guia](swagger-guide.md).
+
+Consultas HTTP usam records explícitos dos adaptadores proprietários. Mapas SQL internos são convertidos na borda com o ObjectMapper configurado, sem introduzir Jackson no núcleo. `ApiError` é o contrato comum de transporte para advice MVC e handlers de segurança; inclui erros por campo sem valores submetidos. A listagem de NC aplica frente histórica e filtros antes de paginar e recupera o ciclo aberto em consulta SQL, sem carregar o agregado de escrita.

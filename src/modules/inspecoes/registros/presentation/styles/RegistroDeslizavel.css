@@ -1,0 +1,32 @@
+.registro-deslizavel {
+  min-width: 0;
+  width: 100%;
+  justify-self: center;
+}
+.registro-deslizavel:has(.cartao-nao-conformidade) {
+  max-width: 960px;
+}
+.registro-swipe,
+.registro-swipe > .swipe-row__clip {
+  height: auto;
+  border-radius: 16px;
+}
+.registro-swipe .swipe-row__surface {
+  display: block;
+  height: auto;
+  padding: 0;
+}
+.registro-swipe .swipe-row__action {
+  font-size: 13px;
+  white-space: normal;
+}
+.registro-swipe article {
+  margin: 0;
+}
+.aviso-remocao-registro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}

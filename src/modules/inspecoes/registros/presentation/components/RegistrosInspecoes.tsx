@@ -1,0 +1,206 @@
+import '../../../../../components/status/selos-operacionais.css'
+import { Icone, IconeEquipamento } from '../../../../../components/Icone'
+import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
+import type { useInspecoes } from '../hooks/useInspecoes'
+import { rotulosSituacao, type FiltroInspecao } from '../../domain/consulta'
+import { useRolagemFiltros } from '../hooks/useRolagemFiltros'
+import { FiltrosConsulta } from './FiltrosConsulta'
+import { DetalhesRegistro } from './DetalhesRegistro'
+import { RegistroDeslizavel } from './RegistroDeslizavel'
+import { filtrosInspecao } from './opcoes'
+
+export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useInspecoes> }) {
+  const { contagens, inspecoesVisiveis, termo, definirTermo, filtro, definirFiltro } = estado
+  const {
+    filtrosInspecao: criterios,
+    definirFiltrosInspecao,
+    opcoesEquipamentosInspecoes,
+    temFiltrosInspecao,
+    limparFiltrosInspecao,
+  } = estado
+  const painel = useRolagemFiltros(JSON.stringify([termo, filtro, criterios]))
+  return (
+    <section
+      id="painel-registros"
+      ref={painel}
+      className="painel-aba-inspecoes"
+      role="tabpanel"
+      aria-labelledby="aba-registros"
+    >
+      <section className="painel-lista-inspecoes panel" aria-label="Lista de inspeções">
+        <div className="cabecalho-lista-inspecoes">
+          <div>
+            <h2>Registros de inspeção</h2>
+            <p>Busque por código, equipamento ou responsável.</p>
+          </div>
+        </div>
+        <section className="resumo-inspecoes" aria-label="Resumo de inspeções">
+          <article className="cartao-resumo-inspecao" data-situacao="">
+            <span>
+              <Icone nome="inspecoes" tamanho={18} />
+              Total de registros
+            </span>
+            <strong>{contagens.total}</strong>
+            <small>Inspeções registradas</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="EM_ANDAMENTO">
+            <span>
+              <Icone nome="manutencao" tamanho={18} />
+              Em execução
+            </span>
+            <strong>{contagens.emAndamento}</strong>
+            <small>Inspeções iniciadas pelos técnicos</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="AGUARDANDO_VALIDACAO">
+            <span>
+              <Icone nome="relogio" tamanho={18} />
+              Aguardando validação
+            </span>
+            <strong>{contagens.aguardando}</strong>
+            <small>Para conferência</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="CONCLUIDA">
+            <span>
+              <Icone nome="checklist" tamanho={18} />
+              Concluídas
+            </span>
+            <strong>{contagens.concluidas}</strong>
+            <small>Inspeções finalizadas</small>
+          </article>
+          <article className="cartao-resumo-inspecao" data-situacao="CANCELADA">
+            <span>
+              <Icone nome="cancelar" tamanho={18} />
+              Canceladas
+            </span>
+            <strong>{contagens.canceladas}</strong>
+            <small>Registros cancelados</small>
+          </article>
+        </section>
+        <div className="controles-consulta-inspecoes">
+          <label className="busca-inspecoes">
+            <Icone nome="busca" tamanho={19} />
+            <input
+              type="search"
+              value={termo}
+              onChange={(evento) => definirTermo(evento.target.value)}
+              placeholder="Buscar inspeção..."
+              aria-label="Buscar inspeção"
+            />
+          </label>
+        </div>
+
+        <AbasDeslizantes
+          filtro
+          className="filtros-operacao"
+          rotulo="Filtrar inspeções por situação"
+          valor={filtro}
+          aoAlterar={(valor) => definirFiltro(valor as FiltroInspecao)}
+          opcoes={filtrosInspecao.map((item) => ({ valor: item.valor, rotulo: item.rotulo }))}
+        />
+
+        <FiltrosConsulta
+          filtros={criterios}
+          aoAlterar={definirFiltrosInspecao}
+          equipamentos={opcoesEquipamentosInspecoes}
+          rotuloPeriodo="Filtrar inspeções por período"
+        />
+        <div className="recorte-inspecoes">
+          <span role="status">
+            {inspecoesVisiveis.length} resultado{inspecoesVisiveis.length === 1 ? '' : 's'}
+          </span>
+          {temFiltrosInspecao && (
+            <button type="button" className="botao-limpar-filtros" onClick={limparFiltrosInspecao}>
+              Limpar filtros
+            </button>
+          )}
+        </div>
+        {inspecoesVisiveis.length ? (
+          <div className="lista-cartoes-inspecoes">
+            {inspecoesVisiveis.map((inspecao) => (
+              <RegistroDeslizavel
+                key={inspecao.id}
+                codigo={inspecao.codigo}
+                aoRemover={() => estado.removerRegistro('inspecao', inspecao.id, inspecao.codigo)}
+              >
+                <article
+                  className="cartao-inspecao"
+                  data-situacao={inspecao.situacao}
+                  key={inspecao.id}
+                >
+                  <div className="identidade-inspecao">
+                    <span className="codigo-inspecao">
+                      <Icone nome="inspecoes" tamanho={15} />
+                      {inspecao.codigo}
+                    </span>
+                    <span className={`selo-inspecao situacao-${inspecao.situacao.toLowerCase()}`}>
+                      {rotulosSituacao[inspecao.situacao]}
+                    </span>
+                  </div>
+                  <h3 className="identidade-frota">
+                    <IconeEquipamento categoria={inspecao.equipamento?.categoria} />
+                    <span>
+                      <strong>{inspecao.equipamento?.frota ?? 'Equipamento'}</strong>
+                      <small>
+                        {inspecao.equipamento
+                          ? `${inspecao.equipamento.fabricante} ${inspecao.equipamento.modelo}`
+                          : 'Cadastro indisponível'}
+                      </small>
+                    </span>
+                  </h3>
+                  <div className="progresso-linha-inspecao">
+                    <span>
+                      <Icone nome="manutencao" tamanho={15} />
+                      Progresso
+                    </span>
+                    <strong>{inspecao.progresso}%</strong>
+                    <div
+                      role="progressbar"
+                      aria-label={`Progresso da inspeção ${inspecao.codigo}`}
+                      aria-valuenow={inspecao.progresso}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <i style={{ width: `${inspecao.progresso}%` }} />
+                    </div>
+                  </div>
+                  <DetalhesRegistro>
+                    <p className="tipo-inspecao">
+                      <Icone nome="checklist" tamanho={16} />
+                      {inspecao.titulo}
+                    </p>
+                    <dl className="detalhes-inspecao">
+                      <div>
+                        <dt>
+                          <Icone nome="usuario" tamanho={15} />
+                          Responsável
+                        </dt>
+                        <dd>{inspecao.responsavel}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          <Icone nome="calendario" tamanho={15} />
+                          Iniciada
+                        </dt>
+                        <dd>{inspecao.iniciadaEm}</dd>
+                      </div>
+                    </dl>
+                    {inspecao.situacao === 'EM_ANDAMENTO' && (
+                      <p className="nota-registro-inspecao">
+                        Execução em andamento pelo técnico responsável.
+                      </p>
+                    )}
+                  </DetalhesRegistro>
+                </article>
+              </RegistroDeslizavel>
+            ))}
+          </div>
+        ) : (
+          <div className="vazio-inspecoes">
+            <strong>Nenhuma inspeção encontrada</strong>
+            <span>Ajuste a busca ou selecione outro filtro.</span>
+          </div>
+        )}
+      </section>
+    </section>
+  )
+}

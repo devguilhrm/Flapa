@@ -1,0 +1,329 @@
+[33mcommit 907f0d6724b65ae3d6c065eecb86742c37583425[m[33m ([m[1;36mHEAD -> [m[1;32mfeature-004[m[33m)[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Tue Dec 15 13:29:42 2026 -0300
+
+    :bug: fix(frontend): ajustar checklist e registrar arquivos pendentes
+
+[33mcommit edbdd88c5a1066544d3a894cad27d12612182104[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Mon Dec 14 16:14:56 2026 -0300
+
+     refinamento nos cards resumo
+
+[33mcommit 5c5bb8b3de3c5bfcb6bd5d3584bd944af0c0c2d2[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Mon Dec 14 14:45:58 2026 -0300
+
+    docs(service-orders): atualizar especificacoes e planejamento
+    
+    Contexto: atualizar a documentacao de referencia para o desenvolvimento do modulo de ordens de servico.
+    
+    Alteracoes:
+    - atualizar especificacao do modulo;
+    - revisar planejamento de implementacao;
+    - atualizar tarefas de desenvolvimento.
+    
+    Validacao: revisao documental pendente.
+
+[33mcommit b8b80cbe45394e016a33e792ee4c313b29bcfd1f[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Mon Dec 14 14:45:50 2026 -0300
+
+    feat(inspecoes): aprimorar gestao de registros e interacoes do frontend
+    
+    Contexto: aprimorar a usabilidade dos registros de inspecoes, o tratamento de nao conformidades e a consistencia dos componentes compartilhados do sistema.
+    
+    Alteracoes:
+    - implementar remocao local de registros de inspecoes;
+    - adicionar interface para tratamento de nao conformidades;
+    - implementar interacoes deslizaveis nos registros;
+    - centralizar SwipeRow na camada de componentes compartilhados;
+    - aprimorar componentes recolhiveis e indicadores de accordion;
+    - refinar seletores de equipamentos e componentes da agenda;
+    - reorganizar paineis de ocorrencias e nao conformidades;
+    - atualizar componentes de planejamento de manutencao;
+    - padronizar estilos globais, seletores e transicoes;
+    - atualizar documentacao e diretrizes de design do frontend;
+    - atualizar testes de registros de inspecoes e planejamento.
+    
+    Validacao: testes de inspecoes e planejamento atualizados. Execucao da suite de testes, build e lint ainda nao confirmada.
+
+[33mcommit 22d62c83239c42ef29f875dfdf4f8a937bbd3707[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Fri Dec 11 16:27:36 2026 -0300
+
+     ordens de serviços: refinamento em andamento e estica em melhora
+
+[33mcommit 9063c297fec7fd9ed34948f4c73a6262b68b3f88[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Fri Dec 11 14:31:52 2026 -0300
+
+    adiciona skills locais e padroniza commits, aparencia e refinamento de 'Ordens de serviço'.
+
+[33mcommit dcd584c417737d1f0d2a5ec6b32a0b9fe9e55209[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Fri Dec 11 14:22:52 2026 -0300
+
+    adiciona skills locais e padroniza commits
+
+[33mcommit bf081d5e20ce8c2592d67bf543f41b79832b632c[m
+Author: GLEIDSON ROSA SANTOS <12266913581@labfies.org.br>
+Date:   Fri Dec 11 14:19:25 2026 -0300
+
+    :wrench: chore(agents): adicionar skills locais e padronizar commits
+
+[33mcommit 1cd7a3d14a98508bd3fb607e2b64fe2b220222fa[m[33m ([m[1;31morigin/feature-003[m[33m, [m[1;32mfeature-003[m[33m)[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Fri Dec 11 13:50:37 2026 -0300
+
+    docs(frontend): encerrar refatoração com tarefas e evidências de aceite
+    
+    Contexto: registrar o estado final do plano RF01–RF66 após implementação e validação.
+    
+    Alterações: revisar guias e links, documentar contratos, fórmulas, propriedade do CSS, comparação visual e limitações funcionais preservadas.
+    
+    Validação: 308 testes em 55 arquivos, Node 22, lint e build aprovados; 54 capturas e interações de teclado, recuperação e toque emulado observadas; referências locais revisadas.
+
+[33mcommit a4b3f7b33aa05d7f30c2ea077baffc6979de7316[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Fri Dec 11 13:50:18 2026 -0300
+
+    refactor(frontend): concluir organização dos estilos e gates de qualidade
+    
+    Contexto: fechar as tarefas de escrita, segregação e fiscalização do frontend.
+    
+    Alterações: associar estilos aos proprietários sem mudar a cascata, limpar espaçamento, proteger entradas públicas de domínio e atualizar a cobertura e o limite de workers.
+    
+    Validação: 308 testes em 55 arquivos, lint e build aprovados no Node 22; 54 capturas estáveis após extração de CSS, sem erro JavaScript ou transbordamento.
+
+[33mcommit dacb0c9139522ef4e7b759ec9e844ae592094781[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Fri Dec 11 13:50:18 2026 -0300
+
+    fix(frontend): alinhar recorte do radar e identidade das evidências
+    
+    Contexto: corrigir divergências reproduzidas durante a refatoração.
+    
+    Alterações: aplicar o equipamento selecionado ao Pareto e reutilizar o ID da resposta entre lote, upload e estado da tela.
+    
+    Validação: regressões falharam antes das correções e passaram depois; suíte final com 308 testes, tipagem, lint e build aprovados em Node 22.
+
+[33mcommit 447d880be489abcebb2d64d61d67dfe3df4029a0[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Fri Dec 11 13:30:41 2026 -0300
+
+    refactor(frontend): separar fluxos e preservar estado da refatoração
+    
+    Contexto: registrar o trabalho parcial solicitado pelo usuário antes da continuação.
+    
+    Alterações: migrar fluxos para módulos, separar contratos, aplicação e adaptadores, proteger operações assíncronas e fiscalizar dependências; documentar tarefas concluídas e pendentes.
+    
+    Validação: no encerramento anterior, 304 testes em 53 arquivos, lint, tipagem e build aprovados; revisão visual final ainda pendente.
+
+[33mcommit 0c6ebab62ffda239fcffbf1bb296910db773f96b[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Thu Dec 10 15:55:12 2026 -0300
+
+    docs(frontend): registrar revisão arquitetural e integração ao FLAPA
+    
+    Contexto:
+    Explicar a relação entre os princípios do backend e a organização React, com rastreabilidade do trabalho da equipe.
+    
+    Alterações:
+    Documentar importação, organização, especificação, aceites, resultados observados e acoplamentos legados restantes; atualizar instruções para o Git da raiz.
+    
+    Validação:
+    Revisão de conteúdo e referências locais dos documentos novos. Sem alterações adicionais no código produtivo.
+
+[33mcommit 0acb0deae1765dfeea5f654a7755d2a2a444a69c[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Thu Dec 10 15:54:58 2026 -0300
+
+    refactor(frontend): incorporar interface e organizar fluxos operacionais
+    
+    Contexto:
+    Incorporar o frontend do Saga ao repositório FLAPA na feature-003, preservando equipamentos, checklist e melhorias de ocorrências da equipe.
+    
+    Alterações:
+    Corrigir dados e tipos conflitantes, recuperar listagem e filtros de inspeções, separar as seções de ordens e as camadas da visão geral e padronizar TS, TSX e CSS. Fixar Prettier e verificar fronteiras do núcleo no CI.
+    
+    Validação:
+    Typecheck aprovado, 280 testes aprovados em 47 arquivos e build Vite concluído. Sem homologação visual ou HTTP com o backend.
+
+[33mcommit c47dc1bdd247ecd95c3cf88fd14ae60bbd045603[m[33m ([m[1;31morigin/feature-002-architecture-organization[m[33m)[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Thu Dec 10 15:04:53 2026 -0300
+
+    docs(project): atualizar navegação e inventário da documentação
+    
+    Contexto: tornar acessíveis os novos materiais de estudo e consolidação do MVP.
+    
+    Alterações:
+    - adicionar atalhos no README para entidades, questionário e consolidação;
+    - regenerar inventário com as novas páginas e caminhos.
+    
+    Validação: scripts/generate_project_guide.py executado; links locais dos 50 arquivos Markdown pendentes conferidos e git diff --check sem erros. Verificação apenas documental.
+
+[33mcommit 7c855e54c96e7184094003373e7ff3da991bece2[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Thu Dec 10 15:04:47 2026 -0300
+
+    docs(product): consolidar questionário regras e plano de entrega do MVP
+    
+    Contexto: registrar esclarecimentos do responsável sem confundir decisões aceitas com funcionalidades já implementadas.
+    
+    Alterações:
+    - criar questionário com 107 perguntas e decisões prioritárias;
+    - organizar em mvp-consolidation os documentos de adaptações, apresentação e banco/infraestrutura/deploy;
+    - distinguir decisões explícitas, propostas delegadas e pendências;
+    - documentar papéis, inspeção, liberação, offline, notificações e critérios de entrega.
+    
+    Validação: links relativos e blocos Markdown conferidos após organização; revisão de coerência com as respostas recebidas e fontes consultadas. Não foram aplicadas migrations, executados testes de produção ou realizados deploys.
+
+[33mcommit b3c8331c84212cd264b605506e064af48cc7ce6f[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Thu Dec 10 15:04:41 2026 -0300
+
+    docs(architecture): aprofundar leitura do domínio checklist e radar
+    
+    Contexto: apoiar o estudo da equipe com caminhos de execução e explicações do código real.
+    
+    Alterações:
+    - distinguir roteiro arquitetural histórico do estado implementado;
+    - ampliar explicações de camadas, identidades, portas e transações;
+    - criar leituras detalhadas dos arquivos de checklist e radar;
+    - atualizar a trilha de aprendizado.
+    
+    Validação: conteúdo comparado aos fontes e links locais conferidos; git diff --check sem erros. Nenhuma mudança produtiva ou execução nova de testes.
+
+[33mcommit 03247d9f7f60bc8777d605646ee8fb142a7c7fe3[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Thu Dec 10 15:04:36 2026 -0300
+
+    docs(database): explicar entidades aplicadas e seus arquivos Java
+    
+    Contexto: conectar o esquema relacional aos fluxos e responsabilidades do backend.
+    
+    Alterações:
+    - documentar as 36 tabelas com campos, relações, regras, migrations e testes relacionados;
+    - mapear 104 arquivos Java centrais e seus métodos principais;
+    - atualizar o guia do banco para o estado V1–V12, sem alterar o schema.
+    
+    Validação: referências locais, cobertura das 36 páginas e blocos Markdown conferidos; git diff --check sem erros. Alteração documental, sem nova execução da suíte de produção.
+
+[33mcommit 07b6f5e33d39847fc009268135609ffad3454467[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Wed Dec 9 14:15:46 2026 -0300
+
+    docs: guide presentation
+
+[33mcommit f5fac110309dc6d27ea93864bba531e1e853b17a[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Wed Dec 9 14:03:28 2026 -0300
+
+    docs(analytics): registrar contratos fórmulas e evidências do radar
+    
+    Contexto: alinhar especificações e estado do projeto aos contratos implementados e à decisão aceita para o radar.
+    
+    Alterações:
+    - registrar ADR, aceites, planos e tarefas de integração e radar;
+    - atualizar guias HTTP, algoritmos, contextos, inventário e estado do projeto;
+    - exportar modelo aplicado com 36 tabelas e validar 54 referências;
+    - documentar totais mensais declarados, limites e validação observada.
+    
+    Validação: revisão de conteúdo e git diff --check; scripts de inventário e diagrama executados. O conjunto produtivo passou em mvnw.cmd -o verify com 80 testes. Frontend externo apenas consultado, sem alterações.
+
+[33mcommit 7886f9820a4ca01ec6561049720460dd2f94909e[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Wed Dec 9 14:03:23 2026 -0300
+
+    test(platform): comprovar contratos do frontend e cálculos do radar
+    
+    Contexto: verificar pela API real as consultas e garantias implementadas em vários módulos.
+    
+    Alterações:
+    - cobrir erros, validação por campo, autorização e esquemas OpenAPI;
+    - recuperar ciclo de NC e verificar filtros de ordens e metadados;
+    - comprovar fórmulas, origem, replay e constraints das amostras do radar;
+    - verificar que mudança de frota não divide o Pareto do mesmo equipamento.
+    
+    Validação: mvnw.cmd -o verify terminou com BUILD SUCCESS e código 0: 54 testes rápidos e 26 de integração, sem falhas, erros ou ignorados. Não houve teste em navegador ou emissor OIDC externo.
+
+[33mcommit 1dccc04c8ec5489b6179f99dfc3654a9ce13eb0b[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Wed Dec 9 14:03:17 2026 -0300
+
+    feat(analytics): calcular radar com amostras mensais centrais
+    
+    Contexto: consolidar no backend os cálculos de Pareto, MTBF, MTTR, disponibilidade e R(t) usados pelo frontend.
+    
+    Alterações:
+    - adotar falhas resolvidas como denominador de MTBF/MTTR, conforme decisão explícita do usuário;
+    - registrar amostras autorizadas, fonte, snapshots e causas na migration V12;
+    - garantir replay, unicidade por equipamento/mês, integridade das causas e imutabilidade;
+    - calcular totais ponderados, série mensal e Pareto por identidade estável;
+    - testar as fórmulas em Java puro e disponibilizar consulta da origem.
+    
+    Validação: mvnw.cmd -o verify no conjunto final: 80 testes sem falhas, erros ou ignorados, com PostgreSQL e Kafka. Amostras são totais declarados; coleta automática e retificação permanecem futuras. Testes HTTP compartilhados e ADR seguem em commits próprios.
+
+[33mcommit 7a40c97e5cdc0e143e0e95e3bc9dfb62ebce18ee[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Wed Dec 9 14:03:11 2026 -0300
+
+    feat(serviceorders): filtrar ordens e informar metadados de paginação
+    
+    Contexto: as telas precisam consultar ordens por equipamento, situação e período sem filtrar páginas no cliente.
+    
+    Alterações:
+    - aplicar filtros sobre frente histórica antes da paginação;
+    - calcular total e página no mesmo snapshot PostgreSQL;
+    - preservar o array v1 e retornar total, limite, offset e próxima página em headers;
+    - remover caminhos de listagem que ficaram sem consumidores.
+    
+    Validação: conjunto final passou em mvnw.cmd -o verify, incluindo limites de período, filtros, autorização e páginas vazias. A regressão compartilhada é registrada em commit próprio.
+
+[33mcommit 5e3694b7b537768977fc7d9caa09a87f1f51779d[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Wed Dec 9 14:03:05 2026 -0300
+
+    feat(platform): consolidar contratos de consulta e erros para o frontend
+    
+    Contexto: consultas genéricas e respostas de erro diferentes dificultavam a integração; a verificação de NC não recuperava o ciclo aberto.
+    
+    Alterações:
+    - tipar consultas HTTP e documentar os esquemas no OpenAPI, preservando nomes JSON v1;
+    - unificar code/detail/fieldErrors no MVC e na segurança;
+    - consultar NCs por frente, responsável e situação, com paginação e ciclo aberto recuperável.
+    
+    Validação: conjunto final verificado com mvnw.cmd -o verify: 80 testes, sem falhas, erros ou ignorados. Os testes compartilhados e a documentação são registrados em commits próprios; este ponto intermediário não foi testado isoladamente.
+
+[33mcommit cba293c1d868a24f3016d8432d307b096c555e24[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Mon Dec 7 16:51:01 2026 -0300
+
+    docs(learning): explicar Java DDD e os fluxos da codebase para iniciantes
+    
+    Contexto: facilitar o entendimento do backend por desenvolvedores Java sem experiência em DDD.
+    
+    Alterações:
+    - criar índice e três guias em docs/learning com exemplos e arquivos reais;
+    - explicar linguagem, composição Spring, regras de domínio e fronteiras;
+    - mapear inicialização, fases operacionais, persistência, sincronização, Kafka e testes;
+    - distinguir capacidades implementadas de dependências externas e atualizar a navegação.
+    
+    Validação: 188 links locais conferidos sem destinos ausentes; inventário regenerado para 127 arquivos Java produtivos; git diff --check sem erros. Alteração documental, sem nova execução de testes Java.
+
+[33mcommit 615e9e16a5b433cba0e4a0559041550524824742[m
+Author: devguilhrm <guilimadev19@gmail.com>
+Date:   Mon Dec 7 16:50:45 2026 -0300
+
+    docs(architecture): padronizar sequência única das branches de feature
+    
+    Contexto: duas features distintas compartilhavam o número 001.
+    
+    Alterações:
+    - registrar feature-002-architecture-organization como nome da reorganização;
+    - orientar consulta das branches locais e remotas antes de reservar o próximo número;
+    - atualizar as evidências sem reescrever os commits preservados na renomeação.
+    
+    Validação: conferidas as branches locais e remotas e executado git diff --check.

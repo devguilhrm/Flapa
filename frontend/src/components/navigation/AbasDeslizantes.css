@@ -1,0 +1,54 @@
+.t-tabs[data-deslizar] > .t-tabs-pill,
+.t-tabs[data-deslizar] > .t-tab[data-ativo='true'] {
+  translate: var(--tabs-arraste, 0px) 0;
+  transition:
+    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease),
+    height var(--tabs-dur) var(--tabs-ease),
+    color var(--tabs-dur) var(--tabs-ease);
+}
+.t-tabs[data-deslizar][data-arrastando] > .t-tabs-pill,
+.t-tabs[data-deslizar][data-arrastando] > .t-tab[data-ativo='true'] {
+  transition: none;
+}
+.t-tabs[data-deslizar] > .t-tabs-dica {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--flapa-texto-secundario);
+  font-size: 10px;
+  line-height: 16px;
+  pointer-events: none;
+}
+.t-tabs-dica-setas {
+  display: inline-block;
+  font-size: 16px;
+  animation: tabs-convite-deslizar 1.2s ease-in-out 600ms 3;
+}
+@keyframes tabs-convite-deslizar {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-tabs-dica-setas {
+    animation: none;
+  }
+  .t-tabs[data-deslizar] > .t-tabs-pill,
+  .t-tabs[data-deslizar] > .t-tab[data-ativo='true'] {
+    translate: none;
+    transition: none;
+  }
+}
