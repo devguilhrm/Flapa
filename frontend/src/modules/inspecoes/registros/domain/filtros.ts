@@ -12,6 +12,28 @@ import {
 } from './consulta'
 import type { InspecaoLista } from './dados'
 
+export type FiltrosConsulta = {
+  equipamento: string
+  criticidade: 'TODAS' | CriticidadeNaoConformidade
+  inicio: string
+  fim: string
+}
+
+export const filtrosConsultaIniciais: FiltrosConsulta = {
+  equipamento: 'TODOS',
+  criticidade: 'TODAS',
+  inicio: '',
+  fim: '',
+}
+
+export function temFiltrosConsulta(filtros: FiltrosConsulta) {
+  return (
+    filtros.equipamento !== 'TODOS' ||
+    filtros.criticidade !== 'TODAS' ||
+    Boolean(filtros.inicio || filtros.fim)
+  )
+}
+
 export type ConsultaGestao = {
   equipamentos: Equipamento[]
   demonstrativas: InspecaoLista[]
@@ -28,6 +50,8 @@ export type ConsultaGestao = {
   criticidadeOcorrencia: 'TODAS' | CriticidadeNaoConformidade
   dataInicioOcorrencia: string
   dataFimOcorrencia: string
+  filtrosInspecao?: FiltrosConsulta
+  filtrosNaoConformidade?: FiltrosConsulta
 }
 export function consultarGestaoInspecoes(
   {
@@ -46,6 +70,8 @@ export function consultarGestaoInspecoes(
     criticidadeOcorrencia,
     dataInicioOcorrencia,
     dataFimOcorrencia,
+    filtrosInspecao = filtrosConsultaIniciais,
+    filtrosNaoConformidade = filtrosConsultaIniciais,
   }: ConsultaGestao,
   agora: Date,
 ) {
@@ -67,8 +93,44 @@ export function consultarGestaoInspecoes(
         'Sem frente') === frente,
   )
 
+  function atendePeriodo(data: Date | null, criterios: FiltrosConsulta) {
+    const inicio = interpretarDataInput(criterios.inicio)
+    const fim = interpretarDataInput(criterios.fim)
+    if (!inicio && !fim) return true
+    return Boolean(data && (!inicio || data >= inicio) && (!fim || data <= fim))
+  }
+
+  function atendeFiltrosOcorrencia(item: NaoConformidade, criterios: FiltrosConsulta) {
+    if (criterios.equipamento !== 'TODOS' && item.equipamentoId !== criterios.equipamento)
+      return false
+    if (criterios.criticidade !== 'TODAS' && item.criticidade !== criterios.criticidade)
+      return false
+    const origem = inspecoes.find((inspecao) => inspecao.codigo === item.inspecaoCodigo)
+    const data =
+      interpretarDataTexto(item.historico[0]?.quando, agora) ??
+      interpretarDataTexto(origem?.iniciadaEm, agora) ??
+      interpretarDataTexto(item.prazo, agora)
+    return atendePeriodo(data, criterios)
+  }
+
   const buscaInspecao = termo.trim().toLocaleLowerCase('pt-BR')
   const inspecoesVisiveis = inspecoesDaFrente.filter((inspecao) => {
+    if (
+      filtrosInspecao.equipamento !== 'TODOS' &&
+      inspecao.equipamento_id !== filtrosInspecao.equipamento
+    )
+      return false
+    if (!atendePeriodo(interpretarDataTexto(inspecao.iniciadaEm, agora), filtrosInspecao))
+      return false
+    if (filtrosInspecao.criticidade !== 'TODAS') {
+      const peso = { BAIXA: 1, MEDIA: 2, ALTA: 3, CRITICA: 4 }
+      const maior = ocorrenciasDaFrente
+        .filter((item) => item.inspecaoCodigo === inspecao.codigo)
+        .reduce<
+          CriticidadeNaoConformidade | undefined
+        >((atual, item) => (!atual || peso[item.criticidade] > peso[atual] ? item.criticidade : atual), undefined)
+      if (maior !== filtrosInspecao.criticidade) return false
+    }
     const atendeSituacao = filtro === 'TODAS' || inspecao.situacao === filtro
     const campos = [
       inspecao.codigo,
@@ -91,6 +153,7 @@ export function consultarGestaoInspecoes(
   })
   const naoConformidadesVisiveis = ocorrenciasDaFrente
     .filter((item) => {
+      if (!atendeFiltrosOcorrencia(item, filtrosNaoConformidade)) return false
       const atendeSituacao =
         filtroNaoConformidade === 'TODAS' || item.situacao === filtroNaoConformidade
       const campos = [
@@ -126,15 +189,18 @@ export function consultarGestaoInspecoes(
 
   const ultimasOcorrencias = (() => {
     const busca = termoOcorrencia.trim().toLocaleLowerCase('pt-BR')
-    const inicio = interpretarDataInput(dataInicioOcorrencia)
-    const fim = interpretarDataInput(dataFimOcorrencia)
 
     return ocorrenciasDaFrente
       .filter((item) => {
         if (situacaoOcorrencia !== 'TODAS' && item.situacao !== situacaoOcorrencia) return false
-        if (equipamentoOcorrencia !== 'TODOS' && item.equipamentoId !== equipamentoOcorrencia)
-          return false
-        if (criticidadeOcorrencia !== 'TODAS' && item.criticidade !== criticidadeOcorrencia)
+        if (
+          !atendeFiltrosOcorrencia(item, {
+            equipamento: equipamentoOcorrencia,
+            criticidade: criticidadeOcorrencia,
+            inicio: dataInicioOcorrencia,
+            fim: dataFimOcorrencia,
+          })
+        )
           return false
 
         if (busca) {
@@ -151,19 +217,6 @@ export function consultarGestaoInspecoes(
           ]
           if (!campos.some((campo) => campo.toLocaleLowerCase('pt-BR').includes(busca)))
             return false
-        }
-
-        if (inicio || fim) {
-          const inspecaoOrigem = inspecoes.find(
-            (inspecao) => inspecao.codigo === item.inspecaoCodigo,
-          )
-          const dataItem =
-            interpretarDataTexto(item.historico[0]?.quando, agora) ??
-            interpretarDataTexto(inspecaoOrigem?.iniciadaEm, agora) ??
-            interpretarDataTexto(item.prazo, agora)
-          if (!dataItem) return false
-          if (inicio && dataItem < inicio) return false
-          if (fim && dataItem > fim) return false
         }
 
         return true
@@ -191,6 +244,24 @@ export function consultarGestaoInspecoes(
   }
 
   return {
+    opcoesEquipamentosInspecoes: Array.from(
+      new Map(
+        inspecoesDaFrente.flatMap((item) =>
+          item.equipamento
+            ? [
+                [
+                  item.equipamento.id,
+                  {
+                    id: item.equipamento.id,
+                    frota: item.equipamento.frota,
+                    equipamento: `${item.equipamento.fabricante} ${item.equipamento.modelo}`,
+                  },
+                ] as const,
+              ]
+            : [],
+        ),
+      ).values(),
+    ),
     inspecoesVisiveis,
     naoConformidadesVisiveis,
     opcoesEquipamentosOcorrencias,

@@ -1,0 +1,67 @@
+.shell .pagina-inspecoes .formulario-tratamento-nc {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.nc-form-cabecalho h4 {
+  margin: 0;
+  color: var(--flapa-texto);
+  font-size: 17px;
+}
+.nc-form-cabecalho p {
+  margin: 6px 0 0;
+  color: var(--flapa-texto-secundario);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.nc-form-grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 12px;
+  background: var(--flapa-superficie);
+}
+.nc-form-grupo legend {
+  padding: 0 8px;
+  color: var(--flapa-texto);
+  font-size: 13px;
+  font-weight: 650;
+}
+.nc-form-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.nc-form-grade > label {
+  min-width: 0;
+}
+.nc-form-grade > .campo-amplo-nc,
+.nc-form-grade > .verificacao-correcao {
+  grid-column: 1 / -1;
+}
+.shell .pagina-inspecoes .nc-form-grade :is(input:not([type='checkbox']), select, textarea) {
+  border-radius: 8px;
+  font-size: 14px;
+}
+.nc-form-acoes {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--flapa-borda);
+}
+.nc-form-acoes .button {
+  min-height: 44px;
+}
+@container consulta-ordens (min-width: 700px) {
+  .nc-form-grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .nc-form-grupo {
+    padding: 12px;
+  }
+  .nc-form-acoes .button {
+    width: 100%;
+  }
+}

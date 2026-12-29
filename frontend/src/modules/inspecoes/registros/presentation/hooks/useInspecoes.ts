@@ -28,6 +28,7 @@ export type { AbaInspecoes, FiltroInspecao } from '../../domain/consulta'
 
 import {
   consultarGestao,
+  remocaoDaConsulta,
   tratamentoOcorrencias,
 } from '../../../../../app/composicao/gestao-inspecoes'
 import {
@@ -35,6 +36,12 @@ import {
   recorteTratamento,
   periodoTratamento,
 } from '../../../ocorrencias/application/consultar'
+import {
+  filtrosConsultaIniciais,
+  temFiltrosConsulta,
+  type FiltrosConsulta,
+} from '../../domain/filtros'
+import type { RegistroRemovido } from '../../domain/repositorio'
 import { ErroRegraTratamento } from '../../../ocorrencias/domain/tratamento'
 import {
   adaptarInspecaoDoServico,
@@ -45,6 +52,46 @@ import {
 } from '../../domain/consulta'
 
 export function useInspecoes() {
+  const [removidos, definirRemovidos] = useState(() => {
+    try {
+      return { itens: remocaoDaConsulta.listar(), erro: '' }
+    } catch {
+      return {
+        itens: [] as RegistroRemovido[],
+        erro: 'Não foi possível ler os registros ocultos desta sessão.',
+      }
+    }
+  })
+  const [ultimaRemocao, definirUltimaRemocao] = useState<
+    (RegistroRemovido & { codigo: string }) | null
+  >(null)
+  function constaNaConsulta(tipo: RegistroRemovido['tipo'], id: string) {
+    return !removidos.itens.some((item) => item.tipo === tipo && item.id === id)
+  }
+  function removerRegistro(tipo: RegistroRemovido['tipo'], id: string, codigo: string) {
+    try {
+      definirRemovidos({ itens: remocaoDaConsulta.remover({ tipo, id }), erro: '' })
+      definirUltimaRemocao({ tipo, id, codigo })
+    } catch {
+      definirRemovidos((atual) => ({
+        ...atual,
+        erro: 'Não foi possível ocultar o registro nesta sessão.',
+      }))
+    }
+  }
+  function desfazerRemocao() {
+    if (!ultimaRemocao) return
+    try {
+      definirRemovidos({ itens: remocaoDaConsulta.restaurar(ultimaRemocao), erro: '' })
+      definirUltimaRemocao(null)
+    } catch {
+      definirRemovidos((atual) => ({ ...atual, erro: 'Não foi possível desfazer a ocultação.' }))
+    }
+  }
+  const [filtrosInspecao, definirFiltrosInspecaoLocal] =
+    useState<FiltrosConsulta>(filtrosConsultaIniciais)
+  const [filtrosNaoConformidade, definirFiltrosNaoConformidadeLocal] =
+    useState<FiltrosConsulta>(filtrosConsultaIniciais)
   const navegar = useNavigate()
   const gravacoes = useGravacoesApi()
   const demonstracao = modoDemonstracao()
@@ -90,6 +137,14 @@ export function useInspecoes() {
   )
   const inicioNC = parametros.get('inicioNC') ?? ''
   const fimNC = parametros.get('fimNC') ?? ''
+  const equipamentoNC = parametros.get('equipamentoNC') ?? ''
+  const criticidadeNC = parametros.get('criticidadeNC') ?? ''
+  const severidadeNC = new Map<string, 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'>([
+    ['BAIXA', 'LOW'],
+    ['MEDIA', 'MEDIUM'],
+    ['ALTA', 'HIGH'],
+    ['CRITICA', 'CRITICAL'],
+  ]).get(criticidadeNC)
   const equipamentosDemo = useMemo(
     () => (demonstracao ? servicoEquipamentos.listar() : []),
     [demonstracao],
@@ -128,7 +183,12 @@ export function useInspecoes() {
   useEffect(() => {
     if (
       demonstracao ||
-      (!termoNaoConformidade.trim() && filtroNaoConformidade === 'TODAS' && !inicioNC && !fimNC)
+      (!termoNaoConformidade.trim() &&
+        filtroNaoConformidade === 'TODAS' &&
+        !inicioNC &&
+        !fimNC &&
+        !equipamentoNC &&
+        !criticidadeNC)
     ) {
       definirRecorteNC(null)
       definirErroNC('')
@@ -144,6 +204,8 @@ export function useInspecoes() {
           tratamentoCentral.listar(controller.signal, {
             ...recorteTratamento(termoNaoConformidade, filtroNaoConformidade),
             ...periodoTratamento(inicioNC, fimNC),
+            ...(equipamentoNC ? { equipmentId: equipamentoNC } : {}),
+            ...(severidadeNC ? { severity: severidadeNC } : {}),
           }),
         )
         .then((itens) => {
@@ -167,6 +229,9 @@ export function useInspecoes() {
     filtroNaoConformidade,
     inicioNC,
     fimNC,
+    equipamentoNC,
+    criticidadeNC,
+    severidadeNC,
     tentativa,
     gravacoes,
   ])
@@ -270,6 +335,55 @@ export function useInspecoes() {
     else novos.delete(campo)
     definirParametros(novos, { replace: true })
   }
+  function alterarFiltros(campo: 'ordens' | 'nc' | 'ocorrencias', filtros: FiltrosConsulta) {
+    if (demonstracao) {
+      if (campo === 'ordens') definirFiltrosInspecaoLocal(filtros)
+      else if (campo === 'nc') definirFiltrosNaoConformidadeLocal(filtros)
+      else {
+        definirEquipamentoOcorrencia(filtros.equipamento)
+        definirCriticidadeOcorrencia(filtros.criticidade)
+        definirDataInicioOcorrencia(filtros.inicio)
+        definirDataFimOcorrencia(filtros.fim)
+      }
+      return
+    }
+    const novos = new URLSearchParams(parametros)
+    const nomes =
+      campo === 'ordens'
+        ? ['equipamentoId', '', 'inicio', 'fim']
+        : campo === 'nc'
+          ? ['equipamentoNC', 'criticidadeNC', 'inicioNC', 'fimNC']
+          : ['equipamentoOcorrencia', 'criticidadeOcorrencia', 'inicioOcorrencia', 'fimOcorrencia']
+    const valores = [filtros.equipamento, filtros.criticidade, filtros.inicio, filtros.fim]
+    nomes.forEach((nome, indice) => {
+      if (!nome) return
+      const valor = valores[indice]
+      if (valor && valor !== 'TODOS' && valor !== 'TODAS') novos.set(nome, valor)
+      else novos.delete(nome)
+    })
+    definirParametros(novos, { replace: true })
+  }
+  function limparFiltrosConsulta(campo: 'ordens' | 'nc') {
+    if (demonstracao) {
+      if (campo === 'ordens') {
+        definirTermo('')
+        definirFiltro('TODAS')
+        definirFiltrosInspecaoLocal(filtrosConsultaIniciais)
+      } else {
+        definirTermoNaoConformidade('')
+        definirFiltroNaoConformidade('TODAS')
+        definirFiltrosNaoConformidadeLocal(filtrosConsultaIniciais)
+      }
+      return
+    }
+    const novos = new URLSearchParams(parametros)
+    const nomes =
+      campo === 'ordens'
+        ? ['busca', 'situacao', 'equipamentoId', 'inicio', 'fim', 'ordem']
+        : ['buscaNC', 'situacaoNC', 'equipamentoNC', 'criticidadeNC', 'inicioNC', 'fimNC']
+    nomes.forEach((nome) => novos.delete(nome))
+    definirParametros(novos, { replace: true })
+  }
   const equipamentosRecorte = new Map(recorte.equipamentos.map((item) => [item.id, item]))
   const frente = parametros.get('frente')
   const {
@@ -279,6 +393,7 @@ export function useInspecoes() {
     ultimasOcorrencias,
     contagens,
     contagensNC,
+    opcoesEquipamentosInspecoes,
   } = consultarGestao({
     equipamentos,
     demonstrativas: demonstracao ? inspecoesDemonstrativas : [],
@@ -295,6 +410,8 @@ export function useInspecoes() {
     criticidadeOcorrencia,
     dataInicioOcorrencia,
     dataFimOcorrencia,
+    filtrosInspecao: demonstracao ? filtrosInspecao : undefined,
+    filtrosNaoConformidade: demonstracao ? filtrosNaoConformidade : undefined,
   })
 
   const temFiltrosOcorrenciasAtivos = Boolean(
@@ -365,11 +482,82 @@ export function useInspecoes() {
   }
 
   return {
+    removerRegistro,
+    desfazerRemocao,
+    ultimaRemocao,
+    erroRemocao: removidos.erro,
+    totalOcultos: removidos.itens.length,
+    mostrarRegistrosOcultos: () => {
+      try {
+        definirRemovidos({ itens: remocaoDaConsulta.restaurarTodos(), erro: '' })
+        definirUltimaRemocao(null)
+      } catch {
+        definirRemovidos((atual) => ({
+          ...atual,
+          erro: 'Não foi possível restaurar os registros ocultos.',
+        }))
+      }
+    },
+    filtrosInspecao: demonstracao
+      ? filtrosInspecao
+      : {
+          equipamento: equipamentoOrdem || 'TODOS',
+          criticidade: 'TODAS' as const,
+          inicio: inicioOrdem,
+          fim: fimOrdem,
+        },
+    definirFiltrosInspecao: (filtros: FiltrosConsulta) => alterarFiltros('ordens', filtros),
+    filtrosNaoConformidade: demonstracao
+      ? filtrosNaoConformidade
+      : {
+          equipamento: equipamentoNC || 'TODOS',
+          criticidade: (criticidadeNC || 'TODAS') as FiltrosConsulta['criticidade'],
+          inicio: inicioNC,
+          fim: fimNC,
+        },
+    definirFiltrosNaoConformidade: (filtros: FiltrosConsulta) => alterarFiltros('nc', filtros),
+    filtrosOcorrencias: demonstracao
+      ? {
+          equipamento: equipamentoOcorrencia,
+          criticidade: criticidadeOcorrencia,
+          inicio: dataInicioOcorrencia,
+          fim: dataFimOcorrencia,
+        }
+      : {
+          equipamento: ocorrenciasCentrais.equipamento,
+          criticidade: ocorrenciasCentrais.criticidade,
+          inicio: ocorrenciasCentrais.inicio,
+          fim: ocorrenciasCentrais.fim,
+        },
+    definirFiltrosOcorrencias: (filtros: FiltrosConsulta) => alterarFiltros('ocorrencias', filtros),
+    opcoesEquipamentosInspecoes: demonstracao
+      ? opcoesEquipamentosInspecoes
+      : equipamentos.map((item) => ({ id: item.id, frota: item.frota, equipamento: item.modelo })),
+    temFiltrosInspecao: demonstracao
+      ? Boolean(termo || filtro !== 'TODAS' || temFiltrosConsulta(filtrosInspecao))
+      : temRecorte,
+    temFiltrosNaoConformidade: demonstracao
+      ? Boolean(
+          termoNaoConformidade ||
+            filtroNaoConformidade !== 'TODAS' ||
+            temFiltrosConsulta(filtrosNaoConformidade),
+        )
+      : Boolean(
+          termoNaoConformidade ||
+            filtroNaoConformidade !== 'TODAS' ||
+            inicioNC ||
+            fimNC ||
+            equipamentoNC ||
+            criticidadeNC,
+        ),
+    limparFiltrosInspecao: () => limparFiltrosConsulta('ordens'),
+    limparFiltrosNaoConformidade: () => limparFiltrosConsulta('nc'),
     demonstracao,
     carregando,
     erroConsulta,
     recarregar: () => definirTentativa((valor) => valor + 1),
     atualizarRegistroCentral: (registro: NaoConformidade) => {
+      definirTentativa((valor) => valor + 1)
       definirNaoConformidades((atuais) =>
         atuais.map((item) => (item.id === registro.id ? registro : item)),
       )
@@ -378,15 +566,20 @@ export function useInspecoes() {
       )
     },
     abaAtiva,
-    definirAbaAtiva,
-    inspecoesVisiveis: temRecorte
+    definirAbaAtiva: (aba: AbaInspecoes) => {
+      const novos = new URLSearchParams(parametros)
+      novos.set('aba', aba)
+      definirParametros(novos, { replace: true })
+    },
+    inspecoesVisiveis: (temRecorte
       ? carregandoRecorte || erroRecorte
         ? []
         : recorte.inspecoes.map((item) => ({
             ...item,
             equipamento: equipamentosRecorte.get(item.equipamento_id),
           }))
-      : inspecoesVisiveis,
+      : inspecoesVisiveis
+    ).filter((item) => constaNaConsulta('inspecao', item.id)),
     consultaOrdensPendente: temRecorte && carregandoRecorte,
     erroConsultaOrdens: temRecorte ? erroRecorte : '',
     equipamentoOrdem,
@@ -471,13 +664,18 @@ export function useInspecoes() {
         ].some((campo) => parametros.has(campo)),
     limparFiltrosOcorrencias,
     contagens,
-    naoConformidadesVisiveis:
-      !demonstracao &&
-      (termoNaoConformidade.trim() || filtroNaoConformidade !== 'TODAS' || inicioNC || fimNC)
-        ? carregandoNC || erroNC
-          ? []
-          : (recorteNC ?? [])
-        : naoConformidadesVisiveis,
+    naoConformidadesVisiveis: (!demonstracao &&
+    (termoNaoConformidade.trim() ||
+      filtroNaoConformidade !== 'TODAS' ||
+      inicioNC ||
+      fimNC ||
+      equipamentoNC ||
+      criticidadeNC)
+      ? carregandoNC || erroNC
+        ? []
+        : (recorteNC ?? [])
+      : naoConformidadesVisiveis
+    ).filter((item) => constaNaConsulta('nao-conformidade', item.id)),
     inicioNC,
     fimNC,
     definirPeriodoNC: (campo: 'inicioNC' | 'fimNC', valor: string) => definirFiltroNC(campo, valor),

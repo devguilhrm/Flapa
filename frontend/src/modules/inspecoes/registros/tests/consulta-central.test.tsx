@@ -324,3 +324,96 @@ it('restaura filtros de NC pela URL e envia busca e situação à consulta centr
     ).toBe(true),
   )
 })
+
+it('aplica os filtros visuais de NC no servidor e conserva critérios da outra seção na URL', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'gestor',
+    nome: 'Gestor',
+    email: '',
+    perfil: 'administrador',
+    frenteId: 'frente',
+  })
+  const transporte = vi.fn(
+    async (_url: string) =>
+      new Response('[]', {
+        headers: { 'X-Has-Next': 'false', 'X-Total-Count': '0', 'X-Limit': '100', 'X-Offset': '0' },
+      }),
+  )
+  vi.stubGlobal('fetch', transporte)
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(
+      MemoryRouter,
+      {
+        initialEntries: [
+          '/inspecoes?aba=nao-conformidades&buscaNC=freio&busca=FL-REAL&inicio=2026-12-01',
+        ],
+      },
+      children,
+    )
+  const { result } = renderHook(() => useInspecoes(), { wrapper })
+  await waitFor(() => expect(result.current.carregando).toBe(false))
+  act(() =>
+    result.current.definirFiltrosNaoConformidade({
+      equipamento: 'maquina',
+      criticidade: 'CRITICA',
+      inicio: '2026-12-15',
+      fim: '2026-12-16',
+    }),
+  )
+  await waitFor(() =>
+    expect(
+      transporte.mock.calls.some(([url]) => {
+        const q = new URL(url, 'http://localhost').searchParams
+        return (
+          url.includes('nonconformities?') &&
+          q.get('equipmentId') === 'maquina' &&
+          q.get('severity') === 'CRITICAL' &&
+          q.get('q') === 'freio' &&
+          q.get('from') === '2026-12-15T03:00:00.000Z' &&
+          q.get('to') === '2026-12-17T03:00:00.000Z'
+        )
+      }),
+    ).toBe(true),
+  )
+  expect(result.current.termo).toBe('FL-REAL')
+  expect(result.current.inicioOrdem).toBe('2026-12-01')
+  act(() => result.current.limparFiltrosNaoConformidade())
+  await waitFor(() => expect(result.current.termoNaoConformidade).toBe(''))
+  expect(result.current.filtrosNaoConformidade).toEqual({
+    equipamento: 'TODOS',
+    criticidade: 'TODAS',
+    inicio: '',
+    fim: '',
+  })
+  expect(result.current.termo).toBe('FL-REAL')
+  expect(result.current.inicioOrdem).toBe('2026-12-01')
+})
+
+it('torna a falha central visível sem consultar exemplos e permite repetir a consulta', async () => {
+  vi.stubEnv('VITE_DATA_MODE', 'api')
+  vi.spyOn(sessaoOperacional, 'atual').mockReturnValue({
+    id: 'gestor',
+    nome: 'Gestor',
+    email: '',
+    perfil: 'administrador',
+    frenteId: 'frente',
+  })
+  const transporte = vi.fn(
+    async () =>
+      new Response(
+        JSON.stringify({ code: 'UNAVAILABLE', detail: 'Consulta central indisponível' }),
+        { status: 503 },
+      ),
+  )
+  vi.stubGlobal('fetch', transporte)
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(MemoryRouter, {}, children)
+  const { result } = renderHook(() => useInspecoes(), { wrapper })
+  await waitFor(() => expect(result.current.erroConsulta).toBeTruthy())
+  expect(result.current.inspecoesVisiveis).toEqual([])
+  expect(result.current.naoConformidadesVisiveis).toEqual([])
+  const antes = transporte.mock.calls.length
+  act(() => result.current.recarregar())
+  await waitFor(() => expect(transporte.mock.calls.length).toBeGreaterThan(antes))
+})

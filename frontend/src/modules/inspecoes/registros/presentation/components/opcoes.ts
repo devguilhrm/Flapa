@@ -1,4 +1,5 @@
-import type { FiltroInspecao, SituacaoNaoConformidade } from '../hooks/useInspecoes'
+import type { SituacaoNaoConformidade } from '../../../ocorrencias/domain/dados'
+import type { FiltroInspecao } from '../../domain/consulta'
 
 export const filtrosInspecao: { valor: FiltroInspecao; rotulo: string }[] = [
   { valor: 'TODAS', rotulo: 'Todas' },

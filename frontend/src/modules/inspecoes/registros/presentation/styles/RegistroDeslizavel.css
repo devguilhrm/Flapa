@@ -1,0 +1,57 @@
+.registro-deslizavel {
+  min-width: 0;
+  width: 100%;
+  justify-self: center;
+}
+.registro-deslizavel:has(.cartao-nao-conformidade) {
+  max-width: 960px;
+}
+.registro-swipe,
+.registro-swipe > .swipe-row__clip {
+  height: auto;
+  border-radius: 16px;
+}
+.registro-swipe .swipe-row__surface {
+  display: block;
+  height: auto;
+  padding: 0;
+}
+.registro-swipe .swipe-row__action {
+  font-size: 13px;
+  white-space: normal;
+}
+.registro-swipe article {
+  margin: 0;
+}
+.aviso-remocao-registro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.registro-swipe .swipe-row__toggle,
+.registro-swipe .swipe-row__toggle:focus-visible {
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-height: 44px;
+  height: auto;
+  margin: 4px 12px 8px auto;
+  padding: 8px 12px;
+  overflow: visible;
+  clip-path: none;
+  border: 1px solid var(--flapa-borda);
+  border-radius: 12px;
+  background: var(--flapa-superficie);
+  color: var(--flapa-texto);
+  font-size: 12px;
+  transform: none;
+}
+.registro-swipe .swipe-row__toggle:focus-visible {
+  outline: 2px solid var(--flapa-azul, #2d6193);
+  outline-offset: 2px;
+}

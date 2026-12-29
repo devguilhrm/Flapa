@@ -1,3 +1,4 @@
+import { limparOcultacoesDaConsulta } from '../../modules/inspecoes/registros/infrastructure/registros-removidos-local'
 import {
   consultarSessao,
   encerrarSessao,
@@ -15,6 +16,8 @@ export const operacoesSessao = {
     modoDemonstracao()
       ? entrarSessao(repositorioSessaoSeed, email, senha)
       : sessaoOperacional.entrar(email, senha),
-  sair: () =>
-    modoDemonstracao() ? encerrarSessao(repositorioSessaoSeed) : sessaoOperacional.sair(),
+  sair: () => {
+    limparOcultacoesDaConsulta()
+    return modoDemonstracao() ? encerrarSessao(repositorioSessaoSeed) : sessaoOperacional.sair()
+  },
 }
