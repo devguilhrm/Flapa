@@ -37,7 +37,7 @@ Aplicar filtros exige ao menos um critério do popup; a busca externa não conta
 
 `FiltrosEquipamentos` oferece a prop opcional `icones`, com encaixes `identificacao`, `caracteristicas`, `localizacao`, `periodo` e `categoria`. Cada encaixe aceita SVG como ReactNode e mantém ícone padrão quando não configurado. Os ícones decorativos ficam fora do nome acessível e têm dimensões limitadas; nenhuma option nativa recebe SVG.
 
-Por organização solicitada pela pessoa usuária, o popup, o CSS e os metadados visuais dos filtros ficam em `src/features/equipamentos/components/pages/filtros/`, junto à pasta `imagens/`. A página ativa importa diretamente esses arquivos. As regras e a consulta continuam em `modules/equipamentos/cadastro/domain/` e `application/`; essa localização da apresentação é uma exceção explícita ao destino geral da migração.
+O popup, o CSS, os metadados visuais e `imagens/` ficam em `src/modules/equipamentos/cadastro/presentation/components/filtros/`. A página ativa importa diretamente esses arquivos. As regras e a consulta permanecem em `domain/` e `application/` da mesma capacidade; não há árvore produtiva paralela em `src/features/`.
 
 O período do popup abre o Calendário da frota, em `modules/equipamentos/historico/`, com mês, semana, ano, seleção de dia e resumo do intervalo. Os filtros cadastrais também se aplicam aos eventos históricos. Primeiro registro observado não equivale a inclusão confirmada; dados demonstrativos têm rótulo. Oficina e dias em manutenção permanecem aguardando integração por decisão da pessoa usuária, sem inferir manutenção a partir de inatividade. No ano, os minicalendários são informativos e o nome do mês abre a grade diária; em 320 px, a grade diária pode rolar internamente para preservar alvos de toque.
 
@@ -119,3 +119,17 @@ Na identificação dos registros de Equipamentos, placas são compostas com elem
 ## Checklist reconstruído
 
 A rota /checklist usa modules/checklists/preenchimento/presentation, com classes check-*, contexto compacto, roteiro lateral no desktop e seletor no celular. Respostas e requisitos incompletos são contagens distintas. Observação conforme é opcional sob demanda. Feedback de persistência permanece no rodapé, sem deslocar foco nem rolagem. Arquivos demonstrativos guardam somente o nome. A revisão vinculada às inspeções conserva ChecklistPagina.css, ChecklistWorkspace.css e o formulário compartilhado anterior.
+
+## Consulta de ordens de serviço
+
+Os painéis de Inspeções, Tratamento de não conformidades e Últimas ocorrências seguem a consulta de Equipamentos, com título, busca em cápsula de 24 px, filtros com indicador deslizante e registros verticais de 16 px com relevo azul discreto. Os resumos de registros seguem a paleta do Radar, com azul, petróleo, âmbar, verde e texto branco; todos os resumos seguem essa mesma paleta; no celular, o total ocupa a largura e os demais resumos se distribuem em duas colunas. As contagens gerais permanecem independentes da busca, e a quantidade de resultados anuncia o recorte atual. Limpar filtros restaura busca e situação.
+
+`CardResize` mede a consulta durante filtragem, tratamento e troca de seção e anima sua altura por 400 ms. A rolagem nos três painéis começa no próximo quadro ao filtrar e confirma o fim após a expansão. Os cards usam padding vertical de 12 px e blocos de equipamento de 44 px. O wrapper permite o popup de período ultrapassar seus limites. Movimento reduzido desativa as transições. Estilos ficam restritos a `.pagina-inspecoes`; os consumidores compartilhados da Home preservam sua apresentação. No tema escuro, seleção e alertas recebem cores locais de contraste. Aceites e evidências estão em [tarefas de ordens](../specs/service-orders/tasks.md).
+
+No escuro, os três painéis distinguem superfície principal (#162637), campos e superfícies suaves (#203448) e bordas (#405970). O destaque de borda/progresso tem tons claros próprios para azul, petróleo, âmbar e verde; o fundo dos resumos e ícones mantém a saturação e texto branco. Sombras usam preto e luz interna discreta. Estados de espera e execução acompanham a mesma paleta. Inputs, selects e textarea de tratamento e período herdam fundo, texto, borda e color-scheme escuros; textos principais dos registros mantêm hierarquia sobre rótulos secundários.
+
+## Conciliação visual e operacional da Feature 006
+
+Na consulta de inspeções, telas pequenas empilham as situações e resumos para preservar palavras e alvos de 44 px. Mostrar ações permanece visível para clique, toque e teclado; o gesto é uma alternativa. Ocultar nesta sessão preserva os totais centrais e permite restauração após recarga. A origem demonstrativa do Radar permanece visível acima dos indicadores mesmo quando as ajudas estão recolhidas.
+
+No checklist demonstrativo, o painel por perguntas não apresenta o rodapé de salvamento retirado na 004. O checklist integrado preserva o salvamento explícito da 005; cópia preparada, evidências e fila continuam sob os casos de uso da execução. Limpar a seleção integrada não equivale a excluir uma resposta ou seus arquivos no servidor. Observação, IDs e bytes são preservados; retirada de foto exige a operação explícita da inspeção.
