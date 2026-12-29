@@ -114,3 +114,7 @@ Implementar autenticação real, novos endpoints do backend, PDF, sincronizaçã
 - Verificado em Edge com 1440 e 390 px: barra com 760 e 362 px, respectivamente, e os seis textos centralizados sem overflow horizontal. Typecheck, build e 355 testes aprovados, usando configuração temporária de caminhos absolutos na suíte.
 - Na composição com resumo de não conformidades, somente a pesquisa é estreitada e centralizada: sua largura é a média entre os 780 px do topo e a largura disponível da base, limitada a 100% em telas menores. Resumo e filtros de situação mantêm suas dimensões, formando a composição em pirâmide.
 - O painel Tratamento de não conformidades fica centralizado e limitado a 1040 px, aproximando as laterais do cabeçalho, resumo e filtros às dos registros. Em telas menores ocupa somente a largura disponível.
+
+## Espaçamento das respostas do checklist
+
+- As alternativas e as ações de limpar/adicionar observação usam intervalo de 24 px (16 px em contêiner de até 600 px). As ações ficam 24 px abaixo da região anterior. Preservam seleção, foco e quebra responsiva.

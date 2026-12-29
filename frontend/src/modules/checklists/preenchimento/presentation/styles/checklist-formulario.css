@@ -48,7 +48,7 @@
 .check-answers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 24px;
   min-width: 0;
   border: 0;
   padding: 0;
@@ -189,7 +189,7 @@
 @container checklist (max-width:600px) {
   .check-answers {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 16px;
   }
   .check-answers label {
     min-height: 46px;
@@ -214,7 +214,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 24px;
+  margin-top: 24px;
 }
 .check-work .check-text-button.check-clear-answer {
   color: var(--flapa-erro-texto);
@@ -246,7 +247,7 @@
     margin-top: 4px;
   }
   .check-item-actions {
-    gap: 8px;
+    gap: 16px;
     justify-content: flex-start;
     flex-wrap: wrap;
   }
