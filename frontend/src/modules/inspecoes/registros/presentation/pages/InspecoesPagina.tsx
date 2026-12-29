@@ -1,6 +1,7 @@
 import { modoDemonstracao } from '../../../../../app/composicao/sessao'
 import { AgendaEquipeCentral } from '../../../../manutencao/api/presentation/AgendaEquipeCentral'
-import { useRef, type PointerEvent } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { RevelarCards } from '../../../../../components/feedback/EsqueletoCards'
 import { CardResize } from '../../../../../components/layout/CardResize'
 import { AbasDeslizantes } from '../../../../../components/navigation/AbasDeslizantes'
@@ -30,6 +31,16 @@ export function PaginaInspecoes({ perfil = 'administrador' }: { perfil?: Perfil 
     feedback,
   } = useOrdensManutencao()
   const { abaAtiva, definirAbaAtiva, contagensNC, aviso, ultimasOcorrencias } = estado
+  const { hash, key } = useLocation()
+  useEffect(() => {
+    if (hash !== '#painel-registros' || (modoDemonstracao() && !pronto)) return
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById('painel-registros')
+        ?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [hash, key, pronto])
   const gesto = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null)
   const suprimirClique = useRef(false)
   function cancelarGesto(evento: PointerEvent<HTMLDivElement>) {

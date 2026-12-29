@@ -30,6 +30,30 @@ function obterNaoConformidade(codigo: string): HTMLElement {
 }
 
 describe('PaginaInspecoes', () => {
+  it('leva o acesso direto aos registros sem parar na agenda', async () => {
+    const scrollIntoView = vi.fn()
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    })
+    try {
+      render(
+        <MemoryRouter initialEntries={['/inspecoes?aba=inspecoes#painel-registros']}>
+          <PaginaInspecoes />
+        </MemoryRouter>,
+      )
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled())
+      expect(scrollIntoView.mock.instances).toContain(document.getElementById('painel-registros'))
+      expect(screen.getByRole('tab', { name: 'Inspeções' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', original)
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+    }
+  })
   it('troca seções pelo painel abaixo das abas, sem gesto na barra ou em campos', () => {
     renderizarPagina()
     function deslizar(alvo: HTMLElement, dx: number, dy = 0, cancelar = false) {

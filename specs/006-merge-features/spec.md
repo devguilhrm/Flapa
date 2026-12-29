@@ -4,6 +4,8 @@ Branch de destino: `feature-006-merge-features`. Origem visual: `feature-004` (`
 
 ## Aceites
 
+- O botão Ver inspeções da Visão geral seleciona a aba Inspeções e posiciona a consulta em seus registros, abaixo da agenda da equipe, nos modos demonstrativo e integrado.
+
 - Layout, temas, animações, seletores, detalhes e gestos da 004 coexistem com as rotas, permissões, consultas e comandos da 005.
 - Modos demonstrativo e integrado permanecem explícitos; erros HTTP/rede não carregam exemplos como substituição. Radar continua demonstrativo até integração própria.
 - Inspeções, NC e ocorrências conservam filtros centrais na URL, carregamento, erro, retry, navegação por UUID e atualização depois de escrita. Gestos usam as situações válidas do modo atual.

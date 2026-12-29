@@ -153,7 +153,7 @@ describe('Home operacional', () => {
     expect(screen.getByRole('heading', { name: 'Visão geral' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver inspeções' })).toHaveAttribute(
       'href',
-      '/inspecoes',
+      '/inspecoes?aba=inspecoes#painel-registros',
     )
     expect(screen.queryByText('Rascunho')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Continuar checklist/ })).not.toBeInTheDocument()

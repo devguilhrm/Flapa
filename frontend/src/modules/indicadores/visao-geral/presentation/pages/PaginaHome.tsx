@@ -121,7 +121,7 @@ export function PaginaHome({ nomeUsuario }: { nomeUsuario?: string }) {
           {nomeUsuario && <p className="eyebrow">Olá, {nomeUsuario}!</p>}
           <h1>Visão geral</h1>
         </div>
-        <Link className="button secondary" to="/inspecoes">
+        <Link className="button secondary" to="/inspecoes?aba=inspecoes#painel-registros">
           Ver inspeções <Icone nome="seta" tamanho={16} />
         </Link>
       </header>
