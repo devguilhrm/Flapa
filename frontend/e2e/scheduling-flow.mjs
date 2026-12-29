@@ -991,11 +991,11 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
     expect(occurrenceParameters.get('severity')).toBe('CRITICAL')
     expect(occurrenceParameters.get('from')).toBe(`${today}T03:00:00.000Z`)
     await expect(
-      pagina.getByRole('textbox', { name: 'Buscar ocorrências', exact: true }),
+      pagina.getByRole('searchbox', { name: 'Buscar ocorrências', exact: true }),
     ).toHaveValue('Vazamento')
     await pagina.reload()
     await expect(
-      pagina.getByRole('textbox', { name: 'Buscar ocorrências', exact: true }),
+      pagina.getByRole('searchbox', { name: 'Buscar ocorrências', exact: true }),
     ).toHaveValue('Vazamento')
 
     const occurrence = pagina
@@ -1111,14 +1111,14 @@ export async function verifyScheduling({ pagina, browser, backend, origem }) {
       `${origem}/inspecoes?${new URLSearchParams({ busca: missingFromFirstPage, inicio: today, fim: today, ordem: 'latest' })}`,
     )
     const list = pagina.getByRole('region', { name: 'Lista de inspeções', exact: true })
-    await expect(list.getByRole('article')).toHaveCount(1)
+    await expect(list.getByRole('group', { name: 'Resultados de inspeções', exact: true }).getByRole('article')).toHaveCount(1)
     await expect(list.getByRole('link', { name: 'Abrir inspeção', exact: true })).toHaveAttribute(
       'href',
       `/inspecoes/${missingFromFirstPage}/checklist`,
     )
     await pagina.reload()
-    await expect(list.getByRole('article')).toHaveCount(1)
-    await expect(list.getByRole('textbox', { name: 'Buscar inspeção' })).toHaveValue(
+    await expect(list.getByRole('group', { name: 'Resultados de inspeções', exact: true }).getByRole('article')).toHaveCount(1)
+    await expect(list.getByRole('searchbox', { name: 'Buscar inspeção' })).toHaveValue(
       missingFromFirstPage,
     )
     await pagina.goto(`${origem}/equipamentos`)
