@@ -2,27 +2,8 @@
   min-width: 0;
   padding: clamp(16px, 2vw, 26px);
   border: 1px solid var(--mt-borda);
-  border-radius: 8px;
+  border-radius: 20px;
   background: var(--flapa-superficie);
-}
-.pagina-radar .manutencao-pareto-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-.pagina-radar .manutencao-pareto-topo h3 {
-  margin: 0 0 5px;
-  color: var(--mt-texto);
-  font-size: 17px;
-  letter-spacing: -0.025em;
-}
-.pagina-radar .manutencao-pareto-topo p {
-  margin: 0;
-  color: var(--mt-secundario);
-  font-size: 13px;
-  line-height: 1.5;
 }
 .pagina-radar .manutencao-segmentado {
   display: flex;
@@ -30,14 +11,14 @@
   gap: 3px;
   padding: 3px;
   border: 1px solid var(--mt-borda);
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--mt-suave);
 }
 .pagina-radar .manutencao-segmentado button {
   min-height: 44px;
   padding: 0 14px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 10px;
   color: var(--mt-secundario);
   background: transparent;
   font-size: 12px;
@@ -51,7 +32,7 @@
 }
 .pagina-radar .manutencao-segmentado button:focus-visible,
 .pagina-radar .pareto-coluna:focus-visible,
-.pagina-radar .pareto-detalhes summary:focus-visible {
+.pagina-radar .pareto-detalhes .t-acc-head:focus-visible {
   outline: 2px solid var(--flapa-primaria);
   outline-offset: 2px;
 }
@@ -63,9 +44,9 @@
   font-size: 11px;
 }
 .pagina-radar .pareto-legenda-superior {
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 32px;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 .pagina-radar .pareto-legenda span {
   display: inline-flex;
@@ -247,10 +228,9 @@
   overflow-wrap: anywhere;
 }
 .pagina-radar .pareto-selecao {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 284px) minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
   gap: 4px 12px;
   margin: 12px 0 0;
   padding: 11px 14px;
@@ -261,31 +241,85 @@
   font-size: 12px;
 }
 .pagina-radar .pareto-selecao span {
+  align-self: center;
   color: var(--mt-secundario);
+  text-align: right;
 }
-.pagina-radar .pareto-rodape {
-  display: flex;
+.pagina-radar .pareto-selecao .pareto-concentracao {
+  text-align: center;
+}
+.pagina-radar .pareto-grupo-navegacao {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
-  color: var(--mt-secundario);
-  font-size: 12px;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
 }
-.pagina-radar .pareto-rodape p {
-  margin: 0;
+.pagina-radar .pareto-grupo-navegacao strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+.pagina-radar .pareto-grupo-navegacao button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--mt-borda);
+  border-radius: 8px;
+  background: var(--flapa-superficie-suave);
+  color: var(--mt-texto);
+  font-size: 24px;
+  cursor: pointer;
+}
+.pagina-radar .pareto-grupo-navegacao button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pagina-radar .pareto-grupo-navegacao button:focus-visible {
+  outline: 2px solid var(--mt-texto);
+  outline-offset: 2px;
+}
+.pagina-radar .pareto-inspecao line {
+  stroke: var(--mt-azul);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.pagina-radar .pareto-tooltip {
+  position: absolute;
+  z-index: 5;
+  top: 40%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 6px;
+  width: min(200px, 55%);
+  padding: 12px;
+  border: 1px solid var(--mt-borda);
+  border-radius: 10px;
+  background: var(--flapa-superficie);
+  color: var(--mt-texto);
+  box-shadow: 0 8px 20px #17304c26;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.pagina-radar .pareto-tooltip span {
+  color: var(--mt-secundario);
 }
 .pagina-radar .pareto-detalhes {
   margin-top: 18px;
   padding-top: 12px;
   border-top: 1px solid var(--mt-borda);
 }
-.pagina-radar .pareto-detalhes summary {
+.pagina-radar .pareto-detalhes .t-acc-head {
   min-height: 44px;
   display: flex;
   align-items: center;
-  width: max-content;
   color: var(--mt-azul);
   font-size: 12px;
   font-weight: 700;
@@ -304,12 +338,6 @@
 }
 .pagina-radar .pareto-detalhes tr[data-selecionado='true'] {
   background: var(--flapa-primaria-suave);
-}
-@media (max-width: 700px) {
-  .pagina-radar .manutencao-pareto-topo {
-    align-items: start;
-    flex-direction: column;
-  }
 }
 @media (max-width: 430px) {
   .pagina-radar .manutencao-segmentado {
@@ -337,4 +365,135 @@ html[data-tema='escuro'] .pagina-radar .manutencao-grafico {
 }
 html[data-tema='escuro'] .pagina-radar .pareto-linha-oitenta span {
   color: #f0b2ca;
+}
+.pagina-radar .pareto-detalhes .t-acc-head {
+  border-radius: 12px;
+}
+.pagina-radar .pareto-vazio {
+  padding: 24px 12px;
+  color: var(--mt-secundario);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pagina-radar .manutencao-segmentado button,
+  .pagina-radar .pareto-coluna {
+    transition:
+      background var(--hover-dur) var(--hover-ease),
+      border-color var(--hover-dur) var(--hover-ease),
+      transform var(--hover-dur) var(--hover-ease);
+  }
+  .pagina-radar .pareto-selecao {
+    animation: pareto-revelar var(--tabs-dur) var(--tabs-ease);
+  }
+  .pagina-radar .manutencao-segmentado button:active {
+    transform: scale(0.97);
+  }
+}
+@keyframes pareto-revelar {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pagina-radar .pareto-toolbar {
+  display: grid;
+  grid-template-columns: 248px 184px repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pagina-radar .pareto-toolbar .pareto-calendario {
+  min-width: 0;
+  margin: 0;
+}
+.pagina-radar .pareto-toolbar .manutencao-segmentado {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  box-sizing: border-box;
+  align-items: stretch;
+  justify-self: start;
+}
+.pagina-radar .pareto-toolbar .manutencao-segmentado button {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding-block: 0;
+  padding-inline: 8px;
+  font-size: 11px;
+}
+.pagina-radar .pareto-calendario-navegacao {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.pagina-radar .pareto-calendario-navegacao span {
+  text-align: center;
+  font: 650 14px/1.2 var(--fonte-interface);
+  color: var(--mt-texto);
+  font-variant-numeric: tabular-nums;
+}
+.pagina-radar .pareto-calendario-navegacao button {
+  display: grid;
+  place-items: center;
+  font: 500 13px/1.5 var(--fonte-interface);
+  height: 48px;
+  min-width: 44px;
+  border: 1px solid var(--mt-borda);
+  border-radius: 12px;
+  background: var(--flapa-superficie);
+  color: var(--mt-secundario);
+  cursor: pointer;
+}
+.pagina-radar .pareto-calendario-navegacao button:first-child > .icone-sistema {
+  transform: rotate(180deg);
+}
+.pagina-radar .pareto-calendario-navegacao button:focus-visible {
+  outline: 2px solid var(--flapa-primaria);
+  outline-offset: 2px;
+}
+.pagina-radar .pareto-calendario-navegacao button[aria-label] {
+  font-size: 24px;
+  line-height: 1;
+}
+.pagina-radar .pareto-toolbar .radar-filtro {
+  width: 100%;
+  min-width: 0;
+}
+.pagina-radar .pareto-toolbar .radar-filtro-rotulo {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .pagina-radar .pareto-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .pagina-radar .pareto-selecao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pagina-radar .pareto-grupo-navegacao {
+    width: min(284px, 100%);
+  }
+  .pagina-radar .pareto-selecao span {
+    text-align: left;
+  }
+  .pagina-radar .pareto-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.shell .pagina-radar .pareto-toolbar .manutencao-segmentado {
+  border-radius: 24px;
+}
+.shell .pagina-radar .pareto-toolbar .manutencao-segmentado button {
+  border-radius: 20px;
 }

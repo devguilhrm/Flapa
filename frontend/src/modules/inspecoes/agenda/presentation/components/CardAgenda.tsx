@@ -1,4 +1,4 @@
-import { Delete02Icon } from '@hugeicons/core-free-icons'
+import { Delete02Icon, Edit02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { animate, stagger } from 'animejs'
 import { useEffect, useRef, useState } from 'react'
@@ -33,7 +33,7 @@ import { DecisaoCancelamento } from './DecisaoCancelamento'
 import { DocumentoProgramacao } from './DocumentoProgramacao'
 import { FormularioAgendamento } from './FormularioAgendamento'
 import { FormularioEdicaoExemplo } from './FormularioEdicaoExemplo'
-import SwipeRow from './SwipeRow'
+import SwipeRow from '../../../../../components/interaction/SwipeRow'
 
 const filtrosGrafico = [
   { valor: 'todas', rotulo: 'Todas' },
@@ -592,17 +592,25 @@ export function CardAgenda({
                         data-removendo={removendo === item.id}
                       >
                         <SwipeRow
+                          // Apenas o arraste está desativado. Remova swipeEnabled={false} para reativá-lo; clique e teclado seguem disponíveis.
+                          swipeEnabled={false}
                           actions={[
                             {
                               id: 'delete',
-                              label: central.ativo ? 'Cancelar' : 'Remover',
+                              label: central.ativo ? 'Cancelar' : 'Excluir',
                               dismiss: central.ativo ? false : undefined,
                               icon: <HugeiconsIcon icon={Delete02Icon} size={20} />,
+                              onSelect: () => excluir(item),
+                            },
+                            {
+                              id: 'edit',
+                              label: 'Editar',
+                              icon: <HugeiconsIcon icon={Edit02Icon} size={20} />,
+                              onSelect: () => iniciarEdicao(item),
                             },
                           ]}
-                          onCommit={() => excluir(item, false)}
                           actionColor="#b83f53"
-                          drawerColor="#e8d4d8"
+                          drawerColor="#2d6193"
                           rowColor="#ffffff"
                           textColor="#17304c"
                           height={88}
@@ -613,7 +621,8 @@ export function CardAgenda({
                           resistance={0.55}
                           collapseMs={200}
                           commitAt={0.6}
-                          fullSwipe
+                          fullSwipe={false}
+                          dragHandleSelector=".t-acc-head"
                           label={`Ações da inspeção ${item.frota}`}
                         >
                           <Recolhivel

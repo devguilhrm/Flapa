@@ -33,6 +33,40 @@ afterEach(() => {
 })
 
 describe('cronograma em tela cheia', () => {
+  it('recolhe a agenda inteira e preserva filtros e rascunho ao expandir', async () => {
+    const usuario = userEvent.setup()
+    render(<PainelDisponibilidade {...propriedades} />)
+    await usuario.selectOptions(screen.getByLabelText('Responsável'), 'ordem:ana')
+    await usuario.type(screen.getByLabelText('Equipamento'), 'Escavadeira 203')
+    const recolher = screen.getByRole('button', { name: 'Recolher agenda' })
+    expect(recolher).toHaveAttribute('aria-expanded', 'true')
+    await usuario.click(recolher)
+    expect(screen.getByRole('heading', { name: 'Agenda da equipe' })).toBeVisible()
+    expect(screen.queryByRole('combobox', { name: 'Responsável' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Agendar ordem' })).not.toBeInTheDocument()
+    const expandir = screen.getByRole('button', { name: 'Expandir agenda' })
+    expect(expandir).toHaveAttribute('aria-expanded', 'false')
+    const alvo = document.getElementById(expandir.getAttribute('aria-controls')!)
+    expect(alvo).not.toBeVisible()
+    await usuario.click(expandir)
+    expect(screen.getByLabelText('Responsável')).toHaveValue('ordem:ana')
+    expect(screen.getByLabelText('Equipamento')).toHaveValue('Escavadeira 203')
+    expect(alvo).toBeVisible()
+  })
+
+  it('reabre a agenda recolhida ao reservar ou entrar em tela cheia', async () => {
+    const usuario = userEvent.setup()
+    render(<PainelDisponibilidade {...propriedades} />)
+    screen.getByLabelText('Mantenedor').closest('form')!.scrollIntoView = vi.fn()
+    await usuario.click(screen.getByRole('button', { name: 'Recolher agenda' }))
+    await usuario.click(screen.getByRole('button', { name: 'Reservar horário' }))
+    expect(screen.getByLabelText('Mantenedor')).toHaveFocus()
+    await usuario.click(screen.getByRole('button', { name: 'Recolher agenda' }))
+    await usuario.click(screen.getByRole('button', { name: 'Tela cheia' }))
+    expect(screen.getByLabelText('Responsável')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Expandir agenda' })).not.toBeInTheDocument()
+  })
+
   it('expande sem API nativa, isola o fundo e preserva filtros e foco ao sair por Esc', async () => {
     const usuario = userEvent.setup()
     render(

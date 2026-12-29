@@ -10,7 +10,12 @@ export type OrdemManutencao = {
   origem: 'exemplo' | 'local'
 }
 
-export type FalhaResolvida = { equipamento: string; causa: string; quantidade: number }
+export type FalhaResolvida = {
+  data?: string
+  equipamento: string
+  causa: string
+  quantidade: number
+}
 
 export type GrupoPareto = { nome: string; quantidade: number; acumulado: number }
 

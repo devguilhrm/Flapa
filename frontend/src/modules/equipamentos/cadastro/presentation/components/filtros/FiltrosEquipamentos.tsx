@@ -25,6 +25,7 @@ import {
 import { useFechamentoModal } from '../../hooks/useFechamentoModal'
 import { camposCaracteristicas, camposIdentificacao, type CampoSelecao } from './camposFiltros'
 import './equipamentos-filtros.css'
+import { FilterSelect } from '../../../../../../components/forms/FilterSelect'
 
 type GrupoFiltro = 'identificacao' | 'caracteristicas' | 'localizacao' | 'periodo'
 export type IconesFiltrosEquipamentos = Partial<Record<GrupoFiltro | 'categoria', ReactNode>>
@@ -236,37 +237,31 @@ export function FiltrosEquipamentos({
               )
             : undefined
     return (
-      <label key={campo}>
-        <span className="equip-filtro-rotulo">
-          {campo === 'categoria' && (
-            <span
-              className="equip-filtro-svg-categoria"
-              data-svg-slot="categoria"
-              aria-hidden="true"
-            >
-              {icones.categoria ?? <IconeEquipamento categoria={rascunho.categoria} />}
-            </span>
-          )}
-          {rotulo}
-        </span>
-        <select
-          value={rascunho[campo]}
-          onChange={(evento) => selecionar(campo, evento.target.value)}
-        >
-          <option value="">{todos}</option>
-          {referenciasCampo
-            ? referenciasCampo.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nome}
-                </option>
-              ))
-            : opcoes[campo].map((valor) => (
-                <option key={valor} value={valor}>
-                  {valor}
-                </option>
-              ))}
-        </select>
-      </label>
+      <FilterSelect
+        key={campo}
+        label={
+          <span className="equip-filtro-rotulo">
+            {campo === 'categoria' && (
+              <span
+                className="equip-filtro-svg-categoria"
+                data-svg-slot="categoria"
+                aria-hidden="true"
+              >
+                {icones.categoria ?? <IconeEquipamento categoria={rascunho.categoria} />}
+              </span>
+            )}
+            {rotulo}
+          </span>
+        }
+        value={rascunho[campo]}
+        onChange={(valor) => selecionar(campo, valor)}
+        emptyLabel={todos}
+        options={
+          referenciasCampo
+            ? referenciasCampo.map((item) => ({ value: item.id, label: item.nome }))
+            : opcoes[campo]
+        }
+      />
     )
   }
 
@@ -380,6 +375,7 @@ export function FiltrosEquipamentos({
                   <label>
                     Setor / frente atual
                     <select
+                      className="filter-select"
                       value={rascunho.setor}
                       onChange={(evento) => selecionar('setor', evento.target.value)}
                     >
@@ -395,6 +391,7 @@ export function FiltrosEquipamentos({
                   <label>
                     Situação cadastral
                     <select
+                      className="filter-select"
                       value={rascunho.situacao}
                       onChange={(evento) => {
                         const valor = evento.target.value

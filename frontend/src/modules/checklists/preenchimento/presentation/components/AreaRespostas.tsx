@@ -18,7 +18,7 @@ export function AreaRespostas(props: Props) {
   const [observacoes, mostrarObservacoes] = useState<Record<string, boolean>>({})
   if (!props.itens.length) return <p className="check-empty">Nenhum item pendente neste grupo.</p>
   return (
-    <div className="check-response-entry">
+    <section className="check-response-entry" aria-label="Perguntas do grupo">
       {props.itens.map((item) => {
         const resposta = props.respostas[item.id]
         const justificarNa = resposta?.condicao === 'NAO_APLICAVEL'
@@ -70,7 +70,16 @@ export function AreaRespostas(props: Props) {
                       aria-label={opcao.rotulo}
                       name={`resposta-${item.id}`}
                       checked={resposta?.condicao === opcao.valor}
-                      onChange={() => props.atualizar(item.id, { condicao: opcao.valor })}
+                      onClick={() => {
+                        if (resposta?.condicao === opcao.valor) {
+                          props.atualizar(item.id, { condicao: undefined })
+                        }
+                      }}
+                      onChange={() => {
+                        if (resposta?.condicao !== opcao.valor) {
+                          props.atualizar(item.id, { condicao: opcao.valor })
+                        }
+                      }}
                     />
                     <span className="check-answer-mark" aria-hidden="true">
                       <svg viewBox="0 0 16 16" fill="none">
@@ -159,7 +168,21 @@ export function AreaRespostas(props: Props) {
               {resposta?.condicao && props.editavel && (
                 <button
                   className="check-text-button check-clear-answer"
-                  onClick={() => props.atualizar(item.id, { condicao: undefined })}
+                  type="button"
+                  onClick={() => {
+                    props.atualizar(
+                      item.id,
+                      props.demonstrativo
+                        ? {
+                            condicao: undefined,
+                            observacao: '',
+                            evidenciaNome: undefined,
+                            evidenciaIds: [],
+                          }
+                        : { condicao: undefined },
+                    )
+                    mostrarObservacoes((atuais) => ({ ...atuais, [item.id]: false }))
+                  }}
                 >
                   <Icone nome="recolher" tamanho={14} />
                   Limpar resposta
@@ -186,6 +209,6 @@ export function AreaRespostas(props: Props) {
           </article>
         )
       })}
-    </div>
+    </section>
   )
 }

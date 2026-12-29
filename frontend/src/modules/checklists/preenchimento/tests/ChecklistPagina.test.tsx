@@ -1,9 +1,13 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { persistenciaPreenchimento } from '../../../../app/composicao/preenchimento'
 import { PaginaChecklist } from '../presentation/pages/ChecklistPagina'
+
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('motion/react')>()),
+  useReducedMotion: () => true,
+}))
 
 const codigoPrimeiroItem = 'ESCAVADEIRA-PNEUS-RODAS-DEMO'
 const chaveRascunhoEscavadeira = 'flapa-checklist-rascunho-checklist-escavadeira-1'
@@ -35,6 +39,84 @@ beforeEach(() => {
 })
 
 describe('PaginaChecklist', () => {
+  it('arrasta pelo cabeçalho do grupo e troca a pergunta ao soltar sem mover a página', async () => {
+    const user = userEvent.setup()
+    renderChecklist()
+    await user.click(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme'))
+    const ponteiro = (tipo: string, x: number) => {
+      const area = within(screen.getByRole('region', { name: 'Preenchimento' })).getByRole(
+        'heading',
+        { level: 2 },
+      )
+      const evento = new MouseEvent(tipo, {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: 100,
+        button: 0,
+      })
+      Object.defineProperties(evento, {
+        pointerId: { value: 1 },
+        pointerType: { value: 'mouse' },
+        isPrimary: { value: true },
+      })
+      fireEvent(area, evento)
+    }
+    ponteiro('pointerdown', 300)
+    ponteiro('pointermove', 120)
+    expect(
+      screen.getByRole('group', { name: `Resposta para ${codigoPrimeiroItem}` }),
+    ).toBeInTheDocument()
+    ponteiro('pointerup', 120)
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('group', { name: `Resposta para ${codigoPrimeiroItem}` }),
+      ).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Checklist' })).toBeInTheDocument()
+    ponteiro('pointerdown', 120)
+    ponteiro('pointermove', 300)
+    ponteiro('pointerup', 300)
+    await waitFor(() =>
+      expect(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme')).toBeChecked(),
+    )
+    expect(window.scrollTo).not.toHaveBeenCalled()
+  })
+  it('não exibe a barra de pendências nem o botão de salvar rascunho', () => {
+    renderChecklist()
+    expect(screen.queryByRole('region', { name: 'Rascunho e pendências' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Salvar rascunho' })).not.toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toBeInTheDocument()
+  })
+  it('apresenta o título do progresso e os requisitos em uma caixa própria', () => {
+    renderChecklist()
+    expect(screen.getByRole('heading', { name: 'Preenchimento' })).toBeInTheDocument()
+    const aviso = screen.getByRole('note', { name: 'Requisitos do preenchimento' })
+    expect(within(aviso).getByText(/requisitos pendentes/)).toBeInTheDocument()
+    expect(within(aviso).getByText('Confira observações e evidências.')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
+  })
+  it.each(['Conforme', 'Não conforme', 'Não aplicável'])(
+    'limpa %s ao tocar novamente e permite selecionar outra resposta',
+    async (rotulo) => {
+      const user = userEvent.setup()
+      renderChecklist()
+      const item = obterItem(codigoPrimeiroItem)
+      const opcao = within(item).getByLabelText(rotulo)
+      await user.click(opcao)
+      expect(opcao).toBeChecked()
+      await user.click(opcao)
+      expect(opcao).not.toBeChecked()
+      expect(screen.getByText('0 de 6 itens respondidos')).toBeInTheDocument()
+      await user.click(within(item).getByLabelText('Conforme'))
+      expect(within(item).getByLabelText('Conforme')).toBeChecked()
+    },
+  )
+  it('exibe as perguntas sem o botão de filtrar somente pendentes', () => {
+    renderChecklist()
+    expect(screen.queryByRole('button', { name: 'Só pendentes' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: `Resposta para ${codigoPrimeiroItem}` })).toBeVisible()
+  })
   it('seleciona equipamento por teclado e cancela a abertura sem alterar a escolha', async () => {
     const user = userEvent.setup()
     renderChecklist()
@@ -108,20 +190,6 @@ describe('PaginaChecklist', () => {
     await user.click(screen.getByRole('button', { name: /Pneus e rodas/ }))
     expect(within(obterItem(codigoPrimeiroItem)).getByLabelText('Conforme')).toBeChecked()
   })
-  it('informa falha de persistência e conserva a resposta preenchida', async () => {
-    const user = userEvent.setup()
-    const salvar = vi
-      .spyOn(persistenciaPreenchimento, 'salvarLocal')
-      .mockRejectedValueOnce(new Error('Armazenamento indisponível'))
-    renderChecklist()
-    const item = obterItem(codigoPrimeiroItem)
-    await user.click(within(item).getByLabelText('Conforme'))
-    await user.click(screen.getByRole('button', { name: 'Salvar rascunho' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Armazenamento indisponível')
-    expect(within(item).getByLabelText('Conforme')).toBeChecked()
-    expect(window.scrollTo).not.toHaveBeenCalled()
-    salvar.mockRestore()
-  })
   it('exibe somente equipamentos ativos e permite trocar o equipamento', async () => {
     const user = userEvent.setup()
     renderChecklist()
@@ -146,14 +214,12 @@ describe('PaginaChecklist', () => {
     renderChecklist()
 
     expect(screen.getByText('0 de 6 itens respondidos')).toBeInTheDocument()
-    expect(screen.getByText('6 itens pendentes')).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
 
     const primeiroItem = obterItem(codigoPrimeiroItem)
     await user.click(within(primeiroItem).getByLabelText('Conforme'))
 
     expect(screen.getByText('1 de 6 itens respondidos')).toBeInTheDocument()
-    expect(screen.getByText('5 itens pendentes')).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '17')
   })
 
@@ -179,32 +245,18 @@ describe('PaginaChecklist', () => {
     ).toBeInTheDocument()
   })
 
-  it('salva o rascunho, mostra o aviso e restaura as respostas', async () => {
-    const user = userEvent.setup()
-    const primeiraRenderizacao = renderChecklist()
-
-    const primeiroItem = obterItem(codigoPrimeiroItem)
-    await user.click(within(primeiroItem).getByLabelText('Não aplicável'))
-    await user.click(screen.getAllByRole('button', { name: /salvar rascunho/i })[0])
-
-    expect(screen.getByRole('status')).toHaveTextContent(/rascunho salvo neste navegador/i)
-    expect(window.scrollTo).not.toHaveBeenCalled()
-    expect(JSON.parse(localStorage.getItem(chaveRascunhoEscavadeira) ?? '{}')).toMatchObject({
-      'escavadeira-pneus-rodas-item-demo': {
-        condicao: 'NAO_APLICAVEL',
-        observacao: '',
-      },
-    })
-
-    primeiraRenderizacao.unmount()
+  it('restaura respostas de um rascunho existente', () => {
+    localStorage.setItem(
+      chaveRascunhoEscavadeira,
+      JSON.stringify({
+        'escavadeira-pneus-rodas-item-demo': { condicao: 'NAO_APLICAVEL', observacao: '' },
+      }),
+    )
     renderChecklist()
-
     expect(screen.getByText('1 de 6 itens respondidos')).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '17')
     expect(
-      screen.getByLabelText('Não aplicável', {
-        selector: `input[name="resposta-escavadeira-pneus-rodas-item-demo"]`,
-      }),
+      within(obterItem(codigoPrimeiroItem)).getByRole('radio', { name: /aplic/ }),
     ).toBeChecked()
   })
 

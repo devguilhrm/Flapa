@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
-import SwipeRow from '../presentation/components/SwipeRow'
+import SwipeRow from '../../../../components/interaction/SwipeRow'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -21,7 +21,7 @@ it('mantém a linha quando a ação exige confirmação em vez de dispensar o re
     </SwipeRow>,
   )
   const usuario = userEvent.setup()
-  screen.getByRole('button', { name: '1 action' }).focus()
+  screen.getByRole('button', { name: 'Mostrar ações' }).focus()
   await usuario.keyboard('{ArrowLeft}')
   await usuario.click(screen.getByRole('button', { name: 'Cancelar programação' }))
   await waitFor(() => expect(confirmar).toHaveBeenCalledOnce())

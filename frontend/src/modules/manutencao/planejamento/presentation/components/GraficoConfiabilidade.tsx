@@ -1,5 +1,5 @@
 import { animate, stagger, svg } from 'animejs'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useAnimacaoGrafico } from '../../../../../components/hooks/useAnimacaoGrafico'
 import type { MetricaConfiabilidade, SerieConfiabilidade } from '../../domain/dados'
 import { indicadores, mostrarMetrica, mostrarPeriodo } from '../indicadores'
@@ -90,18 +90,27 @@ export function GraficoConfiabilidade({
   equipamento,
   selecionarMetrica,
   aoSelecionarPeriodo,
+  inspecaoSolicitada,
 }: {
   serie: SerieConfiabilidade[]
   metrica: MetricaConfiabilidade
   equipamento: string
   selecionarMetrica: (metrica: MetricaConfiabilidade) => void
   aoSelecionarPeriodo?: (periodo: string) => void
+  inspecaoSolicitada?: { periodo: string } | null
 }) {
   const raiz = useRef<HTMLDivElement>(null)
   const [ativo, definirAtivo] = useState<Ativo | null>(null)
   const linhas = montarLinhas(serie)
   const assinatura = `${equipamento}-${serie.map((item) => `${item.periodo}:${item.mtbf}:${item.mttr}:${item.disponibilidade}`).join('|')}`
   const destaque = ativo?.chave ?? metrica
+  const indiceSelecionado = serie.findIndex((item) => item.periodo === inspecaoSolicitada?.periodo)
+
+  useLayoutEffect(() => {
+    if (indiceSelecionado >= 0) {
+      definirAtivo({ chave: metrica, indice: indiceSelecionado, origem: 'toque' })
+    }
+  }, [inspecaoSolicitada, indiceSelecionado, metrica, equipamento])
 
   useAnimacaoGrafico(raiz, assinatura, (finalizar) => {
     const curvasSolidas = svg.createDrawable(

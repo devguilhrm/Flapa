@@ -1,7 +1,5 @@
-/* Menu Dropdown de Transitions.dev: abertura 250 ms, fechamento 150 ms. */
+/* Accordion expand de Transitions.dev; busca e seleção mantêm o controle existente. */
 .check-equipment-select {
-  --acc-chevron: 250ms;
-  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   min-width: 0;
 }
@@ -60,31 +58,18 @@
   overflow-wrap: anywhere;
   color: var(--flapa-texto-secundario);
 }
-.check-select-chevron {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform: scaleY(1);
-  transform-origin: center;
-  transition: transform var(--acc-chevron) var(--acc-ease);
-}
-.check-select-chevron path {
-  vector-effect: non-scaling-stroke;
-}
-.check-equipment-select[data-aberto='true'] .check-select-chevron {
-  transform: scaleY(-1);
-}
-.check-select-options {
+.check-select-panel {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   right: 0;
   z-index: 10;
+  pointer-events: none;
+}
+.check-equipment-select[data-open='true'] > .check-select-panel {
+  pointer-events: auto;
+}
+.check-select-options {
   display: grid;
   gap: 4px;
   max-height: min(300px, 45dvh);
@@ -97,25 +82,6 @@
   border-radius: 18px;
   background: var(--flapa-superficie);
   box-shadow: 0 18px 40px #17304c26;
-  transform-origin: top center;
-  transform: scale(0.97) translateY(-4px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    transform 150ms var(--tabs-ease),
-    opacity 150ms var(--tabs-ease),
-    visibility 0s 150ms;
-}
-.check-select-options[data-aberto='true'] {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: none;
-  transition:
-    transform 250ms var(--tabs-ease),
-    opacity 250ms var(--tabs-ease),
-    visibility 0s;
 }
 .check-select-options > li {
   display: flex;
@@ -161,9 +127,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .check-select-trigger,
-  .check-select-chevron,
-  .check-select-options {
+  .check-select-trigger {
     transition: none !important;
   }
 }

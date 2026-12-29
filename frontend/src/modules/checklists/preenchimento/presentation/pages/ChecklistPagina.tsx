@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { EsqueletoCards } from '../../../../../components/feedback/EsqueletoCards'
-import { SuccessCheck } from '../../../../../components/feedback/SuccessCheck'
 import { Icone } from '../../../../../components/Icone'
 import { consultarPendencias } from '../../domain/pendencias'
 import { AreaRespostas } from '../components/AreaRespostas'
 import { ContextoInspecao } from '../components/ContextoInspecao'
 import { NavegacaoGrupos } from '../components/NavegacaoGrupos'
+import { PainelRespostas, type ControlePainelRespostas } from '../components/PainelRespostas'
 import { useChecklist } from '../hooks/useChecklist'
 import '../styles/checklist.css'
 import '../styles/checklist-formulario.css'
@@ -13,9 +13,9 @@ import '../styles/checklist-movimento.css'
 
 export function PaginaChecklist() {
   const tela = useChecklist()
-  const [grupoSelecionado, selecionarGrupo] = useState('')
+  const painel = useRef<ControlePainelRespostas>(null)
+  const [selecao, definirSelecao] = useState({ grupoId: '', indiceItem: 0, direcao: 1 as -1 | 1 })
   const { modelo, respostas, salvando } = tela
-  const [somentePendentes, filtrarPendentes] = useState(false)
   if (!modelo)
     return (
       <main className="check-work">
@@ -32,20 +32,45 @@ export function PaginaChecklist() {
         )}
       </main>
     )
-  const pendencias = consultarPendencias(modelo.grupos, respostas, tela.modoDemo)
+  const grupos = modelo.grupos
+  const pendencias = consultarPendencias(grupos, respostas, tela.modoDemo)
   const totalPendencias = Object.values(pendencias).reduce(
     (total, mensagens) => total + mensagens.length,
     0,
   )
-  const grupo = modelo.grupos.find((item) => item.id === grupoSelecionado) ?? modelo.grupos[0]
+  const grupo = modelo.grupos.find((item) => item.id === selecao.grupoId) ?? modelo.grupos[0]
   const indiceGrupo = modelo.grupos.findIndex((item) => item.id === grupo?.id)
+  const indiceItem = Math.min(selecao.indiceItem, Math.max(0, (grupo?.itens.length ?? 1) - 1))
+  const item = grupo?.itens[indiceItem]
+  const podeVoltar = indiceItem > 0 || indiceGrupo > 0
+  const podeAvancar =
+    indiceItem < (grupo?.itens.length ?? 0) - 1 || indiceGrupo < modelo.grupos.length - 1
   const editavel =
     !salvando &&
     (tela.modoDemo ||
       Boolean(tela.dadosApi?.revisao.podeEditar && tela.dadosApi.revisao.status === 'RASCUNHO'))
   function mudarGrupo(id: string) {
-    selecionarGrupo(id)
-    filtrarPendentes(false)
+    const indiceDestino = grupos.findIndex((item) => item.id === id)
+    if (id === grupo?.id || indiceDestino < 0) return
+    const direcao = indiceDestino < indiceGrupo ? -1 : 1
+    const concluir = () => definirSelecao({ grupoId: id, indiceItem: 0, direcao })
+    if (painel.current) painel.current.trocar(direcao, concluir)
+    else concluir()
+  }
+  function mudarPergunta(direcao: -1 | 1) {
+    if (!grupo) return
+    const proximoItem = indiceItem + direcao
+    if (proximoItem >= 0 && proximoItem < grupo.itens.length) {
+      definirSelecao({ grupoId: grupo.id, indiceItem: proximoItem, direcao })
+      return
+    }
+    const destino = grupos[indiceGrupo + direcao]
+    if (destino)
+      definirSelecao({
+        grupoId: destino.id,
+        indiceItem: direcao === 1 ? 0 : Math.max(0, destino.itens.length - 1),
+        direcao,
+      })
   }
 
   return (
@@ -77,6 +102,7 @@ export function PaginaChecklist() {
           totalPendencias={totalPendencias}
           aoSelecionarEquipamento={tela.definirEquipamentoId}
         />
+        {tela.erroSalvamento && <p role="alert">{tela.erroSalvamento}</p>}
         <div className="check-layout">
           <NavegacaoGrupos
             grupos={modelo.grupos}
@@ -84,48 +110,66 @@ export function PaginaChecklist() {
             selecionarGrupo={mudarGrupo}
           />
           <section className="check-sheet" aria-label="Preenchimento">
-            <header className="check-sheet-heading">
-              <div>
-                <p className="check-eyebrow check-response-label">
-                  RESPONDER · GRUPO {indiceGrupo + 1} DE {modelo.grupos.length}
+            <PainelRespostas
+              controle={painel}
+              id={`${tela.equipamentoId}:${grupo?.id ?? 'sem-grupo'}:${item?.id ?? 'sem-item'}`}
+              direcao={selecao.direcao}
+              podeVoltar={podeVoltar}
+              podeAvancar={podeAvancar}
+              navegar={mudarPergunta}
+            >
+              <header className="check-sheet-heading">
+                <div>
+                  <p className="check-eyebrow check-response-label">
+                    RESPONDER · GRUPO {indiceGrupo + 1} DE {modelo.grupos.length}
+                  </p>
+                  <h2>
+                    <Icone nome="checklist" tamanho={23} />
+                    {grupo?.titulo ?? 'Sem grupos'}
+                  </h2>
+                </div>
+              </header>
+              {!tela.modoDemo && !tela.dadosApi?.revisao.podeEditar && (
+                <p className="check-empty" role="status">
+                  Esta revisão está disponível somente para consulta.
                 </p>
-                <h2>
-                  <Icone nome="checklist" tamanho={23} />
-                  {grupo?.titulo ?? 'Sem grupos'}
-                </h2>
-              </div>
-              <button
-                className="check-filter"
-                aria-pressed={somentePendentes}
-                onClick={() => filtrarPendentes(!somentePendentes)}
-              >
-                <Icone nome="filtros" tamanho={14} />
-                Só pendentes
-              </button>
-            </header>
-            {!tela.modoDemo && !tela.dadosApi?.revisao.podeEditar && (
-              <p className="check-empty" role="status">
-                Esta revisão está disponível somente para consulta.
+              )}
+              {grupo && item && (
+                <AreaRespostas
+                  key={`${tela.equipamentoId}:${grupo.id}`}
+                  itens={[item]}
+                  respostas={respostas}
+                  pendencias={pendencias}
+                  editavel={editavel}
+                  demonstrativo={tela.modoDemo}
+                  atualizar={tela.atualizar}
+                  anexar={tela.anexar}
+                />
+              )}
+            </PainelRespostas>
+            {grupo && grupo.itens.length > 1 && (
+              <p className="check-question-position" aria-live="polite">
+                Pergunta {indiceItem + 1} de {grupo.itens.length} neste grupo
               </p>
             )}
-            {grupo && (
-              <AreaRespostas
-                key={`${tela.equipamentoId}:${grupo.id}`}
-                itens={grupo.itens.filter((item) => !somentePendentes || pendencias[item.id])}
-                respostas={respostas}
-                pendencias={pendencias}
-                editavel={editavel}
-                demonstrativo={tela.modoDemo}
-                atualizar={tela.atualizar}
-                anexar={tela.anexar}
-              />
+            {grupo && grupo.itens.length > 1 && (
+              <nav
+                className="check-question-navigation check-sequence"
+                aria-label="Avançar entre perguntas"
+              >
+                <button disabled={!podeVoltar} onClick={() => painel.current?.trocar(-1)}>
+                  Pergunta anterior
+                </button>
+                <button disabled={!podeAvancar} onClick={() => painel.current?.trocar(1)}>
+                  Próxima pergunta
+                </button>
+              </nav>
             )}
             <nav className="check-sequence" aria-label="Avançar entre grupos">
               <button
                 disabled={indiceGrupo <= 0}
                 onClick={() => {
-                  selecionarGrupo(modelo.grupos[indiceGrupo - 1].id)
-                  filtrarPendentes(false)
+                  mudarGrupo(modelo.grupos[indiceGrupo - 1].id)
                 }}
               >
                 <span className="check-arrow-back">
@@ -136,8 +180,7 @@ export function PaginaChecklist() {
               <button
                 disabled={indiceGrupo >= modelo.grupos.length - 1}
                 onClick={() => {
-                  selecionarGrupo(modelo.grupos[indiceGrupo + 1].id)
-                  filtrarPendentes(false)
+                  mudarGrupo(modelo.grupos[indiceGrupo + 1].id)
                 }}
               >
                 Próximo grupo <Icone nome="seta" tamanho={15} />
@@ -146,28 +189,20 @@ export function PaginaChecklist() {
           </section>
         </div>
       </div>
-      <footer className="check-actions">
-        <div>
-          <strong>
-            <Icone nome="checklist" tamanho={15} />
-            {tela.itens.length - tela.respondidos}{' '}
-            {tela.itens.length - tela.respondidos === 1 ? 'item pendente' : 'itens pendentes'}
-          </strong>
+      {!tela.modoDemo && (
+        <footer className="check-actions">
           <p role="status">
             {salvando ? 'Salvando rascunho…' : tela.aviso || 'Salve para conservar suas respostas.'}
           </p>
-          {tela.erroSalvamento && <p role="alert">{tela.erroSalvamento}</p>}
-        </div>
-        <button
-          className="check-save"
-          disabled={!editavel}
-          onClick={() => void tela.salvarRascunho()}
-        >
-          {!salvando && tela.aviso.startsWith('Rascunho salvo') && <SuccessCheck tamanho={18} />}
-          {!tela.aviso.startsWith('Rascunho salvo') && <Icone nome="inspecoes" tamanho={17} />}
-          {salvando ? 'Salvando…' : 'Salvar rascunho'}
-        </button>
-      </footer>
+          <button
+            className="check-save"
+            disabled={!editavel}
+            onClick={() => void tela.salvarRascunho()}
+          >
+            {salvando ? 'Salvando…' : 'Salvar rascunho'}
+          </button>
+        </footer>
+      )}
     </main>
   )
 }

@@ -15,7 +15,7 @@ import React, {
   type ReactNode,
 } from 'react'
 
-import '../styles/SwipeRow.css'
+import './SwipeRow.css'
 
 const HYST = 10
 const FLICK = 110
@@ -50,6 +50,7 @@ export interface SwipeRowProps {
   commitAt?: number
   fullSwipe?: boolean
   disabled?: boolean
+  swipeEnabled?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
   onAction?: (action: SwipeAction) => void
@@ -58,6 +59,7 @@ export interface SwipeRowProps {
   haptic?: boolean
   label?: string
   className?: string
+  dragHandleSelector?: string
   style?: CSSProperties
 }
 
@@ -101,10 +103,10 @@ const onColor = (hex: string) => {
 }
 const watchWindow = (live: { current: Live }) => {
   const onMove = (e: PointerEvent) => {
-    if (e.isTrusted) live.current.move(e)
+    live.current.move(e)
   }
   const onUp = (e: PointerEvent) => {
-    if (e.isTrusted) live.current.up(e)
+    live.current.up(e)
   }
   window.addEventListener('pointermove', onMove)
   window.addEventListener('pointerup', onUp)
@@ -133,6 +135,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   commitAt = 0.6,
   fullSwipe = true,
   disabled = false,
+  swipeEnabled = true,
   open: openProp,
   onOpenChange,
   onAction,
@@ -141,6 +144,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   haptic = true,
   label = 'List item',
   className = '',
+  dragHandleSelector,
   style,
 }) => {
   const uid = useId()
@@ -160,6 +164,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   const surface = useRef<HTMLDivElement>(null)
   const w = useRef(360)
   const grip = useRef<Grip | null>(null)
+  const suppressClick = useRef(false)
   const unwatch = useRef<(() => void) | null>(null)
   const live = useRef<Live>({} as Live)
   const foldTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -170,8 +175,8 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   const landed = useMotionValue(0)
   const commitPoint = () => Math.max(commitAt * w.current, D + A / 2)
   const canCommit = () => fullSwipe && n > 0 && commitPoint() <= w.current
-  const exposed = useTransform(x, (v) => s * v)
-  const surfaceXf = useTransform(x, (v) => `translateX(${v}px)`)
+  const exposed = useTransform(x, (v) => (canCommit() ? Math.max(0, s * v) : clamp(s * v, 0, D)))
+  const surfaceXf = useTransform(exposed, (v) => `translateX(${s * v}px)`)
   const railXf = useTransform(exposed, (e: number) => `translateX(${-s * Math.max(0, D - e)}px)`)
   const shift = useTransform([exposed, spread], ([e, p]: number[]) => p * Math.max(0, e - A))
   const blockXf = useTransform(shift, (v) => `translateX(${s * v}px)`)
@@ -182,18 +187,18 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
 
   const map = (raw: number) => {
     const W = w.current
-    if (raw < 0) return rubber(raw, W, c)
+    if (raw < 0) return 0
     if (raw <= D) return raw
-    if (!canCommit()) return D + rubber(raw - D, W, c)
+    if (!canCommit()) return D
     const C = commitPoint()
     const knee = D + (C - D) / c
     return raw <= knee ? D + c * (raw - D) : C + rubber(raw - knee, W, c)
   }
   const inv = (ex: number) => {
     const W = w.current
-    if (ex < 0) return unrubber(ex, W, c)
+    if (ex < 0) return 0
     if (ex <= D) return ex
-    if (!canCommit()) return D + unrubber(ex - D, W, c)
+    if (!canCommit()) return D
     const C = commitPoint()
     const knee = D + (C - D) / c
     return ex <= C ? D + (ex - D) / c : knee + unrubber(ex - C, W, c)
@@ -299,7 +304,15 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   }, [open, D])
 
   const down = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0) return
+    suppressClick.current = false
+    if (
+      (e.target as Element).closest('input, select, textarea, a, [contenteditable="true"]') ||
+      ((e.target as Element).closest('button') &&
+        !(dragHandleSelector && (e.target as Element).closest(dragHandleSelector)))
+    )
+      return
+    if (disabled || !swipeEnabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0)
+      return
     x.stop()
     heading.current = null
     grip.current = {
@@ -323,11 +336,13 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
       if (Math.abs(dx) < HYST || Math.abs(dx) < Math.abs(dy)) return
       g.grab = s * (g.x0 + Math.sign(dx) * HYST) - inv(exposed.get())
       g.moved = true
+      suppressClick.current = true
       try {
         surface.current?.setPointerCapture(e.pointerId)
       } catch {}
       root.current?.setAttribute('data-dragging', '')
     }
+    e.preventDefault()
     const ex = map(s * e.clientX - g.grab)
     x.set(s * ex)
     g.hist.push([performance.now(), ex])
@@ -344,8 +359,14 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
     try {
       surface.current?.releasePointerCapture(e.pointerId)
     } catch {}
-    const ex = exposed.get()
+    const ex = s * x.get()
     const v = velocityOf(g.hist)
+    if (e.type === 'pointercancel') {
+      setSpread(false)
+      setOpen(false)
+      settle(0)
+      return
+    }
     if (!g.moved) {
       if (open) {
         setOpen(false)
@@ -367,7 +388,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   const act = (a: SwipeAction, e: React.MouseEvent<HTMLButtonElement>) => {
     if (phase !== 'idle') return
     onAction?.(a)
-    if (a === primary || a.dismiss) {
+    if ((a === primary && fullSwipe) || a.dismiss) {
       commit(a, e.detail === 0)
       return
     }
@@ -406,8 +427,8 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
       commit(primary, true)
     }
   }
-  const onToggleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (e.detail !== 0 || disabled || phase !== 'idle' || n === 0) return
+  const onToggleClick = () => {
+    if (disabled || phase !== 'idle' || n === 0) return
     if (open) closeNow()
     else openNow()
   }
@@ -498,6 +519,12 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
           className="swipe-row__surface"
           style={{ transform: surfaceXf }}
           onPointerDown={down}
+          onClickCapture={(e) => {
+            if (!suppressClick.current || e.detail === 0) return
+            e.preventDefault()
+            e.stopPropagation()
+            suppressClick.current = false
+          }}
         >
           {children}
           <button
@@ -510,7 +537,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
             onKeyDown={onToggleKey}
             onClick={onToggleClick}
           >
-            {n} {n === 1 ? 'action' : 'actions'}
+            {open ? 'Ocultar ações' : 'Mostrar ações'}
           </button>
         </motion.div>
       </div>

@@ -1,9 +1,3 @@
-:root {
-  --acc-expand: 250ms;
-  --acc-collapse: 200ms;
-  --acc-chevron: 250ms;
-  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
 .t-acc {
   min-width: 0;
 }
@@ -73,7 +67,8 @@
 .t-acc-chevron path {
   vector-effect: non-scaling-stroke;
 }
-.t-acc[data-open='true'] > .t-acc-head > .t-acc-chevron {
+.t-acc[data-open='true'] > .t-acc-head > .t-acc-chevron,
+.t-acc-chevron[data-aberto='true'] {
   transform: scaleY(-1);
 }
 .t-acc-content {

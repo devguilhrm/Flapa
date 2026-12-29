@@ -1,7 +1,8 @@
 import '../styles/ManutencaoPagina.css'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { mantenedoresManutencao as mantenedores } from '../../../../../app/composicao/agenda'
 import { Icone } from '../../../../../components/Icone'
+import { SetaAccordion } from '../../../../../components/layout/SetaAccordion'
 import type { Agendamento } from '../../../../inspecoes/api/domain'
 import type { OrdemManutencao } from '../../domain/dados'
 import { diaSaoPaulo, somarDias } from '../../domain/datas'
@@ -48,12 +49,35 @@ export function PainelDisponibilidade({
   const [fim, definirFim] = useState(() => `${diaSaoPaulo()}T10:00`)
   const telaCheia = useTelaCheiaAgenda()
   const [reservaAberta, definirReservaAberta] = useState(false)
+  const [recolhida, definirRecolhida] = useState(false)
+  const idConteudo = useId()
+  const focarAoExpandir = useRef(false)
   const dialogoReserva = useRef<HTMLDialogElement>(null)
   const gatilhoReserva = useRef<HTMLButtonElement>(null)
-  const dias = Array.from({ length: 7 }, (_, indice) => somarDias(primeiroDia, indice))
-  const ocupados = ordens.filter(
-    (ordem) => ordem.inicio.slice(0, 10) >= dias[0] && ordem.inicio.slice(0, 10) <= dias[6],
+  const dias = useMemo(
+    () => Array.from({ length: 7 }, (_, indice) => somarDias(primeiroDia, indice)),
+    [primeiroDia],
   )
+  const ocupados = useMemo(
+    () =>
+      ordens.filter(
+        (ordem) => ordem.inicio.slice(0, 10) >= dias[0] && ordem.inicio.slice(0, 10) <= dias[6],
+      ),
+    [ordens, dias],
+  )
+
+  function focarReserva() {
+    const formulario = telaCheia.raiz.current?.querySelector<HTMLFormElement>('#equipe-nova-ordem')
+    formulario?.scrollIntoView({ block: 'start' })
+    formulario?.querySelector('select')?.focus({ preventScroll: true })
+  }
+
+  useEffect(() => {
+    if (!recolhida && focarAoExpandir.current) {
+      focarAoExpandir.current = false
+      focarReserva()
+    }
+  }, [recolhida])
 
   useEffect(() => {
     if (!telaCheia.ativa) {
@@ -75,9 +99,10 @@ export function PainelDisponibilidade({
       definirReservaAberta(true)
       return
     }
-    const formulario = telaCheia.raiz.current?.querySelector<HTMLFormElement>('#equipe-nova-ordem')
-    formulario?.scrollIntoView({ block: 'start' })
-    formulario?.querySelector('select')?.focus({ preventScroll: true })
+    if (recolhida) {
+      focarAoExpandir.current = true
+      definirRecolhida(false)
+    } else focarReserva()
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -96,6 +121,7 @@ export function PainelDisponibilidade({
     <form
       id="equipe-nova-ordem"
       className="manutencao-formulario equipe-nova-ordem"
+      hidden={recolhida}
       aria-labelledby="equipe-ordem-titulo"
       onSubmit={enviar}
     >
@@ -199,6 +225,7 @@ export function PainelDisponibilidade({
       id="cronograma-equipe"
       className={`manutencao-secao equipe-disponibilidade${telaCheia.ativa ? ' equipe-tela-cheia' : ''}`}
       aria-labelledby="disponibilidade-titulo"
+      data-recolhida={recolhida}
     >
       <div className="manutencao-planejamento">
         <div className="manutencao-agenda">
@@ -209,6 +236,18 @@ export function PainelDisponibilidade({
               <p>Consulte os compromissos e encontre um horário para a próxima atividade.</p>
             </div>
             <div className="equipe-cabecalho-acoes">
+              {!telaCheia.ativa && (
+                <button
+                  className="button secondary equipe-recolher"
+                  type="button"
+                  aria-expanded={!recolhida}
+                  aria-controls={idConteudo}
+                  onClick={() => definirRecolhida(!recolhida)}
+                >
+                  <SetaAccordion aberta={!recolhida} />
+                  {recolhida ? 'Expandir agenda' : 'Recolher agenda'}
+                </button>
+              )}
               <button
                 ref={telaCheia.gatilho}
                 className="button secondary equipe-expandir"
@@ -217,7 +256,10 @@ export function PainelDisponibilidade({
                 title={telaCheia.ativa ? 'Sair da tela cheia (Esc)' : 'Tela cheia'}
                 aria-pressed={telaCheia.ativa}
                 aria-controls="cronograma-equipe"
-                onClick={() => void telaCheia.alternar()}
+                onClick={() => {
+                  definirRecolhida(false)
+                  void telaCheia.alternar()
+                }}
               >
                 <Icone nome={telaCheia.ativa ? 'recolher' : 'expandir'} tamanho={18} />
                 <span>{telaCheia.ativa ? 'Sair da tela cheia' : 'Tela cheia'}</span>
@@ -233,58 +275,60 @@ export function PainelDisponibilidade({
               </button>
             </div>
           </header>
-          <div className="equipe-periodo">
-            <div className="equipe-periodo-contexto">
-              <Icone nome="calendario" tamanho={20} />
-              <div>
-                <span>Período da agenda</span>
-                <strong>
-                  {mostrarDia(dias[0])} – {mostrarDia(dias[6])}
-                </strong>
+          <div id={idConteudo} className="equipe-agenda-conteudo" hidden={recolhida}>
+            <div className="equipe-periodo">
+              <div className="equipe-periodo-contexto">
+                <Icone nome="calendario" tamanho={20} />
+                <div>
+                  <span>Período da agenda</span>
+                  <strong>
+                    {mostrarDia(dias[0])} – {mostrarDia(dias[6])}
+                  </strong>
+                </div>
+              </div>
+              <div className="equipe-periodo-acoes">
+                <div
+                  className="manutencao-semana-acoes"
+                  role="group"
+                  aria-label="Navegar entre semanas"
+                >
+                  <button
+                    type="button"
+                    onClick={() => definirPrimeiroDia(somarDias(primeiroDia, -7))}
+                    aria-label="Semana anterior"
+                  >
+                    ←
+                  </button>
+                  <button type="button" onClick={() => definirPrimeiroDia(diaSaoPaulo())}>
+                    Esta semana
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => definirPrimeiroDia(somarDias(primeiroDia, 7))}
+                    aria-label="Próxima semana"
+                  >
+                    →
+                  </button>
+                </div>
+                <FiltroPeriodoAgenda
+                  primeiroDia={primeiroDia}
+                  aoAlterarPrimeiroDia={definirPrimeiroDia}
+                />
               </div>
             </div>
-            <div className="equipe-periodo-acoes">
-              <div
-                className="manutencao-semana-acoes"
-                role="group"
-                aria-label="Navegar entre semanas"
-              >
-                <button
-                  type="button"
-                  onClick={() => definirPrimeiroDia(somarDias(primeiroDia, -7))}
-                  aria-label="Semana anterior"
-                >
-                  ←
-                </button>
-                <button type="button" onClick={() => definirPrimeiroDia(diaSaoPaulo())}>
-                  Esta semana
-                </button>
-                <button
-                  type="button"
-                  onClick={() => definirPrimeiroDia(somarDias(primeiroDia, 7))}
-                  aria-label="Próxima semana"
-                >
-                  →
-                </button>
-              </div>
-              <FiltroPeriodoAgenda
-                primeiroDia={primeiroDia}
-                aoAlterarPrimeiroDia={definirPrimeiroDia}
-              />
-            </div>
+            <QuadroEquipe
+              dias={dias}
+              ordens={ocupados}
+              inspecoes={inspecoes}
+              mantenedores={mantenedores}
+              mover={mover}
+              remover={remover}
+              aoAtualizar={aoAtualizar}
+              aoConfirmar={feedback?.confirmar}
+              retorno={feedback?.aviso?.desfeita ? feedback.aviso.alvo : undefined}
+              telaCheia={telaCheia.ativa}
+            />
           </div>
-          <QuadroEquipe
-            dias={dias}
-            ordens={ocupados}
-            inspecoes={inspecoes}
-            mantenedores={mantenedores}
-            mover={mover}
-            remover={remover}
-            aoAtualizar={aoAtualizar}
-            aoConfirmar={feedback?.confirmar}
-            retorno={feedback?.aviso?.desfeita ? feedback.aviso.alvo : undefined}
-            telaCheia={telaCheia.ativa}
-          />
         </div>
         {telaCheia.ativa
           ? reservaAberta && (

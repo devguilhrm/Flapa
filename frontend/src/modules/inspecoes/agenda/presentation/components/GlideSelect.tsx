@@ -2,7 +2,7 @@
 // Licença MIT + Commons Clause do projeto original.
 'use client'
 
-import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { Tick02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import React, {
   useEffect,
@@ -15,6 +15,7 @@ import React, {
 } from 'react'
 
 import '../styles/GlideSelect.css'
+import { SetaAccordion } from '../../../../../components/layout/SetaAccordion'
 
 export interface GlideSelectOption {
   value: string
@@ -170,7 +171,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
     }
     setPhase('closing')
     const duracao =
-      Number.parseFloat(getComputedStyle(el).getPropertyValue('--page-slide-dur')) || 250
+      Number.parseFloat(getComputedStyle(el).getPropertyValue('--acc-collapse')) || 250
     closeTimer.current = setTimeout(() => setPhase('closed'), duracao)
   }
   const pick = (i: number) => {
@@ -321,9 +322,7 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
         >
           {selected >= 0 ? items[selected].label : placeholder}
         </span>
-        <span className="glide-select__chevron" aria-hidden="true">
-          <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={2.5} />
-        </span>
+        <SetaAccordion aberta={phase === 'open'} />
       </button>
       {phase !== 'closed' ? (
         <div

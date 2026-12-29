@@ -45,9 +45,21 @@ afterEach(() => {
 beforeEach(() => {
   vi.stubEnv('VITE_DATA_MODE', 'demo')
   localStorage.clear()
+  vi.stubGlobal('scrollTo', vi.fn())
 })
 
 describe('Rotas por perfil', () => {
+  it('abre cada página no topo ao navegar pelo menu', async () => {
+    sessionStorage.setItem('flapa:usuario-demonstracao', 'admin@flapa.local')
+    const usuario = userEvent.setup()
+    montar('/checklist')
+    await screen.findByRole('heading', { name: 'Checklist', level: 1 }, { timeout: 10000 })
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' })
+    vi.mocked(window.scrollTo).mockClear()
+    await usuario.click(screen.getByRole('link', { name: 'Equipamentos' }))
+    await screen.findByRole('heading', { name: 'Equipamentos', level: 1 })
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' })
+  }, 15000)
   it('abre o login na rota inicial sem sessão', async () => {
     sessionStorage.clear()
     montar('/')
@@ -94,7 +106,7 @@ describe('Rotas por perfil', () => {
     expect(
       await screen.findByRole(
         'heading',
-        { name: 'Radar de métricas', level: 1 },
+        { name: 'Todos os equipamentos', level: 2 },
         { timeout: 5000 },
       ),
     ).toBeInTheDocument()
@@ -106,7 +118,7 @@ describe('Rotas por perfil', () => {
     sessionStorage.setItem('flapa:usuario-demonstracao', 'admin@flapa.local')
     montar('/manutencao')
     expect(
-      await screen.findByRole('heading', { name: 'Radar de métricas', level: 1 }),
+      await screen.findByRole('heading', { name: 'Todos os equipamentos', level: 2 }),
     ).toBeInTheDocument()
   })
 
@@ -140,7 +152,7 @@ describe('Rotas por perfil', () => {
     expect(screen.getByRole('button', { name: 'Semana' })).toBeInTheDocument()
     await usuario.click(screen.getByRole('link', { name: 'Radar de métricas' }))
     expect(
-      await screen.findByRole('heading', { name: 'Radar de métricas', level: 1 }),
+      await screen.findByRole('heading', { name: 'Todos os equipamentos', level: 2 }),
     ).toBeInTheDocument()
     await usuario.click(screen.getByRole('link', { name: 'Equipamentos' }))
     expect(await screen.findByRole('button', { name: 'Abrir FL-INTEGRACAO' })).toBeInTheDocument()

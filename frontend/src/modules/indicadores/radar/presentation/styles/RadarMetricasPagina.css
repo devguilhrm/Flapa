@@ -1,26 +1,44 @@
+.shell .pagina-radar {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
 .pagina-radar {
-  --radar-raio: 8px;
+  --radar-raio: 16px;
+  --radar-card-fundo: #f5f8fc;
+  --radar-card-selecionado: #edf5fb;
+  --radar-card-brilho: #ffffff70;
+  --radar-card-base: #17304c18;
+  --radar-card-sombra: #17304c26;
   --mt-azul: #2d6193;
   --mt-suave: #f5f8fc;
   --mt-borda: var(--flapa-borda);
   --mt-texto: var(--flapa-texto-forte);
   --mt-secundario: var(--flapa-texto-secundario);
   display: grid;
-  gap: 24px;
+  gap: 20px;
   overflow-x: clip;
 }
 .pagina-radar * {
   box-sizing: border-box;
+}
+.pagina-radar :is(button, summary, input, select, a, [role='option'], svg[role='img']) {
+  -webkit-tap-highlight-color: transparent;
+}
+.shell
+  .pagina-radar[data-input-mode='pointer']
+  :is(button, summary, input, select, a, [tabindex]):focus {
+  outline: none;
 }
 .pagina-radar .manutencao-secao {
   min-width: 0;
 }
 .pagina-radar .manutencao-secao-cabecalho {
   display: flex;
-  align-items: end;
+  align-items: start;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 .pagina-radar .manutencao-sobrelinha {
   color: var(--mt-azul);
@@ -31,7 +49,7 @@
 .pagina-radar .manutencao-secao-cabecalho h2 {
   margin: 8px 0 6px;
   color: var(--mt-texto);
-  font-size: clamp(22px, 2.2vw, 29px);
+  font-size: clamp(21px, 2vw, 26px);
   line-height: 1.2;
   letter-spacing: -0.035em;
 }
@@ -44,7 +62,10 @@
 .pagina-radar .manutencao-resumo {
   display: grid;
   grid-template-columns: auto auto;
-  align-items: baseline;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  text-align: center;
   gap: 1px 10px;
   min-width: max-content;
   color: var(--mt-secundario);
@@ -60,22 +81,20 @@
 }
 .radar-introducao {
   min-width: 0;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid var(--mt-borda);
+  border-radius: 20px;
+  background: var(--flapa-superficie);
 }
 .radar-introducao-topo {
   display: flex;
-  align-items: end;
+  align-items: start;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 16px;
 }
 .radar-introducao-topo > div:first-child {
   min-width: 0;
-}
-.radar-sobrelinha {
-  color: var(--flapa-primaria);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.12em;
 }
 .radar-introducao h2 {
   margin: 5px 0 5px;
@@ -90,127 +109,36 @@
   line-height: 1.55;
 }
 .radar-filtro {
-  position: relative;
-  z-index: 6;
-  width: min(100%, 310px);
+  width: 310px;
+  max-width: 100%;
   flex: none;
 }
-.radar-filtro > button {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  min-height: 52px;
-  padding: 8px 12px;
-  border: 1px solid var(--flapa-borda);
-  border-radius: 8px;
-  color: var(--flapa-texto);
-  background: var(--flapa-superficie);
-  box-shadow: 0 3px 12px #17304c0d;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
-}
-.radar-filtro > button:hover {
-  border-color: var(--flapa-primaria);
-  box-shadow: 0 6px 18px #17304c1c;
-}
-.radar-filtro > button:active {
-  transform: scale(0.99);
-}
-.radar-filtro > button > svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  fill: none;
-  stroke: var(--flapa-primaria);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.radar-filtro > button > span {
-  display: grid;
-  gap: 3px;
-  flex: 1;
-  min-width: 0;
-}
-.radar-filtro strong {
-  font-size: 12px;
-  font-weight: 650;
-}
-.radar-filtro small {
-  overflow: hidden;
-  color: var(--flapa-texto-secundario);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.radar-filtro > button > .radar-filtro-seta {
-  width: 15px;
-  height: 15px;
-  stroke: var(--flapa-texto-secundario);
-  transition: transform 180ms ease;
-}
-.radar-filtro > button[aria-expanded='true'] .radar-filtro-seta {
-  transform: rotate(180deg);
-}
-.radar-filtro-painel {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: min(360px, calc(100vw - 36px));
-  padding: 16px;
-  border: 1px solid var(--flapa-borda);
-  border-radius: 12px;
-  background: var(--flapa-superficie);
-  box-shadow:
-    0 20px 48px #17304c26,
-    0 3px 10px #17304c0d;
-}
-.radar-filtro-painel label {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 12px;
-  color: var(--flapa-texto-secundario);
-  font-size: 11px;
-  font-weight: 600;
-}
-.radar-filtro-painel select {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--flapa-borda);
-  border-radius: 6px;
-  color: var(--flapa-texto);
-  background: var(--flapa-superficie);
-  font: 500 12px var(--fonte-interface);
-}
-.radar-filtro :is(button, select):focus-visible {
-  outline: 2px solid var(--flapa-primaria);
-  outline-offset: 2px;
+.radar-filtro-rotulo {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mt-texto);
+  font: 600 12px/1.5 var(--fonte-interface);
 }
 .radar-resumo {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--mt-borda);
+  border-radius: 20px;
+  background: var(--mt-suave);
 }
 .radar-resumo article {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  min-height: 155px;
+  min-height: 128px;
   padding: 18px;
   border: 1px solid var(--radar-tom);
   border-radius: var(--radar-raio);
   background: var(--radar-tom);
   color: #fff;
-  box-shadow:
-    0 12px 34px -8px #17304c30,
-    0 3px 10px #17304c16;
 }
 .radar-resumo article:nth-child(1) {
   --radar-tom: #2d6193;
@@ -229,6 +157,15 @@
   font-weight: 650;
   line-height: 1.3;
 }
+.pagina-radar .radar-titulo-icone,
+.pagina-radar .radar-indicador-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pagina-radar :is(.radar-titulo-icone, .radar-indicador-rotulo) > .icone-sistema {
+  flex-shrink: 0;
+}
 .radar-resumo strong {
   margin-top: auto;
   font-size: clamp(25px, 2.7vw, 38px);
@@ -242,20 +179,108 @@
   line-height: 1.4;
   opacity: 0.96;
 }
-.radar-introducao .radar-origem {
-  margin-top: 10px;
-  font-size: 11px;
+/* Destaque das séries e consulta dos valores sem reiniciar o desenho. */
+.pagina-radar .confiabilidade-serie .confiabilidade-traco {
+  transition: stroke-width var(--hover-dur) var(--hover-ease);
 }
-.pagina-radar .manutencao-pareto-card,
+.pagina-radar .confiabilidade-serie .confiabilidade-area {
+  transition: fill-opacity var(--hover-dur) var(--hover-ease);
+}
+.pagina-radar .confiabilidade-serie-ativa .confiabilidade-traco {
+  stroke-width: 4;
+}
+.pagina-radar .confiabilidade-serie-ativa .confiabilidade-area {
+  fill-opacity: 0.2;
+}
+.pagina-radar .confiabilidade-serie .confiabilidade-ponto {
+  transition:
+    r var(--hover-dur) var(--hover-ease),
+    stroke-width var(--hover-dur) var(--hover-ease);
+}
+.pagina-radar .confiabilidade-serie-ativa .confiabilidade-ponto {
+  r: 5.5px;
+  stroke-width: 3;
+}
+.pagina-radar .confiabilidade-tooltip,
+.pagina-radar .confiabilidade-tooltip[data-show='true'] {
+  transition:
+    left var(--hover-dur) var(--hover-ease),
+    top var(--hover-dur) var(--hover-ease),
+    opacity var(--hover-dur) var(--hover-ease),
+    transform var(--hover-dur) var(--hover-ease);
+}
+.pagina-radar .confiabilidade-inspecao circle {
+  transition:
+    cx var(--hover-dur) var(--hover-ease),
+    cy var(--hover-dur) var(--hover-ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pagina-radar .confiabilidade-indicador[aria-pressed='true'] strong,
+  .pagina-radar .confiabilidade-periodo-detalhe > :is(strong, span) {
+    animation: radar-valor-entrar var(--acc-expand) var(--acc-ease) both;
+  }
+}
+@keyframes radar-valor-entrar {
+  from {
+    opacity: 0.75;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pagina-radar :is(.confiabilidade-traco, .confiabilidade-area, .confiabilidade-ponto),
+  .pagina-radar .confiabilidade-inspecao circle {
+    transition: none;
+  }
+}
+/* Profundidade comum aos três conjuntos de indicadores do radar. */
+.pagina-radar :is(.radar-resumo article, .confiabilidade-indicador, .rt-resumos > div) {
+  transform: perspective(900px) rotateX(0) rotateY(0) translateY(0);
+  box-shadow:
+    inset 0 1px 0 var(--radar-card-brilho),
+    inset 0 3px 0 var(--radar-card-faixa, transparent),
+    0 3px 0 var(--radar-card-base),
+    0 8px 18px -10px var(--radar-card-sombra);
+  transition:
+    transform var(--hover-dur) var(--hover-ease),
+    box-shadow var(--hover-dur) var(--hover-ease),
+    border-color var(--hover-dur) var(--hover-ease),
+    background-color var(--hover-dur) var(--hover-ease);
+}
+.pagina-radar :is(.confiabilidade-indicador, .rt-resumos > div) {
+  background:
+    linear-gradient(145deg, var(--radar-card-brilho), transparent 65%), var(--radar-card-fundo);
+}
+.pagina-radar .confiabilidade-indicador[aria-pressed='true'] {
+  --radar-card-faixa: var(--confiabilidade-cor);
+  border-color: var(--confiabilidade-cor);
+  background:
+    linear-gradient(145deg, var(--radar-card-brilho), transparent 65%),
+    var(--radar-card-selecionado);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pagina-radar :is(.radar-resumo article, .confiabilidade-indicador, .rt-resumos > div):hover {
+    transform: perspective(900px) translateY(-3px) rotateX(2deg) rotateY(-1deg) scale(1.01);
+    box-shadow:
+      inset 0 1px 0 var(--radar-card-brilho),
+      inset 0 3px 0 var(--radar-card-faixa, transparent),
+      0 5px 0 var(--radar-card-base),
+      0 16px 28px -12px var(--radar-card-sombra);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pagina-radar :is(.radar-resumo article, .confiabilidade-indicador, .rt-resumos > div) {
+    transform: none;
+    transition: none;
+  }
+}
 .pagina-radar .confiabilidade-painel,
 .pagina-radar .confiabilidade-tendencia,
 .pagina-radar .confiabilidade-rt {
   border-radius: var(--radar-raio);
-}
-.pagina-radar .manutencao-pareto-card {
-  box-shadow:
-    0 12px 34px -8px #17304c24,
-    0 3px 10px #17304c10;
 }
 @media (max-width: 1040px) {
   .radar-resumo {
@@ -270,11 +295,6 @@
   .radar-filtro {
     width: 100%;
   }
-  .radar-filtro-painel {
-    left: 0;
-    right: auto;
-    width: min(360px, 100%);
-  }
   .pagina-radar .cabecalho-operacional {
     align-items: start;
     flex-direction: column;
@@ -284,23 +304,10 @@
   }
 }
 @media (max-width: 640px) {
-  .radar-introducao-topo {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .radar-filtro {
-    width: 100%;
-  }
-  .radar-filtro-painel {
-    right: auto;
-    left: 0;
-    width: 100%;
-  }
   .radar-resumo {
     gap: 10px;
   }
   .radar-resumo article {
-    min-height: 150px;
     padding: 14px;
   }
 }
@@ -323,19 +330,147 @@
   .radar-resumo {
     grid-template-columns: 1fr;
   }
-  .radar-resumo article {
-    min-height: 128px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .radar-filtro > button,
-  .radar-filtro > button > .radar-filtro-seta {
-    transition: none;
-  }
 }
 html[data-tema='escuro'] .pagina-radar {
   --mt-azul: #9bc9ed;
   --mt-suave: #1b2b3a;
   --mt-texto: #edf4fb;
   --mt-secundario: #b4c6d8;
+  --mt-borda: #38516b;
+  --radar-card-fundo: #1b2d40;
+  --radar-card-selecionado: #24445a;
+  --radar-card-brilho: #c4e0ff12;
+  --radar-card-base: #050d1866;
+  --radar-card-sombra: #020812a6;
+}
+html[data-tema='escuro'] .pagina-radar .radar-resumo article:nth-child(1) {
+  --radar-tom: #285581;
+}
+html[data-tema='escuro'] .pagina-radar .radar-resumo article:nth-child(2) {
+  --radar-tom: #185a65;
+}
+html[data-tema='escuro'] .pagina-radar .radar-resumo article:nth-child(3) {
+  --radar-tom: #815020;
+}
+html[data-tema='escuro'] .pagina-radar .radar-resumo article:nth-child(4) {
+  --radar-tom: #24634f;
+}
+html[data-tema='escuro'] .pagina-radar .confiabilidade-indicador[data-metrica='mtbf'] {
+  --confiabilidade-cor: #79bcec;
+}
+html[data-tema='escuro'] .pagina-radar .confiabilidade-indicador[data-metrica='mttr'] {
+  --confiabilidade-cor: #c3a4ee;
+}
+html[data-tema='escuro'] .pagina-radar .confiabilidade-indicador[data-metrica='disponibilidade'] {
+  --confiabilidade-cor: #67d5b2;
+}
+html[data-tema='escuro'] .pagina-radar .confiabilidade-indicador[aria-pressed='true'] {
+  border-color: var(--confiabilidade-cor);
+  background:
+    linear-gradient(145deg, var(--radar-card-brilho), transparent 65%),
+    var(--radar-card-selecionado);
+}
+
+/* Hierarquia compacta: dados e gráficos precedem notas de apoio. */
+.pagina-radar [data-animacao='aguardando'] .pareto-barra-preenchimento {
+  transform: scaleY(0);
+}
+.pagina-radar [data-animacao='aguardando'] .pareto-linha,
+.pagina-radar .confiabilidade-visual[data-animacao='aguardando'] .confiabilidade-traco,
+.pagina-radar .confiabilidade-visual[data-animacao='aguardando'] .confiabilidade-area,
+.pagina-radar .confiabilidade-visual[data-animacao='aguardando'] .confiabilidade-ponto {
+  opacity: 0;
+}
+.pagina-radar .radar-titulo-detalhes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 16px;
+  min-width: 0;
+}
+.pagina-radar .radar-info {
+  display: contents;
+}
+.pagina-radar .radar-info > .t-acc-head {
+  justify-self: start;
+  width: auto;
+  min-height: 44px;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: var(--mt-azul);
+  font-size: 12px;
+}
+.pagina-radar .radar-info > .t-acc-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.pagina-radar .confiabilidade-controles,
+.pagina-radar .confiabilidade-rt-cabecalho {
+  align-items: start;
+}
+.pagina-radar .radar-introducao-topo > div:first-child,
+.pagina-radar .manutencao-secao-cabecalho > div:first-child,
+.pagina-radar .confiabilidade-controles > div:first-child,
+.pagina-radar .confiabilidade-rt-cabecalho > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.pagina-radar .radar-info .t-acc-content p {
+  max-width: none;
+}
+.pagina-radar .confiabilidade-rt {
+  margin-top: 0;
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 20px;
+}
+.pagina-radar .confiabilidade-rt-cabecalho {
+  display: block;
+}
+.pagina-radar .confiabilidade-rt-cabecalho .radar-titulo-detalhes {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.pagina-radar .confiabilidade-rt > .rt-filtro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 640px);
+  margin-top: 16px;
+}
+.pagina-radar .confiabilidade-rt .rt-filtro-gatilho {
+  min-width: 0;
+  min-height: 48px;
+}
+@media (max-width: 640px) {
+  .pagina-radar .radar-titulo-detalhes,
+  .pagina-radar .confiabilidade-rt-cabecalho .radar-titulo-detalhes,
+  .pagina-radar .confiabilidade-rt > .rt-filtro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pagina-radar .radar-info > .t-acc-head:focus-visible {
+  outline: 2px solid var(--flapa-primaria);
+  outline-offset: 2px;
+}
+.pagina-radar .radar-info .t-acc-content {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--mt-suave);
+  color: var(--mt-texto);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.pagina-radar .radar-info .t-acc-content p + p {
+  margin-top: 8px;
+}
+.pagina-radar .radar-info .rt-explicacao {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.pagina-radar .manutencao-pareto-card {
+  box-shadow: none;
 }

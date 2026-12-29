@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import './Recolhivel.css'
+import { SetaAccordion } from './SetaAccordion'
 
 /** Transitions.dev Accordion expand, com suporte a painéis aninhados. */
 export function Recolhivel({
@@ -38,18 +39,7 @@ export function Recolhivel({
         onClick={() => definirAberto(!aberto)}
       >
         <span className="t-acc-title">{titulo}</span>
-        <span className="t-acc-chevron" aria-hidden="true">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path d="M4 6.5L8 10.5L12 6.5" />
-          </svg>
-        </span>
+        <SetaAccordion aberta={aberto} />
       </button>
       <div className="t-acc-panel" id={id} inert={!aberto} aria-hidden={!aberto}>
         <div className="t-acc-panel-inner">

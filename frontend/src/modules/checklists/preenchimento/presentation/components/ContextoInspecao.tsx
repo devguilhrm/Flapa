@@ -72,20 +72,23 @@ export function ContextoInspecao(props: Props) {
               strokeDasharray="100"
               strokeDashoffset={100 - props.progresso}
             />
+            <circle className="check-ring-inner" cx="36" cy="36" r="25" />
           </svg>
           <strong key={props.progresso} className="check-value-swap">
             {props.progresso}%
           </strong>
         </div>
         <div className="check-progress-copy">
-          <span className="check-eyebrow">
-            <Icone nome="checklist" tamanho={14} /> PREENCHIMENTO
-          </span>
-          <strong>
+          <h2>
+            <Icone nome="checklist" tamanho={18} /> Preenchimento
+          </h2>
+          <p>
             {props.respondidos} de {props.totalItens} itens respondidos
-          </strong>
-          <small>{totalPendencias} requisitos pendentes</small>
-          <small>Confira observações e evidências.</small>
+          </p>
+        </div>
+        <div className="check-progress-notice" role="note" aria-label="Requisitos do preenchimento">
+          <strong>{totalPendencias} requisitos pendentes</strong>
+          <p>Confira observações e evidências.</p>
         </div>
       </div>
     </section>

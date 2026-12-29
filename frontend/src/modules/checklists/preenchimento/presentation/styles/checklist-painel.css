@@ -1,0 +1,80 @@
+/* Panel reveal de transitions.dev: eixo horizontal, com captura e retorno de SwipeRow. */
+.check-panel-viewport {
+  --panel-open-dur: 260ms;
+  --panel-close-dur: 180ms;
+  --panel-translate-x: 56px;
+  --panel-blur: 0px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px;
+  margin: -4px;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  cursor: grab;
+}
+.check-panel-viewport[data-phase='dragging'] {
+  cursor: grabbing;
+}
+.check-answer-panel {
+  min-width: 0;
+  background: var(--flapa-superficie);
+}
+.check-panel-viewport:not([data-phase='idle']) .check-answer-panel {
+  will-change: transform, opacity;
+}
+.check-panel-gesture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 8px;
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+  transition: color 160ms ease;
+}
+.check-panel-gesture-arrow {
+  width: 16px;
+  font-size: 24px;
+  transition: transform 180ms var(--panel-ease);
+}
+.check-panel-viewport[data-ready='true'] .check-panel-gesture {
+  color: var(--flapa-texto);
+  font-weight: 600;
+}
+.check-panel-viewport[data-ready='true'] .check-panel-gesture-arrow:first-child {
+  transform: translateX(-4px);
+}
+.check-panel-viewport[data-ready='true'] .check-panel-gesture-arrow:last-child {
+  transform: translateX(4px);
+}
+.check-answer-panel :is(textarea, input) {
+  user-select: text;
+  cursor: auto;
+}
+.check-question-position {
+  color: var(--flapa-texto-secundario);
+  font-size: 12px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-panel-viewport {
+    --panel-open-dur: 0ms;
+    --panel-close-dur: 0ms;
+    --panel-translate-x: 0px;
+    --panel-blur: 0px;
+  }
+  .check-answer-panel {
+    will-change: auto;
+  }
+  .check-panel-viewport .check-panel-gesture,
+  .check-panel-viewport .check-panel-gesture-arrow {
+    transition: none;
+    transform: none;
+  }
+}

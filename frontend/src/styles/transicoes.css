@@ -1,5 +1,9 @@
 /* Receitas Tabs sliding e Card resize de Transitions.dev, adaptadas a linhas responsivas. */
 :root {
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tabs-dur: 250ms;
   --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tabs-text-muted: var(--flapa-texto-secundario);

@@ -74,14 +74,8 @@
   animation: t-page-select-entrar var(--page-slide-dur) var(--page-slide-ease);
 }
 
-.glide-select__chevron {
-  display: inline-flex;
+.glide-select__trigger > .t-acc-chevron {
   color: color-mix(in srgb, var(--gs-text) 55%, transparent);
-  transition: transform 200ms var(--gs-ease-out);
-}
-
-.glide-select__trigger[aria-expanded='true'] .glide-select__chevron {
-  transform: rotate(180deg);
 }
 
 .glide-select__menu {
@@ -95,18 +89,19 @@
   box-shadow: 0 4px 16px color-mix(in srgb, #000 22%, transparent);
   transform-origin: var(--gs-origin);
   opacity: 0;
-  transform: translateX(calc(-1 * var(--page-slide-distance)));
-  filter: blur(var(--page-blur));
+  clip-path: inset(0 0 100% 0);
+  filter: blur(2px);
   transition:
-    opacity var(--page-fade-dur) var(--page-fade-ease),
-    transform var(--page-slide-dur) var(--page-slide-ease),
-    filter var(--page-slide-dur) var(--page-slide-ease);
+    opacity var(--acc-collapse) var(--acc-ease),
+    clip-path var(--acc-collapse) var(--acc-ease),
+    filter var(--acc-collapse) var(--acc-ease);
 }
 
 .glide-select__menu[data-state='open'] {
   opacity: 1;
-  transform: none;
+  clip-path: inset(0);
   filter: none;
+  transition-duration: var(--acc-expand);
 }
 
 .glide-select__menu[data-state='closed'] {
@@ -116,8 +111,8 @@
 @starting-style {
   .glide-select__menu[data-state='open'] {
     opacity: 0;
-    transform: translateX(var(--page-slide-distance));
-    filter: blur(var(--page-blur));
+    clip-path: inset(0 0 100% 0);
+    filter: blur(2px);
   }
 }
 
@@ -222,7 +217,7 @@
     transition: opacity 150ms ease;
   }
 
-  .glide-select__chevron {
+  .glide-select__trigger > .t-acc-chevron {
     transition: none;
   }
 

@@ -259,7 +259,7 @@ html[data-tema='escuro'] .equip-filtros-rolagem {
   font-weight: 600;
   line-height: 1.5;
 }
-.shell .pagina-equipamentos .equip-modal-filtros .equip-filtros-grade :is(select, input) {
+.shell .pagina-equipamentos .equip-modal-filtros .equip-filtros-grade input {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -274,10 +274,7 @@ html[data-tema='escuro'] .equip-filtros-rolagem {
     border-color var(--hover-dur) var(--hover-ease),
     box-shadow var(--hover-dur) var(--hover-ease);
 }
-.equip-filtros-grade select {
-  text-overflow: ellipsis;
-}
-.equip-filtros-grade :is(input, select):focus-visible {
+.equip-filtros-grade input:focus-visible {
   outline: 3px solid var(--flapa-foco);
   outline-offset: 2px;
 }
