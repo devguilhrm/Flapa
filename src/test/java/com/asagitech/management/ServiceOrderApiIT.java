@@ -98,6 +98,50 @@ class ServiceOrderApiIT {
   }
 
   @Test
+  void uploadsDownloadsAndRemovesMp4WithReplayAuthorizationAndPreservedBytes() throws Exception {
+    UUID order = UUID.randomUUID(), revision = UUID.randomUUID(), template = UUID.randomUUID(),
+        version = UUID.randomUUID(), group = UUID.randomUUID(), item = UUID.randomUUID(), evidence = UUID.randomUUID();
+    create(order);
+    UUID category = jdbc.sql("select id from categoria_equipamento limit 1").query(UUID.class).single();
+    jdbc.sql("insert into modelo_checklist values (?,'Vídeo de inspeção',?)").params(template, category).update();
+    jdbc.sql("insert into versao_checklist values (?,?,1,'DRAFT')").params(version, template).update();
+    jdbc.sql("insert into grupo_checklist values (?,?,'Grupo',1)").params(group, version).update();
+    jdbc.sql("insert into item_checklist values (?,?,'VIDEO','Verificação visual',1,true,false,false,false)").params(item, group).update();
+    jdbc.sql("update versao_checklist set situacao='PUBLISHED' where id=?").param(version).update();
+    var writer = jwt().jwt(t -> t.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_orders:write"));
+    var reader = jwt().jwt(t -> t.subject("technician")).authorities(new SimpleGrantedAuthority("SCOPE_orders:read"));
+    http.perform(post("/api/v1/service-orders/" + order + "/revisions").with(writer).contentType("application/json")
+        .content("{\"id\":\"" + revision + "\",\"checklistVersionId\":\"" + version + "\"}"))
+        .andExpect(status().isOk());
+    http.perform(post("/api/v1/service-orders/revisions/" + revision + "/answers").with(writer).contentType("application/json")
+        .content("{\"expectedVersion\":1,\"responses\":[{\"itemId\":\"" + item + "\",\"condition\":\"CONFORMING\",\"observation\":\"Conferido\"}]}"))
+        .andExpect(status().isOk());
+    byte[] video;
+    try (var stream = getClass().getResourceAsStream("/media/inspection-h264.mp4")) { video = stream.readAllBytes(); }
+    String upload = "/api/v1/service-orders/revisions/" + revision + "/items/" + item + "/evidence";
+    for (int retry = 0; retry < 2; retry++) {
+      http.perform(multipart(upload).with(writer).file(new org.springframework.mock.web.MockMultipartFile("file", "teste.mp4", "text/plain", video))
+          .param("id", evidence.toString()).param("expectedVersion", "2"))
+          .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(3));
+    }
+    http.perform(get("/api/v1/service-orders/evidence/" + evidence).with(reader))
+        .andExpect(status().isOk()).andExpect(content().contentType("video/mp4"))
+        .andExpect(content().bytes(video)).andExpect(header().string("X-Content-Type-Options", "nosniff"));
+    http.perform(get("/api/v1/service-orders/evidence/" + evidence).with(jwt().jwt(t -> t.subject("other")).authorities(new SimpleGrantedAuthority("SCOPE_orders:read"))))
+        .andExpect(status().isForbidden());
+    http.perform(multipart(upload).with(writer).file(new org.springframework.mock.web.MockMultipartFile("file", "truncado.mp4", "video/mp4", java.util.Arrays.copyOf(video, video.length / 2)))
+        .param("id", UUID.randomUUID().toString()).param("expectedVersion", "3"))
+        .andExpect(status().isUnprocessableEntity());
+    String remove = "/api/v1/service-orders/revisions/" + revision + "/evidence/" + evidence + "/remove";
+    for (int retry = 0; retry < 2; retry++) {
+      http.perform(post(remove).with(writer).contentType("application/json").content("{\"expectedVersion\":3,\"reason\":\"Vídeo incorreto\"}"))
+          .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(4));
+    }
+    http.perform(get("/api/v1/service-orders/evidence/" + evidence).with(reader)).andExpect(status().isNotFound());
+    assertArrayEquals(video, jdbc.sql("select conteudo from evidencia_resposta where id=?").param(evidence).query(byte[].class).single());
+  }
+
+  @Test
   void recordsIndependentFleetStatesWithVersionAndAudit() throws Exception {
     var manager = jwt().jwt(t -> t.subject("technician")).authorities(
         new SimpleGrantedAuthority("SCOPE_catalog:write"), new SimpleGrantedAuthority("SCOPE_orders:read"));

@@ -12,7 +12,7 @@ function fonteVazia(): FonteHome {
     ocorrencias: () => [],
     rascunhoInspecao: () => null,
     rascunhoChecklist: () => null,
-    campo: () => null,
+    campos: () => [],
     definicaoCampo: () => ({ grupos: [], equipamentos: [] }),
   }
 }

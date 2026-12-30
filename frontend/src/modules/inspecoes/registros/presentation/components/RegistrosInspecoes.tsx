@@ -337,6 +337,14 @@ export function RegistrosInspecoes({ estado }: { estado: ReturnType<typeof useIn
                     {!estado.demonstracao && (
                       <Link to={`/inspecoes/${inspecao.id}/checklist`}>Abrir inspeção</Link>
                     )}
+                    {estado.demonstracao && inspecao.origem === 'CAMPO_DEMO' && (
+                      <>
+                        <p>Registro demonstrativo local · sem recebimento pelo servidor.</p>
+                        <Link to={`/inspecao-campo?inspecaoId=${encodeURIComponent(inspecao.id)}`}>
+                          Abrir inspeção de campo
+                        </Link>
+                      </>
+                    )}
                     {inspecao.motivoCancelamento && (
                       <p>Motivo do cancelamento: {inspecao.motivoCancelamento}</p>
                     )}

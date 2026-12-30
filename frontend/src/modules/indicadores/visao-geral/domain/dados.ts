@@ -3,6 +3,7 @@ import type { NaoConformidade } from '../../../inspecoes/api/domain'
 import type { ResultadoInspecao, SituacaoInspecao } from '../../../inspecoes/api/domain'
 
 export type RegistroHome = {
+  origem?: 'CAMPO_DEMO'
   id: string
   codigo: string
   equipamento_id: string

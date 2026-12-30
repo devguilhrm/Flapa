@@ -23,6 +23,8 @@ export type InspecaoLista = {
   iniciadaEm: string
   situacao: SituacaoInspecao
   progresso: number
+  equipamento?: Equipamento
+  origem?: 'CAMPO_DEMO'
   versaoOrdem?: number
   revisaoCorrente?: { id: string; numero: number; versao: number; situacao: 'DRAFT' | 'SEALED' }
   motivoCancelamento?: string | null

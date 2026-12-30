@@ -14,7 +14,19 @@ npm ci
 npm run dev
 ```
 
-Abra `http://127.0.0.1:5173`. Para verificar alterações:
+Abra `http://127.0.0.1:5173`.
+
+Para experimentar sem backend ou banco, execute `VITE_DATA_MODE=demo npm run dev`.
+Em **Inspeção de campo**, **Salvar e sair** inclui o preenchimento em andamento na
+consulta **Ordens de serviço → Inspeções** do administrador. Confirmar muda esse registro
+para **Aguardando validação**, identificado como demonstrativo local. O mesmo navegador
+e a mesma origem (por exemplo, sempre `localhost:5173`) conservam os dados ao trocar de
+perfil e recarregar, inclusive preenchimentos salvos antes desta correção. Após confirmar,
+use **Nova inspeção** para começar outra com respostas vazias. As anteriores permanecem
+na consulta, com comprovante e resumo próprios, sem depender de aceite do administrador.
+O demo mantém uma inspeção atual e um histórico local; não sincroniza entre dispositivos.
+
+Para verificar alterações:
 
 ```text
 npm run typecheck

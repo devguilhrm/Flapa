@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { carregarHome } from '../../../../app/composicao/home'
+import { inspecaoCampo } from '../../../../app/composicao/campo'
 import { checklistService } from '../../../../app/composicao/modelos-checklist'
 import { ocorrenciasService } from '../../../../app/composicao/ocorrencias'
 import { estadoInicialCampo } from '../../../inspecoes/campo/infrastructure/exemplos'
@@ -54,6 +55,24 @@ describe('Consolidação da home', () => {
     const resumo = calcularHome(carregarHome(agora), 'Mina Norte', 7, agora)
     expect(resumo.emAndamento).toHaveLength(0)
     expect(resumo.registros).toHaveLength(0)
+  })
+
+  it('preserva confirmações e contagens de envio ao iniciar outra inspeção', () => {
+    const campo = {
+      ...estadoInicialCampo(),
+      etapa: 'conclusao' as const,
+      confirmadoEm: agora.toISOString(),
+    }
+    localStorage.setItem(chaveInspecaoCampo, JSON.stringify(campo))
+    const nova = inspecaoCampo.nova()
+    let resumo = calcularHome(carregarHome(agora), 'Mina Norte', 7, agora)
+    expect(resumo.concluidas).toHaveLength(1)
+    expect(resumo.envio).toHaveLength(1)
+    inspecaoCampo.salvar({ ...nova, etapa: 'conclusao', confirmadoEm: agora.toISOString() })
+    resumo = calcularHome(carregarHome(agora), 'Mina Norte', 7, agora)
+    expect(resumo.concluidas).toHaveLength(2)
+    expect(resumo.envio).toHaveLength(2)
+    expect(new Set(resumo.envio.map((item) => item.id)).size).toBe(2)
   })
 
   it('reutiliza respostas salvas e mantém rascunhos distintos por identidade', () => {

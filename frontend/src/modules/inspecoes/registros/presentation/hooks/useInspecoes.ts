@@ -28,6 +28,7 @@ export type { AbaInspecoes, FiltroInspecao } from '../../domain/consulta'
 
 import {
   consultarGestao,
+  consultarCampoNaGestao,
   remocaoDaConsulta,
   tratamentoOcorrencias,
 } from '../../../../../app/composicao/gestao-inspecoes'
@@ -396,7 +397,7 @@ export function useInspecoes() {
     opcoesEquipamentosInspecoes,
   } = consultarGestao({
     equipamentos,
-    demonstrativas: demonstracao ? inspecoesDemonstrativas : [],
+    demonstrativas: demonstracao ? [...consultarCampoNaGestao(), ...inspecoesDemonstrativas] : [],
     registrosDoServico,
     naoConformidades,
     frente: demonstracao ? frente : null,

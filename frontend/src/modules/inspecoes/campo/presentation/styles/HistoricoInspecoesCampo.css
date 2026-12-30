@@ -1,0 +1,15 @@
+.historico-campo .atribuicoes-cabecalho {
+  flex-wrap: wrap;
+}
+.historico-campo .atribuicoes-cabecalho > div {
+  flex: 1 1 260px;
+}
+.historico-campo :is(h3, p, time, small) {
+  overflow-wrap: anywhere;
+}
+.historico-campo .atribuicao-acao {
+  margin-top: 16px;
+}
+.historico-campo button {
+  min-height: 44px;
+}

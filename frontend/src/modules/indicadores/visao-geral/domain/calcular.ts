@@ -57,7 +57,9 @@ export function calcularHome(
     emAndamento: registros.filter((item) => item.situacao === 'EM_ANDAMENTO'),
     criticas: prioridades.filter((item) => item.criticidade === 'CRITICA'),
     atrasadas: prioridades.filter((item) => item.prazoData && item.prazoData < agora),
-    envio: registros.filter((item) => item.id === 'campo-local' && item.situacao === 'CONCLUIDA'),
+    envio: registros.filter(
+      (item) => item.origem === 'CAMPO_DEMO' && item.situacao === 'CONCLUIDA',
+    ),
     equipamentos: dados.equipamentos.filter(
       (item) => !frente || (item.frenteAtual ?? 'Sem frente') === frente,
     ),

@@ -77,8 +77,7 @@ export function consolidarHome(fonte: FonteHome, agora = new Date()): DadosHome 
       respostasConcluidas: { conforme: 0, nc: 0 },
     })
   }
-  const estado = fonte.campo()
-  if (estado) {
+  for (const estado of fonte.campos()) {
     if (estado.etapa !== 'selecao') {
       const equipamento =
         equipamentosCampo.find((item) => item.id === estado.equipamentoId) ?? equipamentosCampo[0]
@@ -87,8 +86,9 @@ export function consolidarHome(fonte: FonteHome, agora = new Date()): DadosHome 
         .map((item) => estado.respostas[item.numero])
       const concluida = estado.etapa === 'conclusao' && !!estado.confirmadoEm
       registros.push({
-        id: 'campo-local',
-        codigo: 'Inspeção de campo',
+        id: estado.id ?? 'campo-local',
+        codigo: estado.codigo ?? 'Inspeção de campo',
+        origem: 'CAMPO_DEMO',
         equipamento_id: equipamento.id,
         frota: equipamento.id,
         categoria: equipamento.categoria,
@@ -101,9 +101,10 @@ export function consolidarHome(fonte: FonteHome, agora = new Date()): DadosHome 
             ? 'RASCUNHO'
             : 'EM_ANDAMENTO',
         conclusao: concluida ? interpretarData(estado.confirmadoEm!) : undefined,
+        inicio: estado.iniciadaEm ? interpretarData(estado.iniciadaEm) : undefined,
         progresso: Math.round((respostas.filter(Boolean).length / respostas.length) * 100),
         pendencias: pendenciasCampo(estado, gruposCampo).length,
-        destino: '/inspecao-campo',
+        destino: `/inspecao-campo?inspecaoId=${encodeURIComponent(estado.id ?? 'campo-local')}`,
         respostasConcluidas: concluida
           ? {
               conforme: respostas.filter((item) => item === 'conforme').length,

@@ -4,6 +4,8 @@ import imgClock from '../../../../../assets/inspecao-campo/imgClock.svg'
 import { IconeEquipamento } from '../../../../../components/Icone'
 import { type CondicaoCampo, type EstadoInspecaoCampo, type ItemCampo } from '../../domain/dados'
 import { BotaoCampo } from './BotaoCampo'
+import { AnexosCampo } from './AnexosCampo'
+import type { AnexoCampo } from '../../domain/anexos'
 
 type Equipamento = (typeof equipamentosCampo)[number]
 
@@ -18,13 +20,17 @@ export function OcorrenciaCampo({
   anexos,
   aoDescrever,
   aoAnexar,
+  aoRemover,
+  ocupado,
 }: {
   equipamento: Equipamento
   item: ItemCampo
   descricao: string
-  anexos: string[]
+  anexos: AnexoCampo[]
   aoDescrever: (descricao: string) => void
   aoAnexar: (evento: ChangeEvent<HTMLInputElement>) => void
+  aoRemover: (indice: number) => void
+  ocupado: boolean
 }) {
   const grupo =
     gruposCampo.find((grupoAtual) =>
@@ -65,12 +71,10 @@ export function OcorrenciaCampo({
           </div>
           <label className="campo-botao secundario">
             Adicionar foto ou vídeo
-            <input type="file" accept="image/*,video/*" multiple onChange={aoAnexar} />
+            <input type="file" accept="image/png,image/jpeg,video/mp4" multiple disabled={ocupado} onChange={aoAnexar} />
           </label>
-          <small>Referências dos arquivos vinculadas a este item.</small>
-          {anexos.map((nome, indice) => (
-            <small key={`${nome}-${indice}`}>{nome}</small>
-          ))}
+          <small>Fotos PNG/JPEG e vídeos MP4 de até 10 MiB por arquivo. Remoções são aplicadas ao salvar a ocorrência.</small>
+          <AnexosCampo anexos={anexos} aoRemover={aoRemover} ocupado={ocupado} />
         </div>
       </section>
       <aside className="campo-ocorrencia-aside">
@@ -109,7 +113,7 @@ export function RevisaoCampo({
     <div className="campo-revisao-layout">
       <section className="campo-cartao campo-revisao-identidade">
         <p className="campo-kicker">REGISTRO EM REVISÃO</p>
-        <h2>INS-0042 Revisão 1</h2>
+        <h2>{estado.codigo ?? 'INS-0042'} Revisão 1</h2>
         <p className="identidade-frota">
           <IconeEquipamento categoria={equipamento.categoria} />
           {equipamento.id} {equipamento.nome}
@@ -174,12 +178,14 @@ export function RevisaoCampo({
 }
 
 export function ConclusaoCampo({
+  codigo,
   equipamento,
   dataConfirmacao,
   respondidos,
   ocorrencias,
   totalAnexos,
 }: {
+  codigo: string
   equipamento: Equipamento
   dataConfirmacao: string
   respondidos: number
@@ -203,7 +209,7 @@ export function ConclusaoCampo({
         <header className="campo-conclusao-registro-cabecalho">
           <div>
             <p>COMPROVANTE LOCAL</p>
-            <h2 id="campo-comprovante-titulo">INS-0042</h2>
+            <h2 id="campo-comprovante-titulo">{codigo}</h2>
           </div>
           <span>Revisão 1</span>
         </header>

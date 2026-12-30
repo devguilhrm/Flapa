@@ -78,7 +78,8 @@ export function consultarGestaoInspecoes(
   const inspecoes: InspecaoApresentacao[] = [...demonstrativas, ...registrosDoServico].map(
     (inspecao) => ({
       ...inspecao,
-      equipamento: equipamentos.find((item) => item.id === inspecao.equipamento_id),
+      equipamento:
+        inspecao.equipamento ?? equipamentos.find((item) => item.id === inspecao.equipamento_id),
     }),
   )
   const inspecoesDaFrente = inspecoes.filter(

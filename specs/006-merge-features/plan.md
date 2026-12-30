@@ -1,5 +1,15 @@
 # Plano de incorporação
 
+Correção da consulta demonstrativa de campo: projetar o preenchimento já persistido na
+consulta de registros, sem uma segunda gravação/lista que possa divergir. A composição
+fornece estado e definição à aplicação de consulta; o card conserva o retrato do
+equipamento demo e permite retomar a rota de campo. A leitura é exclusiva do modo demo,
+preserva dados legados. A ação Nova inspeção arquiva a confirmação e grava a nova seleção
+em uma única escrita local. Cada nova inspeção recebe UUID e código próprios; a identidade
+`campo-local` é preservada para o preenchimento legado. A consulta por ID abre o histórico
+em leitura, sem gravar sobre a inspeção atual. A Visão geral consulta o mesmo acervo.
+Não alterar backend, migrations, regras de autorização ou protocolo operacional.
+
 1. Ler arquitetura, superprompt RB/A/IND, ADRs 003/005–008, contratos e evidências E5–E7; comparar conteúdo e histórico.
 2. Confirmar o snapshot comum: `1cd7a3d` (005) e `fb144d0` (004) têm conteúdo idêntico em frontend, docs, specs e Java. O merge Git bruto gera conflitos add/add artificiais porque os hashes divergem. Preservar o vínculo de merge e aplicar a diferença real de conteúdo a partir desse snapshot.
 3. Incorporar UI compartilhada, Radar e checklist; resolver conflitos reais por responsabilidade. Preservar código e migrations do backend da 005.

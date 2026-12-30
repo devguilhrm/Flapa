@@ -1,5 +1,29 @@
 # Tarefas — Feature 006
 
+## Correção da consulta demonstrativa de campo
+
+### Continuidade após a conclusão
+
+- [x] Reproduzir ausência de Nova inspeção em dois testes de comportamento, antes da implementação.
+- [x] Acrescentar ação de próxima inspeção, checklist limpo, UUID/código próprios e arquivo atômico da confirmação anterior; conservar formato legado.
+- [x] Recuperar cada confirmação por ID em leitura e manter todas na consulta administrativa e na Visão geral.
+- [x] Regressões afetadas: 49 testes em 10 arquivos aprovados, incluindo múltiplas inspeções, falha de armazenamento, aba antiga, contexto local e contagens da Visão geral.
+- [x] Build (com tipos) e lint (formatação/arquitetura: 400 arquivos) aprovados.
+- [x] Suíte completa de continuidade: 588 testes aprovados em 113 arquivos, sem pulados, em 144,57 s. Mesma limitação de ambiente Node v20.18.1 registrada abaixo; alvo Node 22 não revalidado.
+- [ ] Conferir visualmente a ação no navegador: indisponível neste ambiente; o host de acesso ao navegador não respondeu e não há Chromium/Chrome local para automação. Não declarar homologação visual a partir de jsdom/build.
+
+### Evidência anterior da consulta
+
+- [x] Registrar aceites e reproduzir ausência após salvar e confirmar: duas regressões falharam por registro ausente, duas negativas passaram.
+- [x] Projetar o estado local na consulta administrativa, conservar equipamento/frente e permitir retomada sem duplicar armazenamento.
+- [x] Demonstrar salvamento/retomada, confirmação, troca técnico→administrador, remontagem sem duplicidade e exclusão das etapas de seleção/preparação: quatro testes aprovados.
+- [x] `npm run build` (inclui `typecheck`), `npm run lint` (formatação e 400 arquivos na arquitetura) e `npm run test:run`: 582 testes aprovados em 112 arquivos, sem testes pulados, em 145,77 s.
+
+Validação desta correção executada com Node v20.18.1 disponível no ambiente; Node 22
+continua sendo o alvo do projeto e não foi revalidado aqui. Os testes de interface usam
+React Testing Library/jsdom; não houve homologação manual em navegador nem execução
+de backend/PostgreSQL, pois a alteração se limita à consulta demonstrativa local.
+
 Estados marcados conforme evidências observadas, sem tratar compilação como homologação integrada. Atualizado durante a execução; resultado final em `integration-report.md`.
 
 - [x] Comparar branches, preservar lock preexistente e identificar base de conteúdo.

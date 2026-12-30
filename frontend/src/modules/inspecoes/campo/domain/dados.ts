@@ -1,3 +1,5 @@
+import type { AnexoCampo } from './anexos'
+
 export type EtapaInspecao =
   | 'selecao'
   | 'preparo'
@@ -11,14 +13,18 @@ export type ItemCampo = { numero: number; titulo: string; instrucao: string }
 export type GrupoCampo = { id: string; titulo: string; itens: ItemCampo[] }
 
 export type EstadoInspecaoCampo = {
+  autor?: { id: string; nome: string }
+  id?: string
+  codigo?: string
   etapa: EtapaInspecao
   equipamentoId: string
   frente: string
   horimetro: string
   respostas: Record<number, CondicaoCampo>
-  ocorrencias: Record<number, { descricao: string; anexos: string[] }>
+  ocorrencias: Record<number, { descricao: string; anexos: AnexoCampo[] }>
   itemOcorrencia: number
   confirmadoEm?: string
+  iniciadaEm?: string
 }
 
 export type EquipamentoCampo = {

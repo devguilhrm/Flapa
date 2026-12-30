@@ -3,6 +3,10 @@ import { criarConsultaGestaoInspecoes } from '../../modules/inspecoes/registros/
 import { criarRemocaoDaConsulta } from '../../modules/inspecoes/registros/application/remover'
 import { criarRegistrosRemovidosDaSessao } from '../../modules/inspecoes/registros/infrastructure/registros-removidos-local'
 import { ocorrenciasService } from './ocorrencias'
+import { consultarRegistroCampo } from '../../modules/inspecoes/registros/application/consultar-campo'
+import { definicaoInspecaoCampo, inspecaoCampo } from './campo'
+export const consultarCampoNaGestao = () =>
+  inspecaoCampo.listar().flatMap((estado) => consultarRegistroCampo(estado, definicaoInspecaoCampo))
 export const consultarGestao = criarConsultaGestaoInspecoes(() => new Date())
 export const remocaoDaConsulta = criarRemocaoDaConsulta(
   criarRegistrosRemovidosDaSessao(() =>

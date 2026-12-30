@@ -22,7 +22,7 @@ const fonte: FonteHome = {
     checklistService.existeRascunho(modelo, equipamento)
       ? checklistService.buscarRascunho(modelo, equipamento)
       : null,
-  campo: () => inspecaoCampo.consultar(),
+  campos: () => inspecaoCampo.listar(),
   definicaoCampo: () => definicaoInspecaoCampo,
 }
 export const carregarHome = (agora = new Date()) => consolidarHome(fonte, agora)

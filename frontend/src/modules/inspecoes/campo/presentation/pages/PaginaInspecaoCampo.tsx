@@ -7,6 +7,9 @@ import {
   equipamentosCampo,
   gruposCampo,
   inspecaoCampo,
+  consultarRegistroCampoPorId,
+  edicaoAnexosCampo,
+  prepararArquivoCampo,
   consultarPendenciasCampo as pendenciasCampo,
 } from '../../../../../app/composicao/campo'
 import imgBack from '../../../../../assets/inspecao-campo/imgBack.svg'
@@ -18,6 +21,8 @@ import {
   type ItemCampo,
 } from '../../domain/dados'
 import { BotaoCampo } from '../components/BotaoCampo'
+import { AnexosCampo } from '../components/AnexosCampo'
+import type { AnexoCampo } from '../../domain/anexos'
 import { ChecklistCampo } from '../components/ChecklistCampo'
 import { ConclusaoCampo, OcorrenciaCampo, RevisaoCampo } from '../components/EtapasFinaisCampo'
 import { PreparacaoInspecaoCampo, SelecaoEquipamentoCampo } from '../components/EtapasIniciaisCampo'
@@ -55,38 +60,65 @@ function numero(numeroItem: number) {
 
 export function PaginaInspecaoCampo() {
   const [parametros] = useSearchParams()
-  return modoDemonstracao() ? (
-    <InspecaoCampoDemonstrativa />
-  ) : parametros.has('programacaoId') ? (
-    <InspecaoProgramadaPagina />
-  ) : (
-    <InspecaoAvulsaPagina />
-  )
+  if (modoDemonstracao()) {
+    const id = parametros.get('inspecaoId')
+    const registro = id ? consultarRegistroCampoPorId(id) : undefined
+    if (id && !registro) {
+      return (
+        <main>
+          <h1>Inspeção não encontrada neste dispositivo</h1>
+          <Link to="/inspecao-campo">Voltar à inspeção atual</Link>
+        </main>
+      )
+    }
+    return (
+      <InspecaoCampoDemonstrativa
+        key={id ?? 'atual'}
+        inicial={registro}
+        somenteLeitura={Boolean(registro && registro.id !== inspecaoCampo.carregar().id)}
+      />
+    )
+  }
+  return parametros.has('programacaoId') ? <InspecaoProgramadaPagina /> : <InspecaoAvulsaPagina />
 }
 
-function InspecaoCampoDemonstrativa() {
+function InspecaoCampoDemonstrativa({
+  inicial,
+  somenteLeitura = false,
+}: {
+  inicial?: EstadoInspecaoCampo
+  somenteLeitura?: boolean
+}) {
   const navegar = useNavigate()
-  const [estado, definirEstado] = useState<EstadoInspecaoCampo>(inspecaoCampo.carregar)
+  const [estado, definirEstado] = useState<EstadoInspecaoCampo>(
+    () => inicial ?? inspecaoCampo.carregar(),
+  )
   const [erroPersistencia, definirErroPersistencia] = useState('')
   const [concordou, definirConcordou] = useState(false)
   const [mostrarQr, definirMostrarQr] = useState(false)
   const [mostrarResumo, definirMostrarResumo] = useState(false)
   const [informacaoItem, definirInformacaoItem] = useState<ItemCampo | null>(null)
   const [descricaoEmEdicao, definirDescricaoEmEdicao] = useState('')
-  const [anexosEmEdicao, definirAnexosEmEdicao] = useState<string[]>([])
+  const [anexosEmEdicao, definirAnexosEmEdicao] = useState<AnexoCampo[]>([])
+  const anexosSelecionados = useRef<AnexoCampo[]>([])
+  const [anexosOcupados, definirAnexosOcupados] = useState(false)
+  const [erroAnexos, definirErroAnexos] = useState('')
   const conteudoRef = useRef<HTMLElement>(null)
+  const tituloRef = useRef<HTMLHeadingElement>(null)
   const dialogoAberto = mostrarQr || mostrarResumo || informacaoItem !== null
 
   useEffect(() => {
+    if (somenteLeitura) return
     try {
       inspecaoCampo.salvar(estado)
       definirErroPersistencia('')
     } catch {
       definirErroPersistencia('Não foi possível salvar a inspeção neste dispositivo.')
     }
-  }, [estado])
+  }, [estado, somenteLeitura])
   useEffect(() => {
     if (conteudoRef.current) conteudoRef.current.scrollTop = 0
+    tituloRef.current?.focus()
   }, [estado.etapa])
   useEffect(() => {
     if (!dialogoAberto) return
@@ -128,7 +160,20 @@ function InspecaoCampoDemonstrativa() {
   function mudarEtapa(etapa: EtapaInspecao) {
     alterar({ etapa })
   }
+  function iniciarNova() {
+    try {
+      const nova = inspecaoCampo.nova()
+      definirEstado(nova)
+      definirConcordou(false)
+      definirErroPersistencia('')
+      navegar('/inspecao-campo', { replace: true })
+    } catch {
+      definirErroPersistencia('Não foi possível iniciar outra inspeção. A anterior foi preservada.')
+    }
+  }
   function abrirOcorrencia(item: ItemCampo) {
+    anexosSelecionados.current = []
+    definirErroAnexos('')
     definirDescricaoEmEdicao(estado.ocorrencias[item.numero]?.descricao ?? '')
     definirAnexosEmEdicao(estado.ocorrencias[item.numero]?.anexos ?? [])
     alterar({ itemOcorrencia: item.numero, etapa: 'ocorrencia' })
@@ -139,27 +184,45 @@ function InspecaoCampoDemonstrativa() {
       respostas: { ...atual.respostas, [item.numero]: condicao },
     }))
   }
-  function salvarOcorrencia() {
-    if (!descricaoEmEdicao.trim()) return
-    definirEstado((atual) => ({
-      ...atual,
-      etapa: 'checklist',
-      ocorrencias: {
-        ...atual.ocorrencias,
-        [atual.itemOcorrencia]: { descricao: descricaoEmEdicao.trim(), anexos: anexosEmEdicao },
-      },
-    }))
+  async function salvarOcorrencia() {
+    if (!descricaoEmEdicao.trim() || anexosOcupados) return
+    definirAnexosOcupados(true)
+    try {
+      const resultado = await edicaoAnexosCampo.salvar(estado, descricaoEmEdicao, anexosEmEdicao, anexosSelecionados.current)
+      anexosSelecionados.current = []
+      definirEstado(resultado.estado)
+      definirErroAnexos(resultado.aviso)
+    } catch (falha) {
+      definirErroAnexos(falha instanceof Error ? falha.message : 'Não foi possível salvar a ocorrência.')
+    } finally { definirAnexosOcupados(false) }
   }
-  function anexar(evento: ChangeEvent<HTMLInputElement>) {
-    const nomes = Array.from(evento.target.files ?? []).map((arquivo) => arquivo.name)
-    definirAnexosEmEdicao((atuais) => [...atuais, ...nomes])
+  async function anexar(evento: ChangeEvent<HTMLInputElement>) {
+    const arquivos = Array.from(evento.target.files ?? []).map(prepararArquivoCampo)
     evento.target.value = ''
+    definirAnexosOcupados(true)
+    definirErroAnexos('')
+    try {
+      const novos = await edicaoAnexosCampo.adicionar(arquivos)
+      anexosSelecionados.current.push(...novos)
+      definirAnexosEmEdicao((atuais) => [...atuais, ...novos])
+    } catch (falha) { definirErroAnexos(falha instanceof Error ? falha.message : 'Não foi possível adicionar o arquivo.') }
+    finally { definirAnexosOcupados(false) }
+  }
+  async function descartarOcorrencia() {
+    definirAnexosOcupados(true)
+    try {
+      await edicaoAnexosCampo.descartar(anexosSelecionados.current, estado.ocorrencias[estado.itemOcorrencia]?.anexos ?? [])
+      anexosSelecionados.current = []
+      definirErroAnexos('')
+      mudarEtapa('checklist')
+    } catch { definirErroAnexos('Não foi possível descartar os arquivos selecionados. Tente novamente.') }
+    finally { definirAnexosOcupados(false) }
   }
 
   function voltar() {
     if (estado.etapa === 'preparo') mudarEtapa('selecao')
     else if (estado.etapa === 'checklist') mudarEtapa('preparo')
-    else if (estado.etapa === 'ocorrencia') mudarEtapa('checklist')
+    else if (estado.etapa === 'ocorrencia') void descartarOcorrencia()
     else if (estado.etapa === 'revisao') mudarEtapa('checklist')
   }
 
@@ -170,6 +233,7 @@ function InspecaoCampoDemonstrativa() {
           {erroPersistencia}
         </p>
       )}
+      {erroAnexos && <p className="notice" role="alert">{erroAnexos}</p>}
       {estado.etapa !== 'conclusao' && (
         <nav className="campo-etapas-desktop" aria-label="Etapas da inspeção" inert={dialogoAberto}>
           <ol>
@@ -197,11 +261,13 @@ function InspecaoCampoDemonstrativa() {
             </div>
             <div className="campo-navegacao">
               {estado.etapa !== 'selecao' && (
-                <button className="campo-voltar" type="button" onClick={voltar} aria-label="Voltar">
+                <button className="campo-voltar" type="button" disabled={anexosOcupados} onClick={voltar} aria-label="Voltar">
                   <img src={imgBack} alt="" />
                 </button>
               )}
-              <h1>{titulos[estado.etapa]}</h1>
+              <h1 ref={tituloRef} tabIndex={-1}>
+                {titulos[estado.etapa]}
+              </h1>
             </div>
             <p>
               {estado.etapa === 'ocorrencia'
@@ -245,6 +311,8 @@ function InspecaoCampoDemonstrativa() {
               anexos={anexosEmEdicao}
               aoDescrever={definirDescricaoEmEdicao}
               aoAnexar={anexar}
+              aoRemover={(indice) => definirAnexosEmEdicao((atuais) => atuais.filter((_, atual) => atual !== indice))}
+              ocupado={anexosOcupados}
             />
           )}
 
@@ -261,16 +329,20 @@ function InspecaoCampoDemonstrativa() {
           )}
 
           {estado.etapa === 'conclusao' && (
-            <ConclusaoCampo
-              equipamento={equipamento}
-              dataConfirmacao={dataConfirmacao}
-              respondidos={respondidos}
-              ocorrencias={ocorrencias.length}
-              totalAnexos={ocorrencias.reduce(
-                (soma, item) => soma + (estado.ocorrencias[item.numero]?.anexos.length ?? 0),
-                0,
-              )}
-            />
+            <>
+              {somenteLeitura && <p role="status">Inspeção anterior · somente leitura</p>}
+              <ConclusaoCampo
+                codigo={estado.codigo ?? 'INS-0042'}
+                equipamento={equipamento}
+                dataConfirmacao={dataConfirmacao}
+                respondidos={respondidos}
+                ocorrencias={ocorrencias.length}
+                totalAnexos={ocorrencias.reduce(
+                  (soma, item) => soma + (estado.ocorrencias[item.numero]?.anexos.length ?? 0),
+                  0,
+                )}
+              />
+            </>
           )}
         </main>
 
@@ -283,13 +355,19 @@ function InspecaoCampoDemonstrativa() {
               <BotaoCampo secundario onClick={() => definirMostrarQr(true)}>
                 Ler QR Code
               </BotaoCampo>
+              <Link className="campo-botao secundario" to="/inspecoes">Histórico de inspeções</Link>
             </>
           )}
           {estado.etapa === 'preparo' && (
             <>
               <BotaoCampo
                 disabled={!estado.frente.trim() || !estado.horimetro.trim()}
-                onClick={() => mudarEtapa('checklist')}
+                onClick={() =>
+                  alterar({
+                    etapa: 'checklist',
+                    iniciadaEm: estado.iniciadaEm ?? new Date().toISOString(),
+                  })
+                }
               >
                 Iniciar inspeção
               </BotaoCampo>
@@ -308,10 +386,10 @@ function InspecaoCampoDemonstrativa() {
           )}
           {estado.etapa === 'ocorrencia' && (
             <>
-              <BotaoCampo disabled={!descricaoEmEdicao.trim()} onClick={salvarOcorrencia}>
+              <BotaoCampo disabled={!descricaoEmEdicao.trim() || anexosOcupados} onClick={() => void salvarOcorrencia()}>
                 Salvar ocorrência
               </BotaoCampo>
-              <BotaoCampo secundario onClick={() => mudarEtapa('checklist')}>
+              <BotaoCampo secundario disabled={anexosOcupados} onClick={() => void descartarOcorrencia()}>
                 Voltar sem alterar
               </BotaoCampo>
             </>
@@ -342,9 +420,18 @@ function InspecaoCampoDemonstrativa() {
           )}
           {estado.etapa === 'conclusao' && (
             <>
-              <BotaoCampo onClick={() => definirMostrarResumo(true)}>Consultar resumo</BotaoCampo>
+              {somenteLeitura ? (
+                <Link className="campo-botao primario" to="/inspecao-campo">
+                  Voltar à inspeção atual
+                </Link>
+              ) : (
+                <BotaoCampo onClick={iniciarNova}>Nova inspeção</BotaoCampo>
+              )}
+              <BotaoCampo secundario onClick={() => definirMostrarResumo(true)}>
+                Consultar resumo
+              </BotaoCampo>
               <Link className="campo-botao secundario" to="/inspecoes">
-                Voltar aos checklists
+                Histórico de inspeções
               </Link>
             </>
           )}
@@ -384,7 +471,7 @@ function InspecaoCampoDemonstrativa() {
             onClick={(evento) => evento.stopPropagation()}
           >
             <h2 id="campo-resumo-titulo">Resumo local</h2>
-            <strong>INS-0042 Revisão 1</strong>
+            <strong>{estado.codigo ?? 'INS-0042'} Revisão 1</strong>
             <p className="identidade-frota">
               <IconeEquipamento categoria={equipamento.categoria} />
               {equipamento.id} {equipamento.nome}
@@ -402,11 +489,14 @@ function InspecaoCampoDemonstrativa() {
               </strong>
             </p>
             {ocorrencias.map((item) => (
-              <p key={item.numero}>
+              <section key={item.numero}>
+              <p>
                 Ocorrência {item.titulo}
                 <br />
                 {estado.ocorrencias[item.numero]?.descricao}
               </p>
+              <AnexosCampo anexos={estado.ocorrencias[item.numero]?.anexos ?? []} />
+              </section>
             ))}
             <p className="campo-espera">Pendente de envio</p>
             <small>

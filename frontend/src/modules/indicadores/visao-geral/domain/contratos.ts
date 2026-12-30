@@ -14,5 +14,5 @@ export type FonteHome = {
   rascunhoInspecao(id: string): Record<string, RespostaChecklist> | null
   rascunhoChecklist(modelo: string, equipamento: string): Record<string, RespostaChecklist> | null
   definicaoCampo(): DefinicaoCampo
-  campo(): EstadoInspecaoCampo | null
+  campos(): EstadoInspecaoCampo[]
 }

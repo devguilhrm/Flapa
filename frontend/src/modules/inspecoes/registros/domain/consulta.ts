@@ -1,4 +1,3 @@
-import type { Equipamento } from '../../../equipamentos/api/domain'
 import type {
   CriticidadeNaoConformidade,
   SituacaoNaoConformidade,
@@ -7,9 +6,7 @@ import type { Inspecao, InspecaoLista, SituacaoInspecao } from './dados'
 
 export type FiltroInspecao = 'TODAS' | Exclude<SituacaoInspecao, 'RASCUNHO'>
 export type AbaInspecoes = 'inspecoes' | 'nao-conformidades' | 'ultimas-ocorrencias'
-export type InspecaoApresentacao = InspecaoLista & {
-  equipamento?: Equipamento
-}
+export type InspecaoApresentacao = InspecaoLista
 
 export const rotulosSituacao: Record<SituacaoInspecao, string> = {
   EM_ABERTO: 'Em aberto',

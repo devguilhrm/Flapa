@@ -7,6 +7,7 @@ import { IconeEquipamento } from '../../../../../components/Icone'
 import { CabecalhoOperacional } from '../../../../../components/layout/CabecalhoOperacional'
 import { useAtribuicoesHoje } from '../hooks/useAtribuicoesHoje'
 import { PedidoCancelamento } from '../components/PedidoCancelamento'
+import { HistoricoInspecoesCampo } from '../../../campo/presentation/components/HistoricoInspecoesCampo'
 import '../styles/InspecoesTecnicoPagina.css'
 
 const formatarHorario = (data: string) =>
@@ -44,6 +45,8 @@ export function InspecoesTecnicoPagina({ nomeUsuario }: { nomeUsuario: string })
         descricao="Consulte suas inspeções agendadas e abra uma tarefa para seguir ao campo."
         detalhe={hoje}
       />
+
+      {demonstracao && <HistoricoInspecoesCampo />}
 
       <section className="atribuicoes-painel" aria-labelledby="titulo-atribuicoes">
         <div className="atribuicoes-cabecalho">
